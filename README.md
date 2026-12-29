@@ -5,7 +5,7 @@ App web para aprender y jugar al **Zápiti**, el juego de cartas tradicional de 
 ## Qué incluye la prueba de concepto
 
 - **Aprender**: ocho lecciones interactivas con ejercicios que cambian cada vez.
-- **Jugar**: partidas 2 contra 2 con bots de tres niveles: Aprendiz, Parroquiano y Maestro.
+- **Jugar**: partidas 2 contra 2 con bots de cuatro niveles (Aprendiz, Parroquiano, Maestro y Experto), a elegir para cada jugador de la mesa.
 - **Señas con foco**: solo ves las señas de la persona a la que miras, y los rivales pueden cazar las tuyas.
 - **Ranking** local por puntos.
 - **Anotador** para partidas físicas, con torneos y enlace para compartir el resultado.

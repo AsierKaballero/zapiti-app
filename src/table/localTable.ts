@@ -1,4 +1,4 @@
-import { decide, SKILLS, type Knowledge, type Phrase, type SeenSena, type SkillId } from '../ai'
+import { decide, SKILLS, type Knowledge, type Phrase, type SeenSena, type Skill, type TableSkills } from '../ai'
 import {
   applyAction, createGame, createRandom, honestSenas, partnerOf, SENAS, strength, teamOf, viewFor,
   type GameState, type Random, type Round, type RuleSet, type Seat, type SeatAction, type SenaId,
@@ -15,7 +15,8 @@ export const PHRASES: Record<Phrase, string> = { 'ven-a-mi': '¡Ven a mí!', 'vo
 const TIMING = { deal: 900, senaWindow: 4200, roundPause: 1700, think: [800, 1700], bubble: 2100, humanSena: 1300, senaGap: 450 } as const
 
 export interface LocalTableOptions {
-  skill: SkillId
+  /** Nivel de cada bot: asientos 1, 2 y 3. */
+  skills: TableSkills
   seed: number
   rules?: Partial<RuleSet>
   /** Lo que se grita en cada nivel de apuesta. */
@@ -38,7 +39,7 @@ interface BotMind {
 
 /** Mesa local: un humano (asiento 0) y tres bots. El tiempo entra por `tick`. */
 export class LocalTable implements TableClient {
-  readonly skillId: SkillId
+  private readonly skills: TableSkills
   private state: GameState
   private random: Random
   private channel: SenaChannel
@@ -59,7 +60,7 @@ export class LocalTable implements TableClient {
   private readonly calls: readonly string[]
 
   constructor(options: LocalTableOptions) {
-    this.skillId = options.skill
+    this.skills = options.skills
     this.calls = options.calls
     this.pace = options.pace ?? 1
     this.random = createRandom(options.seed ^ 0x5eed)
@@ -149,10 +150,11 @@ export class LocalTable implements TableClient {
 
   // ── Mano ────────────────────────────────────────────────────────────────
 
+  private skillOf = (seat: Seat): Skill => SKILLS[this.skills[seat - 1]]
+
   private handOver = () => this.state.phase.startsWith('fin')
 
   private startHand(): void {
-    const skill = SKILLS[this.skillId]
     this.channel.clear()
     this.heldRound = null
     this.actAt = null
@@ -161,7 +163,7 @@ export class LocalTable implements TableClient {
     this.minds = this.state.hand.cards.map((cards, seat) => {
       let plan = honestSenas(cards).slice(0, 2)
       // El compañero del humano nunca le engaña; los rivales, a veces.
-      if (teamOf(seat) !== teamOf(HUMAN) && this.random() < skill.falseSena) plan = [SENAS[Math.floor(this.random() * SENAS.length)].id]
+      if (teamOf(seat) !== teamOf(HUMAN) && this.random() < this.skillOf(seat).falseSena) plan = [SENAS[Math.floor(this.random() * SENAS.length)].id]
       return { seen: [], plan, nextGazeAt: 0, nextSenaAt: this.clock + TIMING.deal + 300 + this.random() * 1200, judged: 0 }
     })
     this.senaTimeOpen = this.state.hand.rounds[0].plays.length === 0
@@ -219,11 +221,11 @@ export class LocalTable implements TableClient {
       return
     }
     if (this.clock < this.actAt) return
-    this.apply(decide(this.knowledge(seat), SKILLS[this.skillId], this.random, this.obeyed(seat)))
+    this.apply(decide(this.knowledge(seat), this.skillOf(seat), this.random, this.obeyed(seat)))
   }
 
   private knowledge(seat: Seat): Knowledge {
-    return { view: viewFor(this.state, seat), senas: this.minds[seat].seen, rivalTrust: SKILLS[this.skillId].rivalTrust }
+    return { view: viewFor(this.state, seat), senas: this.minds[seat].seen, rivalTrust: this.skillOf(seat).rivalTrust }
   }
 
   private obeyed(seat: Seat): Phrase | null {
@@ -274,7 +276,7 @@ export class LocalTable implements TableClient {
       const mind = this.minds[seat]
       if (!mind.plan.length || this.clock < mind.nextSenaAt || this.channel.own(seat, this.clock)) continue
       if (!this.channel.isMutual(seat, partnerOf(seat, 4))) continue
-      const { senaMs } = SKILLS[this.skillId]
+      const { senaMs } = this.skillOf(seat)
       this.channel.emit(seat, mind.plan.shift()!, this.clock + senaMs)
       mind.nextSenaAt = this.clock + senaMs + TIMING.senaGap
       // Mantiene la mirada mientras hace la seña.
@@ -283,12 +285,12 @@ export class LocalTable implements TableClient {
   }
 
   private noticeSenas(): void {
-    const { attention } = SKILLS[this.skillId]
     for (const seat of [1, 2, 3]) {
       const seen = this.channel.perceive(seat, this.clock)
       const mind = this.minds[seat]
       if (!seen || seen.id === mind.judged) continue
       mind.judged = seen.id
+      const { attention } = this.skillOf(seat)
       const chance = teamOf(seen.from) === teamOf(seat) ? Math.max(0.95, attention) : attention
       if (this.random() < chance && !mind.seen.some((s) => s.from === seen.from && s.sena === seen.sena)) mind.seen.push({ from: seen.from, sena: seen.sena })
     }

@@ -104,9 +104,11 @@ async function game(label, viewport) {
   const seen = new Set()
   const end = Date.now() + 45000
   let answered = false
+  let cried = false
   while (Date.now() < end && !(await page.$('.hand-end h2:has-text("artida")'))) {
     const state = (await page.$('.hand-end')) ? 'fin' : (await page.$('.bubble')) ? 'voz' : (await page.$$('.played')).length === 4 ? 'ronda' : ''
     if (state && !seen.has(state)) { seen.add(state); await shot(page, `mesa-${label}-${state}`) }
+    if (!cried && (await page.$('.cry'))) { cried = true; await page.waitForTimeout(250); await shot(page, `mesa-${label}-canto`) }
     if (!answered && (await page.$('.act:has-text("¿Quieres?")'))) { answered = true; await shot(page, `mesa-${label}-respuesta`); check(!(await overflow(page)), `${label}: caben los botones de respuesta`) }
     for (const s of ['.hand-end button', '.controls .act.gold', '.mine > .hand button:enabled']) {
       const b = await page.$(s)

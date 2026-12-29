@@ -1,4 +1,4 @@
-import type { SkillId } from '../ai'
+import { sameSkill, type SkillId, type TableSkills } from '../ai'
 import type { CantosId } from '../content/cantos'
 import type { GameState } from '../engine'
 import { INITIAL_RANKING, type RankingState } from '../ranking/ranking'
@@ -10,6 +10,8 @@ export interface Settings {
   pace: number
   /** Escribe el significado de las señas que ves. */
   senaLabels: 'aprendiz' | 'siempre' | 'nunca'
+  /** Botón de consejo en la mesa. */
+  tips: 'aprendiz' | 'siempre' | 'nunca'
   /** Valor de la mano al ver: las fuentes no coinciden. */
   alVerStake: 1 | 2
   allTied: 'mano' | 'nadie'
@@ -22,13 +24,13 @@ export interface Schema {
   ranking: RankingState
   lessons: string[]
   /** Partida en curso. `seed` fija también quién se sienta a la mesa. */
-  game: { skill: SkillId; seed: number; state: GameState } | null
+  game: { skills: TableSkills; seed: number; state: GameState } | null
   match: Match | null
   history: Match[]
 }
 
 export const DEFAULTS: Schema = {
-  settings: { name: 'Tú', pace: 1, senaLabels: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun' },
+  settings: { name: 'Tú', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun' },
   ranking: INITIAL_RANKING,
   lessons: [],
   game: null,
@@ -79,13 +81,20 @@ export class Storage {
     const fallback = DEFAULTS[key]
     if (raw === null) return fallback
     try {
-      const value = JSON.parse(raw) as Schema[K]
+      const value = migrate(key, JSON.parse(raw)) as Schema[K]
       // Los ajustes nuevos toman su valor por defecto en datos antiguos.
       return fallback && value && typeof fallback === 'object' && !Array.isArray(fallback) ? { ...fallback, ...value } : value
     } catch {
       return fallback
     }
   }
+}
+
+/** Partidas guardadas cuando toda la mesa tenía el mismo nivel. */
+function migrate(key: keyof Schema, value: unknown): unknown {
+  if (key !== 'game' || !value) return value
+  const { skill, ...game } = value as { skill?: SkillId }
+  return skill ? { ...game, skills: sameSkill(skill) } : value
 }
 
 export const storage = new Storage()

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SKILL_ORDER, SKILLS, type SkillId } from '../ai'
+import { sameSkill, SKILL_ORDER, SKILLS, topRival, type SkillId, type TableSkills } from '../ai'
 import { go, href } from '../app/router'
 import { castFor } from '../content/characters'
 import { createGame, randomSeed } from '../engine'
@@ -9,23 +9,25 @@ import { Icon, Segmented, Sheet } from '../ui/bits'
 import { PlayingCard } from '../ui/PlayingCard'
 import { Portrait } from '../ui/Portrait'
 
+const SEATS = [[1, 'Tu compañero'], [0, 'Rival de la derecha'], [2, 'Rival de la izquierda']] as const
+
 export function Home() {
   const [game, setGame] = useStored('game')
   const [ranking, setRanking] = useStored('ranking')
   const [settings] = useStored('settings')
   const [lessons] = useStored('lessons')
-  const [skill, setSkill] = useState<SkillId>('aprendiz')
+  const [skills, setSkills] = useState<TableSkills>(sameSkill('aprendiz'))
   const [chicas, setChicas] = useState<1 | 2>(1)
   const [leaving, setLeaving] = useState(false)
 
   const start = () => {
     const seed = randomSeed()
     const rules = { chicasToWin: chicas, alVerStake: settings.alVerStake, allTied: settings.allTied }
-    setGame({ skill, seed, state: createGame({ seed, rules }) })
+    setGame({ skills, seed, state: createGame({ seed, rules }) })
     go('mesa')
   }
   const leave = () => {
-    if (game) setRanking(recordMatch(ranking, { at: new Date().toISOString(), skill: game.skill, won: false, chicas: game.state.chicas }))
+    if (game) setRanking(recordMatch(ranking, { at: new Date().toISOString(), skills: game.skills, won: false, chicas: game.state.chicas }))
     setGame(null)
     setLeaving(false)
   }
@@ -43,7 +45,7 @@ export function Home() {
           <section className="panel resume">
             <div className="cast">{castFor(game.seed).map((c) => <Portrait key={c.id} who={c} glance="frente" />)}</div>
             <h2>Te esperan en la mesa</h2>
-            <p>Vas {game.state.scores[0]} a {game.state.scores[1]} contra nivel {SKILLS[game.skill].name}.</p>
+            <p>Vas {game.state.scores[0]} a {game.state.scores[1]} contra nivel {SKILLS[topRival(game.skills)].name}.</p>
             <a className="btn primary" href={href('mesa')}>Seguir la partida</a>
             <button className="btn quiet" onClick={() => setLeaving(true)}>Abandonar</button>
           </section>
@@ -51,8 +53,18 @@ export function Home() {
           <section className="panel">
             <h2>Echar una partida</h2>
             <div className="skills" role="radiogroup" aria-label="Dificultad">
-              {SKILL_ORDER.map((id) => <button key={id} role="radio" aria-checked={skill === id} onClick={() => setSkill(id)}><strong>{SKILLS[id].name}</strong><small>{SKILLS[id].description}</small></button>)}
+              {SKILL_ORDER.map((id) => <button key={id} role="radio" aria-checked={skills.every((s) => s === id)} onClick={() => setSkills(sameSkill(id))}><strong>{SKILLS[id].name}</strong><small>{SKILLS[id].description}</small></button>)}
             </div>
+            <details className="custom">
+              <summary>Elegir el nivel de cada uno</summary>
+              {SEATS.map(([seat, label]) => (
+                <label key={seat}>{label}
+                  <select value={skills[seat]} onChange={(e) => setSkills(skills.map((s, i) => (i === seat ? (e.target.value as SkillId) : s)) as unknown as TableSkills)}>
+                    {SKILL_ORDER.map((id) => <option key={id} value={id}>{SKILLS[id].name}</option>)}
+                  </select>
+                </label>
+              ))}
+            </details>
             <Segmented label="Duración" value={chicas} onChange={setChicas} options={[{ value: 1, label: 'Una chica' }, { value: 2, label: 'Dos ganadas' }]} />
             <button className="btn primary" onClick={start}>Sentarse a la mesa</button>
           </section>
