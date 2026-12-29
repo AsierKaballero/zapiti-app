@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { advise, SKILLS, type Phrase } from '../ai'
 import { go, href } from '../app/router'
+import { CANTOS, type Cantos } from '../content/cantos'
 import { castFor, type CharacterSpec } from '../content/characters'
-import { BETS, cardName, isHonest, senaById, SENAS, strength, teamOf, type Seat } from '../engine'
+import { cardName, isHonest, MAX_BET, senaById, SENAS, strength, teamOf, type Seat } from '../engine'
 import { recordMatch } from '../ranking/ranking'
 import { storage, type Schema } from '../storage/storage'
 import { useStored } from '../storage/useStored'
@@ -33,11 +34,12 @@ const GLANCES: Record<Seat, Partial<Record<Seat, Glance>>> = {
 
 function Game({ saved }: { saved: SavedGame }) {
   const [settings] = useStored('settings')
+  const { bets } = CANTOS[settings.cantos]
   const [paused, setPaused] = useState(false)
   const [tray, setTray] = useState<Tray>(null)
   const [tip, setTip] = useState<string | null>(null)
   const [delta, setDelta] = useState<number | null>(null)
-  const [table] = useState(() => new LocalTable({ skill: saved.skill, seed: saved.seed, pace: settings.pace, resume: saved.state }))
+  const [table] = useState(() => new LocalTable({ skill: saved.skill, seed: saved.seed, pace: settings.pace, calls: bets.map((b) => b.call), resume: saved.state }))
   const snap = useSyncExternalStore(table.subscribe, table.getSnapshot)
   const cast = useMemo(() => castFor(saved.seed), [saved.seed])
   const { view } = snap
@@ -90,9 +92,9 @@ function Game({ saved }: { saved: SavedGame }) {
       </main>
 
       <section className="mine">
-        {!over && <Status snap={snap} names={names} />}
+        {!over && <Status snap={snap} names={names} bets={bets} />}
         {over ? <HandEnd snap={snap} delta={delta} onNext={() => { setTray(null); table.send({ type: 'deal' }) }} />
-          : <Controls snap={snap} table={table} tray={tray} setTray={setTray} partner={cast[1]} onTip={saved.skill === 'aprendiz' ? () => setTip(advise(view)) : undefined} tip={tip} />}
+          : <Controls snap={snap} bets={bets} table={table} tray={tray} setTray={setTray} partner={cast[1]} onTip={saved.skill === 'aprendiz' ? () => setTip(advise(view)) : undefined} tip={tip} />}
         <div className="hand" aria-label="Tus cartas">
           {[...view.cards].sort((a, b) => strength(b) - strength(a)).map((c) => (
             <button key={c} disabled={!view.legal.play || !snap.canAct} onClick={() => { setTray(null); table.send({ type: 'play', card: c }) }} aria-label={`Jugar ${cardName(c)}`}><PlayingCard card={c} /></button>
@@ -127,7 +129,7 @@ function SeatView({ seat, who, snap, names, labels, onLook }: { seat: Seat; who:
   return (
     <div className={`seat ${PLACES[seat]} ${looking ? 'watched' : ''} ${view.turn === seat && view.phase === 'jugar' ? 'turn' : ''}`}>
       <button className="face" onClick={onLook} aria-pressed={!!looking} aria-label={looking ? `Dejar de mirar a ${who.name}` : `Fijarse en ${who.name}`}>
-        <Portrait who={who} sena={looking?.sena ?? null} glance={looking && looking.lookingAt !== null ? GLANCES[seat][looking.lookingAt] : 'abajo'} />
+        <Portrait who={who} gesture={sena?.gestureId ?? null} glance={looking && looking.lookingAt !== null ? GLANCES[seat][looking.lookingAt] : 'abajo'} />
       </button>
       <p className="name">{who.name}{view.mano === seat && <span className="tag">mano</span>}</p>
       <div className="backs" aria-label={`${view.cardCounts[seat]} cartas`}>{Array.from({ length: view.cardCounts[seat] }, (_, i) => <CardBack key={i} />)}</div>
@@ -154,12 +156,12 @@ function RoundDots({ snap }: { snap: TableSnapshot }) {
   )
 }
 
-function Status({ snap, names }: { snap: TableSnapshot; names: string[] }) {
+function Status({ snap, names, bets }: { snap: TableSnapshot; names: string[]; bets: Cantos['bets'] }) {
   const { view, shownRound, canAct } = snap
   let text: string
   if (snap.mySena) text = `Haces la seña: ${senaById(snap.mySena).gesture.toLowerCase()}`
   else if (view.legal.alVer) text = 'Estáis al ver. ¿Jugáis?'
-  else if (view.legal.answer) text = snap.delegated ? `${names[2]} decide` : `${names[view.pending!.by]} canta ${BETS[view.pending!.level].name.toLowerCase()}`
+  else if (view.legal.answer) text = snap.delegated ? `${names[2]} decide` : `${names[view.pending!.by]} canta ${bets[view.pending!.level].name.toLowerCase()}`
   else if (view.phase === 'responder') text = 'Se lo están pensando'
   else if (shownRound.winner !== null) text = shownRound.winner === 'tie' ? 'Ronda empatada' : shownRound.winner === 0 ? 'Ronda para nosotros' : 'Ronda para ellos'
   else if (snap.senaTime && !(view.legal.play && canAct)) text = 'Momento de señas. ¿A quién miras?'
@@ -168,7 +170,7 @@ function Status({ snap, names }: { snap: TableSnapshot; names: string[] }) {
   return <p className="status" role="status">{text}</p>
 }
 
-function Controls({ snap, table, tray, setTray, partner, onTip, tip }: { snap: TableSnapshot; table: LocalTable; tray: Tray; setTray: (t: Tray) => void; partner: CharacterSpec; onTip?: () => void; tip: string | null }) {
+function Controls({ snap, bets, table, tray, setTray, partner, onTip, tip }: { snap: TableSnapshot; bets: Cantos['bets']; table: LocalTable; tray: Tray; setTray: (t: Tray) => void; partner: CharacterSpec; onTip?: () => void; tip: string | null }) {
   const { view } = snap
   const { legal } = view
   if (legal.alVer)
@@ -185,12 +187,12 @@ function Controls({ snap, table, tray, setTray, partner, onTip, tip }: { snap: T
           <>
             <button className="act gold" onClick={() => table.send({ type: 'answer', answer: 'quiero' })}>Quiero</button>
             <button className="act" onClick={() => table.send({ type: 'answer', answer: 'no-quiero' })}>No quiero</button>
-            {legal.raise && <button className="act red" onClick={() => table.send({ type: 'answer', answer: 'subir' })}>{BETS[view.pending!.level + 1].name}</button>}
+            {legal.raise && <button className="act red" onClick={() => table.send({ type: 'answer', answer: 'subir' })}>{bets[view.pending!.level + 1].name}</button>}
             <button className="act" onClick={() => table.send({ type: 'delegate' })}>¿Quieres?</button>
           </>
         ) : (
           <>
-            <button className="act red" disabled={!legal.bet || !snap.canAct} onClick={() => table.send({ type: 'bet' })}>{BETS[Math.min(view.bet + 1, BETS.length - 1)].name}</button>
+            <button className="act red" disabled={!legal.bet || !snap.canAct} onClick={() => table.send({ type: 'bet' })}>{bets[Math.min(view.bet + 1, MAX_BET)].name}</button>
             <button className="act" aria-expanded={tray === 'senas'} onClick={() => setTray(tray === 'senas' ? null : 'senas')}><Icon name="ojo" />Seña</button>
             <button className="act" aria-expanded={tray === 'hablar'} onClick={() => setTray(tray === 'hablar' ? null : 'hablar')}><Icon name="voz" />Hablar</button>
           </>

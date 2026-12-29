@@ -1,14 +1,14 @@
 import type { CharacterSpec } from '../content/characters'
-import type { SenaId } from '../engine'
+import type { GestureId } from '../engine'
 
 export type Glance = 'frente' | 'izquierda' | 'derecha' | 'abajo' | 'arriba'
 
 const EYES: Record<Glance, [number, number]> = { frente: [0, 0.6], izquierda: [-2.4, 0.4], derecha: [2.4, 0.4], abajo: [0, 2.4], arriba: [0, -1.8] }
 
 /** Retrato con expresión: la seña cambia cejas, ojos, boca o mano. */
-export function Portrait({ who, sena = null, glance = 'abajo', label }: { who: CharacterSpec; sena?: SenaId | null; glance?: Glance; label?: string }) {
+export function Portrait({ who, gesture = null, glance = 'abajo', label }: { who: CharacterSpec; gesture?: GestureId | null; glance?: Glance; label?: string }) {
   const [dx, dy] = EYES[glance]
-  const brows = sena === 'cuatro' ? -8 : 0
+  const brows = gesture === 'cejas' ? -8 : 0
   const dark = '#2a1a12'
   return (
     <svg className="portrait" viewBox="0 0 120 132" role="img" aria-label={label ?? who.name}>
@@ -21,18 +21,18 @@ export function Portrait({ who, sena = null, glance = 'abajo', label }: { who: C
       <ellipse cx="43" cy="71" rx="5" ry="3.500" fill="#c4502f" opacity=".22" /><ellipse cx="77" cy="71" rx="5" ry="3.500" fill="#c4502f" opacity=".22" />
       {who.hairStyle !== 'calvo' && <path d="M33 56q-2-36 27-36t27 36q-3-15-9-20-18 5-36 0-6 5-9 20z" fill={who.hair} />}
       <g className="eyes">
-        <Eye x={47} dx={dx} dy={dy} closed={sena === 'nada'} wide={sena === 'cuatro'} />
-        <Eye x={73} dx={dx} dy={dy} closed={sena === 'nada' || sena === 'copas'} squint={sena === 'copas'} wide={sena === 'cuatro'} />
+        <Eye x={47} dx={dx} dy={dy} closed={gesture === 'ojos'} wide={gesture === 'cejas'} />
+        <Eye x={73} dx={dx} dy={dy} closed={gesture === 'ojos' || gesture === 'guino'} squint={gesture === 'guino'} wide={gesture === 'cejas'} />
       </g>
       {who.glasses && <g fill="none" stroke="#2f3a44" strokeWidth="1.800"><circle cx="47" cy="58" r="9" /><circle cx="73" cy="58" r="9" /><path d="M56 57q4-3 8 0M38 57l-5-2M82 57l5-2" /></g>}
       <path d="M60 60q-5 9-1 11 3 1 5-1" fill="none" stroke="#000" strokeOpacity=".28" strokeWidth="2" strokeLinecap="round" />
       {who.beard === 'barba' && <path d="M35 66q2 27 25 29 23-2 25-29-5 9-13 9H48q-8 0-13-9z" fill={who.hair} />}
-      <Mouth sena={sena} dark={dark} />
-      {who.beard && sena !== 'pichi' && <path d="M45 76q8-6 15-2 7-4 15 2-8 3-15 1-7 2-15-1z" fill={who.hair} />}
+      <Mouth gesture={gesture} dark={dark} />
+      {who.beard && gesture !== 'beso' && <path d="M45 76q8-6 15-2 7-4 15 2-8 3-15 1-7 2-15-1z" fill={who.hair} />}
       <Hat who={who} />
       <g className="brows" style={{ transform: `translateY(${brows}px)` }} stroke={who.hair === '#e4e0d8' ? '#9a948a' : who.hair} strokeWidth="3.200" strokeLinecap="round" fill="none"><path d="M40 50q6-4 13-1M67 49q7-3 13 1" /></g>
-      {sena === 'cuatro' && <path d="M24 40l-7-6M22 50h-9M96 40l7-6M98 50h9" stroke="#e0a526" strokeWidth="3" strokeLinecap="round" />}
-      {(sena === 'tres' || sena === 'dos' || sena === 'as') && <Hand skin={who.skin} finger={sena} />}
+      {gesture === 'cejas' && <path d="M24 40l-7-6M22 50h-9M96 40l7-6M98 50h9" stroke="#e0a526" strokeWidth="3" strokeLinecap="round" />}
+      {(gesture === 'pulgar' || gesture === 'indice' || gesture === 'menique') && <Hand skin={who.skin} finger={gesture} />}
     </svg>
   )
 }
@@ -42,22 +42,22 @@ function Eye({ x, dx, dy, closed, squint, wide }: { x: number; dx: number; dy: n
   return <g><ellipse cx={x} cy="58" rx={wide ? 7 : 6} ry={wide ? 7.500 : 5} fill="#fff" /><circle className="pupil" cx={x} cy="58" r="3" fill="#2a1a12" style={{ transform: `translate(${dx}px, ${dy}px)` }} /></g>
 }
 
-function Mouth({ sena, dark }: { sena: SenaId | null; dark: string }) {
-  if (sena === 'pichi') return <g fill="#b8321f"><path d="M54 80q3-4 6-1 3-3 6 1-2 6-6 6t-6-6z" /><path d="M56 81h8" stroke="#6b1a10" strokeWidth="1.500" /></g>
-  if (sena === 'oros') return <g><path d="M50 78q10 5 20 0-2 7-10 7t-10-7z" fill="#5a1710" /><path d="M55 82h10v7q-5 6-10 0z" fill="#e0665a" /><path d="M60 83v5" stroke="#a83a32" strokeWidth="1.200" /></g>
-  return <path d={sena === 'copas' ? 'M50 79q10 8 19-2' : 'M51 80q9 4 18 0'} fill="none" stroke={dark} strokeWidth="2.400" strokeLinecap="round" />
+function Mouth({ gesture, dark }: { gesture: GestureId | null; dark: string }) {
+  if (gesture === 'beso') return <g fill="#b8321f"><path d="M54 80q3-4 6-1 3-3 6 1-2 6-6 6t-6-6z" /><path d="M56 81h8" stroke="#6b1a10" strokeWidth="1.500" /></g>
+  if (gesture === 'lengua') return <g><path d="M50 78q10 5 20 0-2 7-10 7t-10-7z" fill="#5a1710" /><path d="M55 82h10v7q-5 6-10 0z" fill="#e0665a" /><path d="M60 83v5" stroke="#a83a32" strokeWidth="1.200" /></g>
+  return <path d={gesture === 'guino' ? 'M50 79q10 8 19-2' : 'M51 80q9 4 18 0'} fill="none" stroke={dark} strokeWidth="2.400" strokeLinecap="round" />
 }
 
-function Hand({ skin, finger }: { skin: string; finger: 'tres' | 'dos' | 'as' }) {
+function Hand({ skin, finger }: { skin: string; finger: 'pulgar' | 'indice' | 'menique' }) {
   const stroke = { stroke: '#5a3320', strokeWidth: 1.6, strokeLinejoin: 'round' as const }
   return (
     <g className="hand" transform="translate(84 94)">
-      {finger === 'tres' && <rect x="-1" y="-20" width="10" height="26" rx="5" fill={skin} {...stroke} />}
-      {finger === 'dos' && <rect x="1" y="-27" width="8" height="32" rx="4" fill={skin} {...stroke} />}
-      {finger === 'as' && <rect x="19" y="-19" width="7" height="25" rx="3.500" fill={skin} {...stroke} />}
+      {finger === 'pulgar' && <rect x="-1" y="-20" width="10" height="26" rx="5" fill={skin} {...stroke} />}
+      {finger === 'indice' && <rect x="1" y="-27" width="8" height="32" rx="4" fill={skin} {...stroke} />}
+      {finger === 'menique' && <rect x="19" y="-19" width="7" height="25" rx="3.500" fill={skin} {...stroke} />}
       <rect x="-2" y="0" width="29" height="24" rx="8" fill={skin} {...stroke} />
       <path d="M6 2v11M13 2v11M20 2v11" stroke="#5a3320" strokeWidth="1.400" opacity=".6" />
-      {finger !== 'tres' && <rect x="-3" y="11" width="20" height="8" rx="4" fill={skin} {...stroke} />}
+      {finger !== 'pulgar' && <rect x="-3" y="11" width="20" height="8" rx="4" fill={skin} {...stroke} />}
     </g>
   )
 }

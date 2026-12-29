@@ -43,7 +43,7 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'truco', title: '¡Truco!', summary: 'Subir la apuesta, aceptar o irse',
     items: [
-      { kind: 'info', title: 'Que valga más', body: ['Una mano vale **1 chino**. En tu turno, antes de tirar, puedes cantar **¡Truco!** para que valga 3.', 'Y se puede seguir subiendo hasta el **ajorrise**: 30 chinos, la chica entera.'], visual: { kind: 'ladder' } },
+      { kind: 'info', title: 'Que valga más', body: ['Una mano vale **1 chino**. En tu turno, antes de tirar, puedes cantar **¡Truco!** para que valga 3.', 'Y se puede seguir subiendo hasta el **ahorrisi**: 30 chinos, la chica entera.'], visual: { kind: 'ladder' } },
       { kind: 'info', title: 'Tres respuestas', body: ['**Quiero**: se juega por lo cantado.', '**No quiero**: acaba la mano y quien cantó se lleva lo que valía antes.', '**Subir**: «¡Valen seis!». Una pareja no puede subir dos veces seguidas.'] },
       { kind: 'choice', question: 'Cantas truco y responden «No quiero». ¿Cuánto sumáis?', options: ['Nada', '1 chino', '3 chinos'], answer: 1, why: 'Os lleváis lo que valía la mano antes del truco: 1.' },
       { kind: 'choice', question: 'Truco querido. Ellos cantan «¡Valen seis!» y no quieres. ¿Cuánto suman?', options: ['1', '3', '6'], answer: 1, why: 'La mano ya valía 3 con el truco aceptado.' },

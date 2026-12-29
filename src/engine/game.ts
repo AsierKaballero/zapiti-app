@@ -58,8 +58,8 @@ export function alVerTeam(s: Pick<GameState, 'scores' | 'rules'>): Team | null {
 
 /** Chinos que vale la mano con un nivel de apuesta dado. */
 export function stakeAt(s: Pick<GameState, 'scores' | 'rules'>, level: number): number {
-  if (level > 0) return BETS[level].value
-  return isAlVer(s, 0) || isAlVer(s, 1) ? s.rules.alVerStake : BETS[0].value
+  if (level > 0) return BETS[level]
+  return isAlVer(s, 0) || isAlVer(s, 1) ? s.rules.alVerStake : BETS[0]
 }
 
 /** Nivel sobre el que se sube: el pendiente si lo hay; si no, el aceptado. */

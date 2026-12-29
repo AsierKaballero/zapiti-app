@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { honestSenas, type SenaId } from '../engine'
+import { CANTOS } from '../content/cantos'
 import { LocalTable, SenaChannel } from '.'
+
+const calls = CANTOS.comun.bets.map((b) => b.call)
 
 describe('canal de señas', () => {
   it('solo llega a quien está mirando, y solo mientras dura', () => {
@@ -23,12 +26,12 @@ const run = (t: LocalTable, ms: number, each?: () => void) => {
 
 describe('mesa local', () => {
   it('sin mirar a nadie no se ve ninguna seña', () => {
-    const t = new LocalTable({ skill: 'maestro', seed: 7 })
+    const t = new LocalTable({ calls, skill: 'maestro', seed: 7 })
     run(t, 8000, () => expect(t.getSnapshot().watched).toBeNull())
   })
 
   it('el compañero hace su seña cuando le miras', () => {
-    const t = new LocalTable({ skill: 'aprendiz', seed: 7 })
+    const t = new LocalTable({ calls, skill: 'aprendiz', seed: 7 })
     t.send({ type: 'look', at: 2 })
     const seen = new Set<SenaId>()
     run(t, 6000, () => { const w = t.getSnapshot().watched; if (w?.sena) seen.add(w.sena) })
@@ -38,7 +41,7 @@ describe('mesa local', () => {
   it('se pueden cazar señas de los rivales', () => {
     let caught = 0
     for (let seed = 0; seed < 20; seed++) {
-      const t = new LocalTable({ skill: 'parroquiano', seed })
+      const t = new LocalTable({ calls, skill: 'parroquiano', seed })
       t.send({ type: 'look', at: 1 })
       let saw = false
       run(t, 6000, () => { saw ||= !!t.getSnapshot().watched?.sena })
@@ -48,7 +51,7 @@ describe('mesa local', () => {
   })
 
   it('juega una partida entera de principio a fin', () => {
-    const t = new LocalTable({ skill: 'aprendiz', seed: 11, rules: { chicasToWin: 1 } })
+    const t = new LocalTable({ calls, skill: 'aprendiz', seed: 11, rules: { chicasToWin: 1 } })
     for (let i = 0; i < 60000 && t.getSnapshot().view.phase !== 'fin-partida'; i++) {
       t.tick(200)
       const { view, canAct } = t.getSnapshot()
@@ -61,9 +64,9 @@ describe('mesa local', () => {
   })
 
   it('se reanuda desde lo guardado', () => {
-    const t = new LocalTable({ skill: 'aprendiz', seed: 3 })
+    const t = new LocalTable({ calls, skill: 'aprendiz', seed: 3 })
     run(t, 9000)
-    const copy = new LocalTable({ skill: 'aprendiz', seed: 99, resume: JSON.parse(JSON.stringify(t.save())) })
+    const copy = new LocalTable({ calls, skill: 'aprendiz', seed: 99, resume: JSON.parse(JSON.stringify(t.save())) })
     expect(copy.getSnapshot().view).toEqual(t.getSnapshot().view)
   })
 })

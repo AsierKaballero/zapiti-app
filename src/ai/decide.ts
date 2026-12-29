@@ -36,11 +36,11 @@ export function decideAnswer(k: Knowledge, skill: Skill, random: Random): Answer
   const honest = clamp(winChance(k, skill.simulations, random) + jitter(skill, random))
   const p = clamp(honest - RAISED_RANGE)
   const fold = valueOf(k, 0, stakeAt(k.view, pending.level - 1))
-  const accept = valueOf(k, p, BETS[pending.level].value)
+  const accept = valueOf(k, p, BETS[pending.level])
   if (k.view.legal.raise) {
     const next = pending.level + 1
     const f = foldChance(next)
-    const raise = f * valueOf(k, 1, BETS[pending.level].value) + (1 - f) * valueOf(k, clamp(p - 0.06 * pending.level), BETS[next].value)
+    const raise = f * valueOf(k, 1, BETS[pending.level]) + (1 - f) * valueOf(k, clamp(p - 0.06 * pending.level), BETS[next])
     if (raise > Math.max(accept, fold) + 0.03 && honest > skill.betAt && random() < skill.aggression) return 'subir'
   }
   return accept >= fold ? 'quiero' : 'no-quiero'
@@ -52,7 +52,7 @@ export function decideBet(k: Knowledge, skill: Skill, random: Random): boolean {
   const next = k.view.bet + 1
   const f = foldChance(next)
   const now = valueOf(k, p, k.view.stake)
-  const bet = f * valueOf(k, 1, k.view.stake) + (1 - f) * valueOf(k, clamp(p - RAISED_RANGE), BETS[next].value)
+  const bet = f * valueOf(k, 1, k.view.stake) + (1 - f) * valueOf(k, clamp(p - RAISED_RANGE), BETS[next])
   if (p > skill.betAt && bet > now + 0.004) return random() < skill.aggression
   return next === 1 && p > 0.2 && p < 0.45 && random() < skill.bluff
 }

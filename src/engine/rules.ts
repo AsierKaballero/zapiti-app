@@ -29,15 +29,7 @@ export const DEFAULT_RULES: RuleSet = {
   allTied: 'mano',
 }
 
-/** Escalera de apuestas. El nivel 0 es la mano sin cantar. */
-export const BETS = [
-  { value: 1, name: 'Mano', call: '' },
-  { value: 3, name: 'Truco', call: '¡Truco!' },
-  { value: 6, name: 'Seis', call: '¡Valen seis!' },
-  { value: 9, name: 'Nueve', call: '¡Valen nueve!' },
-  { value: 12, name: 'Doce', call: '¡Valen doce!' },
-  { value: 15, name: 'Quince', call: '¡Valen quince!' },
-  { value: 30, name: 'Ajorrise', call: '¡Ajorrise!' },
-] as const
+/** Escalera de apuestas, en chinos. El nivel 0 es la mano sin cantar. Los nombres están en `content/cantos.ts`. */
+export const BETS = [1, 3, 6, 9, 12, 15, 30] as const
 
 export const MAX_BET = BETS.length - 1

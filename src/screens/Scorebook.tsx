@@ -79,7 +79,7 @@ function Live({ match, setMatch }: { match: Match; setMatch: (m: Match | null) =
             <p className="big">{t.scores[team]}</p>
             <Coins points={t.scores[team]} />
             <p className="half">{t.scores[team] === match.target - 1 ? 'Al ver' : t.scores[team] > 15 ? `${t.scores[team] - 15} buenos` : `${t.scores[team]} malos`}</p>
-            {t.winner === null && <div className="add">{[1, 2, ...BETS.slice(1).map((b) => b.value)].map((p) => <button key={p} onClick={() => add(team, p)} aria-label={`Sumar ${p} a ${match.names[team]}`}>+{p}</button>)}</div>}
+            {t.winner === null && <div className="add">{[1, 2, ...BETS.slice(1)].map((p) => <button key={p} onClick={() => add(team, p)} aria-label={`Sumar ${p} a ${match.names[team]}`}>+{p}</button>)}</div>}
           </section>
         ))}
       </div>

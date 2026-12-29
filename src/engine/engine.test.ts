@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  applyAction, arrayar, BETS, createGame, createRandom, DECK, DEFAULT_RULES, handWinner, HIERARCHY, honestSenas, IllegalAction,
-  isLocked, legalActions, resolveRound, stakeAt, strength, teamOf, viewFor, type CardId, type GameState, type Pair,
+  applyAction, arrayar, BETS, buildSenas, createGame, createRandom, DECK, DEFAULT_RULES, DEFAULT_SENA_SET, handWinner, HIERARCHY, honestSenas, IllegalAction,
+  isLocked, legalActions, resolveRound, SENAS, stakeAt, strength, teamOf, viewFor, type CardId, type GameState, type Pair,
 } from '.'
 
 /** Mano preparada: abre el asiento 0. */
@@ -91,10 +91,10 @@ describe('apuestas', () => {
     expect(legalActions(seis, me).answer).toBe(true)
     expect(applyAction(seis, { type: 'answer', seat: me, answer: 'no-quiero' }).scores[teamOf(rival)]).toBe(3)
   })
-  it('la escalera acaba en ajorrise', () => {
+  it('la escalera acaba en 30', () => {
     let st = truco
     for (let i = 2; i < BETS.length; i++) st = applyAction(st, { type: 'answer', seat: i % 2 ? me : rival, answer: 'subir' })
-    expect(BETS[st.hand.pending!.level].value).toBe(30)
+    expect(BETS[st.hand.pending!.level]).toBe(30)
     const responder = st.hand.pending!.by === me ? rival : me
     expect(legalActions(st, responder).raise).toBe(false)
   })
@@ -124,6 +124,10 @@ describe('señas y monedas', () => {
   it('declara lo que lleva', () => {
     expect(honestSenas(['4-bastos', '3-oros', '3-copas'])).toEqual(['cuatro', 'tres'])
     expect(honestSenas(['12-oros', '7-bastos', '4-oros'])).toEqual(['nada'])
+  })
+  it('un juego de señas no puede repetir gestos', () => {
+    expect(new Set(SENAS.map((s) => s.gestureId)).size).toBe(SENAS.length)
+    expect(() => buildSenas({ ...DEFAULT_SENA_SET, pichi: 'guino' })).toThrow()
   })
   it('separa malos y buenos', () => {
     expect(arrayar(7)).toMatchObject({ count: 7, half: 'malos', coins: [[1, 1], [2]] })

@@ -30,7 +30,7 @@ ESLint impide que el motor, los bots y la mesa importen interfaz o usen el naveg
 - **Ranking online**: `recordMatch` pasa al servidor; la pantalla sigue pintando `LadderEntry`.
 - **Personajes**: `CharacterSpec` ya describe el aspecto como datos. Un editor solo tiene que producir uno y guardarlo.
 - **Logros y recompensas**: se calculan a partir de los registros de partidas y lecciones, sin tocar el motor.
-- **Variantes de pueblo**: nuevas opciones en `RuleSet`.
+- **Variantes de pueblo**: `RuleSet` para reglas, `SenaSet` para gestos y `CANTOS` para textos, sin mezclar.
 - **Play Store y App Store**: la compilación usa rutas relativas y es instalable; se puede envolver con Capacitor.
 
 ## Límites actuales

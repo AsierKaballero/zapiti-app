@@ -1,4 +1,5 @@
 import type { SkillId } from '../ai'
+import type { CantosId } from '../content/cantos'
 import type { GameState } from '../engine'
 import { INITIAL_RANKING, type RankingState } from '../ranking/ranking'
 import type { Match } from '../scorebook/scorebook'
@@ -12,6 +13,7 @@ export interface Settings {
   /** Valor de la mano al ver: las fuentes no coinciden. */
   alVerStake: 1 | 2
   allTied: 'mano' | 'nadie'
+  cantos: CantosId
 }
 
 /** Todo lo que se guarda. Una clave por apartado, para poder sincronizarlos por separado más adelante. */
@@ -26,7 +28,7 @@ export interface Schema {
 }
 
 export const DEFAULTS: Schema = {
-  settings: { name: 'Tú', pace: 1, senaLabels: 'aprendiz', alVerStake: 2, allTied: 'mano' },
+  settings: { name: 'Tú', pace: 1, senaLabels: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun' },
   ranking: INITIAL_RANKING,
   lessons: [],
   game: null,

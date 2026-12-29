@@ -1,6 +1,6 @@
 import { decide, SKILLS, type Knowledge, type Phrase, type SeenSena, type SkillId } from '../ai'
 import {
-  applyAction, BETS, createGame, createRandom, honestSenas, partnerOf, SENAS, strength, teamOf, viewFor,
+  applyAction, createGame, createRandom, honestSenas, partnerOf, SENAS, strength, teamOf, viewFor,
   type GameState, type Random, type Round, type RuleSet, type Seat, type SeatAction, type SenaId,
 } from '../engine'
 import type { Bubble, TableClient, TableCommand, TableSnapshot } from './client'
@@ -18,6 +18,8 @@ export interface LocalTableOptions {
   skill: SkillId
   seed: number
   rules?: Partial<RuleSet>
+  /** Lo que se grita en cada nivel de apuesta. */
+  calls: readonly string[]
   /** 1 = normal; menos es más rápido. */
   pace?: number
   /** Partida guardada. */
@@ -54,9 +56,11 @@ export class LocalTable implements TableClient {
   private spokenRound = ''
   private snapshot!: TableSnapshot
   private readonly pace: number
+  private readonly calls: readonly string[]
 
   constructor(options: LocalTableOptions) {
     this.skillId = options.skill
+    this.calls = options.calls
     this.pace = options.pace ?? 1
     this.random = createRandom(options.seed ^ 0x5eed)
     this.state = options.resume ?? createGame({ seed: options.seed, rules: { ...options.rules, players: 4 } })
@@ -184,8 +188,8 @@ export class LocalTable implements TableClient {
 
   private announce(action: SeatAction): void {
     const { hand } = this.state
-    if (action.type === 'bet') this.say(action.seat, BETS[hand.bet + 1].call)
-    if (action.type === 'answer') this.say(action.seat, action.answer === 'subir' ? BETS[hand.pending!.level + 1].call : action.answer === 'quiero' ? '¡Quiero!' : 'No quiero')
+    if (action.type === 'bet') this.say(action.seat, this.calls[hand.bet + 1])
+    if (action.type === 'answer') this.say(action.seat, action.answer === 'subir' ? this.calls[hand.pending!.level + 1] : action.answer === 'quiero' ? '¡Quiero!' : 'No quiero')
     if (action.type === 'al-ver') this.say(action.seat, action.play ? '¡Jugamos!' : 'Nos vamos a casa')
   }
 
