@@ -1,0 +1,59 @@
+import { Fragment, useEffect, useRef, type ReactNode } from 'react'
+
+/** Texto con **negrita**. */
+export const Rich = ({ children }: { children: string }) => <>{children.split('**').map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : <Fragment key={i}>{t}</Fragment>))}</>
+
+export function Page({ title, back, children, action }: { title: string; back?: string; children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="page">
+      <header className="page-head">
+        {back && <a className="back" href={back} aria-label="Volver"><Icon name="atras" /></a>}
+        <h1>{title}</h1>
+        {action}
+      </header>
+      {children}
+    </div>
+  )
+}
+
+export function Segmented<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: readonly { value: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <fieldset className="segmented">
+      <legend>{label}</legend>
+      <div>{options.map((o) => <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>)}</div>
+    </fieldset>
+  )
+}
+
+/** Panel inferior accesible sobre `<dialog>`. */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { ref.current?.showModal() }, [])
+  return (
+    <dialog ref={ref} className="sheet" onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose() }} aria-label={title}>
+      <div className="sheet-body">
+        <div className="sheet-head"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Cerrar"><Icon name="cerrar" /></button></div>
+        {children}
+      </div>
+    </dialog>
+  )
+}
+
+const PATHS = {
+  atras: 'M15 5l-7 7 7 7',
+  cerrar: 'M6 6l12 12M18 6L6 18',
+  cartas: 'M4 7l9-3 4 13-9 3zM16 6l4 1-3 11',
+  libro: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v13',
+  ranking: 'M4 20v-6h5v6M9.500 20V8h5v12M15 20v-9h5v9M3 20h18',
+  lapiz: 'M5 19l1-4L16 5l3 3L9 18zM14 7l3 3',
+  reglas: 'M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4',
+  ajustes: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
+  ojo: 'M2 12q10-12 20 0-10 12-20 0zM12 9a3 3 0 100 6 3 3 0 000-6',
+  voz: 'M4 5h16v11h-9l-5 4v-4H4z',
+  idea: 'M9 18h6M10 21h4M8 14q-3-2-3-6 1-5 7-5t7 5q0 4-3 6v1H8z',
+  deshacer: 'M8 5L4 9l4 4M4 9h9q6 0 6 5t-6 5H9',
+  compartir: 'M12 15V4M8 8l4-4 4 4M5 12v8h14v-8',
+  hecho: 'M5 12l5 5 9-10',
+} as const
+export type IconName = keyof typeof PATHS
+export const Icon = ({ name }: { name: IconName }) => <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[name]} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>

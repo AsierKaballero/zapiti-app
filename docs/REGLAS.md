@@ -1,0 +1,32 @@
+# Reglas del Zápiti en la app
+
+Fuentes: [Asociación Cultural del Zápiti de Sierra de Gata](https://zapiti.es/reglas-del-zapiti/) y [Wikipedia](https://es.wikipedia.org/wiki/Zapiti), consultadas el 29 de diciembre de 2026. Si se contradicen, manda la Asociación, salvo que se indique.
+
+## Resumen
+
+- 40 cartas, tres por jugador, dos parejas alternas.
+- Orden: 4 de bastos, 7 de copas, 7 de oros, as de espadas, treses, doses, otros ases, reyes, caballos, sotas, sietes falsos, seises, cincos, cuatros falsos. Dentro de cada grupo empatan.
+- Gana la mano la pareja que gana dos rondas. Si hay empates, manda la primera ronda ganada. Tras una ronda empatada abre el último que empató.
+- Apuestas: 1, truco (3), 6, 9, 12, 15 y ajorrise (30). «No quiero» paga el escalón anterior. Una pareja no sube dos veces seguidas.
+- Chica a 30 chinos. Partida a una chica o a dos ganadas.
+- Al ver (29): sin apostar; se juega o se ceden 2 chinos. A 29–28 la mano es obligatoria y sin apuestas.
+
+## Dónde no coinciden las fuentes
+
+| Punto | zapiti.es | Wikipedia | En la app |
+| --- | --- | --- | --- |
+| Valor de la mano al ver | 2 chinos | 1 chino | 2; se cambia en Ajustes |
+| Sentido del juego | Antihorario | El turno, horario; el reparto, antihorario | Antihorario |
+| Seña del as de espadas | El texto dice guiño; la foto muestra un beso | Beso | Beso |
+| 29–28 | Obligatoria, 2 chinos, sin apuestas | No lo menciona | Como zapiti.es |
+
+## Lo que ninguna aclara
+
+| Punto | Decisión provisional |
+| --- | --- |
+| Empatan las tres rondas | Gana la pareja que es mano, como en el truco; se cambia en Ajustes |
+| 29–29 | Igual que 29–28 |
+| Irse a casa con el rival a 28 | No se permite: le daría la chica |
+| Quién responde a una apuesta | Cualquiera de la pareja; en la app respondes tú o delegas con «¿Quieres?» |
+
+Todas las variantes están en `src/engine/rules.ts`.

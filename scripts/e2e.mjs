@@ -1,0 +1,132 @@
+// Recorrido por la app compilada: `npm run build && npm run e2e`.
+import { mkdirSync } from 'node:fs'
+import { preview } from 'vite'
+import { launch } from './browser.mjs'
+
+const SHOTS = 'e2e-shots'
+mkdirSync(SHOTS, { recursive: true })
+const server = await preview({ preview: { port: 4199 }, logLevel: 'error' })
+const url = 'http://localhost:4199/'
+const browser = await launch()
+const errors = []
+const check = (ok, what) => { console.log(`${ok ? 'ok ' : 'MAL'} ${what}`); if (!ok) errors.push(what) }
+
+async function open(viewport, name) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: 'block' })
+  const page = await context.newPage()
+  page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`))
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`) })
+  await page.goto(url)
+  return page
+}
+const shot = (page, name) => page.screenshot({ path: `${SHOTS}/${name}.png` })
+const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('button, a, .felt')].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1) }))
+
+async function lessons() {
+  const page = await open({ width: 390, height: 844 }, 'lecciones')
+  await page.goto(`${url}#/aprender`)
+  const ids = await page.$$eval('.lessons a', (as) => as.map((a) => a.getAttribute('href')))
+  for (const id of ids) {
+    await page.goto(url + id)
+    for (let i = 0; i < 40 && !(await page.$('.lesson-end')); i++) {
+      if (i < 5) await shot(page, `leccion-${id.split('/').pop()}-${i}`)
+      if (await overflow(page)) errors.push(`desborda ${id} paso ${i}`)
+      for (const b of await page.$$('.options button, .card-options button')) if (await b.isEnabled()) await b.click()
+      await page.click('.step-foot .btn')
+    }
+    if (!(await page.$('.lesson-end'))) errors.push(`no termina ${id}`)
+  }
+  await page.goto(`${url}#/aprender`)
+  check((await page.$$('.lessons .done')).length === ids.length, 'las lecciones se completan y se recuerdan')
+  await page.context().close()
+}
+
+async function pages() {
+  for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }]]) {
+    const page = await open(viewport, label)
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes']) {
+      await page.goto(`${url}#/${path}`)
+      await page.waitForTimeout(120)
+      check(!(await overflow(page)), `${label}: /${path} no desborda`)
+      await shot(page, `${label}-${path || 'inicio'}`)
+    }
+    await page.goto(`${url}#/reglas`)
+    for (const t of ['Cartas', 'Señas', 'Arrayar']) { await page.getByRole('tab', { name: t }).click(); await shot(page, `${label}-reglas-${t}`) }
+    await page.context().close()
+  }
+}
+
+async function scorebook() {
+  const page = await open({ width: 390, height: 844 }, 'anotador')
+  await page.goto(`${url}#/anotador`)
+  await page.getByLabel('Primera pareja').fill('Peña Ñu')
+  await page.getByLabel('Pareja rival').fill('Los de Acebo')
+  await page.getByLabel('Torneo (opcional)').fill('San Blas')
+  await page.getByRole('button', { name: 'A una chica' }).click()
+  await page.getByRole('button', { name: 'Empezar a anotar' }).click()
+  await page.getByLabel('Sumar 9 a Peña Ñu').click()
+  await page.getByLabel('Sumar 3 a Los de Acebo').click()
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await page.getByLabel('Sumar 12 a Los de Acebo').click()
+  await page.reload()
+  check((await page.textContent('.score-pair')).includes('12'), 'el anotador sobrevive a una recarga')
+  await shot(page, 'anotador-directo')
+  await page.getByLabel('Sumar 30 a Peña Ñu').click()
+  await page.getByRole('button', { name: 'Guardar partida' }).click()
+  await page.waitForSelector('.result-card')
+  const link = page.url()
+  await shot(page, 'anotador-final')
+  await page.goto(`${url}#/anotador`)
+  await shot(page, 'anotador-torneo')
+  check((await page.textContent('table')).includes('Peña Ñu'), 'el torneo tiene clasificación')
+  const friend = await open({ width: 390, height: 844 }, 'enlace')
+  await friend.goto(link)
+  check((await friend.textContent('h1')).includes('Gana Peña Ñu'), 'el enlace compartido se abre en otro dispositivo')
+  await friend.context().close()
+  await page.context().close()
+}
+
+async function game(label, viewport) {
+  const page = await open(viewport, `mesa ${label}`)
+  await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.65 })))
+  await page.reload()
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  await page.waitForTimeout(700)
+  await shot(page, `mesa-${label}-0`)
+  await page.click('.seat.arriba .face')
+  const caption = await page.waitForSelector('.caption strong', { timeout: 15000 }).catch(() => null)
+  check(!!caption, `${label}: el compañero hace su seña cuando le miras`)
+  await shot(page, `mesa-${label}-sena`)
+  check((await page.$$('.seat.watched')).length === 1, `${label}: solo se mira a un jugador`)
+  await page.getByRole('button', { name: 'Seña', exact: true }).click().catch(() => {})
+  await shot(page, `mesa-${label}-bandeja`)
+  await page.locator('.tray button').first().click().catch(() => {})
+  const seen = new Set()
+  const end = Date.now() + 45000
+  let answered = false
+  while (Date.now() < end && !(await page.$('.hand-end h2:has-text("artida")'))) {
+    const state = (await page.$('.hand-end')) ? 'fin' : (await page.$('.bubble')) ? 'voz' : (await page.$$('.played')).length === 4 ? 'ronda' : ''
+    if (state && !seen.has(state)) { seen.add(state); await shot(page, `mesa-${label}-${state}`) }
+    if (!answered && (await page.$('.act:has-text("¿Quieres?")'))) { answered = true; await shot(page, `mesa-${label}-respuesta`); check(!(await overflow(page)), `${label}: caben los botones de respuesta`) }
+    for (const s of ['.hand-end button', '.controls .act.gold', '.mine > .hand button:enabled']) {
+      const b = await page.$(s)
+      if (b) { await b.click({ timeout: 400 }).catch(() => {}); break }
+    }
+    await page.waitForTimeout(60)
+  }
+  check(await page.evaluate(() => { const g = JSON.parse(localStorage.getItem('zapiti.v1.game')); return g === null || g.state.handNumber > 1 }), `${label}: la partida avanza y se guarda`)
+  check(!(await overflow(page)), `${label}: la mesa no desborda`)
+  await shot(page, `mesa-${label}-final`)
+  if (!(await page.$('.hand-end h2:has-text("artida")'))) {
+    const before = await page.textContent('.score')
+    await page.reload()
+    await page.waitForSelector('.score')
+    check((await page.textContent('.score')) === before, `${label}: se reanuda tras recargar`)
+  }
+  await page.context().close()
+}
+
+await Promise.all([lessons(), pages(), scorebook(), game('movil', { width: 390, height: 844 }), game('escritorio', { width: 1280, height: 800 }), game('pequeno', { width: 320, height: 568 })])
+await browser.close()
+await server.close()
+if (errors.length) { console.error('\nFallos:\n' + [...new Set(errors)].join('\n')); process.exit(1) }

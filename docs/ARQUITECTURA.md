@@ -1,0 +1,40 @@
+# Arquitectura
+
+## Capas
+
+| Carpeta | Responsabilidad | Puede depender de |
+| --- | --- | --- |
+| `src/engine` | Reglas puras: estado + acción → estado | nada |
+| `src/ai` | Bots: deciden con la misma vista que tendría una persona | `engine` |
+| `src/table` | Mesa: turnos, tiempos, miradas, señas y voz | `engine`, `ai` |
+| `src/ranking`, `src/scorebook`, `src/learn` | Puntuación, anotador y ejercicios | `engine`, `ai` |
+| `src/content` | Textos, lecciones y personajes, como datos | tipos |
+| `src/storage` | Guardado local por apartados | tipos |
+| `src/ui`, `src/screens`, `src/app` | Interfaz React | todo lo anterior |
+
+ESLint impide que el motor, los bots y la mesa importen interfaz o usen el navegador.
+
+## Decisiones
+
+**El estado de la partida es JSON y el azar lleva semilla.** Se puede guardar, reanudar y repetir.
+
+**Nadie recibe el estado completo.** `viewFor(estado, asiento)` entrega solo lo que ese jugador puede saber. Los bots no hacen trampas: imaginan repartos compatibles con lo visto.
+
+**Las señas pasan por `SenaChannel`.** Cada asiento mira a uno como mucho y solo recibe la seña de quien mira, mientras dura. La interfaz no puede mostrar otras porque no le llegan.
+
+**La interfaz habla con `TableClient`, no con el motor.** `LocalTable` es la versión con bots.
+
+## Cómo crece
+
+- **Online**: una `RemoteTable` que implemente `TableClient` y un servidor que ejecute `engine` y `SenaChannel`. El servidor es la autoridad y envía a cada jugador solo su vista. Para no hacer esperar, un bot puede ocupar el asiento libre.
+- **Ranking online**: `recordMatch` pasa al servidor; la pantalla sigue pintando `LadderEntry`.
+- **Personajes**: `CharacterSpec` ya describe el aspecto como datos. Un editor solo tiene que producir uno y guardarlo.
+- **Logros y recompensas**: se calculan a partir de los registros de partidas y lecciones, sin tocar el motor.
+- **Variantes de pueblo**: nuevas opciones en `RuleSet`.
+- **Play Store y App Store**: la compilación usa rutas relativas y es instalable; se puede envolver con Capacitor.
+
+## Límites actuales
+
+- El ranking es local y sus vecinos son ficticios.
+- El motor admite 2, 4 y 6 jugadores; la mesa, solo 4.
+- No hay sonido.

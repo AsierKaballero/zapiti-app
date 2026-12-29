@@ -1,0 +1,89 @@
+import type { SkillId } from '../ai'
+import type { GameState } from '../engine'
+import { INITIAL_RANKING, type RankingState } from '../ranking/ranking'
+import type { Match } from '../scorebook/scorebook'
+
+export interface Settings {
+  name: string
+  /** 1 = normal. */
+  pace: number
+  /** Escribe el significado de las señas que ves. */
+  senaLabels: 'aprendiz' | 'siempre' | 'nunca'
+  /** Valor de la mano al ver: las fuentes no coinciden. */
+  alVerStake: 1 | 2
+  allTied: 'mano' | 'nadie'
+}
+
+/** Todo lo que se guarda. Una clave por apartado, para poder sincronizarlos por separado más adelante. */
+export interface Schema {
+  settings: Settings
+  ranking: RankingState
+  lessons: string[]
+  /** Partida en curso. `seed` fija también quién se sienta a la mesa. */
+  game: { skill: SkillId; seed: number; state: GameState } | null
+  match: Match | null
+  history: Match[]
+}
+
+export const DEFAULTS: Schema = {
+  settings: { name: 'Tú', pace: 1, senaLabels: 'aprendiz', alVerStake: 2, allTied: 'mano' },
+  ranking: INITIAL_RANKING,
+  lessons: [],
+  game: null,
+  match: null,
+  history: [],
+}
+
+/** Persistencia mínima: hoy `localStorage`; mañana, almacenamiento nativo o una cuenta. */
+export interface Backend {
+  read(key: string): string | null
+  write(key: string, value: string): void
+}
+
+const PREFIX = 'zapiti.v1.'
+
+const browser: Backend = {
+  read: (key) => { try { return localStorage.getItem(PREFIX + key) } catch { return null } },
+  write: (key, value) => { try { localStorage.setItem(PREFIX + key, value) } catch { /* modo privado o sin espacio: se sigue sin guardar */ } },
+}
+
+export class Storage {
+  private cache: Partial<Schema> = {}
+  private listeners = new Set<() => void>()
+  private backend: Backend
+
+  constructor(backend: Backend = browser) {
+    this.backend = backend
+  }
+
+  get<K extends keyof Schema>(key: K): Schema[K] {
+    if (!(key in this.cache)) this.cache[key] = this.load(key)
+    return this.cache[key] as Schema[K]
+  }
+
+  set<K extends keyof Schema>(key: K, value: Schema[K]): void {
+    this.cache[key] = value
+    this.backend.write(key, JSON.stringify(value))
+    this.listeners.forEach((l) => l())
+  }
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
+  }
+
+  private load<K extends keyof Schema>(key: K): Schema[K] {
+    const raw = this.backend.read(key)
+    const fallback = DEFAULTS[key]
+    if (raw === null) return fallback
+    try {
+      const value = JSON.parse(raw) as Schema[K]
+      // Los ajustes nuevos toman su valor por defecto en datos antiguos.
+      return fallback && value && typeof fallback === 'object' && !Array.isArray(fallback) ? { ...fallback, ...value } : value
+    } catch {
+      return fallback
+    }
+  }
+}
+
+export const storage = new Storage()

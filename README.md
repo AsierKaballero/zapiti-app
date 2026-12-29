@@ -1,0 +1,34 @@
+# Zápiti
+
+App web para aprender y jugar al **Zápiti**, el juego de cartas tradicional de la Sierra de Gata (Cáceres). Nace para que cualquiera pueda jugarlo en cualquier sitio y para ayudar a conservarlo.
+
+## Qué incluye la prueba de concepto
+
+- **Aprender**: ocho lecciones interactivas con ejercicios que cambian cada vez.
+- **Jugar**: partidas 2 contra 2 con bots de tres niveles: Aprendiz, Parroquiano y Maestro.
+- **Señas con foco**: solo ves las señas de la persona a la que miras, y los rivales pueden cazar las tuyas.
+- **Ranking** local por puntos.
+- **Anotador** para partidas físicas, con torneos y enlace para compartir el resultado.
+- **Consulta** de reglas, jerarquía de cartas, señas y arrayado con monedas.
+
+Se instala en el móvil desde el navegador y funciona sin conexión. Los datos se guardan en el dispositivo.
+
+## Desarrollo
+
+Requiere Node 22 o posterior.
+
+```bash
+npm install
+npm run dev      # servidor de desarrollo
+npm test         # reglas, bots, mesa, lecciones y anotador
+npm run lint
+npm run build    # compila en dist/
+npm run e2e      # recorre la app compilada con Chrome
+```
+
+Cada cambio en `main` pasa las comprobaciones y se publica en GitHub Pages. La primera vez hay que elegir **Settings › Pages › Source: GitHub Actions**.
+
+## Documentación
+
+- [Reglas y fuentes](docs/REGLAS.md), con los puntos en los que las fuentes no coinciden.
+- [Arquitectura](docs/ARQUITECTURA.md), con el camino hacia el juego online, los personajes y las tiendas de apps.
