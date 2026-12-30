@@ -10,7 +10,7 @@ App web para aprender y jugar al **Zápiti**, el juego de cartas tradicional de 
 - **Ranking** local por puntos.
 - **Anotador** para partidas físicas, con torneos y enlace para compartir el resultado.
 - **Consulta** de reglas, jerarquía de cartas, señas y arrayado con monedas.
-- **Idiomas**: español, inglés, portugués y francés. Se toma el del dispositivo y se cambia en Ajustes.
+- **Idiomas**: español, inglés, portugués y francés, y en parte las tres hablas de A Fala: mañegu, valverdeiru y lagarteiru ([fuentes y frases por revisar](docs/A-FALA.md)). Se toma el del dispositivo y se cambia en Ajustes.
 
 Se instala en el móvil desde el navegador y funciona sin conexión. Los datos se guardan en el dispositivo.
 

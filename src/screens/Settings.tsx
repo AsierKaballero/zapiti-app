@@ -5,8 +5,10 @@ import { useI18n } from '../i18n/useI18n'
 import { useStored } from '../storage/useStored'
 import { Page, Segmented } from '../ui/bits'
 
+const options = (fala: boolean) => LOCALE_IDS.filter((id) => (LOCALES[id].tag === 'fax') === fala).map((id) => <option key={id} value={id} lang={LOCALES[id].tag}>{LOCALES[id].label}</option>)
+
 export function SettingsScreen() {
-  const { t } = useI18n()
+  const { t, notice } = useI18n()
   const [s, set] = useStored('settings')
   return (
     <Page title={t.settings.title} back={href()}>
@@ -14,9 +16,11 @@ export function SettingsScreen() {
         <label>{t.settings.language}
           <select value={s.language ?? ''} onChange={(e) => set({ ...s, language: (e.target.value || null) as LocaleId | null })}>
             <option value="">{t.settings.deviceLanguage}</option>
-            {LOCALE_IDS.map((id) => <option key={id} value={id} lang={LOCALES[id].tag}>{LOCALES[id].label}</option>)}
+            {options(false)}
+            <optgroup label="A Fala">{options(true)}</optgroup>
           </select>
         </label>
+        {notice && <p className="note" lang="es">{notice}</p>}
         <label>{t.settings.name}<input value={s.name} maxLength={16} placeholder={t.common.you} onChange={(e) => set({ ...s, name: e.target.value })} onBlur={() => set({ ...s, name: s.name.trim() })} /></label>
         <Segmented label={t.settings.pace} value={s.pace} onChange={(pace) => set({ ...s, pace })} options={[{ value: 1.4, label: t.settings.calm }, { value: 1, label: t.settings.normal }, { value: 0.65, label: t.settings.fast }]} />
         <Segmented label={t.settings.labels} value={s.senaLabels} onChange={(senaLabels) => set({ ...s, senaLabels })} options={[{ value: 'aprendiz', label: t.settings.beginner }, { value: 'siempre', label: t.settings.always }, { value: 'nunca', label: t.settings.never }]} />

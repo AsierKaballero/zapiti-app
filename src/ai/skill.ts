@@ -15,32 +15,38 @@ export interface Skill {
   aggression: number
   /** Probabilidad de apostar de farol. */
   bluff: number
+  /** Cuánto supone que un rival que apuesta lleva buenas cartas (de 0 a 1). */
+  betRead: number
   /** Probabilidad de captar una seña que hacen mientras te mira. */
   attention: number
   /** Cuánto se fía de una seña cazada al rival. */
   rivalTrust: number
-  /** Probabilidad de hacer una seña falsa. */
+  /** Probabilidad de engañar con una seña falsa al rival que le mira cuando su compañero no le ve. */
   falseSena: number
   /** Duración de sus señas en ms: cuanto menos, más cuesta cazarlas. */
   senaMs: number
+  /** Hasta cuándo puede guardarse una seña, en ms desde el reparto. Más espera = señas en mitad de la mano. */
+  senaDelay: number
+  /** Probabilidad de aguantarse la seña cuando nota que un rival le mira. */
+  guard: number
 }
 
 export const SKILLS: Record<SkillId, Skill> = {
   aprendiz: {
     id: 'aprendiz',
-    rating: 900, simulations: 24, noise: 0.25, betAt: 0.86, aggression: 0.3, bluff: 0.02, attention: 0.35, rivalTrust: 0.3, falseSena: 0, senaMs: 2000,
+    rating: 900, simulations: 24, noise: 0.3, betAt: 0.86, aggression: 0.3, bluff: 0, betRead: 0, attention: 0.35, rivalTrust: 0.3, falseSena: 0, senaMs: 2000, senaDelay: 1500, guard: 0,
   },
   parroquiano: {
     id: 'parroquiano',
-    rating: 1200, simulations: 90, noise: 0.16, betAt: 0.8, aggression: 0.35, bluff: 0.04, attention: 0.65, rivalTrust: 0.65, falseSena: 0.04, senaMs: 1300,
+    rating: 1200, simulations: 90, noise: 0.16, betAt: 0.8, aggression: 0.35, bluff: 0.05, betRead: 0.3, attention: 0.65, rivalTrust: 0.65, falseSena: 0.05, senaMs: 1200, senaDelay: 4500, guard: 0.5,
   },
   maestro: {
     id: 'maestro',
-    rating: 1500, simulations: 200, noise: 0.05, betAt: 0.77, aggression: 0.4, bluff: 0.05, attention: 0.85, rivalTrust: 0.75, falseSena: 0.08, senaMs: 900,
+    rating: 1500, simulations: 200, noise: 0.05, betAt: 0.77, aggression: 0.4, bluff: 0.1, betRead: 0.7, attention: 0.85, rivalTrust: 0.75, falseSena: 0.1, senaMs: 750, senaDelay: 8000, guard: 0.8,
   },
   experto: {
     id: 'experto',
-    rating: 1750, simulations: 500, noise: 0, betAt: 0.76, aggression: 0.45, bluff: 0.07, attention: 0.98, rivalTrust: 0.85, falseSena: 0.12, senaMs: 650,
+    rating: 1750, simulations: 500, noise: 0, betAt: 0.76, aggression: 0.45, bluff: 0.15, betRead: 1, attention: 0.98, rivalTrust: 0.85, falseSena: 0.15, senaMs: 500, senaDelay: 11000, guard: 0.92,
   },
 }
 

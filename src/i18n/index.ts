@@ -6,6 +6,10 @@ import { en as enContent } from './content/en'
 import { fr as frContent } from './content/fr'
 import { pt as ptContent } from './content/pt'
 import type { ContentText, LessonText } from './content/types'
+import { lagarteiru } from './fala/lagarteiru'
+import { manegu } from './fala/manegu'
+import { complete, type PartialMessages } from './fala/partial'
+import { valverdeiru } from './fala/valverdeiru'
 import { en } from './locales/en'
 import { es, type Messages } from './locales/es'
 import { fr } from './locales/fr'
@@ -16,8 +20,12 @@ export type { Messages } from './locales/es'
 export interface Locale {
   /** Nombre del idioma en su propio idioma. */
   label: string
-  /** Etiqueta BCP 47, para el atributo `lang` y las fechas. */
+  /** Etiqueta BCP 47, para el atributo `lang`. */
   tag: string
+  /** Idioma de las fechas: los navegadores no conocen A Fala. */
+  dates: string
+  /** Aviso que se enseña al elegir un idioma a medio traducir. */
+  notice?: string
   t: Messages
   lessons: readonly Lesson[]
   rules: readonly RuleSection[]
@@ -34,17 +42,24 @@ function translate(lesson: Lesson, text: LessonText | undefined): Lesson {
 }
 
 const locale = (label: string, tag: string, t: Messages, content?: ContentText): Locale => ({
-  label, tag, t,
+  label, tag, dates: tag, t,
   lessons: content ? LESSONS.map((l) => translate(l, content.lessons[l.id])) : LESSONS,
   rules: content ? RULES.map((r) => ({ ...r, ...content.rules[r.id] })) : RULES,
 })
+
+const FALA_NOTICE = 'Traducción en marcha: las palabras salen del Diccionariu de A Fala de Miroslav Valeš, pero falta que hablantes revisen las frases. Lo que no está documentado sigue en castellano, incluidas las lecciones y las reglas.'
+/** A Fala es una lengua (código ISO 639-3 `fax`) con tres variedades. */
+const fala = (label: string, own: PartialMessages): Locale => ({ ...locale(label, 'fax', complete(es, own)), dates: 'es-ES', notice: FALA_NOTICE })
 
 export const LOCALES = {
   es: locale('Español', 'es-ES', es),
   en: locale('English', 'en-GB', en, enContent),
   pt: locale('Português', 'pt-PT', pt, ptContent),
   fr: locale('Français', 'fr-FR', fr, frContent),
-} as const satisfies Record<string, Locale>
+  manegu: fala('Mañegu (San Martín de Trevejo)', manegu),
+  valverdeiru: fala('Valverdeiru (Valverde del Fresno)', valverdeiru),
+  lagarteiru: fala('Lagarteiru (Eljas)', lagarteiru),
+} satisfies Record<string, Locale>
 export type LocaleId = keyof typeof LOCALES
 export const LOCALE_IDS = Object.keys(LOCALES) as LocaleId[]
 
@@ -55,7 +70,7 @@ const SPANISH_FALLBACK = ['ca', 'eu', 'gl', 'ast', 'an', 'ext']
 export function detectLocale(languages: readonly string[]): LocaleId {
   for (const language of languages) {
     const base = language.toLowerCase().split('-')[0]
-    if (base in LOCALES) return base as LocaleId
+    if (Object.hasOwn(LOCALES, base)) return base as LocaleId
     if (SPANISH_FALLBACK.includes(base)) return 'es'
   }
   return languages.length ? 'en' : 'es'
@@ -63,7 +78,7 @@ export function detectLocale(languages: readonly string[]): LocaleId {
 
 /** Idioma elegido en Ajustes o, si no hay ninguno, el del dispositivo. */
 export const resolveLocale = (chosen: string | null, languages: readonly string[]): LocaleId =>
-  chosen !== null && chosen in LOCALES ? (chosen as LocaleId) : detectLocale(languages)
+  chosen !== null && Object.hasOwn(LOCALES, chosen) ? (chosen as LocaleId) : detectLocale(languages)
 
 export function cardName(t: Messages, id: CardId): string {
   const { rank, suit } = parseCard(id)

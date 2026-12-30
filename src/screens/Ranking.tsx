@@ -7,7 +7,7 @@ import { Page } from '../ui/bits'
 const shortDate = (iso: string, tag: string) => new Date(iso).toLocaleDateString(tag, { day: 'numeric', month: 'short' })
 
 export function Ranking() {
-  const { t, tag } = useI18n()
+  const { t, dates } = useI18n()
   const [ranking] = useStored('ranking')
   const [settings] = useStored('settings')
   const rows = ladder(settings.name || t.common.you, ranking.rating)
@@ -23,7 +23,7 @@ export function Ranking() {
       <ol className="ladder">{rows.map((r, i) => <li key={r.name + i} className={r.you ? 'you' : ''}><span>{i + 1}</span><strong>{r.name}</strong><b>{r.rating}</b></li>)}</ol>
       <p className="note">{t.ranking.note}</p>
       {ranking.matches.length > 0 ? (
-        <section><h2>{t.ranking.recent}</h2><ul className="matches">{ranking.matches.slice(0, 10).map((m) => <li key={m.at}><span>{shortDate(m.at, tag)}</span><strong>{m.won ? t.ranking.won : t.ranking.lost}</strong><span>{t.skills[m.skill].name}</span><b className={m.won ? 'up' : 'down'}>{m.delta > 0 ? '+' : ''}{m.delta}</b></li>)}</ul></section>
+        <section><h2>{t.ranking.recent}</h2><ul className="matches">{ranking.matches.slice(0, 10).map((m) => <li key={m.at}><span>{shortDate(m.at, dates)}</span><strong>{m.won ? t.ranking.won : t.ranking.lost}</strong><span>{t.skills[m.skill].name}</span><b className={m.won ? 'up' : 'down'}>{m.delta > 0 ? '+' : ''}{m.delta}</b></li>)}</ul></section>
       ) : <a className="btn primary" href={href()}>{t.ranking.playFirst}</a>}
     </Page>
   )

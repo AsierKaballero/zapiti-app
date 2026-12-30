@@ -54,3 +54,4 @@
 
 .middle { display: grid; justify-items: center; gap: 2px; } .deals { color: #e3cfb8; font-weight: 600; font-size: .72rem; white-space: nowrap; }
 @media (max-width: 359px) { .score:has(.deals) .coins { display: none; } }
+@media (max-width: 359px) { .seat .name { font-size: .8rem; } .seat .tag { padding: 0 3px; font-size: .66rem; } }

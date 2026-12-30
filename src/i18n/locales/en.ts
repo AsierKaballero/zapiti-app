@@ -1,5 +1,5 @@
 import type { Rank, Suit } from '../../engine'
-import type { Messages } from './es'
+import { es, type Messages } from './es'
 
 const RANKS: Record<Rank, string> = { 1: 'ace', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 10: 'jack', 11: 'knight', 12: 'king' }
 const SUITS: Record<Suit, string> = { oros: 'coins', copas: 'cups', espadas: 'swords', bastos: 'clubs' }
@@ -28,11 +28,12 @@ export const en: Messages = {
     pulgar: 'Show your thumb', indice: 'Show your index finger', menique: 'Show your little finger', ojos: 'Close your eyes',
   },
   bets: ['Hand', 'Truco', 'Six', 'Nine', 'Twelve', 'Fifteen', 'Ahorrisi'],
+  betCalls: es.betCalls,
   skills: {
-    aprendiz: { name: 'Apprentice', description: 'Slow signals and few bluffs' },
-    parroquiano: { name: 'Regular', description: 'Pays attention and knows when to raise' },
-    maestro: { name: 'Master', description: 'Quick signals and a sharp eye' },
-    experto: { name: 'Expert', description: 'Misses nothing and is hardly ever wrong' },
+    aprendiz: { name: 'Apprentice', description: 'Slow signals, at the start of the hand' },
+    parroquiano: { name: 'Regular', description: 'More alert and bluffs now and then' },
+    maestro: { name: 'Master', description: 'Quick signals in any round' },
+    experto: { name: 'Expert', description: 'Hides signals if watched, and deceives' },
   },
   speech: { 'ven-a-mi': 'Leave it to me!', 'voy-a-ti': 'It’s yours', mata: 'Go high!', quieres: 'Are you in?', quiero: 'I’m in!', 'no-quiero': 'I’m out', jugamos: 'We play!', 'a-casa': 'We’re going home' },
   advice: {
@@ -40,6 +41,7 @@ export const en: Messages = {
     chance: (n) => `Leaving signals aside, you win this hand about ${n} times out of 10.`,
   },
   home: {
+    game: 'Zápiti',
     tagline: 'The card game of the Sierra de Gata', waiting: 'They are waiting for you', standing: (us, them, level) => `It’s ${us}–${them} against ${level} level.`,
     resume: 'Resume game', leave: 'Give up', newGame: 'Play a game', difficulty: 'Difficulty', perSeat: 'Choose each player’s level',
     partner: 'Your partner', right: 'Opponent on the right', left: 'Opponent on the left', length: 'Length', oneChica: 'One chica', twoChicas: 'First to two', sit: 'Sit at the table',

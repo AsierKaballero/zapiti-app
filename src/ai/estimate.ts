@@ -8,6 +8,8 @@ export interface Knowledge {
   senas: readonly SeenSena[]
   /** Confianza en las señas de un rival, de 0 a 1. */
   rivalTrust: number
+  /** Probabilidad de suponer buenas cartas a la pareja rival que apostó. */
+  betRead?: number
 }
 
 interface SimPlay { seat: Seat; s: number }
@@ -25,7 +27,7 @@ export function estimate(k: Knowledge, simulations: number, random: Random): Map
   const unseen = DECK.filter((c) => !known.has(c))
   const mine = view.cards.map(strength)
   for (let i = 0; i < simulations; i++) {
-    const hands = imagineHands(k, unseen, random)
+    const hands = imagineRead(k, unseen, random)
     for (const card of candidates) {
       const world = hands.map((h) => [...h])
       world[view.seat] = [...mine]
@@ -49,8 +51,18 @@ function certainty(k: Knowledge, simulations: number, random: Random): number {
   const known = new Set<CardId>(k.view.rounds.flatMap((r) => r.plays.map((p) => p.card)))
   const unseen = DECK.filter((c) => !known.has(c))
   let wins = 0
-  for (let i = 0; i < simulations; i++) if (rollout(k.view, imagineHands(k, unseen, random), null) === teamOf(k.view.seat)) wins++
+  for (let i = 0; i < simulations; i++) if (rollout(k.view, imagineRead(k, unseen, random), null) === teamOf(k.view.seat)) wins++
   return wins / simulations
+}
+
+/** Si los rivales apostaron, da más peso a los repartos en que llevan algo. */
+function imagineRead(k: Knowledge, unseen: readonly CardId[], random: Random): number[][] {
+  const hands = imagineHands(k, unseen, random)
+  const { lastRaiser, seat } = k.view
+  if (!k.betRead || lastRaiser === null || lastRaiser === teamOf(seat) || random() >= k.betRead) return hands
+  const other = imagineHands(k, unseen, random)
+  const best = (h: number[][]) => Math.max(0, ...h.filter((_, s) => teamOf(s) === lastRaiser).flat())
+  return best(other) > best(hands) ? other : hands
 }
 
 function imagineHands(k: Knowledge, unseen: readonly CardId[], random: Random): number[][] {

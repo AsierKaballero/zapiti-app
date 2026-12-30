@@ -45,11 +45,13 @@ export const es = {
   } as Record<GestureId, string>,
   /** Nombre de cada apuesta, en el orden de `BETS`. */
   bets: ['Mano', 'Truco', 'Seis', 'Nueve', 'Doce', 'Quince', 'Ahorrisi'] as readonly string[],
+  /** Gritos comunes. En inglés, portugués y francés se dejan en castellano: son parte del juego. */
+  betCalls: ['', '¡Truco!', '¡Valen seis!', '¡Valen nueve!', '¡Valen doce!', '¡Valen quince!', '¡Ahorrisi!'] as readonly string[],
   skills: {
-    aprendiz: { name: 'Aprendiz', description: 'Señas lentas y pocos faroles' },
-    parroquiano: { name: 'Parroquiano', description: 'Se fija y sabe cuándo trucar' },
-    maestro: { name: 'Maestro', description: 'Señas de un suspiro y buena vista' },
-    experto: { name: 'Experto', description: 'No se le escapa una y casi nunca se equivoca' },
+    aprendiz: { name: 'Aprendiz', description: 'Señas lentas, al empezar la mano' },
+    parroquiano: { name: 'Parroquiano', description: 'Se fija más y a veces va de farol' },
+    maestro: { name: 'Maestro', description: 'Señas rápidas en cualquier ronda' },
+    experto: { name: 'Experto', description: 'Disimula si le miras y engaña' },
   } as Record<SkillId, { name: string; description: string }>,
   /** Lo que se dice en la mesa, salvo los gritos de apuesta, que están en `content/cantos.ts`. */
   speech: {
@@ -62,6 +64,7 @@ export const es = {
     chance: (outOfTen: number) => `Sin contar las señas, ganáis esta mano unas ${outOfTen} de cada 10 veces.`,
   },
   home: {
+    game: 'Zápiti',
     tagline: 'El juego de cartas de la Sierra de Gata',
     waiting: 'Te esperan en la mesa',
     standing: (us: number, them: number, level: string) => `Vas ${us} a ${them} contra nivel ${level}.`,

@@ -51,12 +51,12 @@ function Tournament({ name, matches }: { name: string; matches: readonly Match[]
 }
 
 function MatchLine({ match }: { match: Match }) {
-  const { tag } = useI18n()
+  const { dates } = useI18n()
   const score = tally(match)
   return (
     <span className="match-line">
       <span className={score.winner === 0 ? 'win' : ''}>{match.names[0]}</span><b>{score.chicas[0]}–{score.chicas[1]}</b><span className={score.winner === 1 ? 'win' : ''}>{match.names[1]}</span>
-      <small>{new Date(match.startedAt).toLocaleDateString(tag, { day: 'numeric', month: 'long', year: 'numeric' })}{match.event && `, ${match.event}`}</small>
+      <small>{new Date(match.startedAt).toLocaleDateString(dates, { day: 'numeric', month: 'long', year: 'numeric' })}{match.event && `, ${match.event}`}</small>
     </span>
   )
 }

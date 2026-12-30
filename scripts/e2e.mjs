@@ -77,6 +77,23 @@ async function languages() {
     check((await page.textContent('h1')) === 'Ajustes', `${id}: se puede cambiar de idioma en Ajustes`)
     await page.context().close()
   }
+  for (const [id, play] of [['manegu', 'Sentalsi a mesha'], ['valverdeiru', 'Sentalsi a a mesa'], ['lagarteiru', 'Sentalsi a a mesha']]) {
+    const page = await open({ width: 320, height: 640 }, id)
+    await page.goto(`${url}#/ajustes`)
+    await page.locator('select').first().selectOption(id)
+    check(!!(await page.$('.note[lang=es]')), `${id}: avisa de que falta traducción`)
+    for (const path of ['ajustes', 'aprender', 'ranking', 'anotador', 'reglas', '']) {
+      await page.goto(`${url}#/${path}`)
+      await page.waitForTimeout(120)
+      check(!(await overflow(page)), `${id}: /${path} no desborda`)
+      await shot(page, `${id}-${path || 'inicio'}`)
+    }
+    await page.getByRole('button', { name: play }).click()
+    await page.waitForTimeout(6500)
+    check(!(await overflow(page)), `${id}: la mesa no desborda`)
+    await shot(page, `${id}-mesa`)
+    await page.context().close()
+  }
 }
 
 async function scorebook() {

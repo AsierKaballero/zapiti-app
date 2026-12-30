@@ -23,11 +23,15 @@ ESLint impide que el motor, los bots y la mesa importen interfaz o usen el naveg
 
 **Las señas pasan por `SenaChannel`.** Cada asiento mira a uno como mucho y solo recibe la seña de quien mira, mientras dura. La interfaz no puede mostrar otras porque no le llegan.
 
+**Cada nivel de bot es una fila de `SKILLS`** (`src/ai/skill.ts`): error al valorar, faroles, lectura de las apuestas, duración de la seña, cuánto la retrasa, si se la aguanta al notar que le miran y si engaña. Una seña falsa solo se hace cuando el compañero no mira. Con un jugador simulado de nivel Maestro y compañero Maestro, las victorias son 71 % contra Aprendiz, 53 % contra Parroquiano, 42 % contra Maestro y 33 % contra Experto (210 chicas por nivel). Si se tocan esos números, hay que volver a medir que cada nivel siga siendo más difícil que el anterior.
+
 **La interfaz habla con `TableClient`, no con el motor.** `LocalTable` es la versión con bots.
 
 **El motor, los bots y la mesa no contienen textos.** Lo que se dice en la mesa (`Speech`) y los consejos (`Advice`) viajan como datos y la interfaz los escribe en el idioma de cada jugador. Online, cada uno leerá la misma partida en el suyo.
 
-**Un idioma son dos ficheros.** `src/i18n/locales` tiene la interfaz: el castellano define la forma y, si falta un texto, no compila. `src/i18n/content` tiene lecciones y reglas: solo el texto, porque las cartas y las respuestas correctas salen siempre de `src/content`. Una prueba comprueba que no falte ningún paso. Los gritos de apuesta («¡Truco!», «¡Valen seis!») no se traducen.
+**Un idioma son dos ficheros.** `src/i18n/locales` tiene la interfaz: el castellano define la forma y, si falta un texto, no compila. `src/i18n/content` tiene lecciones y reglas: solo el texto, porque las cartas y las respuestas correctas salen siempre de `src/content`. Una prueba comprueba que no falte ningún paso. Los gritos de apuesta («¡Truco!», «¡Valen seis!») no se traducen al inglés, al portugués ni al francés.
+
+**A Fala solo usa palabras con fuente.** `src/i18n/fala` son traducciones parciales que se completan con el castellano. Una prueba rechaza cualquier palabra que no esté en `glossary.ts` para esa habla. Ver [A-FALA.md](A-FALA.md).
 
 ## Cómo crece
 

@@ -39,7 +39,7 @@ export function Home() {
       <header className="hero">
         <a className="icon-btn settings" href={href('ajustes')} aria-label={t.settings.title}><Icon name="ajustes" /></a>
         <div className="hero-cards" aria-hidden="true"><PlayingCard card="1-espadas" /><PlayingCard card="7-copas" /><PlayingCard card="4-bastos" /></div>
-        <h1>Zápiti</h1>
+        <h1>{t.home.game}</h1>
         <p>{t.home.tagline}</p>
       </header>
       <div className="page">

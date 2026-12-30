@@ -1,5 +1,5 @@
 import type { Rank, Suit } from '../../engine'
-import type { Messages } from './es'
+import { es, type Messages } from './es'
 
 const RANKS: Record<Rank, string> = { 1: 'ás', 2: 'dois', 3: 'três', 4: 'quatro', 5: 'cinco', 6: 'seis', 7: 'sete', 10: 'sota', 11: 'cavalo', 12: 'rei' }
 const SUITS: Record<Suit, string> = { oros: 'ouros', copas: 'copas', espadas: 'espadas', bastos: 'paus' }
@@ -27,11 +27,12 @@ export const pt: Messages = {
     pulgar: 'Mostrar o polegar', indice: 'Mostrar o indicador', menique: 'Mostrar o mindinho', ojos: 'Fechar os olhos',
   },
   bets: ['Mão', 'Truco', 'Seis', 'Nove', 'Doze', 'Quinze', 'Ahorrisi'],
+  betCalls: es.betCalls,
   skills: {
-    aprendiz: { name: 'Aprendiz', description: 'Sinais lentos e poucos bluffs' },
-    parroquiano: { name: 'Freguês', description: 'Está atento e sabe quando trucar' },
-    maestro: { name: 'Mestre', description: 'Sinais num instante e bom olho' },
-    experto: { name: 'Perito', description: 'Nada lhe escapa e quase nunca se engana' },
+    aprendiz: { name: 'Aprendiz', description: 'Sinais lentos, no início da mão' },
+    parroquiano: { name: 'Freguês', description: 'Está mais atento e às vezes faz bluff' },
+    maestro: { name: 'Mestre', description: 'Sinais rápidos em qualquer ronda' },
+    experto: { name: 'Perito', description: 'Disfarça se olhas para ele e engana' },
   },
   speech: { 'ven-a-mi': 'Vem a mim!', 'voy-a-ti': 'Vou a ti', mata: 'Mata!', quieres: 'Queres?', quiero: 'Quero!', 'no-quiero': 'Não quero', jugamos: 'Jogamos!', 'a-casa': 'Vamos para casa' },
   advice: {
@@ -39,6 +40,7 @@ export const pt: Messages = {
     chance: (n) => `Sem contar com os sinais, ganham esta mão cerca de ${n} em cada 10 vezes.`,
   },
   home: {
+    game: 'Zápiti',
     tagline: 'O jogo de cartas da Serra de Gata', waiting: 'Estão à tua espera na mesa', standing: (us, them, level) => `Está ${us} a ${them} contra o nível ${level}.`,
     resume: 'Continuar a partida', leave: 'Desistir', newGame: 'Jogar uma partida', difficulty: 'Dificuldade', perSeat: 'Escolher o nível de cada um',
     partner: 'O teu parceiro', right: 'Adversário da direita', left: 'Adversário da esquerda', length: 'Duração', oneChica: 'Uma chica', twoChicas: 'Duas ganhas', sit: 'Sentar-se à mesa',
