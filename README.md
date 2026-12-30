@@ -8,7 +8,7 @@ App web para aprender y jugar al **Zápiti**, el juego de cartas tradicional de 
 - **Jugar**: partidas 2 contra 2 con bots de cuatro niveles (Aprendiz, Parroquiano, Maestro y Experto), a elegir para cada jugador de la mesa.
 - **Señas con foco**: solo ves las señas de la persona a la que miras, y los rivales pueden cazar las tuyas.
 - **Historial** de partidas para repasarlas paso a paso: qué se jugó, qué señas viste, qué decisiones eran mejorables y la opción de volver a intentarlas.
-- **Ranking** local por puntos.
+- **Ranking** local por ligas, de Bronce III a Jálama, con racha de victorias.
 - **Anotador** para partidas físicas, con torneos y enlace para compartir el resultado.
 - **Consulta** de reglas, jerarquía de cartas, señas y arrayado con monedas.
 - **Idiomas**: español, inglés, portugués y francés, y en parte las tres hablas de A Fala: mañegu, valverdeiru y lagarteiru ([fuentes y frases por revisar](docs/A-FALA.md)). Se toma el del dispositivo y se cambia en Ajustes.

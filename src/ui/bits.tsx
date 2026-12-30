@@ -58,6 +58,7 @@ const PATHS = {
   idea: 'M9 18h6M10 21h4M8 14q-3-2-3-6 1-5 7-5t7 5q0 4-3 6v1H8z',
   deshacer: 'M8 5L4 9l4 4M4 9h9q6 0 6 5t-6 5H9',
   compartir: 'M12 15V4M8 8l4-4 4 4M5 12v8h14v-8',
+  racha: 'M12 3q1 4 4 7t3 6q-1 5-7 5t-7-5q0-3 3-6 0 3 2 4 2-5 2-11z',
   hecho: 'M5 12l5 5 9-10',
 } as const
 export type IconName = keyof typeof PATHS

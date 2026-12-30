@@ -14,6 +14,7 @@ import { en } from './locales/en'
 import { es, type Messages } from './locales/es'
 import { fr } from './locales/fr'
 import { pt } from './locales/pt'
+import type { Tier } from '../ranking/leagues'
 
 export type { Messages } from './locales/es'
 
@@ -47,7 +48,7 @@ const locale = (label: string, tag: string, t: Messages, content?: ContentText):
   rules: content ? RULES.map((r) => ({ ...r, ...content.rules[r.id] })) : RULES,
 })
 
-const FALA_NOTICE = 'Traducción en marcha: las palabras salen del Diccionariu de A Fala de Miroslav Valeš, pero falta que hablantes revisen las frases. Lo que no está documentado sigue en castellano, incluidas las lecciones y las reglas.'
+const FALA_NOTICE = 'Traducción en marcha: las palabras salen del Diccionariu de A Fala de Miroslav Valeš, y hablantes revisarán las frases más adelante. Lo que no está documentado sigue en castellano, igual que las lecciones y las reglas.'
 /** A Fala es una lengua (código ISO 639-3 `fax`) con tres variedades. */
 const fala = (label: string, own: PartialMessages): Locale => ({ ...locale(label, 'fax', complete(es, own)), dates: 'es-ES', notice: FALA_NOTICE })
 
@@ -88,4 +89,11 @@ export function cardName(t: Messages, id: CardId): string {
 export function cardWithArticle(t: Messages, id: CardId): string {
   const { rank, suit } = parseCard(id)
   return t.cardWithArticle(rank, suit)
+}
+
+const ROMAN = ['', 'I', 'II', 'III']
+
+export function tierName(t: Messages, { league, division }: Tier): string {
+  const { name } = t.leagues[league]
+  return division ? `${name} ${ROMAN[division]}` : name
 }

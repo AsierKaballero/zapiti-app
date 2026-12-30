@@ -1,4 +1,5 @@
 import type { SkillId } from '../../ai'
+import type { LeagueId } from '../../ranking/leagues'
 import type { FormatId, GestureId, Rank, SenaId, Suit } from '../../engine'
 import type { Speech } from '../../table'
 
@@ -67,6 +68,10 @@ export const es = {
     chance: (outOfTen: number) => `Sin contar las señas, ganáis esta mano unas ${outOfTen} de cada 10 veces.`,
   },
   home: {
+    byLeague: 'Según tu liga',
+    byLeagueHint: (tier: string) => `${tier}. Los rivales mejoran cuando subes`,
+    streak: (n: number) => `Llevas ${n} victorias seguidas`,
+    leaveStreak: (n: number) => `Y perderás tu racha de ${n} victorias.`,
     game: 'Zápiti',
     tagline: 'El juego de cartas de la Sierra de Gata',
     waiting: 'Te esperan en la mesa',
@@ -101,11 +106,31 @@ export const es = {
     sena: '¿Qué te dice tu compañera?', senaFlash: 'Será un instante. ¿Qué te ha dicho?',
     coins: '¿Cuántos chinos marcan las monedas?', coinsWhy: (n: number) => `Esa figura son ${n}.`,
   },
+  leagues: {
+    bronce: { name: 'Bronce', about: '' },
+    plata: { name: 'Plata', about: '' },
+    oro: { name: 'Oro', about: '' },
+    diamante: { name: 'Diamante', about: '' },
+    bellota: { name: 'Bellota', about: 'El fruto de las encinas y alcornoques de la dehesa.' },
+    olivo: { name: 'Olivo', about: 'Los bancales de manzanilla cacereña, la aceituna del aceite Gata-Hurdes.' },
+    castano: { name: 'Castaño', about: 'Los castañares de San Martín de Trevejo, a los pies del Jálama.' },
+    jalama: { name: 'Jálama', about: 'Una de las cumbres más altas de la sierra: Xálima en A Fala.' },
+  } as Record<LeagueId, { name: string; about: string }>,
   ranking: {
+    toward: (tier: string) => `Camino hacia ${tier}`,
+    missing: (points: number, tier: string) => `Te faltan ${points} para ${tier}`,
+    summit: 'Has llegado a la cumbre',
+    bestLeague: (tier: string) => `Tu mejor liga: ${tier}`,
+    streak: 'Racha',
+    bestStreak: 'Tu mejor racha',
+    leagues: 'Las ligas',
+    start: 'Salida',
+    leaguesNote: 'Subes al llegar a los puntos de la siguiente. Si acabas de subir, una sola derrota no te baja. Ganar a rivales más difíciles da más puntos, y abandonar cuenta como derrota.',
+    ladder: 'Clasificación',
     place: (n: number) => `${n}º`, points: (n: number) => `${n} puntos`,
     record: (won: number, total: number) => `${won} ganadas de ${total}`, none: 'Todavía no has jugado ninguna partida',
     toPass: (points: number, name: string) => `A ${points} de adelantar a ${name}`,
-    note: 'Es una clasificación local con vecinos ficticios. Ganar a rivales más difíciles da más puntos, y abandonar cuenta como derrota.',
+    note: 'Es una clasificación local con vecinos ficticios.',
     recent: 'Últimas partidas', won: 'Ganada', lost: 'Perdida', playFirst: 'Jugar la primera',
   },
   reference: {
@@ -136,6 +161,10 @@ export const es = {
     allTied: 'Si empatan las tres rondas', manoWins: 'Gana la mano', nobody: 'No suma nadie',
   },
   table: {
+    leagueUp: (tier: string) => `¡Subes a ${tier}!`,
+    leagueDown: (tier: string) => `Bajas a ${tier}`,
+    leagueSame: (tier: string) => `Sigues en ${tier}`,
+    streakLost: (n: number) => `Se corta tu racha de ${n}. ¡A por otra!`,
     pause: 'Pausa y reglas', stake: 'Vale', youCall: 'Cantas', hand: 'Tus cartas', play: (card: string) => `Jugar ${card}`,
     paused: 'La mesa espera', resume: 'Seguir jugando', exit: 'Salir y guardar', yourPartner: (name: string) => `${name}, tu pareja`,
     looksTable: 'Mira la mesa', looksYou: 'Te mira', looksAt: (name: string) => `Mira a ${name}`,
@@ -151,7 +180,7 @@ export const es = {
     venHint: 'Juega bajo, la gano yo', voyHint: 'Te dejo la ronda', mataHint: 'Tira tu mejor carta',
     quiero: 'Quiero', noQuiero: 'No quiero', quieres: '¿Quieres?', senaButton: 'Seña', talk: 'Hablar', tip: 'Pedir consejo',
     byCards: 'Con las cartas', theyDeclined: 'No quisieron', weDeclined: 'No quisisteis', theyFolded: 'Se fueron a casa', weFolded: 'Os fuisteis a casa', threeTies: 'Tres empates: no suma nadie',
-    matchWon: '¡Partida ganada!', matchLost: 'Partida perdida', delta: (d: string) => `${d} puntos en el ranking`, home: 'Volver al inicio', seeRanking: 'Ver ranking',
+    matchWon: '¡Partida ganada!', matchLost: 'Partida perdida', delta: (d: string) => `${d} puntos`, home: 'Volver al inicio', seeRanking: 'Ver ranking',
     tieBreak: 'Desempate', dealOf: (n: number, total: number) => `Reparto ${n} de ${total}`,
     noHand: 'Mano nula', chicaUs: '¡Chica para nosotros!', chicaThem: 'Chica para ellos', pointsUs: (n: number) => `${n} para nosotros`, pointsThem: (n: number) => `${n} para ellos`, deal: 'Repartir',
   },
