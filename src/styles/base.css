@@ -131,3 +131,5 @@ progress::-webkit-progress-bar { background: var(--linea); } progress::-webkit-p
 @media (min-width: 700px) { .sheet { margin: auto; border-radius: 22px; } .hero { padding-top: 40px; } }
 .custom summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--pimenton); } .custom label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; }
 select { font: inherit; color: inherit; min-height: 44px; border: 1.5px solid var(--linea); border-radius: 10px; background: var(--cal); padding: 6px 10px; }
+
+.hint { color: var(--pizarra); font-size: .92rem; margin: 6px 0 0; text-align: center; }

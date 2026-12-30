@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  applyAction, arrayar, BETS, buildSenas, createGame, createRandom, DECK, DEFAULT_RULES, DEFAULT_SENA_SET, handWinner, HIERARCHY, honestSenas, IllegalAction,
+  applyAction, arrayar, BETS, buildSenas, createGame, createRandom, DECK, DEFAULT_RULES, DEFAULT_SENA_SET, FORMATS, handWinner, HIERARCHY, honestSenas, IllegalAction,
   isLocked, legalActions, resolveRound, SENAS, stakeAt, strength, teamOf, viewFor, type CardId, type GameState, type Pair,
 } from '.'
 
@@ -181,3 +181,35 @@ function randomStep(s: GameState, random: () => number): GameState {
   const hand = s.hand.cards[seat]
   return applyAction(s, { type: 'play', seat, card: hand[Math.floor(random() * hand.length)] })
 }
+
+describe('partida rápida', () => {
+  /** Reparto número `hand` con ese marcador; abre el asiento 0. */
+  const at = (hand: number, scores: Pair<number>): GameState => {
+    const g = createGame({ seed: 3, rules: FORMATS.rapida })
+    return { ...g, scores, handNumber: hand, phase: 'jugar', hand: { ...g.hand, mano: 0, turn: 0 } }
+  }
+  /** El asiento 0 canta y el rival no quiere: un chino para la pareja 0. */
+  const winOne = (s: GameState) => applyAction(applyAction(s, { type: 'bet', seat: 0 }), { type: 'answer', seat: 1, answer: 'no-quiero' })
+
+  it('reparte una vez cada jugador', () => {
+    let s = createGame({ seed: 3, rules: FORMATS.rapida })
+    const dealers = new Set<number>()
+    for (let i = 0; i < 4; i++) { dealers.add(viewFor(s, 0).dealer); if (i < 3) s = applyAction({ ...s, phase: 'fin-mano' }, { type: 'deal' }) }
+    expect(dealers.size).toBe(4)
+  })
+  it('termina al cuarto reparto y gana quien lleva más chinos', () => {
+    expect(winOne(at(3, [5, 0])).phase).toBe('fin-mano')
+    expect(winOne(at(4, [0, 0]))).toMatchObject({ phase: 'fin-partida', chicas: [1, 0] })
+    // La última mano la gana la pareja 0, pero la partida es de la otra.
+    expect(winOne(at(4, [2, 6]))).toMatchObject({ phase: 'fin-partida', chicas: [0, 1], scores: [3, 6] })
+  })
+  it('con empate se reparte otra mano', () => {
+    const tied = winOne(at(4, [2, 3]))
+    expect(tied.phase).toBe('fin-mano')
+    expect(winOne({ ...at(5, [3, 3]) }).phase).toBe('fin-partida')
+  })
+  it('una partida guardada sin límite sigue siendo a chicas', () => {
+    const old = { ...DEFAULT_RULES, handLimit: undefined } as unknown as typeof DEFAULT_RULES
+    expect(winOne({ ...at(9, [5, 0]), rules: old }).phase).toBe('fin-mano')
+  })
+})

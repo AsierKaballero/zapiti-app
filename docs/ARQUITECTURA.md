@@ -9,6 +9,7 @@
 | `src/table` | Mesa: turnos, tiempos, miradas, señas y voz | `engine`, `ai` |
 | `src/ranking`, `src/scorebook`, `src/learn` | Puntuación, anotador y ejercicios | `engine`, `ai` |
 | `src/content` | Textos, lecciones y personajes, como datos | tipos |
+| `src/i18n` | Textos por idioma y elección del idioma | `content`, tipos |
 | `src/storage` | Guardado local por apartados | tipos |
 | `src/ui`, `src/screens`, `src/app` | Interfaz React | todo lo anterior |
 
@@ -23,6 +24,10 @@ ESLint impide que el motor, los bots y la mesa importen interfaz o usen el naveg
 **Las señas pasan por `SenaChannel`.** Cada asiento mira a uno como mucho y solo recibe la seña de quien mira, mientras dura. La interfaz no puede mostrar otras porque no le llegan.
 
 **La interfaz habla con `TableClient`, no con el motor.** `LocalTable` es la versión con bots.
+
+**El motor, los bots y la mesa no contienen textos.** Lo que se dice en la mesa (`Speech`) y los consejos (`Advice`) viajan como datos y la interfaz los escribe en el idioma de cada jugador. Online, cada uno leerá la misma partida en el suyo.
+
+**Un idioma son dos ficheros.** `src/i18n/locales` tiene la interfaz: el castellano define la forma y, si falta un texto, no compila. `src/i18n/content` tiene lecciones y reglas: solo el texto, porque las cartas y las respuestas correctas salen siempre de `src/content`. Una prueba comprueba que no falte ningún paso. Los gritos de apuesta («¡Truco!», «¡Valen seis!») no se traducen.
 
 ## Cómo crece
 

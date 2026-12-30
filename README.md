@@ -10,6 +10,7 @@ App web para aprender y jugar al **Zápiti**, el juego de cartas tradicional de 
 - **Ranking** local por puntos.
 - **Anotador** para partidas físicas, con torneos y enlace para compartir el resultado.
 - **Consulta** de reglas, jerarquía de cartas, señas y arrayado con monedas.
+- **Idiomas**: español, inglés, portugués y francés. Se toma el del dispositivo y se cambia en Ajustes.
 
 Se instala en el móvil desde el navegador y funciona sin conexión. Los datos se guardan en el dispositivo.
 
@@ -23,7 +24,7 @@ npm run dev      # servidor de desarrollo
 npm test         # reglas, bots, mesa, lecciones y anotador
 npm run lint
 npm run build    # compila en dist/
-npm run e2e      # recorre la app compilada con Chrome
+npm run e2e      # recorre la app compilada con Chrome (o una parte: npm run e2e -- idiomas)
 ```
 
 Cada cambio en `main` pasa las comprobaciones y se publica en GitHub Pages. La primera vez hay que elegir **Settings › Pages › Source: GitHub Actions**.

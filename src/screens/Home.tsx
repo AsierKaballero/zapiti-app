@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { sameSkill, SKILL_ORDER, topRival, type SkillId, type TableSkills } from '../ai'
 import { go, href } from '../app/router'
 import { castFor } from '../content/characters'
-import { createGame, randomSeed } from '../engine'
+import { createGame, FORMATS, randomSeed, type FormatId } from '../engine'
 import { useI18n } from '../i18n/useI18n'
-import { recordMatch } from '../ranking/ranking'
+import { matchWeight, recordMatch } from '../ranking/ranking'
 import { useStored } from '../storage/useStored'
 import { Icon, Segmented, Sheet } from '../ui/bits'
 import { PlayingCard } from '../ui/PlayingCard'
@@ -19,17 +19,17 @@ export function Home() {
   const [settings] = useStored('settings')
   const [lessons] = useStored('lessons')
   const [skills, setSkills] = useState<TableSkills>(sameSkill('aprendiz'))
-  const [chicas, setChicas] = useState<1 | 2>(1)
+  const [format, setFormat] = useState<FormatId>('chica')
   const [leaving, setLeaving] = useState(false)
 
   const start = () => {
     const seed = randomSeed()
-    const rules = { chicasToWin: chicas, alVerStake: settings.alVerStake, allTied: settings.allTied }
+    const rules = { ...FORMATS[format], alVerStake: settings.alVerStake, allTied: settings.allTied }
     setGame({ skills, seed, state: createGame({ seed, rules }) })
     go('mesa')
   }
   const leave = () => {
-    if (game) setRanking(recordMatch(ranking, { at: new Date().toISOString(), skills: game.skills, won: false, chicas: game.state.chicas }))
+    if (game) setRanking(recordMatch(ranking, { at: new Date().toISOString(), skills: game.skills, weight: matchWeight(game.state.rules), won: false, chicas: game.state.chicas }))
     setGame(null)
     setLeaving(false)
   }
@@ -67,7 +67,8 @@ export function Home() {
                 </label>
               ))}
             </details>
-            <Segmented label={t.home.length} value={chicas} onChange={setChicas} options={[{ value: 1, label: t.home.oneChica }, { value: 2, label: t.home.twoChicas }]} />
+            <Segmented label={t.home.length} value={format} onChange={setFormat} options={[{ value: 'rapida', label: t.home.quick }, { value: 'chica', label: t.home.oneChica }, { value: 'dos', label: t.home.twoChicas }]} />
+            <p className="hint" role="status">{t.home.formatHints[format]}</p>
             <button className="btn primary" onClick={start}>{t.home.sit}</button>
           </section>
         )}

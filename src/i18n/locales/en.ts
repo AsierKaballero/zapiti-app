@@ -43,6 +43,10 @@ export const en: Messages = {
     tagline: 'The card game of the Sierra de Gata', waiting: 'They are waiting for you', standing: (us, them, level) => `It’s ${us}–${them} against ${level} level.`,
     resume: 'Resume game', leave: 'Give up', newGame: 'Play a game', difficulty: 'Difficulty', perSeat: 'Choose each player’s level',
     partner: 'Your partner', right: 'Opponent on the right', left: 'Opponent on the left', length: 'Length', oneChica: 'One chica', twoChicas: 'First to two', sit: 'Sit at the table',
+    quick: 'Quick', formatHints: {
+      rapida: '4 deals, one per player. The pair with the most chinos wins. Counts half in the ranking.',
+      chica: 'The first pair to reach 30 chinos wins.', dos: 'The first pair to win two chicas wins.',
+    },
     never: 'Never played before?', neverHint: 'Start with the first lesson', realCards: 'Playing with real cards?', realCardsHint: 'Keep the score here',
     leaveTitle: 'Give up this game?', leaveBody: 'It will count as a loss in the ranking.', stay: 'Keep playing',
   },
@@ -93,6 +97,7 @@ export const en: Messages = {
     venHint: 'Play low, I’ll win it', voyHint: 'I leave you the round', mataHint: 'Play your best card', quiero: 'I’m in', noQuiero: 'I’m out', quieres: 'You in?', senaButton: 'Signal', talk: 'Talk', tip: 'Ask for advice',
     byCards: 'On the cards', theyDeclined: 'They declined', weDeclined: 'You declined', theyFolded: 'They went home', weFolded: 'You went home', threeTies: 'Three ties: nobody scores',
     matchWon: 'You won the game!', matchLost: 'You lost the game', delta: (d) => `${d} ranking points`, home: 'Back to start', seeRanking: 'See ranking',
+    tieBreak: 'Tie-break', dealOf: (n, total) => `Deal ${n} of ${total}`,
     noHand: 'No score', chicaUs: 'Chica for us!', chicaThem: 'Chica for them', pointsUs: (n) => `${n} for us`, pointsThem: (n) => `${n} for them`, deal: 'Deal',
   },
 }

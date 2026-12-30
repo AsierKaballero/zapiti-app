@@ -175,6 +175,11 @@ function finishHand(s: GameState, winner: Team | null, points: number, reason: H
       phase = chicas[winner] === s.rules.chicasToWin ? 'fin-partida' : 'fin-chica'
     }
   }
+  // Partida rápida: decide el último reparto; si hay empate, se reparte otra mano.
+  if (phase === 'fin-mano' && s.rules.handLimit && s.handNumber >= s.rules.handLimit && scores[0] !== scores[1]) {
+    chicas[scores[0] > scores[1] ? 0 : 1]++
+    phase = 'fin-partida'
+  }
   return { ...s, phase, scores, chicas, hand: { ...s.hand, result: { winner, points, reason } } }
 }
 

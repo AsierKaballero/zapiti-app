@@ -43,6 +43,10 @@ export const fr: Messages = {
     tagline: 'Le jeu de cartes de la Sierra de Gata', waiting: 'On t’attend à table', standing: (us, them, level) => `Score : ${us} à ${them}, niveau ${level}.`,
     resume: 'Reprendre la partie', leave: 'Abandonner', newGame: 'Faire une partie', difficulty: 'Difficulté', perSeat: 'Choisir le niveau de chacun',
     partner: 'Ton partenaire', right: 'Adversaire de droite', left: 'Adversaire de gauche', length: 'Durée', oneChica: 'Une chica', twoChicas: 'Deux gagnées', sit: 'S’asseoir à table',
+    quick: 'Rapide', formatHints: {
+      rapida: '4 donnes, une par joueur. L’équipe qui a le plus de chinos gagne. Compte pour moitié au classement.',
+      chica: 'La première équipe à 30 chinos gagne.', dos: 'La première équipe qui remporte deux chicas gagne.',
+    },
     never: 'Tu n’as jamais joué ?', neverHint: 'Commence par la première leçon', realCards: 'Vous jouez avec de vraies cartes ?', realCardsHint: 'Note ici le score de la partie',
     leaveTitle: 'Abandonner la partie ?', leaveBody: 'Elle comptera comme une défaite au classement.', stay: 'Continuer à jouer',
   },
@@ -92,6 +96,7 @@ export const fr: Messages = {
     venHint: 'Joue bas, je la gagne', voyHint: 'Je te laisse la manche', mataHint: 'Joue ta meilleure carte', quiero: 'Je suis', noQuiero: 'Je passe', quieres: 'Tu suis ?', senaButton: 'Signe', talk: 'Parler', tip: 'Demander conseil',
     byCards: 'Avec les cartes', theyDeclined: 'Ils ont passé', weDeclined: 'Vous avez passé', theyFolded: 'Ils sont rentrés', weFolded: 'Vous êtes rentrés', threeTies: 'Trois égalités : personne ne marque',
     matchWon: 'Partie gagnée !', matchLost: 'Partie perdue', delta: (d) => `${d} points au classement`, home: 'Retour à l’accueil', seeRanking: 'Classement',
+    tieBreak: 'Départage', dealOf: (n, total) => `Donne ${n} sur ${total}`,
     noHand: 'Donne nulle', chicaUs: 'Chica pour nous !', chicaThem: 'Chica pour eux', pointsUs: (n) => `${n} pour nous`, pointsThem: (n) => `${n} pour eux`, deal: 'Distribuer',
   },
 }

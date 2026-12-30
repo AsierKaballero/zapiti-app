@@ -42,6 +42,10 @@ export const pt: Messages = {
     tagline: 'O jogo de cartas da Serra de Gata', waiting: 'Estão à tua espera na mesa', standing: (us, them, level) => `Está ${us} a ${them} contra o nível ${level}.`,
     resume: 'Continuar a partida', leave: 'Desistir', newGame: 'Jogar uma partida', difficulty: 'Dificuldade', perSeat: 'Escolher o nível de cada um',
     partner: 'O teu parceiro', right: 'Adversário da direita', left: 'Adversário da esquerda', length: 'Duração', oneChica: 'Uma chica', twoChicas: 'Duas ganhas', sit: 'Sentar-se à mesa',
+    quick: 'Rápida', formatHints: {
+      rapida: '4 mãos, cada jogador dá cartas uma vez. Ganha a dupla com mais chinos. Vale metade no ranking.',
+      chica: 'Ganha a primeira dupla a chegar a 30 chinos.', dos: 'Ganha a primeira dupla a levar duas chicas.',
+    },
     never: 'Nunca jogaste?', neverHint: 'Começa pela primeira lição', realCards: 'Jogam com cartas a sério?', realCardsHint: 'Aponta aqui os pontos da partida',
     leaveTitle: 'Desistir da partida?', leaveBody: 'Vai contar como derrota no ranking.', stay: 'Continuar a jogar',
   },
@@ -91,6 +95,7 @@ export const pt: Messages = {
     venHint: 'Joga baixo, ganho-a eu', voyHint: 'Deixo-te a ronda', mataHint: 'Joga a tua melhor carta', quiero: 'Quero', noQuiero: 'Não quero', quieres: 'Queres?', senaButton: 'Sinal', talk: 'Falar', tip: 'Pedir conselho',
     byCards: 'Com as cartas', theyDeclined: 'Não quiseram', weDeclined: 'Vocês não quiseram', theyFolded: 'Foram para casa', weFolded: 'Vocês foram para casa', threeTies: 'Três empates: ninguém soma',
     matchWon: 'Partida ganha!', matchLost: 'Partida perdida', delta: (d) => `${d} pontos no ranking`, home: 'Voltar ao início', seeRanking: 'Ver ranking',
+    tieBreak: 'Desempate', dealOf: (n, total) => `Mão ${n} de ${total}`,
     noHand: 'Mão nula', chicaUs: 'Chica para nós!', chicaThem: 'Chica para eles', pointsUs: (n) => `${n} para nós`, pointsThem: (n) => `${n} para eles`, deal: 'Dar cartas',
   },
 }

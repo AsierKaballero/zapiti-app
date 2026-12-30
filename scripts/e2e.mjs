@@ -5,8 +5,8 @@ import { launch } from './browser.mjs'
 
 const SHOTS = 'e2e-shots'
 mkdirSync(SHOTS, { recursive: true })
-const server = await preview({ preview: { port: 4199 }, logLevel: 'error' })
-const url = 'http://localhost:4199/'
+const server = await preview({ preview: { port: 4199, strictPort: false }, logLevel: 'error' })
+const url = server.resolvedUrls.local[0]
 const browser = await launch()
 const errors = []
 const check = (ok, what) => { console.log(`${ok ? 'ok ' : 'MAL'} ${what}`); if (!ok) errors.push(what) }
@@ -151,7 +151,44 @@ async function game(label, viewport) {
   await page.context().close()
 }
 
-await Promise.all([lessons(), pages(), languages(), scorebook(), game('movil', { width: 390, height: 844 }), game('escritorio', { width: 1280, height: 800 }), game('pequeno', { width: 320, height: 568 })])
+async function quick(label, viewport) {
+  const page = await open(viewport, `rápida ${label}`)
+  await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.3 })))
+  await page.reload()
+  await page.getByRole('button', { name: 'Rápida' }).click()
+  await shot(page, `rapida-${label}-inicio`)
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  check((await page.textContent('.deals')) === 'Reparto 1 de 4', `${label}: la partida rápida cuenta los repartos`)
+  await shot(page, `rapida-${label}-mesa`)
+  check(!(await overflow(page)) && (await page.evaluate(() => [...document.querySelectorAll('.score *')].every((e) => e.getBoundingClientRect().right <= innerWidth))), `${label}: el marcador de la rápida cabe`)
+  const over = '.hand-end h2:has-text("artida")'
+  const end = Date.now() + 90000
+  while (Date.now() < end && !(await page.$(over))) {
+    for (const s of ['.hand-end button', '.controls .act.gold', '.mine > .hand button:enabled']) {
+      const b = await page.$(s)
+      if (b) { await b.click({ timeout: 400 }).catch(() => {}); break }
+    }
+    await page.waitForTimeout(60)
+  }
+  check(!!(await page.$(over)), `${label}: la partida rápida termina`)
+  const m = await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.ranking'))?.matches[0])
+  check(!!m && m.won === ((await page.textContent(over)).includes('ganada')), `${label}: el resultado coincide con el ranking`)
+  await shot(page, `rapida-${label}-final`)
+  await page.context().close()
+}
+
+const sizes = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 }, pequeno: { width: 320, height: 568 } }
+const suites = {
+  lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook,
+  'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
+  'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
+}
+// `npm run e2e -- idiomas anotador` recorre solo esas partes.
+const chosen = process.argv.slice(2)
+const run = (names) => Promise.all(names.filter((name) => !chosen.length || chosen.includes(name)).map((name) => suites[name]()))
+// Las partidas van contra reloj: los idiomas esperan para no quitarles CPU.
+await run(Object.keys(suites).filter((name) => name !== 'idiomas'))
+await run(['idiomas'])
 await browser.close()
 await server.close()
 if (errors.length) { console.error('\nFallos:\n' + [...new Set(errors)].join('\n')); process.exit(1) }

@@ -1,5 +1,5 @@
 import type { SkillId } from '../../ai'
-import type { GestureId, Rank, SenaId, Suit } from '../../engine'
+import type { FormatId, GestureId, Rank, SenaId, Suit } from '../../engine'
 import type { Speech } from '../../table'
 
 const RANKS: Record<Rank, string> = { 1: 'as', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 10: 'sota', 11: 'caballo', 12: 'rey' }
@@ -68,6 +68,10 @@ export const es = {
     resume: 'Seguir la partida', leave: 'Abandonar', newGame: 'Echar una partida', difficulty: 'Dificultad',
     perSeat: 'Elegir el nivel de cada uno', partner: 'Tu compañero', right: 'Rival de la derecha', left: 'Rival de la izquierda',
     length: 'Duración', oneChica: 'Una chica', twoChicas: 'Dos ganadas', sit: 'Sentarse a la mesa',
+    quick: 'Rápida', formatHints: {
+      rapida: '4 repartos, uno por jugador. Gana la pareja con más chinos. Vale la mitad en el ranking.',
+      chica: 'Gana la primera pareja que llega a 30 chinos.', dos: 'Gana la primera pareja que se lleva dos chicas.',
+    } as Record<FormatId, string>,
     never: '¿No has jugado nunca?', neverHint: 'Empieza por la primera lección',
     realCards: '¿Jugáis con cartas de verdad?', realCardsHint: 'Lleva aquí la cuenta de la partida',
     leaveTitle: '¿Abandonar la partida?', leaveBody: 'Contará como derrota en el ranking.', stay: 'Seguir jugando',
@@ -142,6 +146,7 @@ export const es = {
     quiero: 'Quiero', noQuiero: 'No quiero', quieres: '¿Quieres?', senaButton: 'Seña', talk: 'Hablar', tip: 'Pedir consejo',
     byCards: 'Con las cartas', theyDeclined: 'No quisieron', weDeclined: 'No quisisteis', theyFolded: 'Se fueron a casa', weFolded: 'Os fuisteis a casa', threeTies: 'Tres empates: no suma nadie',
     matchWon: '¡Partida ganada!', matchLost: 'Partida perdida', delta: (d: string) => `${d} puntos en el ranking`, home: 'Volver al inicio', seeRanking: 'Ver ranking',
+    tieBreak: 'Desempate', dealOf: (n: number, total: number) => `Reparto ${n} de ${total}`,
     noHand: 'Mano nula', chicaUs: '¡Chica para nosotros!', chicaThem: 'Chica para ellos', pointsUs: (n: number) => `${n} para nosotros`, pointsThem: (n: number) => `${n} para ellos`, deal: 'Repartir',
   },
 }

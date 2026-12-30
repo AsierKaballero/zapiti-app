@@ -1,3 +1,4 @@
+import type { RuleSet } from '../engine'
 import { SKILLS, topRival, type SkillId, type TableSkills } from '../ai'
 
 export interface MatchRecord { at: string; skill: SkillId; won: boolean; chicas: [number, number]; delta: number; rating: number }
@@ -12,14 +13,17 @@ export function challenge([right, partner, left]: TableSkills): number {
   return SKILLS[right].rating + SKILLS[left].rating - SKILLS[partner].rating
 }
 
+/** Una partida rápida depende más de la suerte: vale la mitad. */
+export const matchWeight = (rules: RuleSet): number => (rules.handLimit ? 0.5 : 1)
+
 /** Puntuación Elo contra una pareja de la fuerza dada. */
-export function eloDelta(rating: number, opponent: number, won: boolean): number {
+export function eloDelta(rating: number, opponent: number, won: boolean, weight = 1): number {
   const expected = 1 / (1 + 10 ** ((opponent - rating) / 400))
-  return Math.round(K * ((won ? 1 : 0) - expected)) || (won ? 1 : -1)
+  return Math.round(K * weight * ((won ? 1 : 0) - expected)) || (won ? 1 : -1)
 }
 
-export function recordMatch(state: RankingState, { skills, ...m }: Pick<MatchRecord, 'at' | 'won' | 'chicas'> & { skills: TableSkills }): RankingState {
-  const rating = Math.max(100, state.rating + eloDelta(state.rating, challenge(skills), m.won))
+export function recordMatch(state: RankingState, { skills, weight, ...m }: Pick<MatchRecord, 'at' | 'won' | 'chicas'> & { skills: TableSkills; weight?: number }): RankingState {
+  const rating = Math.max(100, state.rating + eloDelta(state.rating, challenge(skills), m.won, weight))
   const record: MatchRecord = { ...m, skill: topRival(skills), delta: rating - state.rating, rating }
   return { rating, matches: [record, ...state.matches].slice(0, KEEP) }
 }

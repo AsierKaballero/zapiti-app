@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyAction, createGame, createRandom, legalActions, viewFor, type CardId, type GameState } from '../engine'
+import { applyAction, createGame, createRandom, FORMATS, legalActions, viewFor, type CardId, type GameState } from '../engine'
 import { decide, estimate, SKILLS, winChance, type Skill } from '.'
 
 function playMatch(seed: number, skills: [Skill, Skill], stats?: { hands: number; bets: number }) {
@@ -51,4 +51,14 @@ describe('niveles', () => {
     expect(stats.bets / stats.hands).toBeLessThan(0.9)
     expect(wins / n).toBeGreaterThan(0.55)
   }, 30_000)
+})
+
+describe('partida rápida', () => {
+  it('perdiendo en el último reparto, el bot apuesta aunque lleve mala mano', () => {
+    const view = withHand(['4-oros', '5-oros', '6-oros'])
+    const last = { ...view, rules: { ...view.rules, ...FORMATS.rapida }, handNumber: 4, scores: [2, 4] as [number, number] }
+    const k = (v: typeof view) => ({ view: v, senas: [], rivalTrust: 0 })
+    expect(decide(k(last), SKILLS.experto, createRandom(1)).type).toBe('bet')
+    expect(decide(k({ ...last, scores: [4, 2] }), { ...SKILLS.experto, bluff: 0 }, createRandom(1)).type).toBe('play')
+  })
 })
