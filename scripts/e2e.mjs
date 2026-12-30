@@ -172,7 +172,7 @@ async function game(label, viewport) {
     if (state && !seen.has(state)) { seen.add(state); await shot(page, `mesa-${label}-${state}`) }
     if (!cried && (await page.$('.cry'))) { cried = true; await page.waitForTimeout(250); await shot(page, `mesa-${label}-canto`) }
     if (!answered && (await page.$('.act:has-text("¿Quieres?")'))) { answered = true; await shot(page, `mesa-${label}-respuesta`); check(!(await overflow(page)), `${label}: caben los botones de respuesta`) }
-    for (const s of ['.hand-end button', '.controls .act.gold', '.mine > .hand button:enabled']) {
+    for (const s of ['.hand-end button', '.controls button.act.gold', '.mine > .hand button:enabled']) {
       const b = await page.$(s)
       if (b) { await b.click({ timeout: 400 }).catch(() => {}); break }
     }
@@ -203,7 +203,7 @@ async function quick(label, viewport) {
   const over = '.hand-end h2:has-text("artida")'
   const end = Date.now() + 90000
   while (Date.now() < end && !(await page.$(over))) {
-    for (const s of ['.hand-end button', '.controls .act.gold', '.mine > .hand button:enabled']) {
+    for (const s of ['.hand-end button', '.controls button.act.gold', '.mine > .hand button:enabled']) {
       const b = await page.$(s)
       if (b) { await b.click({ timeout: 400 }).catch(() => {}); break }
     }
