@@ -56,6 +56,24 @@ async function pages() {
   }
 }
 
+async function leagues() {
+  const page = await open({ width: 390, height: 844 }, 'ligas')
+  check((await page.textContent('.by-league')).includes('Bronce III'), 'se empieza en Bronce III y la mesa sale según la liga')
+  // Un ranking guardado antes de las ligas entra en la que le toca.
+  await page.evaluate(() => localStorage.setItem('zapiti.v1.ranking', JSON.stringify({ rating: 1660, matches: [1, 2, 3].map((d) => ({ at: `2026-12-0${d}T10:00:00Z`, skill: 'maestro', won: true, chicas: [1, 0], delta: 20, rating: 1660 })) })))
+  await page.reload()
+  await page.goto(`${url}#/ranking`)
+  check((await page.textContent('.standing h2')) === 'Bellota', 'un ranking antiguo entra en su liga')
+  await shot(page, 'ligas-bellota')
+  await page.goto(url)
+  check((await page.textContent('.streak-line')).includes('3 victorias'), 'el inicio enseña la racha')
+  await shot(page, 'racha-inicio')
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  await page.waitForSelector('.score')
+  check(await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.game')).skills.includes('experto')), 'en Bellota ya se sienta un experto')
+  await page.context().close()
+}
+
 async function scorebook() {
   const page = await open({ width: 390, height: 844 }, 'anotador')
   await page.goto(`${url}#/anotador`)
@@ -154,7 +172,7 @@ async function quick(label, viewport) {
   await page.context().close()
 }
 
-await Promise.all([quick('movil', { width: 390, height: 844 }), quick('pequeno', { width: 320, height: 568 }), lessons(), pages(), scorebook(), game('movil', { width: 390, height: 844 }), game('escritorio', { width: 1280, height: 800 }), game('pequeno', { width: 320, height: 568 })])
+await Promise.all([quick('movil', { width: 390, height: 844 }), quick('pequeno', { width: 320, height: 568 }), lessons(), pages(), scorebook(), leagues(), game('movil', { width: 390, height: 844 }), game('escritorio', { width: 1280, height: 800 }), game('pequeno', { width: 320, height: 568 })])
 await browser.close()
 await server.close()
 if (errors.length) { console.error('\nFallos:\n' + [...new Set(errors)].join('\n')); process.exit(1) }
