@@ -2,7 +2,7 @@ import { sameSkill, type SkillId, type TableSkills } from '../ai'
 import type { CantosId } from '../content/cantos'
 import type { GameState } from '../engine'
 import type { LocaleId } from '../i18n'
-import { INITIAL_RANKING, type RankingState } from '../ranking/ranking'
+import { completeRanking, INITIAL_RANKING, type RankingState } from '../ranking/ranking'
 import type { Match } from '../scorebook/scorebook'
 
 export interface Settings {
@@ -98,6 +98,8 @@ export class Storage {
 function migrate(key: keyof Schema, value: unknown): unknown {
   // «Tú» era el nombre por defecto; ahora depende del idioma.
   if (key === 'settings' && (value as Settings | null)?.name === 'Tú') return { ...(value as Settings), name: '' }
+  // Rankings de antes de las ligas y las rachas.
+  if (key === 'ranking' && value) return completeRanking(value as RankingState)
   // Partidas de cuando toda la mesa tenía el mismo nivel.
   if (key !== 'game' || !value) return value
   const { skill, ...game } = value as { skill?: SkillId }

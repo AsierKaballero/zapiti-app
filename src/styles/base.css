@@ -25,7 +25,7 @@ small { font-size: .84rem; color: var(--pizarra); }
 .shell nav a[aria-current] { color: var(--pimenton); }
 @media (max-width: 359px) { .shell nav a { font-size: .68rem; } }
 
-.page { max-width: 640px; margin: 0 auto; padding: 20px 18px 28px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.page { max-width: 640px; margin: 0 auto; padding: 20px 18px 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; grid-template-columns: minmax(0, 1fr); }
 .page-head { display: flex; align-items: center; gap: 10px; }
 .page-head h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .back, .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: inherit; flex: none; }
@@ -130,6 +130,13 @@ progress::-webkit-progress-bar { background: var(--linea); } progress::-webkit-p
 .sheet::backdrop { background: #0c1712b0; } .sheet-body { padding: 14px 18px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); } .sheet-head { display: flex; justify-content: space-between; align-items: center; }
 @media (min-width: 700px) { .sheet { margin: auto; border-radius: 22px; } .hero { padding-top: 40px; } }
 .custom summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--pimenton); } .custom label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; }
-select { font: inherit; color: inherit; min-height: 44px; border: 1.5px solid var(--linea); border-radius: 10px; background: var(--cal); padding: 6px 10px; }
+select { min-width: 0; width: 100%; font: inherit; color: inherit; min-height: 44px; border: 1.5px solid var(--linea); border-radius: 10px; background: var(--cal); padding: 6px 10px; }
 
 .hint { color: var(--pizarra); font-size: .92rem; margin: 6px 0 0; text-align: center; }
+.league-badge { display: block; width: 28px; height: auto; flex: none; }
+.standing .league-badge { width: 92px; } .standing > div { flex: 1; min-width: 0; display: grid; gap: 4px; } .standing progress { width: 100%; background: #ffffff2e; } .standing progress::-webkit-progress-bar { background: #ffffff2e; } .standing progress::-webkit-progress-value { background: var(--oro); } .standing progress::-moz-progress-bar { background: var(--oro); }
+.leagues li { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-bottom: 1px solid var(--linea); } .leagues .league-badge { width: 40px; } .leagues span { flex: 1; min-width: 0; display: grid; line-height: 1.3; } .leagues b { font-variant-numeric: tabular-nums; }
+.leagues .here { background: var(--papel); border-radius: var(--r); border-color: transparent; box-shadow: 0 0 0 2px var(--oro); }
+.ladder li { align-items: center; }
+.skills .by-league { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; } .by-league .league-badge { width: 40px; } .by-league > span { display: grid; }
+.streak-line { display: flex; align-items: center; gap: 8px; } .streak-line.on { font-weight: 600; } .streak-line.on .icon { color: var(--pimenton); }

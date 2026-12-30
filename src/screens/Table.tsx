@@ -4,8 +4,9 @@ import { go, href } from '../app/router'
 import { betTexts, type BetText } from '../content/cantos'
 import { castFor, type CharacterSpec } from '../content/characters'
 import { isHonest, MAX_BET, senaById, SENAS, strength, teamOf, type Seat } from '../engine'
-import { cardName, cardWithArticle } from '../i18n'
+import { cardName, cardWithArticle, tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
+import { compareTiers, tierOf, type Tier } from '../ranking/leagues'
 import { matchWeight, recordMatch } from '../ranking/ranking'
 import { storage, type Schema } from '../storage/storage'
 import { useStored } from '../storage/useStored'
@@ -13,6 +14,7 @@ import { LocalTable, type TableSnapshot } from '../table'
 import { Icon, Sheet } from '../ui/bits'
 import { Coins } from '../ui/Coins'
 import { CardBack, PlayingCard } from '../ui/PlayingCard'
+import { LeagueBadge } from '../ui/LeagueBadge'
 import { Portrait, type Glance } from '../ui/Portrait'
 import { Reference } from './Reference'
 
@@ -24,6 +26,8 @@ export function Table() {
 
 type SavedGame = NonNullable<Schema['game']>
 const PHRASES: readonly Phrase[] = ['ven-a-mi', 'voy-a-ti', 'mata']
+/** Lo que cambia en el ranking al acabar. `move`: sube (> 0), baja (< 0) o sigue en su liga. */
+type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number }
 type Tray = 'senas' | 'hablar' | null
 
 /** Orden en pantalla: abajo tú, a la derecha el siguiente, enfrente tu compañero. */
@@ -42,7 +46,7 @@ function Game({ saved }: { saved: SavedGame }) {
   const [paused, setPaused] = useState(false)
   const [tray, setTray] = useState<Tray>(null)
   const [tip, setTip] = useState<string | null>(null)
-  const [delta, setDelta] = useState<number | null>(null)
+  const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [table] = useState(() => new LocalTable({ skills: saved.skills, seed: saved.seed, pace: settings.pace, resume: saved.state }))
   const snap = useSyncExternalStore(table.subscribe, table.getSnapshot)
   const cast = useMemo(() => castFor(saved.seed), [saved.seed])
@@ -67,10 +71,12 @@ function Game({ saved }: { saved: SavedGame }) {
     if (recorded.current) return
     if (view.phase !== 'fin-partida') { storage.set('game', { ...saved, state: table.save() }); return }
     recorded.current = true
-    const next = recordMatch(storage.get('ranking'), { at: new Date().toISOString(), skills: saved.skills, weight: matchWeight(view.rules), won: view.chicas[0] > view.chicas[1], chicas: view.chicas })
+    const before = storage.get('ranking')
+    const next = recordMatch(before, { at: new Date().toISOString(), skills: saved.skills, weight: matchWeight(view.rules), won: view.chicas[0] > view.chicas[1], chicas: view.chicas })
     storage.set('ranking', next)
     storage.set('game', null)
-    setDelta(next.matches[0].delta)
+    const tier = tierOf(next)
+    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak })
   }, [progress, saved, table, view.phase, view.chicas, view.rules])
 
   useEffect(() => { setTip(null) }, [progress])
@@ -105,7 +111,7 @@ function Game({ saved }: { saved: SavedGame }) {
 
       <section className="mine">
         {!over && <Status snap={snap} names={names} bets={bets} />}
-        {over ? <HandEnd snap={snap} delta={delta} onNext={() => { setTray(null); table.send({ type: 'deal' }) }} />
+        {over ? <HandEnd snap={snap} outcome={outcome} onNext={() => { setTray(null); table.send({ type: 'deal' }) }} />
           : <Controls snap={snap} bets={bets} table={table} tray={tray} setTray={setTray} partner={cast[1]} onTip={allowed(settings.tips, topRival(saved.skills) === 'aprendiz') ? askTip : undefined} tip={tip} />}
         <div className="hand" aria-label={t.table.hand}>
           {[...view.cards].sort((a, b) => strength(b) - strength(a)).map((c) => (
@@ -221,7 +227,7 @@ function Controls({ snap, bets, table, tray, setTray, partner, onTip, tip }: { s
   )
 }
 
-function HandEnd({ snap, delta, onNext }: { snap: TableSnapshot; delta: number | null; onNext: () => void }) {
+function HandEnd({ snap, outcome, onNext }: { snap: TableSnapshot; outcome: Outcome | null; onNext: () => void }) {
   const { t } = useI18n()
   const { view } = snap
   const { winner, points, reason } = view.result!
@@ -233,7 +239,9 @@ function HandEnd({ snap, delta, onNext }: { snap: TableSnapshot; delta: number |
     return (
       <div className={`hand-end ${won ? 'us' : 'them'}`} role="status">
         <h2>{won ? t.table.matchWon : t.table.matchLost}</h2>
-        <p>{view.rules.handLimit && `${view.scores[0]}–${view.scores[1]}. `}{delta !== null && t.table.delta(`${delta > 0 ? '+' : ''}${delta}`)}</p>
+        <p>{view.rules.handLimit && `${view.scores[0]}–${view.scores[1]}. `}{outcome && t.table.delta(`${outcome.delta > 0 ? '+' : ''}${outcome.delta}`)}</p>
+        {outcome && <p className={`league-move ${outcome.move > 0 ? 'rise' : ''}`}><LeagueBadge tier={outcome.tier} /><strong>{(outcome.move > 0 ? t.table.leagueUp : outcome.move < 0 ? t.table.leagueDown : t.table.leagueSame)(tierName(t, outcome.tier))}</strong></p>}
+        {outcome && (outcome.streak > 1 || outcome.lostStreak > 1) && <p className={`streak-line ${outcome.streak ? 'on' : ''}`}><Icon name="racha" />{outcome.streak ? t.home.streak(outcome.streak) : t.table.streakLost(outcome.lostStreak)}</p>}
         <div className="controls"><a className="act gold" href={href()}>{t.table.home}</a><a className="act" href={href('ranking')}>{t.table.seeRanking}</a></div>
       </div>
     )

@@ -81,6 +81,7 @@ async function languages() {
     const page = await open({ width: 320, height: 640 }, id)
     await page.goto(`${url}#/ajustes`)
     await page.locator('select').first().selectOption(id)
+    check(await page.locator('select').first().evaluate((x) => x.getBoundingClientRect().right < innerWidth - 8), `${id}: Ajustes respeta el margen`)
     check(!!(await page.$('.note[lang=es]')), `${id}: avisa de que falta traducción`)
     for (const path of ['ajustes', 'aprender', 'ranking', 'anotador', 'reglas', '']) {
       await page.goto(`${url}#/${path}`)
@@ -94,6 +95,24 @@ async function languages() {
     await shot(page, `${id}-mesa`)
     await page.context().close()
   }
+}
+
+async function leagues() {
+  const page = await open({ width: 390, height: 844 }, 'ligas')
+  check((await page.textContent('.by-league')).includes('Bronce III'), 'se empieza en Bronce III y la mesa sale según la liga')
+  // Un ranking guardado antes de las ligas entra en la que le toca.
+  await page.evaluate(() => localStorage.setItem('zapiti.v1.ranking', JSON.stringify({ rating: 1660, matches: [1, 2, 3].map((d) => ({ at: `2026-12-0${d}T10:00:00Z`, skill: 'maestro', won: true, chicas: [1, 0], delta: 20, rating: 1660 })) })))
+  await page.reload()
+  await page.goto(`${url}#/ranking`)
+  check((await page.textContent('.standing h2')) === 'Bellota', 'un ranking antiguo entra en su liga')
+  await shot(page, 'ligas-bellota')
+  await page.goto(url)
+  check((await page.textContent('.streak-line')).includes('3 victorias'), 'el inicio enseña la racha')
+  await shot(page, 'racha-inicio')
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  await page.waitForSelector('.score')
+  check(await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.game')).skills.includes('experto')), 'en Bellota ya se sienta un experto')
+  await page.context().close()
 }
 
 async function scorebook() {
@@ -196,7 +215,7 @@ async function quick(label, viewport) {
 
 const sizes = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 }, pequeno: { width: 320, height: 568 } }
 const suites = {
-  lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook,
+  lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook, ligas: leagues,
   'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }

@@ -23,8 +23,9 @@ describe.each([['M', manegu], ['V', valverdeiru], ['L', lagarteiru]] as const)('
   it('lo que falta sale en castellano', () => {
     const t = complete(es, messages)
     expect(t.nav.play).toBe(messages.nav?.play)
-    expect(t.settings.title).toBe(es.settings.title)
-    expect(t.skills.maestro).toEqual({ name: 'Maestru', description: es.skills.maestro.description })
+    expect(t.table.tieBreak).toBe(es.table.tieBreak)
+    expect(t.skills.aprendiz.name).toBe(es.skills.aprendiz.name)
+    expect(t.skills.maestro.name).toBe('Maestru')
     expect(t.bets).toHaveLength(es.bets.length)
   })
 })

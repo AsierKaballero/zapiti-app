@@ -3,10 +3,13 @@ import { sameSkill, SKILL_ORDER, topRival, type SkillId, type TableSkills } from
 import { go, href } from '../app/router'
 import { castFor } from '../content/characters'
 import { createGame, FORMATS, randomSeed, type FormatId } from '../engine'
+import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
+import { skillsFor, tierOf } from '../ranking/leagues'
 import { matchWeight, recordMatch } from '../ranking/ranking'
 import { useStored } from '../storage/useStored'
 import { Icon, Segmented, Sheet } from '../ui/bits'
+import { LeagueBadge } from '../ui/LeagueBadge'
 import { PlayingCard } from '../ui/PlayingCard'
 import { Portrait } from '../ui/Portrait'
 
@@ -18,7 +21,10 @@ export function Home() {
   const [ranking, setRanking] = useStored('ranking')
   const [settings] = useStored('settings')
   const [lessons] = useStored('lessons')
-  const [skills, setSkills] = useState<TableSkills>(sameSkill('aprendiz'))
+  const [chosen, setChosen] = useState<TableSkills | null>(null)
+  const tier = tierOf(ranking)
+  /** Sin elegir nada, la mesa la pone la liga. */
+  const skills = chosen ?? skillsFor(tier)
   const [format, setFormat] = useState<FormatId>('chica')
   const [leaving, setLeaving] = useState(false)
 
@@ -54,14 +60,16 @@ export function Home() {
         ) : (
           <section className="panel">
             <h2>{t.home.newGame}</h2>
+            {ranking.streak > 1 && <p className="streak-line on"><Icon name="racha" />{t.home.streak(ranking.streak)}</p>}
             <div className="skills" role="radiogroup" aria-label={t.home.difficulty}>
-              {SKILL_ORDER.map((id) => <button key={id} role="radio" aria-checked={skills.every((s) => s === id)} onClick={() => setSkills(sameSkill(id))}><strong>{t.skills[id].name}</strong><small>{t.skills[id].description}</small></button>)}
+              <button className="by-league" role="radio" aria-checked={!chosen} onClick={() => setChosen(null)}><LeagueBadge tier={tier} /><span><strong>{t.home.byLeague}</strong><small>{t.home.byLeagueHint(tierName(t, tier))}</small></span></button>
+              {SKILL_ORDER.map((id) => <button key={id} role="radio" aria-checked={!!chosen?.every((s) => s === id)} onClick={() => setChosen(sameSkill(id))}><strong>{t.skills[id].name}</strong><small>{t.skills[id].description}</small></button>)}
             </div>
             <details className="custom">
               <summary>{t.home.perSeat}</summary>
               {SEATS.map(([seat, label]) => (
                 <label key={seat}>{t.home[label]}
-                  <select value={skills[seat]} onChange={(e) => setSkills(skills.map((s, i) => (i === seat ? (e.target.value as SkillId) : s)) as unknown as TableSkills)}>
+                  <select value={skills[seat]} onChange={(e) => setChosen(skills.map((s, i) => (i === seat ? (e.target.value as SkillId) : s)) as unknown as TableSkills)}>
                     {SKILL_ORDER.map((id) => <option key={id} value={id}>{t.skills[id].name}</option>)}
                   </select>
                 </label>
@@ -75,7 +83,7 @@ export function Home() {
         {lessons.length === 0 && <a className="invite" href={href('aprender')}><Icon name="libro" /><span><strong>{t.home.never}</strong><small>{t.home.neverHint}</small></span></a>}
         <a className="invite" href={href('anotador')}><Icon name="lapiz" /><span><strong>{t.home.realCards}</strong><small>{t.home.realCardsHint}</small></span></a>
       </div>
-      {leaving && <Sheet title={t.home.leaveTitle} onClose={() => setLeaving(false)}><p>{t.home.leaveBody}</p><div className="stack"><button className="btn danger" onClick={leave}>{t.home.leave}</button><button className="btn" onClick={() => setLeaving(false)}>{t.home.stay}</button></div></Sheet>}
+      {leaving && <Sheet title={t.home.leaveTitle} onClose={() => setLeaving(false)}><p>{t.home.leaveBody}{ranking.streak > 1 && ` ${t.home.leaveStreak(ranking.streak)}`}</p><div className="stack"><button className="btn danger" onClick={leave}>{t.home.leave}</button><button className="btn" onClick={() => setLeaving(false)}>{t.home.stay}</button></div></Sheet>}
     </div>
   )
 }
