@@ -29,6 +29,11 @@ export class SenaChannel {
     return this.gaze[a] === b && this.gaze[b] === a
   }
 
+  /** Quiénes miran a un asiento. Las miradas, a diferencia de las señas, se notan. */
+  watchersOf(seat: Seat): Seat[] {
+    return this.gaze.flatMap((target, observer) => (target === seat ? [observer] : []))
+  }
+
   emit(from: Seat, sena: SenaId, until: number): void {
     this.active[from] = { id: this.nextId++, sena, until }
   }

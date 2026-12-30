@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { honestSenas, type SenaId } from '../engine'
-import { sameSkill } from '../ai'
+import { sameSkill, type SkillId } from '../ai'
 import { CANTOS } from '../content/cantos'
 import { LocalTable, SenaChannel } from '.'
 
@@ -45,10 +45,37 @@ describe('mesa local', () => {
       const t = new LocalTable({ calls, skills: sameSkill('parroquiano'), seed })
       t.send({ type: 'look', at: 1 })
       let saw = false
-      run(t, 6000, () => { saw ||= !!t.getSnapshot().watched?.sena })
+      // Se guardan señas para más tarde: hay que mirar más que la ventana inicial.
+      run(t, 9000, () => { saw ||= !!t.getSnapshot().watched?.sena })
       if (saw) caught++
     }
     expect(caught).toBeGreaterThan(8)
+  })
+
+  it('a más nivel, menos señas se cazan mirando fijamente a un rival', () => {
+    const caught = (skill: SkillId) => {
+      let hands = 0
+      for (let seed = 0; seed < 60; seed++) {
+        const t = new LocalTable({ calls, skills: sameSkill(skill), seed })
+        t.send({ type: 'look', at: 1 })
+        let saw = false
+        run(t, 9000, () => { saw ||= !!t.getSnapshot().watched?.sena })
+        if (saw) hands++
+      }
+      return hands / 60
+    }
+    const [low, , , high] = (['aprendiz', 'parroquiano', 'maestro', 'experto'] as const).map(caught)
+    expect(low).toBeGreaterThan(0.8)
+    expect(high).toBeLessThan(low - 0.3)
+  })
+
+  it('el compañero nunca engaña a quien le mira', () => {
+    for (let seed = 0; seed < 30; seed++) {
+      const t = new LocalTable({ calls, skills: sameSkill('experto'), seed })
+      const dealt = t.save().hand.cards[2]
+      t.send({ type: 'look', at: 2 })
+      run(t, 9000, () => { const w = t.getSnapshot().watched; if (w?.sena) expect(honestSenas(dealt)).toContain(w.sena) })
+    }
   })
 
   it('juega una partida entera de principio a fin', () => {

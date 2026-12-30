@@ -22,6 +22,8 @@ ESLint impide que el motor, los bots y la mesa importen interfaz o usen el naveg
 
 **Las señas pasan por `SenaChannel`.** Cada asiento mira a uno como mucho y solo recibe la seña de quien mira, mientras dura. La interfaz no puede mostrar otras porque no le llegan.
 
+**Cada nivel de bot es una fila de `SKILLS`** (`src/ai/skill.ts`): error al valorar, faroles, lectura de las apuestas, duración de la seña, cuánto la retrasa, si se la aguanta al notar que le miran y si engaña. Una seña falsa solo se hace cuando el compañero no mira. Con un jugador simulado de nivel Maestro y compañero Maestro, las victorias son 71 % contra Aprendiz, 53 % contra Parroquiano, 42 % contra Maestro y 33 % contra Experto (210 chicas por nivel). Si se tocan esos números, hay que volver a medir que cada nivel siga siendo más difícil que el anterior.
+
 **La interfaz habla con `TableClient`, no con el motor.** `LocalTable` es la versión con bots.
 
 **La liga sale de los puntos.** `src/ranking/leagues.ts` tiene los escalones como datos, y `src/content/leagues.ts`, sus nombres. Se sube al llegar a los puntos y se baja con un margen. Añadir o mover ligas no toca la pantalla ni lo guardado. `skillsFor` da los rivales de cada liga: la liga decide el nivel de la mesa y `src/ai/skill.ts`, cómo juega cada nivel. `best` guarda el escalón más alto, para futuras recompensas; `streak` y `bestStreak`, las victorias seguidas.
