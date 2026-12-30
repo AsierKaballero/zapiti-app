@@ -128,7 +128,33 @@ async function game(label, viewport) {
   await page.context().close()
 }
 
-await Promise.all([lessons(), pages(), scorebook(), game('movil', { width: 390, height: 844 }), game('escritorio', { width: 1280, height: 800 }), game('pequeno', { width: 320, height: 568 })])
+async function quick(label, viewport) {
+  const page = await open(viewport, `rápida ${label}`)
+  await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.3 })))
+  await page.reload()
+  await page.getByRole('button', { name: 'Rápida' }).click()
+  await shot(page, `rapida-${label}-inicio`)
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  check((await page.textContent('.deals')) === 'Reparto 1 de 4', `${label}: la partida rápida cuenta los repartos`)
+  await shot(page, `rapida-${label}-mesa`)
+  check(!(await overflow(page)) && (await page.evaluate(() => [...document.querySelectorAll('.score *')].every((e) => e.getBoundingClientRect().right <= innerWidth))), `${label}: el marcador de la rápida cabe`)
+  const over = '.hand-end h2:has-text("artida")'
+  const end = Date.now() + 90000
+  while (Date.now() < end && !(await page.$(over))) {
+    for (const s of ['.hand-end button', '.controls .act.gold', '.mine > .hand button:enabled']) {
+      const b = await page.$(s)
+      if (b) { await b.click({ timeout: 400 }).catch(() => {}); break }
+    }
+    await page.waitForTimeout(60)
+  }
+  check(!!(await page.$(over)), `${label}: la partida rápida termina`)
+  const m = await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.ranking'))?.matches[0])
+  check(!!m && m.won === ((await page.textContent(over)).includes('ganada')), `${label}: el resultado coincide con el ranking`)
+  await shot(page, `rapida-${label}-final`)
+  await page.context().close()
+}
+
+await Promise.all([quick('movil', { width: 390, height: 844 }), quick('pequeno', { width: 320, height: 568 }), lessons(), pages(), scorebook(), game('movil', { width: 390, height: 844 }), game('escritorio', { width: 1280, height: 800 }), game('pequeno', { width: 320, height: 568 })])
 await browser.close()
 await server.close()
 if (errors.length) { console.error('\nFallos:\n' + [...new Set(errors)].join('\n')); process.exit(1) }

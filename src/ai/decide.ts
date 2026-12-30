@@ -5,23 +5,43 @@ import type { Skill } from './skill'
 /** Consignas en voz alta: las oye toda la mesa. */
 export type Phrase = 'ven-a-mi' | 'voy-a-ti' | 'mata'
 
+/** Lo que suele valer una mano y con qué frecuencia. */
+const HAND_POINTS = [[1, 0.55], [3, 0.3], [6, 0.12], [9, 0.03]] as const
+
 /** Probabilidad de acabar ganando la chica según el marcador. */
 const chicaChance = buildChicaTable()
 function buildChicaTable(target = 30): (mine: number, theirs: number) => number {
-  const points = [[1, 0.55], [3, 0.3], [6, 0.12], [9, 0.03]] as const
   const table = Array.from({ length: target }, () => new Float64Array(target))
   const at = (a: number, b: number) => (a >= target ? 1 : b >= target ? 0 : table[a][b])
   for (let sum = 2 * target - 2; sum >= 0; sum--)
     for (let a = Math.max(0, sum - target + 1); a <= Math.min(target - 1, sum); a++)
-      table[a][sum - a] = points.reduce((acc, [v, p]) => acc + (p / 2) * (at(a + v, sum - a) + at(a, sum - a + v)), 0)
+      table[a][sum - a] = HAND_POINTS.reduce((acc, [v, p]) => acc + (p / 2) * (at(a + v, sum - a) + at(a, sum - a + v)), 0)
   return at
+}
+
+/** Probabilidad de ganar una partida rápida con esta ventaja y los repartos que falten. */
+const quickMemo = new Map<string, number>()
+function quickChance(lead: number, left: number): number {
+  if (left <= 0) return lead > 0 ? 1 : lead < 0 ? 0 : 0.5
+  const key = `${lead}|${left}`
+  const known = quickMemo.get(key)
+  if (known !== undefined) return known
+  const chance = HAND_POINTS.reduce((acc, [v, p]) => acc + (p / 2) * (quickChance(lead + v, left - 1) + quickChance(lead - v, left - 1)), 0)
+  quickMemo.set(key, chance)
+  return chance
+}
+
+/** Probabilidad de ganar con ese marcador al acabar la mano en curso. */
+function scoreChance({ rules, handNumber }: Knowledge['view'], mine: number, theirs: number): number {
+  if (!rules.handLimit || Math.max(mine, theirs) >= rules.chicaTarget) return chicaChance(mine, theirs)
+  return quickChance(mine - theirs, rules.handLimit - handNumber)
 }
 
 /** Valor esperado, para mi pareja, de jugar la mano por `stake` chinos. */
 function valueOf(k: Knowledge, p: number, stake: number): number {
   const me = teamOf(k.view.seat)
   const [a, b] = [k.view.scores[me], k.view.scores[1 - me]]
-  return p * chicaChance(a + stake, b) + (1 - p) * chicaChance(a, b + stake)
+  return p * scoreChance(k.view, a + stake, b) + (1 - p) * scoreChance(k.view, a, b + stake)
 }
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
@@ -50,6 +70,8 @@ export function decideBet(k: Knowledge, skill: Skill, random: Random): boolean {
   if (!k.view.legal.bet) return false
   const p = clamp(winChance(k, skill.simulations, random) + jitter(skill, random))
   const next = k.view.bet + 1
+  // Último reparto y ni ganando la mano llega: solo queda apostar.
+  if (valueOf(k, 1, k.view.stake) === 0 && valueOf(k, 1, BETS[next]) > 0) return true
   const f = foldChance(next)
   const now = valueOf(k, p, k.view.stake)
   const bet = f * valueOf(k, 1, k.view.stake) + (1 - f) * valueOf(k, clamp(p - RAISED_RANGE), BETS[next])

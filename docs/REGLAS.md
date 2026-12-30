@@ -11,6 +11,10 @@ Fuentes: [Asociación Cultural del Zápiti de Sierra de Gata](https://zapiti.es/
 - Chica a 30 chinos. Partida a una chica o a dos ganadas.
 - Al ver (29): sin apostar; se juega o se ceden 2 chinos. A 29–28 la mano es obligatoria y sin apuestas.
 
+## Partida rápida
+
+Es un modo de la app, no una regla tradicional. Se juegan 4 repartos, uno por jugador, y gana la pareja con más chinos. Si hay empate se reparte otra mano hasta deshacerlo. Llegar a 30 gana al momento. El resto de reglas no cambia. Las duraciones están en `FORMATS` (`src/engine/rules.ts`).
+
 ## Dónde no coinciden las fuentes
 
 | Punto | zapiti.es | Wikipedia | En la app |

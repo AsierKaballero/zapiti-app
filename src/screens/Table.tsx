@@ -4,7 +4,7 @@ import { go, href } from '../app/router'
 import { CANTOS, type Cantos } from '../content/cantos'
 import { castFor, type CharacterSpec } from '../content/characters'
 import { cardName, isHonest, MAX_BET, senaById, SENAS, strength, teamOf, type Seat } from '../engine'
-import { recordMatch } from '../ranking/ranking'
+import { matchWeight, recordMatch } from '../ranking/ranking'
 import { storage, type Schema } from '../storage/storage'
 import { useStored } from '../storage/useStored'
 import { LocalTable, PHRASES, type TableSnapshot } from '../table'
@@ -63,11 +63,11 @@ function Game({ saved }: { saved: SavedGame }) {
     if (recorded.current) return
     if (view.phase !== 'fin-partida') { storage.set('game', { ...saved, state: table.save() }); return }
     recorded.current = true
-    const next = recordMatch(storage.get('ranking'), { at: new Date().toISOString(), skills: saved.skills, won: view.chicas[0] > view.chicas[1], chicas: view.chicas })
+    const next = recordMatch(storage.get('ranking'), { at: new Date().toISOString(), skills: saved.skills, weight: matchWeight(view.rules), won: view.chicas[0] > view.chicas[1], chicas: view.chicas })
     storage.set('ranking', next)
     storage.set('game', null)
     setDelta(next.matches[0].delta)
-  }, [progress, saved, table, view.phase, view.chicas])
+  }, [progress, saved, table, view.phase, view.chicas, view.rules])
 
   useEffect(() => { setTip(null) }, [progress])
 
@@ -81,7 +81,7 @@ function Game({ saved }: { saved: SavedGame }) {
       <header className="score">
         <button className="icon-btn" onClick={() => setPaused(true)} aria-label="Pausa y reglas"><Icon name="reglas" /></button>
         <Score label="Nosotros" points={view.scores[0]} chicas={view.chicas[0]} needed={view.rules.chicasToWin} />
-        <div className="stake"><small>Vale</small><b>{view.stake}</b></div>
+        <div className="middle"><div className="stake"><small>Vale</small><b>{view.stake}</b></div>{view.rules.handLimit && <small className="deals">{view.handNumber > view.rules.handLimit ? 'Desempate' : `Reparto ${view.handNumber} de ${view.rules.handLimit}`}</small>}</div>
         <Score label="Ellos" points={view.scores[1]} chicas={view.chicas[1]} needed={view.rules.chicasToWin} />
       </header>
 
@@ -213,14 +213,17 @@ function HandEnd({ snap, delta, onNext }: { snap: TableSnapshot; delta: number |
   const { winner, points, reason } = view.result!
   const us = winner === teamOf(view.seat)
   const reasonText = reason === 'no-quiero' && !us ? 'No quisisteis' : reason === 'a-casa' && !us ? 'Os fuisteis a casa' : REASONS[reason]
-  if (view.phase === 'fin-partida')
+  if (view.phase === 'fin-partida') {
+    // En la rápida, la última mano puede ganarla quien pierde la partida.
+    const won = view.chicas[teamOf(view.seat)] > view.chicas[1 - teamOf(view.seat)]
     return (
-      <div className={`hand-end ${us ? 'us' : 'them'}`} role="status">
-        <h2>{us ? '¡Partida ganada!' : 'Partida perdida'}</h2>
-        <p>{delta !== null && `${delta > 0 ? '+' : ''}${delta} puntos en el ranking`}</p>
+      <div className={`hand-end ${won ? 'us' : 'them'}`} role="status">
+        <h2>{won ? '¡Partida ganada!' : 'Partida perdida'}</h2>
+        <p>{view.rules.handLimit && `${view.scores[0]} a ${view.scores[1]}. `}{delta !== null && `${delta > 0 ? '+' : ''}${delta} puntos en el ranking`}</p>
         <div className="controls"><a className="act gold" href={href()}>Volver al inicio</a><a className="act" href={href('ranking')}>Ver ranking</a></div>
       </div>
     )
+  }
   return (
     <div className={`hand-end ${us ? 'us' : 'them'}`} role="status">
       <h2>{winner === null ? 'Mano nula' : view.phase === 'fin-chica' ? (us ? '¡Chica para nosotros!' : 'Chica para ellos') : `${points} para ${us ? 'nosotros' : 'ellos'}`}</h2>

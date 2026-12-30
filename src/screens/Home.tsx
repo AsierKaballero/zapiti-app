@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { sameSkill, SKILL_ORDER, SKILLS, topRival, type SkillId, type TableSkills } from '../ai'
 import { go, href } from '../app/router'
 import { castFor } from '../content/characters'
-import { createGame, randomSeed } from '../engine'
-import { recordMatch } from '../ranking/ranking'
+import { createGame, FORMATS, randomSeed, type FormatId } from '../engine'
+import { matchWeight, recordMatch } from '../ranking/ranking'
 import { useStored } from '../storage/useStored'
 import { Icon, Segmented, Sheet } from '../ui/bits'
 import { PlayingCard } from '../ui/PlayingCard'
@@ -11,23 +11,29 @@ import { Portrait } from '../ui/Portrait'
 
 const SEATS = [[1, 'Tu compañero'], [0, 'Rival de la derecha'], [2, 'Rival de la izquierda']] as const
 
+const FORMAT_HINTS: Record<FormatId, string> = {
+  rapida: '4 repartos, uno por jugador. Gana la pareja con más chinos. Vale la mitad en el ranking.',
+  chica: 'Gana la primera pareja que llega a 30 chinos.',
+  dos: 'Gana la primera pareja que se lleva dos chicas.',
+}
+
 export function Home() {
   const [game, setGame] = useStored('game')
   const [ranking, setRanking] = useStored('ranking')
   const [settings] = useStored('settings')
   const [lessons] = useStored('lessons')
   const [skills, setSkills] = useState<TableSkills>(sameSkill('aprendiz'))
-  const [chicas, setChicas] = useState<1 | 2>(1)
+  const [format, setFormat] = useState<FormatId>('chica')
   const [leaving, setLeaving] = useState(false)
 
   const start = () => {
     const seed = randomSeed()
-    const rules = { chicasToWin: chicas, alVerStake: settings.alVerStake, allTied: settings.allTied }
+    const rules = { ...FORMATS[format], alVerStake: settings.alVerStake, allTied: settings.allTied }
     setGame({ skills, seed, state: createGame({ seed, rules }) })
     go('mesa')
   }
   const leave = () => {
-    if (game) setRanking(recordMatch(ranking, { at: new Date().toISOString(), skills: game.skills, won: false, chicas: game.state.chicas }))
+    if (game) setRanking(recordMatch(ranking, { at: new Date().toISOString(), skills: game.skills, weight: matchWeight(game.state.rules), won: false, chicas: game.state.chicas }))
     setGame(null)
     setLeaving(false)
   }
@@ -65,7 +71,8 @@ export function Home() {
                 </label>
               ))}
             </details>
-            <Segmented label="Duración" value={chicas} onChange={setChicas} options={[{ value: 1, label: 'Una chica' }, { value: 2, label: 'Dos ganadas' }]} />
+            <Segmented label="Duración" value={format} onChange={setFormat} options={[{ value: 'rapida', label: 'Rápida' }, { value: 'chica', label: 'Una chica' }, { value: 'dos', label: 'Dos ganadas' }]} />
+            <p className="hint" role="status">{FORMAT_HINTS[format]}</p>
             <button className="btn primary" onClick={start}>Sentarse a la mesa</button>
           </section>
         )}
