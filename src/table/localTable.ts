@@ -1,6 +1,6 @@
 import { decide, SKILLS, type Knowledge, type Phrase, type SeenSena, type Skill, type TableSkills } from '../ai'
 import {
-  applyAction, createGame, createRandom, honestSenas, partnerOf, SENAS, strength, teamOf, viewFor,
+  applyAction, createGame, createRandom, honestSenas, isHonest, partnerOf, SENAS, strength, teamOf, viewFor,
   type GameState, type Random, type Round, type RuleSet, type Seat, type SeatAction, type SenaId,
 } from '../engine'
 import type { Bubble, TableClient, TableCommand, TableSnapshot } from './client'
@@ -12,7 +12,7 @@ const PARTNER: Seat = 2
 export const PHRASES: Record<Phrase, string> = { 'ven-a-mi': '¡Ven a mí!', 'voy-a-ti': 'Voy a ti', mata: '¡Mata!' }
 
 /** Ritmo de la mesa en ms, antes de aplicar la velocidad elegida. */
-const TIMING = { deal: 900, senaWindow: 4200, roundPause: 1700, think: [800, 1700], bubble: 2100, humanSena: 1300, senaGap: 450 } as const
+const TIMING = { deal: 900, senaWindow: 4200, roundPause: 1700, think: [800, 1700], bubble: 2100, humanSena: 1300, senaGap: 450, partnerDelay: 1500, holdBack: [900, 1000] } as const
 
 export interface LocalTableOptions {
   /** Nivel de cada bot: asientos 1, 2 y 3. */
@@ -33,6 +33,8 @@ interface BotMind {
   plan: SenaId[]
   nextGazeAt: number
   nextSenaAt: number
+  /** Le queda por hacer una seña falsa en esta mano. */
+  decoy: boolean
   /** Última seña ya valorada, para no tirar los dados en cada instante. */
   judged: number
 }
@@ -152,6 +154,9 @@ export class LocalTable implements TableClient {
 
   private skillOf = (seat: Seat): Skill => SKILLS[this.skills[seat - 1]]
 
+  /** El compañero del humano no se hace de rogar, sea cual sea su nivel. */
+  private senaDelay = (seat: Seat): number => (seat === HUMAN ? 0 : seat === PARTNER ? TIMING.partnerDelay : this.skillOf(seat).senaDelay)
+
   private handOver = () => this.state.phase.startsWith('fin')
 
   private startHand(): void {
@@ -160,12 +165,11 @@ export class LocalTable implements TableClient {
     this.actAt = null
     this.delegated = false
     this.phraseFor = [null, null, null, null]
-    this.minds = this.state.hand.cards.map((cards, seat) => {
-      let plan = honestSenas(cards).slice(0, 2)
-      // El compañero del humano nunca le engaña; los rivales, a veces.
-      if (teamOf(seat) !== teamOf(HUMAN) && this.random() < this.skillOf(seat).falseSena) plan = [SENAS[Math.floor(this.random() * SENAS.length)].id]
-      return { seen: [], plan, nextGazeAt: 0, nextSenaAt: this.clock + TIMING.deal + 300 + this.random() * 1200, judged: 0 }
-    })
+    this.minds = this.state.hand.cards.map((cards, seat) => ({
+      seen: [], plan: honestSenas(cards).slice(0, 2), nextGazeAt: 0, judged: 0,
+      nextSenaAt: this.clock + TIMING.deal + 300 + this.random() * this.senaDelay(seat),
+      decoy: seat !== HUMAN && this.random() < this.skillOf(seat).falseSena,
+    }))
     this.senaTimeOpen = this.state.hand.rounds[0].plays.length === 0
     this.holdUntil = this.clock + TIMING.deal
     // Si abre un bot, deja un momento para las señas antes de la primera carta.
@@ -225,7 +229,7 @@ export class LocalTable implements TableClient {
   }
 
   private knowledge(seat: Seat): Knowledge {
-    return { view: viewFor(this.state, seat), senas: this.minds[seat].seen, rivalTrust: this.skillOf(seat).rivalTrust }
+    return { view: viewFor(this.state, seat), senas: this.minds[seat].seen, rivalTrust: this.skillOf(seat).rivalTrust, betRead: this.skillOf(seat).betRead }
   }
 
   private obeyed(seat: Seat): Phrase | null {
@@ -274,11 +278,32 @@ export class LocalTable implements TableClient {
   private makeSenas(): void {
     for (const seat of [1, 2, 3]) {
       const mind = this.minds[seat]
-      if (!mind.plan.length || this.clock < mind.nextSenaAt || this.channel.own(seat, this.clock)) continue
-      if (!this.channel.isMutual(seat, partnerOf(seat, 4))) continue
-      const { senaMs } = this.skillOf(seat)
-      this.channel.emit(seat, mind.plan.shift()!, this.clock + senaMs)
-      mind.nextSenaAt = this.clock + senaMs + TIMING.senaGap
+      if (this.clock < mind.nextSenaAt || this.channel.own(seat, this.clock)) continue
+      const partner = partnerOf(seat, 4)
+      const { senaMs, guard } = this.skillOf(seat)
+      const cards = this.state.hand.cards[seat]
+      const watchers = this.channel.watchersOf(seat)
+      const spied = watchers.some((w) => w !== partner)
+      let sena: SenaId
+      if (mind.decoy && spied && !watchers.includes(partner)) {
+        // Engaña solo a quien espía: su compañero no la ve.
+        const lies = SENAS.filter((s) => !isHonest(s.id, cards))
+        sena = lies[Math.floor(this.random() * lies.length)].id
+        mind.decoy = false
+      } else {
+        // Una carta ya jugada no se anuncia.
+        mind.plan = mind.plan.filter((s) => isHonest(s, cards))
+        if (!mind.plan.length || !this.channel.isMutual(seat, partner)) continue
+        if (spied && this.random() < guard) {
+          const [min, spread] = TIMING.holdBack
+          mind.nextSenaAt = this.clock + min + this.random() * spread
+          continue
+        }
+        sena = mind.plan.shift()!
+      }
+      this.channel.emit(seat, sena, this.clock + senaMs)
+      // La segunda seña también puede esperar.
+      mind.nextSenaAt = this.clock + senaMs + TIMING.senaGap + (this.random() * this.senaDelay(seat)) / 2
       // Mantiene la mirada mientras hace la seña.
       mind.nextGazeAt = Math.max(mind.nextGazeAt, this.clock + senaMs)
     }

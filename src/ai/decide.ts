@@ -66,6 +66,9 @@ export function decideAnswer(k: Knowledge, skill: Skill, random: Random): Answer
   return accept >= fold ? 'quiero' : 'no-quiero'
 }
 
+/** Manos con las que un farol compensa: flojas, pero con alguna salida si les quieren. */
+const BLUFF_RANGE = [0.36, 0.52] as const
+
 export function decideBet(k: Knowledge, skill: Skill, random: Random): boolean {
   if (!k.view.legal.bet) return false
   const p = clamp(winChance(k, skill.simulations, random) + jitter(skill, random))
@@ -76,7 +79,7 @@ export function decideBet(k: Knowledge, skill: Skill, random: Random): boolean {
   const now = valueOf(k, p, k.view.stake)
   const bet = f * valueOf(k, 1, k.view.stake) + (1 - f) * valueOf(k, clamp(p - RAISED_RANGE), BETS[next])
   if (p > skill.betAt && bet > now + 0.004) return random() < skill.aggression
-  return next === 1 && p > 0.2 && p < 0.45 && random() < skill.bluff
+  return next === 1 && p > BLUFF_RANGE[0] && p < BLUFF_RANGE[1] && random() < skill.bluff
 }
 
 export function decideCard(k: Knowledge, skill: Skill, random: Random, phrase: Phrase | null = null): CardId {
