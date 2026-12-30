@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { advise, topRival, type Phrase } from '../ai'
 import { go, href } from '../app/router'
 import { betTexts, type BetText } from '../content/cantos'
 import { castFor, type CharacterSpec } from '../content/characters'
+import { resolvePlace } from '../content/places'
 import { isHonest, MAX_BET, senaById, SENAS, strength, teamOf, type Seat } from '../engine'
 import { archiveGame, gameId } from '../history/archive'
 import { cardName, cardWithArticle, tierName } from '../i18n'
@@ -18,6 +19,15 @@ import { CardBack, PlayingCard } from '../ui/PlayingCard'
 import { LeagueBadge } from '../ui/LeagueBadge'
 import { Portrait, type Glance } from '../ui/Portrait'
 import { Reference } from './Reference'
+
+const Escena = lazy(() => import('../escena/Escena'))
+/** Si la mesa en 3D no se puede descargar o falla, se juega en la plana. */
+class SinEscena extends Component<{ onFail: () => void; children: ReactNode }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch() { this.props.onFail() }
+  render() { return this.state.failed ? null : this.props.children }
+}
 
 export function Table() {
   const [saved] = useState(() => storage.get('game'))
@@ -53,9 +63,12 @@ function Game({ saved }: { saved: SavedGame }) {
   const snap = useSyncExternalStore(table.subscribe, table.getSnapshot)
   const cast = useMemo(() => castFor(saved.seed), [saved.seed])
   const { view } = snap
+  const [scene, setScene] = useState<'cargando' | 'lista' | 'no'>(settings.table3d ? 'cargando' : 'no')
+  // Se fija al sentarse: subir de liga al ganar no cambia de sitio en mitad de la mesa.
+  const [place] = useState(() => resolvePlace(saved.place, tierOf(storage.get('ranking')).league))
 
   useEffect(() => {
-    if (paused) return
+    if (paused || scene === 'cargando') return
     let last = performance.now()
     const timer = setInterval(() => {
       const now = performance.now()
@@ -64,7 +77,7 @@ function Game({ saved }: { saved: SavedGame }) {
       last = now
     }, 60)
     return () => clearInterval(timer)
-  }, [table, paused])
+  }, [table, paused, scene])
 
   // Guarda tras cada jugada y anota el resultado una sola vez.
   const recorded = useRef(false)
@@ -98,7 +111,9 @@ function Game({ saved }: { saved: SavedGame }) {
   const over = view.phase.startsWith('fin')
 
   return (
-    <div className="table">
+    <div className={`table ${scene === 'no' ? '' : `en3d ${scene}`}`}>
+      {scene !== 'no' && <SinEscena onFail={() => setScene('no')}><Suspense fallback={null}><Escena snap={snap} cast={cast} place={place} paused={paused} onReady={() => setScene('lista')} onFail={() => setScene('no')} /></Suspense></SinEscena>}
+      {scene === 'cargando' && <p className="preparando" role="status">{t.places[place.id]}</p>}
       <header className="score">
         <button className="icon-btn" onClick={() => setPaused(true)} aria-label={t.table.pause}><Icon name="reglas" /></button>
         <Score label={t.common.us} points={view.scores[0]} chicas={view.chicas[0]} needed={view.rules.chicasToWin} />
@@ -120,7 +135,7 @@ function Game({ saved }: { saved: SavedGame }) {
           : <Controls snap={snap} bets={bets} table={table} tray={tray} setTray={setTray} partner={cast[1]} onTip={allowed(settings.tips, topRival(saved.skills) === 'aprendiz') ? askTip : undefined} tip={tip} />}
         <div className="hand" aria-label={t.table.hand}>
           {[...view.cards].sort((a, b) => strength(b) - strength(a)).map((c) => (
-            <button key={c} disabled={!view.legal.play || !snap.canAct} onClick={() => { setTray(null); table.send({ type: 'play', card: c }) }} aria-label={t.table.play(cardName(t, c))}><PlayingCard card={c} /></button>
+            <button key={c} data-card={c} disabled={!view.legal.play || !snap.canAct} onClick={() => { setTray(null); table.send({ type: 'play', card: c }) }} aria-label={t.table.play(cardName(t, c))}><PlayingCard card={c} /></button>
           ))}
         </div>
       </section>
@@ -153,7 +168,7 @@ function SeatView({ seat, who, snap, names, bets, cry, labels, onLook }: { seat:
   const sena = looking?.sena ? senaById(looking.sena) : null
   const lookText = !looking ? '' : looking.lookingAt === null ? t.table.looksTable : looking.lookingAt === 0 ? t.table.looksYou : t.table.looksAt(names[looking.lookingAt])
   return (
-    <div className={`seat ${PLACES[seat]} ${looking ? 'watched' : ''} ${view.turn === seat && view.phase === 'jugar' ? 'turn' : ''}`}>
+    <div data-seat={seat} className={`seat ${PLACES[seat]} ${looking ? 'watched' : ''} ${view.turn === seat && view.phase === 'jugar' ? 'turn' : ''}`}>
       <button className="face" onClick={onLook} aria-pressed={!!looking} aria-label={looking ? t.table.stopLooking(who.name) : t.table.look(who.name)}>
         <Portrait who={who} gesture={sena?.gestureId ?? null} glance={looking && looking.lookingAt !== null ? GLANCES[seat][looking.lookingAt] : 'abajo'} />
       </button>

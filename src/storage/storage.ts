@@ -1,5 +1,6 @@
 import { sameSkill, type SkillId, type TableSkills } from '../ai'
 import type { CantosId } from '../content/cantos'
+import type { PlaceId } from '../content/places'
 import type { GameState } from '../engine'
 import type { ArchivedGame } from '../history/archive'
 import type { HandLog } from '../history/log'
@@ -22,6 +23,8 @@ export interface Settings {
   alVerStake: 1 | 2
   allTied: 'mano' | 'nadie'
   cantos: CantosId
+  /** Mesa y personajes en 3D. */
+  table3d: boolean
 }
 
 /** Todo lo que se guarda. Una clave por apartado, para poder sincronizarlos por separado más adelante. */
@@ -29,8 +32,8 @@ export interface Schema {
   settings: Settings
   ranking: RankingState
   lessons: string[]
-  /** Partida en curso. `seed` fija también quién se sienta a la mesa. */
-  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[] } | null
+  /** Partida en curso. `seed` fija también quién se sienta a la mesa; sin `place`, el escenario es el de la liga. */
+  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[]; place?: PlaceId } | null
   /** Partidas acabadas contra bots, para repasarlas. */
   games: ArchivedGame[]
   match: Match | null
@@ -38,7 +41,7 @@ export interface Schema {
 }
 
 export const DEFAULTS: Schema = {
-  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun' },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true },
   ranking: INITIAL_RANKING,
   lessons: [],
   game: null,

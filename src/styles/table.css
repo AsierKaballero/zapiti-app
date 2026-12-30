@@ -57,3 +57,30 @@
 .league-move { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; } .league-move.rise { color: var(--oro); font-size: 1.05rem; } .league-move.rise .league-badge { width: 40px; animation: pop .5s; }
 .hand-end .streak-line { grid-column: 1 / -1; } .hand-end .streak-line.on, .hand-end .streak-line.on .icon { color: var(--oro); }
 @media (max-width: 359px) { .seat .name { font-size: .8rem; } .seat .tag { padding: 0 3px; font-size: .66rem; } }
+
+/* Mesa en 3D: el lienzo ocupa toda la pantalla y lo demás flota encima. Los asientos siguen a las cabezas (--x, --y y --r los pone la escena). */
+.en3d { position: relative; background: #dcbd8b; } .en3d > * { position: relative; z-index: 1; } .en3d > .escena { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; touch-action: pan-y; }
+.en3d .score { background: linear-gradient(#2a180fe8, #2a180fb8 72%, #2a180f00); max-width: none; padding-bottom: 14px; padding-inline: max(8px, calc(50% - 372px)); }
+.en3d .felt { background: none; box-shadow: none; margin: 0; width: 100%; max-width: none; border-radius: 0; touch-action: pan-y; }
+.en3d .mine { max-width: none; padding-inline: max(12px, calc(50% - 298px)); background: linear-gradient(#2a180f00, #2a180fa0 34px, #2a180fa0 78px, #2a180f00 130px); padding-top: 14px; }
+.en3d .status { text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.en3d .trick, .en3d .backs { clip-path: inset(50%); position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.en3d .mine > .hand .card { opacity: 0; }
+.en3d .mine > .hand button:not(:disabled) { box-shadow: 0 0 0 3px var(--oro), 0 0 16px #e0a52699; }
+.en3d .seat { inset: 0 auto auto 0; margin: 0; width: 0; height: 0; display: block; transition: none; transform: translate(var(--x, 0), var(--y, 0)); }
+.en3d .seat .face { position: absolute; width: var(--w, 90px); height: calc(var(--r, 50px) * 2.5); left: var(--i, -45px); top: calc(var(--r, 50px) * -1); border-radius: 40%; background: none; transform: none; filter: none; }
+.en3d .seat .portrait { display: none; }
+.en3d .seat .name { position: absolute; left: var(--n, 0); top: calc(var(--r, 50px) * -1 - 4px); transform: translate(-50%, -100%); margin: 0; white-space: nowrap; pointer-events: none; }
+.en3d .seat.watched .name { display: none; }
+.en3d .seat .caption { position: absolute; left: var(--n, 0); right: auto; top: calc(var(--r, 50px) * -1 - 6px); transform: translate(-50%, -100%); margin: 0; font-size: 1.05rem; padding: 4px 13px; pointer-events: none; }
+.en3d .seat .bubble { inset: auto auto calc(var(--r, 50px) * .62) 0; translate: -50% 0; pointer-events: none; }
+.en3d .seat.watched .bubble { bottom: calc(var(--r, 50px) * .3); }
+.en3d .seat[data-lado='izq'] .bubble, .en3d .seat.fuera[data-lado='izq'] .name { left: calc(var(--x) * -1 + 8px); translate: 0 0; } .en3d .seat[data-lado='der'] .bubble { left: auto; right: calc(var(--x) - 100vw + 8px); translate: 0 0; }
+/* Quien queda fuera de la vista se convierte en una etiqueta en el borde, para mirarle con un toque. */
+.en3d .seat.fuera .name { top: 0; transform: none; min-height: 34px; padding-inline: 12px; } .en3d .seat.fuera[data-lado='der'] .name { left: auto; right: calc(var(--x) - 100vw + 8px); }
+.en3d .seat.fuera .face { width: 120px; height: 56px; top: -11px; left: 0; border-radius: 12px; } .en3d .seat.fuera[data-lado='der'] .face { left: -120px; }
+.en3d .seat.fuera .bubble { bottom: 10px; }
+.en3d.cargando .seat, .en3d.cargando .round-dots { visibility: hidden; } .en3d.cargando .mine > .hand .card { opacity: 1; }
+.preparando { position: absolute !important; inset: 0; z-index: 0 !important; display: grid; place-content: center; font: 400 1.7rem var(--display); color: #3b2418; animation: pop .3s; }
+.where { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; } .where select { font-weight: 400; font-size: 1rem; }
+@media (min-width: 700px) { .en3d .mine { background: none; } }

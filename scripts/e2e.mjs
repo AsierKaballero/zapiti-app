@@ -11,8 +11,10 @@ const browser = await launch()
 const errors = []
 const check = (ok, what) => { console.log(`${ok ? 'ok ' : 'MAL'} ${what}`); if (!ok) errors.push(what) }
 
-async function open(viewport, name, locale = 'es-ES') {
-  const context = await browser.newContext({ viewport, locale, deviceScaleFactor: 1, serviceWorkers: 'block' })
+/** Las partidas van contra reloj, así que se prueban en la mesa plana; `escena` prueba la 3D. */
+async function open(viewport, name, locale = 'es-ES', { flat = true, offline = false } = {}) {
+  const context = await browser.newContext({ viewport, locale, deviceScaleFactor: 1, serviceWorkers: offline ? 'allow' : 'block' })
+  if (flat) await context.addInitScript(() => { const k = 'zapiti.v1.settings'; if (!localStorage.getItem(k)) localStorage.setItem(k, '{"table3d":false}') })
   const page = await context.newPage()
   page.setDefaultTimeout(10000)
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`))
@@ -148,7 +150,7 @@ async function scorebook() {
 
 async function game(label, viewport) {
   const page = await open(viewport, `mesa ${label}`)
-  await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.65 })))
+  await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.65, table3d: false })))
   await page.reload()
   await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
   await page.waitForTimeout(700)
@@ -190,7 +192,7 @@ async function game(label, viewport) {
 
 async function quick(label, viewport) {
   const page = await open(viewport, `rápida ${label}`)
-  await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.3 })))
+  await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.3, table3d: false })))
   await page.reload()
   await page.getByRole('button', { name: 'Rápida' }).click()
   await shot(page, `rapida-${label}-inicio`)
@@ -304,10 +306,50 @@ async function reviewLanguages() {
   }))
 }
 
+/** La mesa en 3D: carga, se mira a un jugador, se juega una carta y funciona sin conexión o sin WebGL. */
+async function scene() {
+  const ready = (page) => page.waitForSelector('.table.lista', { timeout: 90000 }).then(() => true, () => false)
+  const page = await open({ width: 360, height: 740 }, 'escena', 'es-ES', { flat: false, offline: true })
+  await page.getByRole('button', { name: 'Rápida' }).click()
+  await page.locator('.where select').selectOption('campanario')
+  check(!(await overflow(page)), 'escena: cabe el selector de escenario')
+  await shot(page, 'escena-inicio')
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  check(await ready(page), 'escena: la mesa en 3D carga')
+  check(await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.game')).place === 'campanario'), 'escena: se juega donde se ha elegido')
+  await page.waitForTimeout(3000)
+  await shot(page, 'escena-mesa')
+  check(!(await overflow(page)), 'escena: la mesa en 3D no desborda')
+  await page.click('[data-seat="2"] .face', { timeout: 30000 })
+  check(!!(await page.waitForSelector('.seat.arriba.watched', { timeout: 15000, state: 'attached' }).catch(() => null)), 'escena: se mira a un jugador tocándole')
+  await page.waitForTimeout(3000)
+  await shot(page, 'escena-mirada')
+  await page.locator('.mine > .hand button:enabled').first().click({ timeout: 60000 })
+  await page.waitForFunction(() => document.querySelectorAll('.mine > .hand button').length === 2, null, { timeout: 15000 })
+  await page.waitForTimeout(3000)
+  await shot(page, 'escena-jugada')
+  check(!(await overflow(page)), 'escena: tras jugar tampoco desborda')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.waitForFunction(async () => { for (const k of await caches.keys()) if ((await (await caches.open(k)).keys()).filter((r) => r.url.includes('.bin')).length >= 7) return true; return false }, null, { timeout: 60000, polling: 500 })
+  await page.context().setOffline(true)
+  await page.reload()
+  check(await ready(page), 'escena: sin conexión también funciona')
+  await page.context().close()
+
+  const old = await open({ width: 390, height: 844 }, 'sin webgl', 'es-ES', { flat: false })
+  await old.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type.startsWith('webgl') ? null : get.call(this, type, ...rest) } })
+  old.removeAllListeners('console') // three.js avisa en la consola de que no hay WebGL
+  await old.reload()
+  await old.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  await old.waitForSelector('.table:not(.en3d) .seat svg.portrait', { timeout: 30000 })
+  check(true, 'escena: sin WebGL se juega en la mesa plana')
+  await old.context().close()
+}
+
 const sizes = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 }, pequeno: { width: 320, height: 568 } }
 const suites = {
   'repaso-idiomas': reviewLanguages, 'repaso-movil': () => review('movil', sizes.movil), 'repaso-pequeno': () => review('pequeno', sizes.pequeno), 'repaso-escritorio': () => review('escritorio', sizes.escritorio), 'repaso-estrecho': () => review('estrecho', { width: 360, height: 800 }),
-  lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook, ligas: leagues,
+  escena: scene, lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook, ligas: leagues,
   'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }
@@ -315,8 +357,9 @@ const suites = {
 const chosen = process.argv.slice(2)
 const run = (names) => Promise.all(names.filter((name) => !chosen.length || chosen.some((c) => name.startsWith(c))).map((name) => suites[name]()))
 // Las partidas van contra reloj: los idiomas esperan para no quitarles CPU.
-await run(Object.keys(suites).filter((name) => name !== 'idiomas'))
+await run(Object.keys(suites).filter((name) => name !== 'idiomas' && name !== 'escena'))
 await run(['idiomas'])
+await run(['escena'])
 await browser.close()
 await server.close()
 if (errors.length) { console.error('\nFallos:\n' + [...new Set(errors)].join('\n')); process.exit(1) }

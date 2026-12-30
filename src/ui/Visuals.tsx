@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/useI18n'
 import type { Visual } from '../learn/types'
 import { Coins } from './Coins'
 import { PlayingCard } from './PlayingCard'
-import { Portrait } from './Portrait'
+import { fotoDe, Retrato } from './Retrato'
 
 export function VisualView({ visual }: { visual: Visual }) {
   const { t } = useI18n()
@@ -23,6 +23,8 @@ function SenaFace({ sena, flash }: { sena: SenaId; flash?: boolean }) {
   const { t } = useI18n()
   const [shown, setShown] = useState(!flash)
   const [turn, setTurn] = useState(0)
+  // La foto de la seña tiene que estar lista antes de enseñarla un instante.
+  useEffect(() => { new Image().src = fotoDe(CHARACTERS[0].id, senaById(sena).gestureId) }, [sena])
   useEffect(() => {
     if (!flash) return
     const on = setTimeout(() => setShown(true), 1100)
@@ -31,7 +33,7 @@ function SenaFace({ sena, flash }: { sena: SenaId; flash?: boolean }) {
   }, [flash, turn])
   return (
     <div className="v-sena">
-      <Portrait who={CHARACTERS[0]} gesture={shown ? senaById(sena).gestureId : null} glance="frente" label={t.learn.signing} />
+      <Retrato who={CHARACTERS[0]} gesture={shown ? senaById(sena).gestureId : null} label={t.learn.signing} />
       {flash && <button className="btn quiet" onClick={() => setTurn((n) => n + 1)}>{t.learn.again}</button>}
     </div>
   )

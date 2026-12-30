@@ -39,7 +39,9 @@ export const pt: Messages = {
     quiero: 'Eu queria.', 'no-quiero': 'Eu não queria.', subir: 'Eu subia.', play: (c) => `Eu jogava ${c}.`,
     chance: (n) => `Sem contar com os sinais, ganham esta mão cerca de ${n} em cada 10 vezes.`,
   },
+  places: { bar: 'Bar da praça', olivar: 'Olival', boiga: 'Adega', campo: 'Campo', campanario: 'Campanário', ermita: 'Ermida' },
   home: {
+    where: 'Cenário', whereLeague: (place) => `Segundo a tua liga: ${place}`,
     byLeague: 'Conforme a tua liga',
     byLeagueHint: (tier) => `${tier}. Os adversários melhoram quando sobes`,
     streak: (n) => `Levas ${n} vitórias seguidas`,
@@ -105,6 +107,7 @@ export const pt: Messages = {
     unfinished: 'Partida por acabar', winner: (name) => `Ganha ${name}`, chicaNth: (n) => `${n}ª chica`, inPlay: 'Em jogo', share: 'Partilhar', remove: 'Apagar', keep: 'Guardar no meu registo',
   },
   settings: {
+    table: 'Mesa', in3d: 'Em 3D', flat: 'Plana',
     title: 'Definições', language: 'Idioma', deviceLanguage: 'O do dispositivo', name: 'O teu nome', pace: 'Ritmo da mesa', calm: 'Calmo', normal: 'Normal', fast: 'Rápido',
     labels: 'Explicar os sinais que vês', tips: 'Botão de conselho', beginner: 'Com Aprendiz', always: 'Sempre', never: 'Nunca', cantos: 'Cantos na mesa', cantosComun: 'Comuns', cantosAcebo: 'De Acebo',
     house: 'Regras da casa', houseHint: 'Mudam de um sítio para outro. Aplicam-se às partidas novas.', alVer: 'Jogar al ver vale', chinos: (n) => `${n} ${n === 1 ? 'chino' : 'chinos'}`,

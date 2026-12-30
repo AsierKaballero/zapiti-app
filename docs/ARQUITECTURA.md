@@ -11,6 +11,7 @@
 | `src/ranking`, `src/scorebook`, `src/learn` | Puntuación, anotador y ejercicios | `engine`, `ai` |
 | `src/content` | Textos, lecciones y personajes, como datos | tipos |
 | `src/i18n` | Textos por idioma y elección del idioma | `content`, tipos |
+| `src/escena` | Mesa en 3D: personajes, cartas y escenarios (three.js, descarga aparte) | `engine`, `content`, `ui/naipes` |
 | `src/storage` | Guardado local por apartados | tipos |
 | `src/ui`, `src/screens`, `src/app` | Interfaz React | todo lo anterior |
 
@@ -40,11 +41,21 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **La liga sale de los puntos.** `src/ranking/leagues.ts` tiene los escalones como datos, y los catálogos de `src/i18n`, sus nombres. Se sube al llegar a los puntos y se baja con un margen. Añadir o mover ligas no toca la pantalla ni lo guardado. `skillsFor` da los rivales de cada liga: la liga decide el nivel de la mesa y `src/ai/skill.ts`, cómo juega cada nivel. `best` guarda el escalón más alto, para futuras recompensas; `streak` y `bestStreak`, las victorias seguidas.
 
+**La mesa en 3D es una capa, no otra pantalla.** `Table.tsx` pinta los mismos botones y textos en las dos mesas. En 3D, `src/escena/mesa.ts` dibuja debajo y coloca los asientos sobre las cabezas; las cartas de tu mano se dibujan donde están sus botones, que siguen recibiendo el toque y el teclado. Solo recibe `EstadoMesa`, con lo que el jugador puede ver. Si no hay WebGL, falla la descarga o se elige en Ajustes, se juega en la plana.
+
+**Los personajes y los vecinos se generan con código.** `scripts/modelos` (Python, con numpy, scikit-image y fast-simplification) crea las mallas de `src/escena/modelos`: `python jugadores.py vitoria`, `python vecinos.py`. `npm run retratos` rehace las fotos que usan las lecciones y la consulta.
+
+**Un escenario es una función** en `src/escena/lugares`, que devuelve objetos, luz y movimiento. Añadir uno pide su `PlaceId`, su nombre en cada idioma y su sitio en `src/content/places.ts`, que dice dónde se juega en cada liga.
+
+**La escena se adapta al teléfono.** Si no llega a unas 40 imágenes por segundo, baja la resolución y después quita las sombras. Se detiene en pausa y en segundo plano, y respeta la preferencia de menos movimiento.
+
+**La baraja se dibuja una vez.** `src/ui/naipes.ts` es la fuente de las cartas planas y de las de la mesa.
+
 ## Cómo crece
 
 - **Online**: una `RemoteTable` que implemente `TableClient` y un servidor que ejecute `engine` y `SenaChannel`. El servidor es la autoridad y envía a cada jugador solo su vista. Para no hacer esperar, un bot puede ocupar el asiento libre.
 - **Ranking online**: `recordMatch` pasa al servidor; la pantalla sigue pintando `LadderEntry`.
-- **Personajes**: `CharacterSpec` ya describe el aspecto como datos. Un editor solo tiene que producir uno y guardarlo.
+- **Personajes**: `CharacterSpec` describe el aspecto en la mesa plana y `scripts/modelos/jugadores.py`, en la 3D.
 - **Repaso online**: el servidor guarda el mismo `HandLog` y lo entrega al acabar la partida, nunca antes, porque lleva las cartas de todos.
 - **Logros y recompensas**: se calculan a partir de los registros de partidas y lecciones, sin tocar el motor.
 - **Variantes de pueblo**: `RuleSet` para reglas, `SenaSet` para gestos y `CANTOS` para textos, sin mezclar.

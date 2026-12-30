@@ -40,7 +40,9 @@ export const en: Messages = {
     quiero: 'I would accept.', 'no-quiero': 'I would decline.', subir: 'I would raise.', play: (c) => `I would play ${c}.`,
     chance: (n) => `Leaving signals aside, you win this hand about ${n} times out of 10.`,
   },
+  places: { bar: 'The bar on the square', olivar: 'Olive grove', boiga: 'Wine cellar', campo: 'Countryside', campanario: 'Bell tower', ermita: 'Hermitage' },
   home: {
+    where: 'Setting', whereLeague: (place) => `By league: ${place}`,
     byLeague: 'Match my league',
     byLeagueHint: (tier) => `${tier}. Opponents get better as you climb`,
     streak: (n) => `${n} wins in a row`,
@@ -107,6 +109,7 @@ export const en: Messages = {
     unfinished: 'Unfinished game', winner: (name) => `${name} win`, chicaNth: (n) => `${nth(n)} chica`, inPlay: 'In play', share: 'Share', remove: 'Delete', keep: 'Save to my games',
   },
   settings: {
+    table: 'Table', in3d: '3D', flat: 'Flat',
     title: 'Settings', language: 'Language', deviceLanguage: 'Same as device', name: 'Your name', pace: 'Table pace', calm: 'Relaxed', normal: 'Normal', fast: 'Fast',
     labels: 'Explain the signals you see', tips: 'Advice button', beginner: 'With Apprentice', always: 'Always', never: 'Never', cantos: 'Calls at the table', cantosComun: 'Common', cantosAcebo: 'From Acebo',
     house: 'House rules', houseHint: 'They vary from place to place. They apply to new games.', alVer: 'Playing al ver is worth', chinos: (n) => `${n} ${n === 1 ? 'chino' : 'chinos'}`,

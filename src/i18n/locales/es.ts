@@ -1,4 +1,5 @@
 import type { SkillId } from '../../ai'
+import type { PlaceId } from '../../content/places'
 import type { LeagueId } from '../../ranking/leagues'
 import type { FormatId, GestureId, Rank, SenaId, Suit } from '../../engine'
 import type { Speech } from '../../table'
@@ -67,7 +68,9 @@ export const es = {
     play: (withArticle: string) => `Yo tiraría ${withArticle}.`,
     chance: (outOfTen: number) => `Sin contar las señas, ganáis esta mano unas ${outOfTen} de cada 10 veces.`,
   },
+  places: { bar: 'Bar de la plaza', olivar: 'Olivar', boiga: 'Boiga', campo: 'Campo', campanario: 'Campanario', ermita: 'Ermita' } as Record<PlaceId, string>,
   home: {
+    where: 'Escenario', whereLeague: (place: string) => `Según tu liga: ${place}`,
     byLeague: 'Según tu liga',
     byLeagueHint: (tier: string) => `${tier}. Los rivales mejoran cuando subes`,
     streak: (n: number) => `Llevas ${n} victorias seguidas`,
@@ -152,6 +155,7 @@ export const es = {
     share: 'Compartir', remove: 'Borrar', keep: 'Guardar en mi registro',
   },
   settings: {
+    table: 'Mesa', in3d: 'En 3D', flat: 'Plana',
     title: 'Ajustes', language: 'Idioma', deviceLanguage: 'El del dispositivo', name: 'Tu nombre',
     pace: 'Ritmo de la mesa', calm: 'Tranquilo', normal: 'Normal', fast: 'Rápido',
     labels: 'Explicar las señas que ves', tips: 'Botón de consejo', beginner: 'Con Aprendiz', always: 'Siempre', never: 'Nunca',

@@ -40,7 +40,9 @@ export const fr: Messages = {
     quiero: 'Moi, je suivrais.', 'no-quiero': 'Moi, je passerais.', subir: 'Moi, je relancerais.', play: (c) => `Moi, je jouerais ${c}.`,
     chance: (n) => `Sans compter les signes, vous gagnez cette donne environ ${n} fois sur 10.`,
   },
+  places: { bar: 'Le bar de la place', olivar: 'Oliveraie', boiga: 'Cave à vin', campo: 'Campagne', campanario: 'Clocher', ermita: 'Ermitage' },
   home: {
+    where: 'Décor', whereLeague: (place) => `Selon ta ligue: ${place}`,
     byLeague: 'Selon ta ligue',
     byLeagueHint: (tier) => `${tier}. Les adversaires progressent quand tu montes`,
     streak: (n) => `${n} victoires d’affilée`,
@@ -106,6 +108,7 @@ export const fr: Messages = {
     unfinished: 'Partie inachevée', winner: (name) => `Victoire : ${name}`, chicaNth: (n) => `${nth(n)} chica`, inPlay: 'En jeu', share: 'Partager', remove: 'Supprimer', keep: 'Garder dans mes parties',
   },
   settings: {
+    table: 'Table', in3d: 'En 3D', flat: 'À plat',
     title: 'Réglages', language: 'Langue', deviceLanguage: 'Celle de l’appareil', name: 'Ton nom', pace: 'Rythme de la table', calm: 'Tranquille', normal: 'Normal', fast: 'Rapide',
     labels: 'Expliquer les signes que tu vois', tips: 'Bouton de conseil', beginner: 'Avec Apprenti', always: 'Toujours', never: 'Jamais', cantos: 'Annonces à table', cantosComun: 'Courantes', cantosAcebo: 'D’Acebo',
     house: 'Règles maison', houseHint: 'Elles changent d’un village à l’autre. Elles s’appliquent aux nouvelles parties.', alVer: 'Jouer al ver vaut', chinos: (n) => `${n} ${n > 1 ? 'chinos' : 'chino'}`,

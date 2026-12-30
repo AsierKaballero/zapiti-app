@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { sameSkill, SKILL_ORDER, topRival, type SkillId, type TableSkills } from '../ai'
 import { go, href } from '../app/router'
 import { castFor } from '../content/characters'
+import { PLACE_IDS, placeFor, type PlaceId } from '../content/places'
 import { createGame, FORMATS, randomSeed, type FormatId } from '../engine'
 import { archiveGame } from '../history/archive'
 import { tierName } from '../i18n'
@@ -12,7 +13,7 @@ import { useStored } from '../storage/useStored'
 import { Icon, Segmented, Sheet } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
 import { PlayingCard } from '../ui/PlayingCard'
-import { Portrait } from '../ui/Portrait'
+import { Retrato } from '../ui/Retrato'
 
 const SEATS = [[1, 'partner'], [0, 'right'], [2, 'left']] as const
 
@@ -28,12 +29,13 @@ export function Home() {
   /** Sin elegir nada, la mesa la pone la liga. */
   const skills = chosen ?? skillsFor(tier)
   const [format, setFormat] = useState<FormatId>('chica')
+  const [place, setPlace] = useState<PlaceId | null>(null)
   const [leaving, setLeaving] = useState(false)
 
   const start = () => {
     const seed = randomSeed()
     const rules = { ...FORMATS[format], alVerStake: settings.alVerStake, allTied: settings.allTied }
-    setGame({ skills, seed, state: createGame({ seed, rules }) })
+    setGame({ skills, seed, state: createGame({ seed, rules }), ...(format === 'rapida' && place ? { place } : {}) })
     go('mesa')
   }
   const leave = () => {
@@ -58,7 +60,7 @@ export function Home() {
       <div className="page">
         {game ? (
           <section className="panel resume">
-            <div className="cast">{castFor(game.seed).map((c) => <Portrait key={c.id} who={c} glance="frente" />)}</div>
+            <div className="cast">{castFor(game.seed).map((c) => <Retrato key={c.id} who={c} />)}</div>
             <h2>{t.home.waiting}</h2>
             <p>{t.home.standing(game.state.scores[0], game.state.scores[1], t.skills[topRival(game.skills)].name)}</p>
             <a className="btn primary" href={href('mesa')}>{t.home.resume}</a>
@@ -84,6 +86,12 @@ export function Home() {
             </details>
             <Segmented label={t.home.length} value={format} onChange={setFormat} options={[{ value: 'rapida', label: t.home.quick }, { value: 'chica', label: t.home.oneChica }, { value: 'dos', label: t.home.twoChicas }]} />
             <p className="hint" role="status">{t.home.formatHints[format]}</p>
+            {format === 'rapida' && settings.table3d && <label className="where">{t.home.where}
+              <select value={place ?? ''} onChange={(e) => setPlace((e.target.value || null) as PlaceId | null)}>
+                <option value="">{t.home.whereLeague(t.places[placeFor(tier.league).id])}</option>
+                {PLACE_IDS.map((id) => <option key={id} value={id}>{t.places[id]}</option>)}
+              </select>
+            </label>}
             <button className="btn primary" onClick={start}>{t.home.sit}</button>
           </section>
         )}

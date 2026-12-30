@@ -12,7 +12,7 @@ import { useI18n } from '../i18n/useI18n'
 import { useStored } from '../storage/useStored'
 import { Icon, Page } from '../ui/bits'
 import { CardBack, PlayingCard } from '../ui/PlayingCard'
-import { Portrait } from '../ui/Portrait'
+import { Retrato } from '../ui/Retrato'
 
 const ME: Seat = 0
 /** De probabilidad a «veces de cada 10». */
@@ -146,7 +146,7 @@ function Board({ step, asking, open, names, cast, onToggle }: { step: Step; aski
         const visible = event?.type === 'sena' && event.seat === seat && (open || event.seenBy.includes(ME))
         return (
           <div key={seat} className={`rv-seat ${PLACES[seat]} ${turn === seat ? 'turn' : ''}`}>
-            {seat !== ME && <div className="face"><Portrait who={cast[seat - 1]} gesture={visible ? senaById(event.sena).gestureId : null} glance="frente" /></div>}
+            {seat !== ME && <div className="face"><Retrato who={cast[seat - 1]} gesture={visible ? senaById(event.sena).gestureId : null} /></div>}
             <p className="name">{names[seat]}{state.hand.mano === seat && <span className="tag">{t.table.mano}</span>}</p>
             <div className="rv-cards" aria-label={t.table.cards(cards.length)}>{cards.map((c) => (seat === ME || open ? <PlayingCard key={c} card={c} /> : <CardBack key={c} />))}</div>
           </div>
