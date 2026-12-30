@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import { es } from '../locales/es'
+import { GLOSSARY } from './glossary'
+import { lagarteiru } from './lagarteiru'
+import { manegu } from './manegu'
+import { complete } from './partial'
+import { valverdeiru } from './valverdeiru'
+
+/** Todos los textos, con los huecos de las funciones vacíos. */
+function texts(x: unknown): string[] {
+  if (typeof x === 'string') return [x]
+  if (typeof x === 'function') return [String((x as (...a: string[]) => string)('', '', ''))]
+  return Object.values(x as object).flatMap(texts)
+}
+
+describe.each([['M', manegu], ['V', valverdeiru], ['L', lagarteiru]] as const)('A Fala [%s]', (variety, messages) => {
+  it('solo usa palabras documentadas en esa habla', () => {
+    const words = texts(messages).flatMap((s) => s.toLowerCase().match(/\p{L}+/gu) ?? [])
+    expect(words.length).toBeGreaterThan(200)
+    expect([...new Set(words)].filter((w) => !GLOSSARY[w]?.[1].includes(variety))).toEqual([])
+  })
+
+  it('lo que falta sale en castellano', () => {
+    const t = complete(es, messages)
+    expect(t.nav.play).toBe(messages.nav?.play)
+    expect(t.settings.title).toBe(es.settings.title)
+    expect(t.skills.maestro).toEqual({ name: 'Maestru', description: es.skills.maestro.description })
+    expect(t.bets).toHaveLength(es.bets.length)
+  })
+})

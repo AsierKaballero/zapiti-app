@@ -1,29 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Judgement } from '../ai'
 import { go, href } from '../app/router'
-import { CANTOS, type Cantos } from '../content/cantos'
+import { betTexts, type BetText } from '../content/cantos'
 import { castFor, type CharacterSpec } from '../content/characters'
-import { REVIEW as T } from '../content/review'
-import { cardName, cardWithArticle, isHonest, legalActions, senaById, stakeAt, strength, teamOf, type Seat, type SeatAction } from '../engine'
+import { isHonest, legalActions, senaById, stakeAt, strength, teamOf, type Seat, type SeatAction } from '../engine'
 import { gameId, type ArchivedGame } from '../history/archive'
 import { replayHand, type Step } from '../history/log'
 import { isMistake, judgeHand, judgeStep } from '../history/review'
+import { cardName, cardWithArticle, type Messages } from '../i18n'
+import { useI18n } from '../i18n/useI18n'
 import { useStored } from '../storage/useStored'
-import { PHRASES } from '../table'
 import { Icon, Page } from '../ui/bits'
 import { CardBack, PlayingCard } from '../ui/PlayingCard'
 import { Portrait } from '../ui/Portrait'
 
 const ME: Seat = 0
+/** De probabilidad a «veces de cada 10». */
+const ten = (p: number) => Math.round(p * 10)
 const PLACES = ['abajo', 'derecha', 'arriba', 'izquierda'] as const
 
 export function Review({ id }: { id: string }) {
+  const { t } = useI18n()
   const [games] = useStored('games')
   const game = games.find((g) => gameId(g) === id)
   const hands = useMemo(() => {
     try { return game?.hands.map((h) => replayHand(game.rules, h)) ?? null } catch { return null }
   }, [game])
-  if (!game || !hands?.length) return <Page title={T.missing} back={href('historial')}><p>{T.missingBody}</p><a className="btn primary" href={href('historial')}>{T.toList}</a></Page>
+  if (!game || !hands?.length) return <Page title={t.review.missing} back={href('historial')}><p>{t.review.missingBody}</p><a className="btn primary" href={href('historial')}>{t.review.toList}</a></Page>
   return <Player game={game} hands={hands} />
 }
 
@@ -40,8 +43,9 @@ function useJudgements(hands: readonly Step[][], first: number) {
 }
 
 function Player({ game, hands }: { game: ArchivedGame; hands: Step[][] }) {
+  const { t } = useI18n()
   const [settings] = useStored('settings')
-  const { bets } = CANTOS[settings.cantos]
+  const bets = betTexts(settings.cantos, t)
   const cast = useMemo(() => castFor(game.seed), [game.seed])
   const [{ hand, at }, setPlace] = useState({ hand: 0, at: 0 })
   const [open, setOpen] = useState(false)
@@ -72,35 +76,35 @@ function Player({ game, hands }: { game: ArchivedGame; hands: Step[][] }) {
   })
 
   const shown = asking ? step.before : step.after
-  const names = [settings.name, ...cast.map((c) => c.name)]
+  const names = [settings.name || t.common.you, ...cast.map((c) => c.name)]
   const { pending } = step.before.hand
 
   return (
     <div className="review">
       <header className="rv-head">
-        <a className="icon-btn" href={href('historial')} aria-label={T.toList}><Icon name="atras" /></a>
-        <div><h1>{T.hand(hand + 1, hands.length)}</h1><p>{T.us} {shown.scores[0]}, {T.them.toLowerCase()} {shown.scores[1]}</p></div>
-        <div className="stake"><small>{T.stake}</small><b>{stakeAt(step.before, shown.hand.bet)}</b></div>
+        <a className="icon-btn" href={href('historial')} aria-label={t.review.toList}><Icon name="atras" /></a>
+        <div><h1>{t.review.hand(hand + 1, hands.length)}</h1><p>{t.review.score(shown.scores[0], shown.scores[1])}</p></div>
+        <div className="stake"><small>{t.table.stake}</small><b>{stakeAt(step.before, shown.hand.bet)}</b></div>
       </header>
       <HandStrip hands={hands} judged={judged} current={hand} onPick={(h) => move({ hand: h, at: 0 })} />
       <Board step={step} asking={asking} open={open} names={names} cast={cast} onToggle={() => setOpen(!open)} />
       <section className="rv-panel" aria-live="polite">
         {asking ? (
           <>
-            <p><strong>{T.question}</strong> {tried ? T.stillWrong : pending ? T.event.bet(pending.by === ME ? null : names[pending.by], bets[pending.level].name) : T.questionHint}</p>
+            <p><strong>{t.review.question}</strong> {tried ? t.review.stillWrong : pending ? t.review.event.bet(pending.by === ME ? null : names[pending.by], bets[pending.level].name) : t.review.questionHint}</p>
             <Options step={step} bets={bets} tried={attempt} onPick={setAttempt} />
           </>
         ) : (
           <>
-            <p className="what">{mistake ? T.inGame(describe(step, open, names, bets)) : describe(step, open, names, bets)}</p>
-            {verdict && <Verdict verdict={verdict} action={step.event as SeatAction} title={tried ? T.right : undefined} couldBet={verdict.couldBet && firstChance(steps, judged[hand], at) ? bets[step.before.hand.bet + 1].name : null} />}
+            <p className="what">{mistake ? t.review.inGame(describe(t, step, open, names, bets)) : describe(t, step, open, names, bets)}</p>
+            {verdict && <Verdict verdict={verdict} action={step.event as SeatAction} title={tried ? t.learn.right : undefined} couldBet={verdict.couldBet && firstChance(steps, judged[hand], at) ? bets[step.before.hand.bet + 1].name : null} />}
           </>
         )}
       </section>
       <footer className="rv-foot">
-        <button className="act square" onClick={back} disabled={hand === 0 && at === 0} aria-label={T.prev}><Icon name="atras" /></button>
-        <button className="act" onClick={() => nextMistake && move(nextMistake)} disabled={!nextMistake}>{nextMistake ? T.nextMistake : T.noMistakes}</button>
-        <button className="act gold" onClick={forward}>{!last ? T.next : lastHand ? T.finish : T.nextHand}</button>
+        <button className="act square" onClick={back} disabled={hand === 0 && at === 0} aria-label={t.review.prev}><Icon name="atras" /></button>
+        <button className="act" onClick={() => nextMistake && move(nextMistake)} disabled={!nextMistake}>{nextMistake ? t.review.nextMistake : t.review.noMistakes}</button>
+        <button className="act gold" onClick={forward}>{!last ? t.review.next : lastHand ? t.review.finish : t.review.nextHand}</button>
       </footer>
     </div>
   )
@@ -111,6 +115,7 @@ const firstChance = (steps: readonly Step[], judged: readonly (Judgement | null)
   judged.findIndex((j) => j?.couldBet) === at && !steps.some((s) => s.event?.type === 'bet' && s.event.seat === ME)
 
 function HandStrip({ hands, judged, current, onPick }: { hands: readonly Step[][]; judged: Record<number, (Judgement | null)[]>; current: number; onPick: (hand: number) => void }) {
+  const { t } = useI18n()
   const active = useRef<HTMLButtonElement>(null)
   useEffect(() => { active.current?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [current])
   return (
@@ -118,13 +123,14 @@ function HandStrip({ hands, judged, current, onPick }: { hands: readonly Step[][
       {hands.map((steps, i) => {
         const winner = steps[steps.length - 1].after.hand.result?.winner ?? null
         const flawed = judged[i]?.some(isMistake) ?? false
-        return <li key={i}><button ref={i === current ? active : undefined} className={`${winner === null ? '' : winner === teamOf(ME) ? 'us' : 'them'} ${flawed ? 'flawed' : ''}`} aria-current={i === current ? 'step' : undefined} aria-label={T.handChip(i + 1, winner === null ? null : winner === teamOf(ME), flawed)} onClick={() => onPick(i)}>{i + 1}</button></li>
+        return <li key={i}><button ref={i === current ? active : undefined} className={`${winner === null ? '' : winner === teamOf(ME) ? 'us' : 'them'} ${flawed ? 'flawed' : ''}`} aria-current={i === current ? 'step' : undefined} aria-label={[t.review.hand(i + 1, hands.length), winner === null ? t.table.noHand : winner === teamOf(ME) ? t.table.ours : t.table.theirs, flawed && t.review.flawed].filter(Boolean).join(', ')} onClick={() => onPick(i)}>{i + 1}</button></li>
       })}
     </ol>
   )
 }
 
 function Board({ step, asking, open, names, cast, onToggle }: { step: Step; asking: boolean; open: boolean; names: string[]; cast: readonly CharacterSpec[]; onToggle: () => void }) {
+  const { t } = useI18n()
   const { event, before, after } = step
   const state = asking ? before : after
   // Al cerrar una ronda, el motor ya abre la siguiente: aquí se enseña la que se acaba de jugar.
@@ -134,15 +140,15 @@ function Board({ step, asking, open, names, cast, onToggle }: { step: Step; aski
   const turn = asking ? ME : actor
   return (
     <main className="felt rv-felt">
-      <button className="rv-open" aria-pressed={open} onClick={onToggle}><Icon name="ojo" />{open ? T.hideAll : T.showAll}</button>
+      <button className="rv-open" aria-pressed={open} onClick={onToggle}><Icon name="ojo" />{open ? t.review.hideAll : t.review.showAll}</button>
       {[0, 1, 2, 3].map((seat) => {
         const cards = [...state.hand.cards[seat]].sort((a, b) => strength(b) - strength(a))
         const visible = event?.type === 'sena' && event.seat === seat && (open || event.seenBy.includes(ME))
         return (
           <div key={seat} className={`rv-seat ${PLACES[seat]} ${turn === seat ? 'turn' : ''}`}>
             {seat !== ME && <div className="face"><Portrait who={cast[seat - 1]} gesture={visible ? senaById(event.sena).gestureId : null} glance="frente" /></div>}
-            <p className="name">{names[seat]}{state.hand.mano === seat && <span className="tag">mano</span>}</p>
-            <div className="rv-cards" aria-label={T.cards(cards.length)}>{cards.map((c) => (seat === ME || open ? <PlayingCard key={c} card={c} /> : <CardBack key={c} />))}</div>
+            <p className="name">{names[seat]}{state.hand.mano === seat && <span className="tag">{t.table.mano}</span>}</p>
+            <div className="rv-cards" aria-label={t.table.cards(cards.length)}>{cards.map((c) => (seat === ME || open ? <PlayingCard key={c} card={c} /> : <CardBack key={c} />))}</div>
           </div>
         )
       })}
@@ -153,72 +159,77 @@ function Board({ step, asking, open, names, cast, onToggle }: { step: Step; aski
   )
 }
 
-function Options({ step, bets, tried, onPick }: { step: Step; bets: Cantos['bets']; tried: SeatAction | 'ver' | null; onPick: (a: SeatAction | 'ver') => void }) {
+function Options({ step, bets, tried, onPick }: { step: Step; bets: readonly BetText[]; tried: SeatAction | 'ver' | null; onPick: (a: SeatAction | 'ver') => void }) {
+  const { t } = useI18n()
   const { before } = step
   const legal = legalActions(before, ME)
   const options: { label: string; action: SeatAction }[] = legal.answer
     ? [
-        { label: T.quiero, action: { type: 'answer', seat: ME, answer: 'quiero' } },
-        { label: T.noQuiero, action: { type: 'answer', seat: ME, answer: 'no-quiero' } },
+        { label: t.table.quiero, action: { type: 'answer', seat: ME, answer: 'quiero' } },
+        { label: t.table.noQuiero, action: { type: 'answer', seat: ME, answer: 'no-quiero' } },
         ...(legal.raise ? [{ label: bets[before.hand.pending!.level + 1].name, action: { type: 'answer', seat: ME, answer: 'subir' } as const }] : []),
       ]
-    : [{ label: T.alVerPlay, action: { type: 'al-ver', seat: ME, play: true } }, { label: T.alVerFold, action: { type: 'al-ver', seat: ME, play: false } }]
+    : [{ label: t.table.alVerPlay, action: { type: 'al-ver', seat: ME, play: true } }, { label: t.review.fold, action: { type: 'al-ver', seat: ME, play: false } }]
   const same = (a: SeatAction) => JSON.stringify(a) === JSON.stringify(tried)
   return (
     <>
       {legal.play ? (
         <div className="rv-pick">{[...before.hand.cards[ME]].sort((a, b) => strength(b) - strength(a)).map((card) => {
           const action: SeatAction = { type: 'play', seat: ME, card }
-          return <button key={card} className={same(action) ? 'wrong' : ''} aria-label={cardName(card)} onClick={() => onPick(action)}><PlayingCard card={card} /></button>
+          return <button key={card} className={same(action) ? 'wrong' : ''} aria-label={cardName(t, card)} onClick={() => onPick(action)}><PlayingCard card={card} /></button>
         })}</div>
       ) : <div className="controls">{options.map((o) => <button key={o.label} className="act red" disabled={same(o.action)} onClick={() => onPick(o.action)}>{o.label}</button>)}</div>}
-      <button className="rv-reveal" onClick={() => onPick('ver')}>{T.reveal}</button>
+      <button className="rv-reveal" onClick={() => onPick('ver')}>{t.review.reveal}</button>
     </>
   )
 }
 
 function Verdict({ verdict: v, action, title, couldBet }: { verdict: Judgement; action: SeatAction; title?: string; couldBet: string | null }) {
+  const { t } = useI18n()
   if (v.level === 'forzada' && !couldBet) return null
   let why: string
-  if (v.level === 'farol') why = T.bluff(v.chance)
-  else if (v.obeyed) why = T.obeyed
-  else if (action.type === 'play' && v.best.type === 'play' && isMistake(v)) why = T.betterCard(cardWithArticle(v.best.card), v.bestChance, cardWithArticle(action.card), v.chance)
-  else if (v.needed !== undefined) why = T.threshold(v.chance, v.needed)
-  else why = T.chance(v.chance)
+  if (v.level === 'farol') why = t.review.bluff(ten(v.chance))
+  else if (v.obeyed) why = t.review.obeyed
+  else if (action.type === 'play' && v.best.type === 'play' && isMistake(v)) why = t.review.betterCard(cardWithArticle(t, v.best.card), ten(v.bestChance), cardWithArticle(t, action.card), ten(v.chance))
+  else if (v.needed !== undefined) why = t.review.threshold(ten(v.chance), Math.max(1, ten(v.needed)))
+  else why = t.review.chance(ten(v.chance))
   return (
     <div className={`rv-verdict ${title ? 'buena' : v.level}`}>
-      <strong>{title ?? T.level[v.level]}</strong>
-      <p>{why}{couldBet && ` ${T.couldBet(couldBet)}`}</p>
+      <strong>{title ?? t.review.level[v.level]}</strong>
+      <p>{why}{couldBet && ` ${t.review.couldBet(couldBet)}`}</p>
     </div>
   )
 }
 
-function describe({ event, before, after }: Step, open: boolean, names: readonly string[], bets: Cantos['bets']): string {
-  const E = T.event
+function describe(t: Messages, { event, before, after }: Step, open: boolean, names: readonly string[], bets: readonly BetText[]): string {
+  const E = t.review.event
   if (!event) return E.deal(after.hand.mano === ME ? null : names[after.hand.mano])
   const who = event.seat === ME ? null : names[event.seat]
   const text: string[] = []
   switch (event.type) {
     case 'play': {
-      text.push(E.play(who, cardWithArticle(event.card)))
+      text.push(E.play(who, cardWithArticle(t, event.card)))
       const { winner } = after.hand.rounds[before.hand.rounds.length - 1]
-      if (winner !== null) text.push(winner === 'tie' ? E.round.tie : winner === teamOf(ME) ? E.round.us : E.round.them)
+      if (winner !== null) text.push(winner === 'tie' ? E.roundTied : winner === teamOf(ME) ? E.roundUs : E.roundThem)
       break
     }
     case 'bet': text.push(E.bet(who, bets[after.hand.pending!.level].name)); break
-    case 'answer': text.push(event.answer === 'subir' ? E.subir(who, bets[after.hand.pending!.level].name) : E[event.answer](who)); break
+    case 'answer': text.push(event.answer === 'subir' ? E.raise(who, bets[after.hand.pending!.level].name) : event.answer === 'quiero' ? E.quiero(who) : E.noQuiero(who)); break
     case 'al-ver': text.push(event.play ? E.alVerPlay(who) : E.alVerFold(who)); break
-    case 'say': text.push(E.say(who, event.speech === 'quieres' ? '¿Quieres?' : PHRASES[event.speech])); break
+    case 'say': text.push(E.say(who, t.speech[event.speech])); break
     case 'sena': {
       const seen = event.seenBy.includes(ME)
       if (who && !seen && !open) { text.push(E.senaMissed(who)); break }
-      text.push(E.sena(who, senaById(event.sena).card))
+      text.push(E.sena(who, t.senas[event.sena]))
       // Si era falsa o quién la vio solo se sabe con las cartas a la vista.
       if (open && !isHonest(event.sena, before.hand.cards[event.seat])) text.push(E.senaFalse)
       if (open || !who) text.push(E.seenBy(event.seenBy.map((s) => (s === ME ? E.you : names[s]))))
     }
   }
   const { result } = after.hand
-  if (result && !before.hand.result) text.push(E.end(result.winner === null ? null : result.winner === teamOf(ME), result.points))
+  if (result && !before.hand.result) {
+    const chinos = t.settings.chinos(result.points)
+    text.push(result.winner === null ? E.nobody : result.winner === teamOf(ME) ? E.endUs(chinos) : E.endThem(chinos))
+  }
   return text.join(' ')
 }

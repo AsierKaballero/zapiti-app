@@ -9,7 +9,10 @@ export interface Watched {
   sena: SenaId | null
 }
 
-export interface Bubble { id: number; seat: Seat; text: string }
+/** Lo que se dice en voz alta. Viaja como dato: cada jugador lo lee en su idioma. */
+export type Speech = Phrase | 'quieres' | 'quiero' | 'no-quiero' | 'jugamos' | 'a-casa'
+/** Una frase, o el nivel de apuesta que se grita. */
+export type Bubble = { id: number; seat: Seat } & ({ speech: Speech } | { bet: number })
 
 /** Estado que pinta la interfaz: la vista legal del jugador y lo que percibe de la mesa. */
 export interface TableSnapshot {

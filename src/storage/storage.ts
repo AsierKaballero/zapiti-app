@@ -3,10 +3,14 @@ import type { CantosId } from '../content/cantos'
 import type { GameState } from '../engine'
 import type { ArchivedGame } from '../history/archive'
 import type { HandLog } from '../history/log'
+import type { LocaleId } from '../i18n'
 import { INITIAL_RANKING, type RankingState } from '../ranking/ranking'
 import type { Match } from '../scorebook/scorebook'
 
 export interface Settings {
+  /** `null`: el del dispositivo. */
+  language: LocaleId | null
+  /** Vacío hasta que se escribe uno. */
   name: string
   /** 1 = normal. */
   pace: number
@@ -34,7 +38,7 @@ export interface Schema {
 }
 
 export const DEFAULTS: Schema = {
-  settings: { name: 'Tú', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun' },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun' },
   ranking: INITIAL_RANKING,
   lessons: [],
   game: null,
@@ -95,8 +99,11 @@ export class Storage {
   }
 }
 
-/** Partidas guardadas cuando toda la mesa tenía el mismo nivel. */
+/** Adapta lo guardado por versiones anteriores. */
 function migrate(key: keyof Schema, value: unknown): unknown {
+  // «Tú» era el nombre por defecto; ahora depende del idioma.
+  if (key === 'settings' && (value as Settings | null)?.name === 'Tú') return { ...(value as Settings), name: '' }
+  // Partidas de cuando toda la mesa tenía el mismo nivel.
   if (key !== 'game' || !value) return value
   const { skill, ...game } = value as { skill?: SkillId }
   return skill ? { ...game, skills: sameSkill(skill) } : value

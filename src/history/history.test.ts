@@ -1,18 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { judge, sameSkill } from '../ai'
-import { CANTOS } from '../content/cantos'
 import { DEFAULT_RULES, FORMATS, openHand, viewFor, type CardId, type GameState } from '../engine'
 import { LocalTable } from '../table'
 import { archiveGame, type ArchivedGame } from './archive'
 import { replayHand, type HandLog } from './log'
 import { addGrades, gradeHand, judgeHand, judgeStep } from './review'
 
-const calls = CANTOS.comun.bets.map((b) => b.call)
 const skills = sameSkill('parroquiano')
 
 /** Juega hasta el final; `reload` simula cerrar y abrir la app cada cierto tiempo. */
 function playOut(seed: number, reload = false, rules: object = FORMATS.rapida): { state: GameState; hands: readonly HandLog[] } {
-  let t = new LocalTable({ calls, skills, seed, rules })
+  let t = new LocalTable({ skills, seed, rules })
   t.send({ type: 'look', at: 2 })
   for (let i = 0; i < 60000 && t.getSnapshot().view.phase !== 'fin-partida'; i++) {
     t.tick(200)
@@ -21,7 +19,7 @@ function playOut(seed: number, reload = false, rules: object = FORMATS.rapida): 
     else if (view.legal.alVer) t.send({ type: 'al-ver', play: true })
     else if (view.legal.answer) t.send(i % 2 ? { type: 'delegate' } : { type: 'answer', answer: 'quiero' })
     else if (view.legal.play && canAct) t.send({ type: 'play', card: view.cards[0] })
-    if (reload && i % 40 === 0) t = new LocalTable({ calls, skills, seed: seed + i, resume: JSON.parse(JSON.stringify(t.save())), log: JSON.parse(JSON.stringify(t.log())) })
+    if (reload && i % 40 === 0) t = new LocalTable({ skills, seed: seed + i, resume: JSON.parse(JSON.stringify(t.save())), log: JSON.parse(JSON.stringify(t.log())) })
   }
   return { state: t.save(), hands: t.log() }
 }
@@ -47,12 +45,12 @@ describe('registro de la partida', () => {
   })
 
   it('una partida guardada sin registro empieza a anotarse en la mano siguiente', () => {
-    const t = new LocalTable({ calls, skills, seed: 5 })
+    const t = new LocalTable({ skills, seed: 5 })
     for (let i = 0; i < 200 && t.save().hand.rounds[0].plays.length === 0; i++) {
       t.tick(200)
       if (t.getSnapshot().view.legal.play) t.send({ type: 'play', card: t.getSnapshot().view.cards[0] })
     }
-    expect(new LocalTable({ calls, skills, seed: 5, resume: t.save() }).log()).toEqual([])
+    expect(new LocalTable({ skills, seed: 5, resume: t.save() }).log()).toEqual([])
   })
 })
 

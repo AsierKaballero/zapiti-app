@@ -10,6 +10,7 @@
 | `src/history` | Registro de cada mano, reconstrucción, valoración y archivo de partidas | `engine`, `ai` |
 | `src/ranking`, `src/scorebook`, `src/learn` | Puntuación, anotador y ejercicios | `engine`, `ai` |
 | `src/content` | Textos, lecciones y personajes, como datos | tipos |
+| `src/i18n` | Textos por idioma y elección del idioma | `content`, tipos |
 | `src/storage` | Guardado local por apartados | tipos |
 | `src/ui`, `src/screens`, `src/app` | Interfaz React | todo lo anterior |
 
@@ -30,6 +31,12 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 **El historial guarda sucesos, no pantallas.** De cada mano se anotan el reparto y lo que pasa (cartas, cantos, señas con quién las vio y frases), unos 800 caracteres. `replayHand` la reconstruye con el mismo motor, así que el repaso no puede contradecir las reglas. Si un cambio de reglas deja ilegible un registro antiguo, la app lo dice y no falla. Se guardan 50 partidas, con un tope de tamaño para no dejar sin sitio a la partida en curso.
 
 **Las decisiones se valoran con lo que el jugador sabía, no con el resultado.** `judge` (`src/ai/judge.ts`) recibe su vista y las señas que vio, y compara lo que hizo con la mejor opción. Perder menos de 10 puntos de probabilidad de ganar la mano cuenta como buena decisión; a partir de 25, como fallo claro. Un farol no es un fallo.
+
+**El motor, los bots y la mesa no contienen textos.** Lo que se dice en la mesa (`Speech`) y los consejos (`Advice`) viajan como datos y la interfaz los escribe en el idioma de cada jugador. Online, cada uno leerá la misma partida en el suyo.
+
+**Un idioma son dos ficheros.** `src/i18n/locales` tiene la interfaz: el castellano define la forma y, si falta un texto, no compila. `src/i18n/content` tiene lecciones y reglas: solo el texto, porque las cartas y las respuestas correctas salen siempre de `src/content`. Una prueba comprueba que no falte ningún paso. Los gritos de apuesta («¡Truco!», «¡Valen seis!») no se traducen al inglés, al portugués ni al francés.
+
+**A Fala solo usa palabras con fuente.** `src/i18n/fala` son traducciones parciales que se completan con el castellano. Una prueba rechaza cualquier palabra que no esté en `glossary.ts` para esa habla. Ver [A-FALA.md](A-FALA.md).
 
 ## Cómo crece
 

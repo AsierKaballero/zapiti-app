@@ -1,22 +1,35 @@
 import { href } from '../app/router'
 import { CANTOS, type CantosId } from '../content/cantos'
+import { LOCALE_IDS, LOCALES, type LocaleId } from '../i18n'
+import { useI18n } from '../i18n/useI18n'
 import { useStored } from '../storage/useStored'
 import { Page, Segmented } from '../ui/bits'
 
+const options = (fala: boolean) => LOCALE_IDS.filter((id) => (LOCALES[id].tag === 'fax') === fala).map((id) => <option key={id} value={id} lang={LOCALES[id].tag}>{LOCALES[id].label}</option>)
+
 export function SettingsScreen() {
+  const { t, notice } = useI18n()
   const [s, set] = useStored('settings')
   return (
-    <Page title="Ajustes" back={href()}>
+    <Page title={t.settings.title} back={href()}>
       <div className="form">
-        <label>Tu nombre<input value={s.name} maxLength={16} onChange={(e) => set({ ...s, name: e.target.value })} onBlur={() => { if (!s.name.trim()) set({ ...s, name: 'Tú' }) }} /></label>
-        <Segmented label="Ritmo de la mesa" value={s.pace} onChange={(pace) => set({ ...s, pace })} options={[{ value: 1.4, label: 'Tranquilo' }, { value: 1, label: 'Normal' }, { value: 0.65, label: 'Rápido' }]} />
-        <Segmented label="Explicar las señas que ves" value={s.senaLabels} onChange={(senaLabels) => set({ ...s, senaLabels })} options={[{ value: 'aprendiz', label: 'Con Aprendiz' }, { value: 'siempre', label: 'Siempre' }, { value: 'nunca', label: 'Nunca' }]} />
-        <Segmented label="Botón de consejo" value={s.tips} onChange={(tips) => set({ ...s, tips })} options={[{ value: 'aprendiz', label: 'Con Aprendiz' }, { value: 'siempre', label: 'Siempre' }, { value: 'nunca', label: 'Nunca' }]} />
-        <Segmented label="Cantos en la mesa" value={s.cantos} onChange={(cantos) => set({ ...s, cantos })} options={(Object.keys(CANTOS) as CantosId[]).map((value) => ({ value, label: CANTOS[value].label }))} />
-        <h2>Reglas de la casa</h2>
-        <p>Cambian de un sitio a otro. Se aplican a las partidas nuevas.</p>
-        <Segmented label="Jugar al ver vale" value={s.alVerStake} onChange={(alVerStake) => set({ ...s, alVerStake })} options={[{ value: 2, label: '2 chinos' }, { value: 1, label: '1 chino' }]} />
-        <Segmented label="Si empatan las tres rondas" value={s.allTied} onChange={(allTied) => set({ ...s, allTied })} options={[{ value: 'mano', label: 'Gana la mano' }, { value: 'nadie', label: 'No suma nadie' }]} />
+        <label>{t.settings.language}
+          <select value={s.language ?? ''} onChange={(e) => set({ ...s, language: (e.target.value || null) as LocaleId | null })}>
+            <option value="">{t.settings.deviceLanguage}</option>
+            {options(false)}
+            <optgroup label="A Fala">{options(true)}</optgroup>
+          </select>
+        </label>
+        {notice && <p className="note" lang="es">{notice}</p>}
+        <label>{t.settings.name}<input value={s.name} maxLength={16} placeholder={t.common.you} onChange={(e) => set({ ...s, name: e.target.value })} onBlur={() => set({ ...s, name: s.name.trim() })} /></label>
+        <Segmented label={t.settings.pace} value={s.pace} onChange={(pace) => set({ ...s, pace })} options={[{ value: 1.4, label: t.settings.calm }, { value: 1, label: t.settings.normal }, { value: 0.65, label: t.settings.fast }]} />
+        <Segmented label={t.settings.labels} value={s.senaLabels} onChange={(senaLabels) => set({ ...s, senaLabels })} options={[{ value: 'aprendiz', label: t.settings.beginner }, { value: 'siempre', label: t.settings.always }, { value: 'nunca', label: t.settings.never }]} />
+        <Segmented label={t.settings.tips} value={s.tips} onChange={(tips) => set({ ...s, tips })} options={[{ value: 'aprendiz', label: t.settings.beginner }, { value: 'siempre', label: t.settings.always }, { value: 'nunca', label: t.settings.never }]} />
+        <Segmented label={t.settings.cantos} value={s.cantos} onChange={(cantos) => set({ ...s, cantos })} options={(Object.keys(CANTOS) as CantosId[]).map((value) => ({ value, label: { comun: t.settings.cantosComun, acebo: t.settings.cantosAcebo }[value] }))} />
+        <h2>{t.settings.house}</h2>
+        <p>{t.settings.houseHint}</p>
+        <Segmented label={t.settings.alVer} value={s.alVerStake} onChange={(alVerStake) => set({ ...s, alVerStake })} options={[{ value: 2, label: t.settings.chinos(2) }, { value: 1, label: t.settings.chinos(1) }]} />
+        <Segmented label={t.settings.allTied} value={s.allTied} onChange={(allTied) => set({ ...s, allTied })} options={[{ value: 'mano', label: t.settings.manoWins }, { value: 'nadie', label: t.settings.nobody }]} />
       </div>
     </Page>
   )

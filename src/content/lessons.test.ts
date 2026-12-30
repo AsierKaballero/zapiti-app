@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { createRandom, strength } from '../engine'
+import { LOCALE_IDS, LOCALES } from '../i18n'
 import { buildSteps } from '../learn/generators'
-import { LESSONS } from './lessons'
+
+const CASES = LOCALE_IDS.flatMap((id) => LOCALES[id].lessons.map((l) => [id, l.id, l] as const))
 
 describe('lecciones', () => {
-  it.each(LESSONS.map((l) => [l.id, l] as const))('%s tiene respuestas correctas', (_, lesson) => {
+  it.each(CASES)('%s: %s tiene respuestas correctas', (id, _, lesson) => {
     for (let seed = 0; seed < 50; seed++) {
-      for (const s of buildSteps(lesson, createRandom(seed))) {
+      for (const s of buildSteps(LOCALES[id].t, lesson, createRandom(seed))) {
         if (s.kind === 'choice') {
           expect(s.options[s.answer]).toBeDefined()
           expect(new Set(s.options).size).toBe(s.options.length)

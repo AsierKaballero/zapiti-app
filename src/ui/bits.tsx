@@ -1,13 +1,15 @@
 import { Fragment, useEffect, useRef, type ReactNode } from 'react'
+import { useI18n } from '../i18n/useI18n'
 
 /** Texto con **negrita**. */
 export const Rich = ({ children }: { children: string }) => <>{children.split('**').map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : <Fragment key={i}>{t}</Fragment>))}</>
 
 export function Page({ title, back, children, action }: { title: string; back?: string; children: ReactNode; action?: ReactNode }) {
+  const { t } = useI18n()
   return (
     <div className="page">
       <header className="page-head">
-        {back && <a className="back" href={back} aria-label="Volver"><Icon name="atras" /></a>}
+        {back && <a className="back" href={back} aria-label={t.common.back}><Icon name="atras" /></a>}
         <h1>{title}</h1>
         {action}
       </header>
@@ -27,12 +29,13 @@ export function Segmented<T extends string | number>({ label, value, options, on
 
 /** Panel inferior accesible sobre `<dialog>`. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
   return (
     <dialog ref={ref} className="sheet" onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose() }} aria-label={title}>
       <div className="sheet-body">
-        <div className="sheet-head"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Cerrar"><Icon name="cerrar" /></button></div>
+        <div className="sheet-head"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label={t.common.close}><Icon name="cerrar" /></button></div>
         {children}
       </div>
     </dialog>

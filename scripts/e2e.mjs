@@ -5,14 +5,14 @@ import { launch } from './browser.mjs'
 
 const SHOTS = 'e2e-shots'
 mkdirSync(SHOTS, { recursive: true })
-const server = await preview({ preview: { port: 4199 }, logLevel: 'error' })
-const url = 'http://localhost:4199/'
+const server = await preview({ preview: { port: 4199, strictPort: false }, logLevel: 'error' })
+const url = server.resolvedUrls.local[0]
 const browser = await launch()
 const errors = []
 const check = (ok, what) => { console.log(`${ok ? 'ok ' : 'MAL'} ${what}`); if (!ok) errors.push(what) }
 
-async function open(viewport, name) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: 'block' })
+async function open(viewport, name, locale = 'es-ES') {
+  const context = await browser.newContext({ viewport, locale, deviceScaleFactor: 1, serviceWorkers: 'block' })
   const page = await context.newPage()
   page.setDefaultTimeout(10000)
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`))
@@ -53,6 +53,46 @@ async function pages() {
     }
     await page.goto(`${url}#/reglas`)
     for (const t of ['Cartas', 'Señas', 'Arrayar']) { await page.getByRole('tab', { name: t }).click(); await shot(page, `${label}-reglas-${t}`) }
+    await page.context().close()
+  }
+}
+
+/** Los textos cambian de largo con el idioma: ninguna pantalla puede desbordar. */
+async function languages() {
+  for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
+    const page = await open({ width: 320, height: 640 }, id, tag)
+    check((await page.getAttribute('html', 'lang')) === tag, `${id}: se elige solo según el dispositivo`)
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes']) {
+      await page.goto(`${url}#/${path}`)
+      await page.waitForTimeout(120)
+      check(!(await overflow(page)), `${id}: /${path} no desborda`)
+      await shot(page, `${id}-${path || 'inicio'}`)
+    }
+    await page.goto(url)
+    await page.getByRole('button', { name: play }).click()
+    await page.waitForTimeout(6500)
+    check(!(await overflow(page)), `${id}: la mesa no desborda`)
+    await shot(page, `${id}-mesa`)
+    await page.goto(`${url}#/ajustes`)
+    await page.locator('select').first().selectOption('es')
+    check((await page.textContent('h1')) === 'Ajustes', `${id}: se puede cambiar de idioma en Ajustes`)
+    await page.context().close()
+  }
+  for (const [id, play] of [['manegu', 'Sentalsi a mesha'], ['valverdeiru', 'Sentalsi a a mesa'], ['lagarteiru', 'Sentalsi a a mesha']]) {
+    const page = await open({ width: 320, height: 640 }, id)
+    await page.goto(`${url}#/ajustes`)
+    await page.locator('select').first().selectOption(id)
+    check(!!(await page.$('.note[lang=es]')), `${id}: avisa de que falta traducción`)
+    for (const path of ['ajustes', 'aprender', 'ranking', 'anotador', 'reglas', '']) {
+      await page.goto(`${url}#/${path}`)
+      await page.waitForTimeout(120)
+      check(!(await overflow(page)), `${id}: /${path} no desborda`)
+      await shot(page, `${id}-${path || 'inicio'}`)
+    }
+    await page.getByRole('button', { name: play }).click()
+    await page.waitForTimeout(6500)
+    check(!(await overflow(page)), `${id}: la mesa no desborda`)
+    await shot(page, `${id}-mesa`)
     await page.context().close()
   }
 }
@@ -219,20 +259,45 @@ async function review(label, viewport) {
   await page.context().close()
 }
 
-const MOVIL = { width: 390, height: 844 }
-const PEQUENO = { width: 320, height: 568 }
-const ESCRITORIO = { width: 1280, height: 800 }
-const FLOWS = {
-  repaso: () => [review('movil', MOVIL), review('pequeno', PEQUENO), review('escritorio', ESCRITORIO), review('estrecho', { width: 360, height: 800 })],
-  rapida: () => [quick('movil', MOVIL), quick('pequeno', PEQUENO)],
-  lecciones: () => [lessons()],
-  paginas: () => [pages()],
-  anotador: () => [scorebook()],
-  mesa: () => [game('movil', MOVIL), game('escritorio', ESCRITORIO), game('pequeno', PEQUENO)],
+/** Los textos traducidos son más largos: el repaso tiene que caber también en el móvil más pequeño. */
+async function reviewLanguages() {
+  await Promise.all([['en', 'en-GB', 'swords'], ['pt', 'pt-PT', 'espadas'], ['fr', 'fr-FR', 'épées']].map(async ([id, tag, suit]) => {
+    const page = await open({ width: 320, height: 568 }, `repaso ${id}`, tag)
+    await page.evaluate((g) => localStorage.setItem('zapiti.v1.games', JSON.stringify([g])), FLAWED)
+    await page.reload()
+    await page.goto(`${url}#/historial`)
+    await page.waitForSelector('.games .grade')
+    check(!(await overflow(page)), `${id}: el historial no desborda`)
+    await shot(page, `historial-${id}`)
+    await page.click('.games a')
+    let fits = true
+    let text = ''
+    for (let i = 0; i < 10; i++) {
+      if (await page.$('.rv-reveal')) { fits &&= !(await overflow(page)); await shot(page, `repaso-${id}-reto-${i}`); await page.click('.rv-reveal') }
+      fits &&= !(await overflow(page)) && (await page.evaluate(() => document.querySelector('.rv-foot').getBoundingClientRect().bottom <= innerHeight + 1 && document.querySelector('.rv-felt').clientHeight > 150))
+      text += await page.textContent('.rv-panel')
+      await shot(page, `repaso-${id}-${i}`)
+      await page.click('.rv-foot .gold')
+    }
+    check(fits, `${id}: el repaso cabe en cada paso`)
+    check(text.includes(suit), `${id}: el repaso sale traducido`)
+    await page.context().close()
+  }))
 }
-// `npm run e2e -- repaso rapida` recorre solo esas partes.
-const wanted = process.argv.slice(2).filter((a) => a in FLOWS)
-await Promise.all((wanted.length ? wanted : Object.keys(FLOWS)).flatMap((f) => FLOWS[f]()))
+
+const sizes = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 }, pequeno: { width: 320, height: 568 } }
+const suites = {
+  'repaso-idiomas': reviewLanguages, 'repaso-movil': () => review('movil', sizes.movil), 'repaso-pequeno': () => review('pequeno', sizes.pequeno), 'repaso-escritorio': () => review('escritorio', sizes.escritorio), 'repaso-estrecho': () => review('estrecho', { width: 360, height: 800 }),
+  lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook,
+  'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
+  'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
+}
+// `npm run e2e -- idiomas repaso` recorre solo las partes que empiezan así.
+const chosen = process.argv.slice(2)
+const run = (names) => Promise.all(names.filter((name) => !chosen.length || chosen.some((c) => name.startsWith(c))).map((name) => suites[name]()))
+// Las partidas van contra reloj: los idiomas esperan para no quitarles CPU.
+await run(Object.keys(suites).filter((name) => name !== 'idiomas'))
+await run(['idiomas'])
 await browser.close()
 await server.close()
 if (errors.length) { console.error('\nFallos:\n' + [...new Set(errors)].join('\n')); process.exit(1) }
