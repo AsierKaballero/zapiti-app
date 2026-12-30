@@ -7,7 +7,7 @@ App web para aprender y jugar al **Zápiti**, el juego de cartas tradicional de 
 - **Aprender**: ocho lecciones interactivas con ejercicios que cambian cada vez.
 - **Jugar**: partidas 2 contra 2 con bots de cuatro niveles (Aprendiz, Parroquiano, Maestro y Experto), a elegir para cada jugador de la mesa.
 - **Señas con foco**: solo ves las señas de la persona a la que miras, y los rivales pueden cazar las tuyas.
-- **Ranking** local por puntos.
+- **Ranking** local por ligas, de Bronce III a Jálama.
 - **Anotador** para partidas físicas, con torneos y enlace para compartir el resultado.
 - **Consulta** de reglas, jerarquía de cartas, señas y arrayado con monedas.
 

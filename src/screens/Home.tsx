@@ -2,10 +2,13 @@ import { useState } from 'react'
 import { sameSkill, SKILL_ORDER, SKILLS, topRival, type SkillId, type TableSkills } from '../ai'
 import { go, href } from '../app/router'
 import { castFor } from '../content/characters'
+import { tierName } from '../content/leagues'
 import { createGame, FORMATS, randomSeed, type FormatId } from '../engine'
+import { skillsFor, tierOf } from '../ranking/leagues'
 import { matchWeight, recordMatch } from '../ranking/ranking'
 import { useStored } from '../storage/useStored'
 import { Icon, Segmented, Sheet } from '../ui/bits'
+import { LeagueBadge } from '../ui/LeagueBadge'
 import { PlayingCard } from '../ui/PlayingCard'
 import { Portrait } from '../ui/Portrait'
 
@@ -22,7 +25,10 @@ export function Home() {
   const [ranking, setRanking] = useStored('ranking')
   const [settings] = useStored('settings')
   const [lessons] = useStored('lessons')
-  const [skills, setSkills] = useState<TableSkills>(sameSkill('aprendiz'))
+  const [chosen, setChosen] = useState<TableSkills | null>(null)
+  const tier = tierOf(ranking)
+  /** Sin elegir nada, la mesa la pone la liga. */
+  const skills = chosen ?? skillsFor(tier)
   const [format, setFormat] = useState<FormatId>('chica')
   const [leaving, setLeaving] = useState(false)
 
@@ -59,13 +65,14 @@ export function Home() {
           <section className="panel">
             <h2>Echar una partida</h2>
             <div className="skills" role="radiogroup" aria-label="Dificultad">
-              {SKILL_ORDER.map((id) => <button key={id} role="radio" aria-checked={skills.every((s) => s === id)} onClick={() => setSkills(sameSkill(id))}><strong>{SKILLS[id].name}</strong><small>{SKILLS[id].description}</small></button>)}
+              <button className="by-league" role="radio" aria-checked={!chosen} onClick={() => setChosen(null)}><LeagueBadge tier={tier} /><span><strong>Según tu liga</strong><small>{tierName(tier)}. Los rivales mejoran cuando subes</small></span></button>
+              {SKILL_ORDER.map((id) => <button key={id} role="radio" aria-checked={!!chosen?.every((s) => s === id)} onClick={() => setChosen(sameSkill(id))}><strong>{SKILLS[id].name}</strong><small>{SKILLS[id].description}</small></button>)}
             </div>
             <details className="custom">
               <summary>Elegir el nivel de cada uno</summary>
               {SEATS.map(([seat, label]) => (
                 <label key={seat}>{label}
-                  <select value={skills[seat]} onChange={(e) => setSkills(skills.map((s, i) => (i === seat ? (e.target.value as SkillId) : s)) as unknown as TableSkills)}>
+                  <select value={skills[seat]} onChange={(e) => setChosen(skills.map((s, i) => (i === seat ? (e.target.value as SkillId) : s)) as unknown as TableSkills)}>
                     {SKILL_ORDER.map((id) => <option key={id} value={id}>{SKILLS[id].name}</option>)}
                   </select>
                 </label>
