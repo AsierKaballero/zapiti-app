@@ -34,8 +34,10 @@ export class SenaChannel {
     return this.gaze.flatMap((target, observer) => (target === seat ? [observer] : []))
   }
 
-  emit(from: Seat, sena: SenaId, until: number): void {
-    this.active[from] = { id: this.nextId++, sena, until }
+  /** Devuelve el número de la seña, para saber después quién la vio. */
+  emit(from: Seat, sena: SenaId, until: number): number {
+    this.active[from] = { id: this.nextId, sena, until }
+    return this.nextId++
   }
 
   /** Seña que un asiento está haciendo ahora mismo (solo para él). */

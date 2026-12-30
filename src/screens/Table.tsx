@@ -4,6 +4,7 @@ import { go, href } from '../app/router'
 import { CANTOS, type Cantos } from '../content/cantos'
 import { castFor, type CharacterSpec } from '../content/characters'
 import { cardName, isHonest, MAX_BET, senaById, SENAS, strength, teamOf, type Seat } from '../engine'
+import { archiveGame, gameId } from '../history/archive'
 import { matchWeight, recordMatch } from '../ranking/ranking'
 import { storage, type Schema } from '../storage/storage'
 import { useStored } from '../storage/useStored'
@@ -39,7 +40,8 @@ function Game({ saved }: { saved: SavedGame }) {
   const [tray, setTray] = useState<Tray>(null)
   const [tip, setTip] = useState<string | null>(null)
   const [delta, setDelta] = useState<number | null>(null)
-  const [table] = useState(() => new LocalTable({ skills: saved.skills, seed: saved.seed, pace: settings.pace, calls: bets.map((b) => b.call), resume: saved.state }))
+  const [reviewId, setReviewId] = useState<string | null>(null)
+  const [table] = useState(() => new LocalTable({ skills: saved.skills, seed: saved.seed, pace: settings.pace, calls: bets.map((b) => b.call), resume: saved.state, log: saved.log }))
   const snap = useSyncExternalStore(table.subscribe, table.getSnapshot)
   const cast = useMemo(() => castFor(saved.seed), [saved.seed])
   const { view } = snap
@@ -61,13 +63,16 @@ function Game({ saved }: { saved: SavedGame }) {
   const progress = `${view.handNumber}|${view.phase}|${view.turn}|${view.bet}|${view.cardCounts.join()}`
   useEffect(() => {
     if (recorded.current) return
-    if (view.phase !== 'fin-partida') { storage.set('game', { ...saved, state: table.save() }); return }
+    if (view.phase !== 'fin-partida') { storage.set('game', { ...saved, state: table.save(), log: table.log() }); return }
     recorded.current = true
-    const next = recordMatch(storage.get('ranking'), { at: new Date().toISOString(), skills: saved.skills, weight: matchWeight(view.rules), won: view.chicas[0] > view.chicas[1], chicas: view.chicas })
+    const result = { at: new Date().toISOString(), skills: saved.skills, won: view.chicas[0] > view.chicas[1], chicas: view.chicas }
+    const next = recordMatch(storage.get('ranking'), { ...result, weight: matchWeight(view.rules) })
+    storage.set('games', archiveGame(storage.get('games'), { ...result, seed: saved.seed, rules: view.rules, scores: view.scores, hands: table.log() }))
+    if (table.log().length) setReviewId(gameId(result))
     storage.set('ranking', next)
     storage.set('game', null)
     setDelta(next.matches[0].delta)
-  }, [progress, saved, table, view.phase, view.chicas, view.rules])
+  }, [progress, saved, table, view.phase, view.chicas, view.scores, view.rules])
 
   useEffect(() => { setTip(null) }, [progress])
 
@@ -95,7 +100,7 @@ function Game({ saved }: { saved: SavedGame }) {
 
       <section className="mine">
         {!over && <Status snap={snap} names={names} bets={bets} />}
-        {over ? <HandEnd snap={snap} delta={delta} onNext={() => { setTray(null); table.send({ type: 'deal' }) }} />
+        {over ? <HandEnd snap={snap} delta={delta} reviewId={reviewId} onNext={() => { setTray(null); table.send({ type: 'deal' }) }} />
           : <Controls snap={snap} bets={bets} table={table} tray={tray} setTray={setTray} partner={cast[1]} onTip={allowed(settings.tips, topRival(saved.skills) === 'aprendiz') ? () => setTip(advise(view)) : undefined} tip={tip} />}
         <div className="hand" aria-label="Tus cartas">
           {[...view.cards].sort((a, b) => strength(b) - strength(a)).map((c) => (
@@ -208,7 +213,7 @@ function Controls({ snap, bets, table, tray, setTray, partner, onTip, tip }: { s
 
 const REASONS = { rondas: 'Con las cartas', 'no-quiero': 'No quisieron', 'a-casa': 'Se fueron a casa', empate: 'Tres empates: no suma nadie' } as const
 
-function HandEnd({ snap, delta, onNext }: { snap: TableSnapshot; delta: number | null; onNext: () => void }) {
+function HandEnd({ snap, delta, reviewId, onNext }: { snap: TableSnapshot; delta: number | null; reviewId: string | null; onNext: () => void }) {
   const { view } = snap
   const { winner, points, reason } = view.result!
   const us = winner === teamOf(view.seat)
@@ -220,7 +225,7 @@ function HandEnd({ snap, delta, onNext }: { snap: TableSnapshot; delta: number |
       <div className={`hand-end ${won ? 'us' : 'them'}`} role="status">
         <h2>{won ? '¡Partida ganada!' : 'Partida perdida'}</h2>
         <p>{view.rules.handLimit && `${view.scores[0]} a ${view.scores[1]}. `}{delta !== null && `${delta > 0 ? '+' : ''}${delta} puntos en el ranking`}</p>
-        <div className="controls"><a className="act gold" href={href()}>Volver al inicio</a><a className="act" href={href('ranking')}>Ver ranking</a></div>
+        <div className="controls"><a className="act gold" href={href()}>Volver al inicio</a>{reviewId && <a className="act" href={href('repaso', reviewId)}>Repasar</a>}<a className="act" href={href('ranking')}>Ver ranking</a></div>
       </div>
     )
   }

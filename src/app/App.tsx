@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
+import { History } from '../screens/History'
 import { Home } from '../screens/Home'
 import { Learn, LessonScreen } from '../screens/Learn'
 import { Ranking } from '../screens/Ranking'
 import { Reference } from '../screens/Reference'
+import { Review } from '../screens/Review'
 import { Scorebook, SharedMatch } from '../screens/Scorebook'
 import { SettingsScreen } from '../screens/Settings'
 import { Table } from '../screens/Table'
@@ -23,6 +25,7 @@ export function App() {
   // La mesa y las lecciones ocupan toda la pantalla.
   if (path === 'mesa') return <Table />
   if (path === 'leccion') return <LessonScreen key={param} id={param} />
+  if (path === 'repaso') return <Review key={param} id={param} />
   return (
     <div className="shell">
       <main>{screen(path, param)}</main>
@@ -37,6 +40,7 @@ function screen(path: string, param: string) {
     case 'ranking': return <Ranking />
     case 'anotador': return <Scorebook />
     case 'reglas': return <Reference />
+    case 'historial': return <History />
     case 'partida': return <SharedMatch code={param} />
     case 'ajustes': return <SettingsScreen />
     default: return <Home />

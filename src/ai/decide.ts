@@ -38,7 +38,7 @@ function scoreChance({ rules, handNumber }: Knowledge['view'], mine: number, the
 }
 
 /** Valor esperado, para mi pareja, de jugar la mano por `stake` chinos. */
-function valueOf(k: Knowledge, p: number, stake: number): number {
+export function valueOf(k: Knowledge, p: number, stake: number): number {
   const me = teamOf(k.view.seat)
   const [a, b] = [k.view.scores[me], k.view.scores[1 - me]]
   return p * scoreChance(k.view, a + stake, b) + (1 - p) * scoreChance(k.view, a, b + stake)
@@ -48,7 +48,7 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const jitter = (skill: Skill, random: Random) => (random() - 0.5) * 2 * skill.noise
 
 /** Quien apuesta suele llevar algo: se descuenta al aceptar una subida. */
-const RAISED_RANGE = 0.09
+export const RAISED_RANGE = 0.09
 const foldChance = (level: number) => Math.min(0.65, 0.3 + 0.07 * (level - 1))
 
 export function decideAnswer(k: Knowledge, skill: Skill, random: Random): Answer {
@@ -69,16 +69,21 @@ export function decideAnswer(k: Knowledge, skill: Skill, random: Random): Answer
 /** Manos con las que un farol compensa: flojas, pero con alguna salida si les quieren. */
 const BLUFF_RANGE = [0.36, 0.52] as const
 
+/** Si cantar rinde más que jugar la mano por lo que ya vale. */
+export function betPays(k: Knowledge, p: number): boolean {
+  const next = k.view.bet + 1
+  const f = foldChance(next)
+  const bet = f * valueOf(k, 1, k.view.stake) + (1 - f) * valueOf(k, clamp(p - RAISED_RANGE), BETS[next])
+  return bet > valueOf(k, p, k.view.stake) + 0.004
+}
+
 export function decideBet(k: Knowledge, skill: Skill, random: Random): boolean {
   if (!k.view.legal.bet) return false
   const p = clamp(winChance(k, skill.simulations, random) + jitter(skill, random))
   const next = k.view.bet + 1
   // Último reparto y ni ganando la mano llega: solo queda apostar.
   if (valueOf(k, 1, k.view.stake) === 0 && valueOf(k, 1, BETS[next]) > 0) return true
-  const f = foldChance(next)
-  const now = valueOf(k, p, k.view.stake)
-  const bet = f * valueOf(k, 1, k.view.stake) + (1 - f) * valueOf(k, clamp(p - RAISED_RANGE), BETS[next])
-  if (p > skill.betAt && bet > now + 0.004) return random() < skill.aggression
+  if (p > skill.betAt && betPays(k, p)) return random() < skill.aggression
   return next === 1 && p > BLUFF_RANGE[0] && p < BLUFF_RANGE[1] && random() < skill.bluff
 }
 

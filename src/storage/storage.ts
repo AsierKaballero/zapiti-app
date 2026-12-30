@@ -1,6 +1,8 @@
 import { sameSkill, type SkillId, type TableSkills } from '../ai'
 import type { CantosId } from '../content/cantos'
 import type { GameState } from '../engine'
+import type { ArchivedGame } from '../history/archive'
+import type { HandLog } from '../history/log'
 import { INITIAL_RANKING, type RankingState } from '../ranking/ranking'
 import type { Match } from '../scorebook/scorebook'
 
@@ -24,7 +26,9 @@ export interface Schema {
   ranking: RankingState
   lessons: string[]
   /** Partida en curso. `seed` fija también quién se sienta a la mesa. */
-  game: { skills: TableSkills; seed: number; state: GameState } | null
+  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[] } | null
+  /** Partidas acabadas contra bots, para repasarlas. */
+  games: ArchivedGame[]
   match: Match | null
   history: Match[]
 }
@@ -34,6 +38,7 @@ export const DEFAULTS: Schema = {
   ranking: INITIAL_RANKING,
   lessons: [],
   game: null,
+  games: [],
   match: null,
   history: [],
 }

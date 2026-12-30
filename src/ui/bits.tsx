@@ -41,6 +41,8 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 
 const PATHS = {
   atras: 'M15 5l-7 7 7 7',
+  adelante: 'M9 5l7 7-7 7',
+  historial: 'M4 12a8 8 0 108-8q-5 0-7 4M4 4v4h4M12 8v4l3 2',
   cerrar: 'M6 6l12 12M18 6L6 18',
   cartas: 'M4 7l9-3 4 13-9 3zM16 6l4 1-3 11',
   libro: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v13',

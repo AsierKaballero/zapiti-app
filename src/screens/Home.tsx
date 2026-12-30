@@ -3,6 +3,7 @@ import { sameSkill, SKILL_ORDER, SKILLS, topRival, type SkillId, type TableSkill
 import { go, href } from '../app/router'
 import { castFor } from '../content/characters'
 import { createGame, FORMATS, randomSeed, type FormatId } from '../engine'
+import { archiveGame } from '../history/archive'
 import { matchWeight, recordMatch } from '../ranking/ranking'
 import { useStored } from '../storage/useStored'
 import { Icon, Segmented, Sheet } from '../ui/bits'
@@ -19,6 +20,7 @@ const FORMAT_HINTS: Record<FormatId, string> = {
 
 export function Home() {
   const [game, setGame] = useStored('game')
+  const [games, setGames] = useStored('games')
   const [ranking, setRanking] = useStored('ranking')
   const [settings] = useStored('settings')
   const [lessons] = useStored('lessons')
@@ -33,7 +35,12 @@ export function Home() {
     go('mesa')
   }
   const leave = () => {
-    if (game) setRanking(recordMatch(ranking, { at: new Date().toISOString(), skills: game.skills, weight: matchWeight(game.state.rules), won: false, chicas: game.state.chicas }))
+    if (game) {
+      const { rules, scores, chicas } = game.state
+      const result = { at: new Date().toISOString(), skills: game.skills, won: false, chicas }
+      setRanking(recordMatch(ranking, { ...result, weight: matchWeight(rules) }))
+      setGames(archiveGame(games, { ...result, abandoned: true, seed: game.seed, rules, scores, hands: game.log ?? [] }))
+    }
     setGame(null)
     setLeaving(false)
   }
@@ -77,6 +84,7 @@ export function Home() {
           </section>
         )}
         {lessons.length === 0 && <a className="invite" href={href('aprender')}><Icon name="libro" /><span><strong>¿No has jugado nunca?</strong><small>Empieza por la primera lección</small></span></a>}
+        {games.length > 0 && <a className="invite" href={href('historial')}><Icon name="historial" /><span><strong>Repasa tus partidas</strong><small>Mano a mano, para aprender de cada decisión</small></span></a>}
         <a className="invite" href={href('anotador')}><Icon name="lapiz" /><span><strong>¿Jugáis con cartas de verdad?</strong><small>Lleva aquí la cuenta de la partida</small></span></a>
       </div>
       {leaving && <Sheet title="¿Abandonar la partida?" onClose={() => setLeaving(false)}><p>Contará como derrota en el ranking.</p><div className="stack"><button className="btn danger" onClick={leave}>Abandonar</button><button className="btn" onClick={() => setLeaving(false)}>Seguir jugando</button></div></Sheet>}

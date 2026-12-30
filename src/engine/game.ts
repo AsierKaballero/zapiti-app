@@ -35,9 +35,16 @@ function deal(state: GameState, mano: Seat): GameState {
     rng = next
     return value
   })
-  const hand = emptyHand(state.rules, mano)
-  hand.cards = hand.cards.map((_, i) => deck.slice(i * 3, i * 3 + 3))
-  const next: GameState = { ...state, rng, hand, handNumber: state.handNumber + 1, phase: 'jugar' }
+  const cards = Array.from({ length: state.rules.players }, (_, i) => deck.slice(i * 3, i * 3 + 3))
+  return openHand({ ...state, handNumber: state.handNumber + 1, mano, cards }, rng)
+}
+
+/** Lo que define una mano recién repartida: con esto y las jugadas se reconstruye entera. */
+export interface HandStart extends Pick<GameState, 'rules' | 'scores' | 'chicas' | 'handNumber'>, Pick<Hand, 'mano' | 'cards'> {}
+
+/** Estado al empezar una mano ya repartida. */
+export function openHand({ rules, scores, chicas, handNumber, mano, cards }: HandStart, rng = 0): GameState {
+  const next: GameState = { rules, rng, phase: 'jugar', scores, chicas, handNumber, hand: { ...emptyHand(rules, mano), cards } }
   return alVerTeam(next) === null ? next : { ...next, phase: 'al-ver' }
 }
 

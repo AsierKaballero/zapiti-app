@@ -6,13 +6,14 @@
 | --- | --- | --- |
 | `src/engine` | Reglas puras: estado + acción → estado | nada |
 | `src/ai` | Bots: deciden con la misma vista que tendría una persona | `engine` |
-| `src/table` | Mesa: turnos, tiempos, miradas, señas y voz | `engine`, `ai` |
+| `src/table` | Mesa: turnos, tiempos, miradas, señas y voz | `engine`, `ai`, `history` |
+| `src/history` | Registro de cada mano, reconstrucción, valoración y archivo de partidas | `engine`, `ai` |
 | `src/ranking`, `src/scorebook`, `src/learn` | Puntuación, anotador y ejercicios | `engine`, `ai` |
 | `src/content` | Textos, lecciones y personajes, como datos | tipos |
 | `src/storage` | Guardado local por apartados | tipos |
 | `src/ui`, `src/screens`, `src/app` | Interfaz React | todo lo anterior |
 
-ESLint impide que el motor, los bots y la mesa importen interfaz o usen el navegador.
+ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o usen el navegador.
 
 ## Decisiones
 
@@ -26,11 +27,16 @@ ESLint impide que el motor, los bots y la mesa importen interfaz o usen el naveg
 
 **La interfaz habla con `TableClient`, no con el motor.** `LocalTable` es la versión con bots.
 
+**El historial guarda sucesos, no pantallas.** De cada mano se anotan el reparto y lo que pasa (cartas, cantos, señas con quién las vio y frases), unos 800 caracteres. `replayHand` la reconstruye con el mismo motor, así que el repaso no puede contradecir las reglas. Si un cambio de reglas deja ilegible un registro antiguo, la app lo dice y no falla. Se guardan 50 partidas, con un tope de tamaño para no dejar sin sitio a la partida en curso.
+
+**Las decisiones se valoran con lo que el jugador sabía, no con el resultado.** `judge` (`src/ai/judge.ts`) recibe su vista y las señas que vio, y compara lo que hizo con la mejor opción. Perder menos de 10 puntos de probabilidad de ganar la mano cuenta como buena decisión; a partir de 25, como fallo claro. Un farol no es un fallo.
+
 ## Cómo crece
 
 - **Online**: una `RemoteTable` que implemente `TableClient` y un servidor que ejecute `engine` y `SenaChannel`. El servidor es la autoridad y envía a cada jugador solo su vista. Para no hacer esperar, un bot puede ocupar el asiento libre.
 - **Ranking online**: `recordMatch` pasa al servidor; la pantalla sigue pintando `LadderEntry`.
 - **Personajes**: `CharacterSpec` ya describe el aspecto como datos. Un editor solo tiene que producir uno y guardarlo.
+- **Repaso online**: el servidor guarda el mismo `HandLog` y lo entrega al acabar la partida, nunca antes, porque lleva las cartas de todos.
 - **Logros y recompensas**: se calculan a partir de los registros de partidas y lecciones, sin tocar el motor.
 - **Variantes de pueblo**: `RuleSet` para reglas, `SenaSet` para gestos y `CANTOS` para textos, sin mezclar.
 - **Play Store y App Store**: la compilación usa rutas relativas y es instalable; se puede envolver con Capacitor.

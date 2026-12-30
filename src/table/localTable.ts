@@ -3,6 +3,7 @@ import {
   applyAction, createGame, createRandom, honestSenas, isHonest, partnerOf, SENAS, strength, teamOf, viewFor,
   type GameState, type Random, type Round, type RuleSet, type Seat, type SeatAction, type SenaId,
 } from '../engine'
+import { appendEvent, isUntouched, markSeen, startHandLog, type HandLog, type LogEvent } from '../history/log'
 import type { Bubble, TableClient, TableCommand, TableSnapshot } from './client'
 import { SenaChannel } from './senaChannel'
 
@@ -25,6 +26,8 @@ export interface LocalTableOptions {
   pace?: number
   /** Partida guardada. */
   resume?: GameState
+  /** Registro de la partida guardada. */
+  log?: readonly HandLog[]
 }
 
 interface BotMind {
@@ -58,6 +61,11 @@ export class LocalTable implements TableClient {
   private phraseFor: (Phrase | null)[] = []
   private spokenRound = ''
   private snapshot!: TableSnapshot
+  private hands: readonly HandLog[]
+  /** Falso si se reanudó a mitad de una mano sin registro: no se puede reconstruir. */
+  private recording = false
+  /** Posición en el registro de cada seña hecha en esta mano. */
+  private senaAt = new Map<number, number>()
   private readonly pace: number
   private readonly calls: readonly string[]
 
@@ -67,6 +75,7 @@ export class LocalTable implements TableClient {
     this.pace = options.pace ?? 1
     this.random = createRandom(options.seed ^ 0x5eed)
     this.state = options.resume ?? createGame({ seed: options.seed, rules: { ...options.rules, players: 4 } })
+    this.hands = options.log ?? []
     this.channel = new SenaChannel(4)
     this.minds = []
     this.startHand()
@@ -85,6 +94,11 @@ export class LocalTable implements TableClient {
     return this.state
   }
 
+  /** Registro de manos para el repaso. Como `save`, contiene las cartas de todos. */
+  log(): readonly HandLog[] {
+    return this.hands
+  }
+
   send = (command: TableCommand): void => {
     const { legal } = viewFor(this.state, HUMAN)
     const ready = this.clock >= this.holdUntil
@@ -93,7 +107,7 @@ export class LocalTable implements TableClient {
         this.channel.look(HUMAN, command.at)
         break
       case 'sena':
-        if (!this.handOver()) this.channel.emit(HUMAN, command.sena, this.clock + TIMING.humanSena)
+        if (!this.handOver()) this.makeSena(HUMAN, command.sena, TIMING.humanSena)
         break
       case 'ask-sena':
         this.askSena()
@@ -101,12 +115,14 @@ export class LocalTable implements TableClient {
       case 'say':
         if (this.state.phase !== 'jugar') return
         this.say(HUMAN, PHRASES[command.phrase])
+        this.record({ type: 'say', seat: HUMAN, speech: command.phrase })
         this.phraseFor[PARTNER] = command.phrase
         break
       case 'delegate':
         if (!legal.answer || this.delegated) return
         this.delegated = true
         this.say(HUMAN, '¿Quieres?')
+        this.record({ type: 'say', seat: HUMAN, speech: 'quieres' })
         this.actAt = null
         break
       case 'deal':
@@ -161,6 +177,13 @@ export class LocalTable implements TableClient {
 
   private startHand(): void {
     this.channel.clear()
+    this.senaAt.clear()
+    // Al reanudar, la mano en curso ya puede estar en el registro.
+    this.recording = this.hands.at(-1)?.handNumber === this.state.handNumber
+    if (!this.recording && isUntouched(this.state)) {
+      this.hands = [...this.hands, startHandLog(this.state)]
+      this.recording = true
+    }
     this.heldRound = null
     this.actAt = null
     this.delegated = false
@@ -180,6 +203,7 @@ export class LocalTable implements TableClient {
     const before = this.state
     this.announce(action)
     this.state = applyAction(before, action)
+    this.record(action)
     this.actAt = null
     this.delegated = false
     if (action.type !== 'play') return
@@ -190,6 +214,10 @@ export class LocalTable implements TableClient {
       this.phraseFor.fill(null)
       this.holdUntil = this.clock + TIMING.roundPause
     }
+  }
+
+  private record(event: LogEvent): void {
+    if (this.recording) this.hands = appendEvent(this.hands, event)
   }
 
   private announce(action: SeatAction): void {
@@ -252,10 +280,22 @@ export class LocalTable implements TableClient {
     const phrase: Phrase | null = mine >= 12 && mine > top && roll < 0.35 ? 'ven-a-mi' : mine <= 6 && roll < 0.15 ? 'mata' : null
     if (!phrase) return
     this.say(speaker, PHRASES[phrase])
+    this.record({ type: 'say', seat: speaker, speech: phrase })
     this.phraseFor[hand.turn] = phrase
   }
 
   // ── Miradas y señas ─────────────────────────────────────────────────────
+
+  private makeSena(seat: Seat, sena: SenaId, ms: number): void {
+    const id = this.channel.emit(seat, sena, this.clock + ms)
+    this.record({ type: 'sena', seat, sena, seenBy: [] })
+    if (this.recording) this.senaAt.set(id, this.hands.at(-1)!.events.length - 1)
+  }
+
+  private markSeen(id: number, by: Seat): void {
+    const at = this.senaAt.get(id)
+    if (at !== undefined) this.hands = markSeen(this.hands, at, by)
+  }
 
   private moveEyes(): void {
     for (const seat of [1, 2, 3]) {
@@ -301,7 +341,7 @@ export class LocalTable implements TableClient {
         }
         sena = mind.plan.shift()!
       }
-      this.channel.emit(seat, sena, this.clock + senaMs)
+      this.makeSena(seat, sena, senaMs)
       // La segunda seña también puede esperar.
       mind.nextSenaAt = this.clock + senaMs + TIMING.senaGap + (this.random() * this.senaDelay(seat)) / 2
       // Mantiene la mirada mientras hace la seña.
@@ -310,6 +350,8 @@ export class LocalTable implements TableClient {
   }
 
   private noticeSenas(): void {
+    const mine = this.channel.perceive(HUMAN, this.clock)
+    if (mine) this.markSeen(mine.id, HUMAN)
     for (const seat of [1, 2, 3]) {
       const seen = this.channel.perceive(seat, this.clock)
       const mind = this.minds[seat]
@@ -317,7 +359,9 @@ export class LocalTable implements TableClient {
       mind.judged = seen.id
       const { attention } = this.skillOf(seat)
       const chance = teamOf(seen.from) === teamOf(seat) ? Math.max(0.95, attention) : attention
-      if (this.random() < chance && !mind.seen.some((s) => s.from === seen.from && s.sena === seen.sena)) mind.seen.push({ from: seen.from, sena: seen.sena })
+      if (this.random() >= chance) continue
+      this.markSeen(seen.id, seat)
+      if (!mind.seen.some((s) => s.from === seen.from && s.sena === seen.sena)) mind.seen.push({ from: seen.from, sena: seen.sena })
     }
   }
 

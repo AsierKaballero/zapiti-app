@@ -7,6 +7,7 @@ App web para aprender y jugar al **Zápiti**, el juego de cartas tradicional de 
 - **Aprender**: ocho lecciones interactivas con ejercicios que cambian cada vez.
 - **Jugar**: partidas 2 contra 2 con bots de cuatro niveles (Aprendiz, Parroquiano, Maestro y Experto), a elegir para cada jugador de la mesa.
 - **Señas con foco**: solo ves las señas de la persona a la que miras, y los rivales pueden cazar las tuyas.
+- **Historial** de partidas para repasarlas paso a paso: qué se jugó, qué señas viste, qué decisiones eran mejorables y la opción de volver a intentarlas.
 - **Ranking** local por puntos.
 - **Anotador** para partidas físicas, con torneos y enlace para compartir el resultado.
 - **Consulta** de reglas, jerarquía de cartas, señas y arrayado con monedas.
@@ -23,7 +24,7 @@ npm run dev      # servidor de desarrollo
 npm test         # reglas, bots, mesa, lecciones y anotador
 npm run lint
 npm run build    # compila en dist/
-npm run e2e      # recorre la app compilada con Chrome
+npm run e2e      # recorre la app compilada con Chrome (`-- repaso` para una sola parte)
 ```
 
 Cada cambio en `main` pasa las comprobaciones y se publica en GitHub Pages. La primera vez hay que elegir **Settings › Pages › Source: GitHub Actions**.
