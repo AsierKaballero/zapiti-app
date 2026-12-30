@@ -4,7 +4,7 @@ import { LEAGUE_TEXT, tierName } from '../content/leagues'
 import { compareTiers, LEAGUES, nextTier, TIERS, tierAt, tierOf, tierProgress } from '../ranking/leagues'
 import { ladder, START_RATING } from '../ranking/ranking'
 import { useStored } from '../storage/useStored'
-import { Page } from '../ui/bits'
+import { Icon, Page } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
@@ -32,6 +32,7 @@ export function Ranking() {
         </div>
       </section>
       <p className="lead">{ranking.matches.length ? `${won} ganadas de ${ranking.matches.length}.` : 'Todavía no has jugado ninguna partida.'}{compareTiers(best, tier) > 0 && ` Tu mejor liga: ${tierName(best)}.`}</p>
+      {ranking.bestStreak > 0 && <p className={`streak-line ${ranking.streak > 1 ? 'on' : ''}`}><Icon name="racha" /><span>Racha: <strong>{ranking.streak}</strong>. Tu mejor racha: <strong>{ranking.bestStreak}</strong>.</span></p>}
       <section>
         <h2>Las ligas</h2>
         <ol className="leagues">

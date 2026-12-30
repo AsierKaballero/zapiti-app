@@ -55,3 +55,4 @@
 .middle { display: grid; justify-items: center; gap: 2px; } .deals { color: #e3cfb8; font-weight: 600; font-size: .72rem; white-space: nowrap; }
 @media (max-width: 359px) { .score:has(.deals) .coins { display: none; } }
 .league-move { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; } .league-move.rise { color: var(--oro); font-size: 1.05rem; } .league-move.rise .league-badge { width: 40px; animation: pop .5s; }
+.hand-end .streak-line { grid-column: 1 / -1; } .hand-end .streak-line.on, .hand-end .streak-line.on .icon { color: var(--oro); }

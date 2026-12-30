@@ -1,7 +1,7 @@
 import { sameSkill, type SkillId, type TableSkills } from '../ai'
 import type { CantosId } from '../content/cantos'
 import type { GameState } from '../engine'
-import { INITIAL_RANKING, withLeague, type RankingState } from '../ranking/ranking'
+import { completeRanking, INITIAL_RANKING, type RankingState } from '../ranking/ranking'
 import type { Match } from '../scorebook/scorebook'
 
 export interface Settings {
@@ -90,9 +90,9 @@ export class Storage {
   }
 }
 
-/** Pone al día lo guardado por versiones anteriores: rankings sin liga y partidas con un solo nivel para toda la mesa. */
+/** Pone al día lo guardado por versiones anteriores: rankings sin liga o racha y partidas con un solo nivel para toda la mesa. */
 function migrate(key: keyof Schema, value: unknown): unknown {
-  if (key === 'ranking' && value) return withLeague(value as RankingState)
+  if (key === 'ranking' && value) return completeRanking(value as RankingState)
   if (key !== 'game' || !value) return value
   const { skill, ...game } = value as { skill?: SkillId }
   return skill ? { ...game, skills: sameSkill(skill) } : value

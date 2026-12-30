@@ -138,3 +138,4 @@ select { font: inherit; color: inherit; min-height: 44px; border: 1.5px solid va
 .leagues .here { background: var(--papel); border-radius: var(--r); border-color: transparent; box-shadow: 0 0 0 2px var(--oro); }
 .ladder li { align-items: center; }
 .skills .by-league { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; } .by-league .league-badge { width: 40px; } .by-league > span { display: grid; }
+.streak-line { display: flex; align-items: center; gap: 8px; } .streak-line.on { font-weight: 600; } .streak-line.on .icon { color: var(--pimenton); }

@@ -9,11 +9,14 @@ export interface RankingState {
   tier: string
   /** El más alto alcanzado, para futuros logros y recompensas. */
   best: string
+  /** Victorias seguidas ahora mismo. Se guarda aparte porque el historial se recorta. */
+  streak: number
+  bestStreak: number
   matches: MatchRecord[]
 }
 
 export const START_RATING = 800
-export const INITIAL_RANKING: RankingState = { rating: START_RATING, tier: tierAt(START_RATING).id, best: tierAt(START_RATING).id, matches: [] }
+export const INITIAL_RANKING: RankingState = { rating: START_RATING, tier: tierAt(START_RATING).id, best: tierAt(START_RATING).id, streak: 0, bestStreak: 0, matches: [] }
 const K = 40
 /** Lo máximo que quita una derrota: así, una sola nunca te baja recién ascendido. */
 const MARGIN = K
@@ -38,13 +41,25 @@ export function recordMatch(state: RankingState, { skills, weight, ...m }: Pick<
   const record: MatchRecord = { ...m, skill: topRival(skills), delta: rating - state.rating, rating }
   const tier = moveTier(tierOf(state), rating, MARGIN)
   const best = tierOf({ rating: state.rating, tier: state.best })
-  return { rating, tier: tier.id, best: compareTiers(tier, best) > 0 ? tier.id : best.id, matches: [record, ...state.matches].slice(0, KEEP) }
+  const streak = m.won ? state.streak + 1 : 0
+  return { rating, streak, bestStreak: Math.max(state.bestStreak, streak), tier: tier.id, best: compareTiers(tier, best) > 0 ? tier.id : best.id, matches: [record, ...state.matches].slice(0, KEEP) }
 }
 
-/** Completa un ranking guardado antes de que hubiera ligas. */
-export function withLeague(saved: Omit<RankingState, 'tier' | 'best'> & Partial<RankingState>): RankingState {
+/** Racha actual y mejor racha de un historial, de la partida más reciente a la más antigua. */
+function streaksOf(matches: readonly MatchRecord[]): Pick<RankingState, 'streak' | 'bestStreak'> {
+  let streak = 0
+  let bestStreak = 0
+  for (const { won } of matches.toReversed()) {
+    streak = won ? streak + 1 : 0
+    bestStreak = Math.max(bestStreak, streak)
+  }
+  return { streak, bestStreak }
+}
+
+/** Completa un ranking guardado antes de que hubiera ligas o rachas. */
+export function completeRanking(saved: Pick<RankingState, 'rating' | 'matches'> & Partial<RankingState>): RankingState {
   const top = Math.max(saved.rating, ...saved.matches.map((m) => m.rating))
-  return { ...saved, tier: saved.tier ?? tierAt(saved.rating).id, best: saved.best ?? tierAt(top).id }
+  return { ...streaksOf(saved.matches), ...saved, tier: saved.tier ?? tierAt(saved.rating).id, best: saved.best ?? tierAt(top).id }
 }
 
 export interface LadderEntry { name: string; rating: number; you: boolean }

@@ -4,7 +4,7 @@ import { LEAGUE_TEXT, tierName } from '../content/leagues'
 import { DEFAULT_RULES, FORMATS } from '../engine'
 import { DEFAULTS, Storage } from '../storage/storage'
 import { moveTier, nextTier, skillsFor, TIERS, tierAt, tierOf, tierProgress } from './leagues'
-import { challenge, eloDelta, INITIAL_RANKING, ladder, matchWeight, recordMatch, START_RATING, type RankingState } from './ranking'
+import { challenge, completeRanking, eloDelta, INITIAL_RANKING, ladder, matchWeight, recordMatch, START_RATING, type RankingState } from './ranking'
 
 const play = (skills: Parameters<typeof recordMatch>[1]['skills'], won: boolean) => recordMatch(INITIAL_RANKING, { at: '', won, chicas: [1, 0], skills }).matches[0]
 
@@ -26,9 +26,25 @@ it('una partida rápida mueve la mitad de puntos', () => {
   expect(eloDelta(1000, 1000, true, 0.5)).toBe(eloDelta(1000, 1000, true) / 2)
 })
 
+describe('racha', () => {
+  const run = (results: string, from = INITIAL_RANKING) => [...results].reduce((s, r) => recordMatch(s, { at: '', won: r === 'G', chicas: [0, 0], skills: sameSkill('aprendiz') }), from)
+  it('crece al ganar, se corta al perder y recuerda la mejor', () => {
+    expect(run('GGG')).toMatchObject({ streak: 3, bestStreak: 3 })
+    expect(run('GGGPG')).toMatchObject({ streak: 1, bestStreak: 3 })
+    expect(run('P')).toMatchObject({ streak: 0, bestStreak: 0 })
+  })
+  it('no se pierde aunque el historial se recorte', () => {
+    expect(run('G'.repeat(205)).streak).toBe(205)
+  })
+  it('se calcula del historial en un ranking antiguo', () => {
+    const { rating, matches } = run('GGGPGG')
+    expect(completeRanking({ rating, matches })).toMatchObject({ streak: 2, bestStreak: 3 })
+  })
+})
+
 describe('ligas', () => {
   const after = (state: RankingState, won: boolean) => recordMatch(state, { at: '', won, chicas: [0, 0], skills: sameSkill('parroquiano') })
-  const at = (rating: number): RankingState => ({ rating, tier: tierAt(rating).id, best: tierAt(rating).id, matches: [] })
+  const at = (rating: number): RankingState => ({ rating, tier: tierAt(rating).id, best: tierAt(rating).id, streak: 0, bestStreak: 0, matches: [] })
 
   it('se empieza en Bronce III y los escalones suben siempre', () => {
     expect(tierName(tierOf(INITIAL_RANKING))).toBe('Bronce III')
@@ -69,7 +85,7 @@ describe('ligas', () => {
   it('un ranking guardado sin liga entra en la que le toca y conserva sus partidas', () => {
     const { matches } = after(at(1190), true)
     const old = new Storage({ read: (k) => (k === 'ranking' ? JSON.stringify({ rating: 1000, matches }) : null), write: () => {} }).get('ranking')
-    expect(old).toMatchObject({ rating: 1000, tier: 'plata-3', best: 'oro-3', matches })
+    expect(old).toMatchObject({ rating: 1000, tier: 'plata-3', best: 'oro-3', streak: 1, bestStreak: 1, matches })
     expect(DEFAULTS.ranking.tier).toBe('bronce-3')
   })
 })

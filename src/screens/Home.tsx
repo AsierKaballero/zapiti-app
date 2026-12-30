@@ -64,6 +64,7 @@ export function Home() {
         ) : (
           <section className="panel">
             <h2>Echar una partida</h2>
+            {ranking.streak > 1 && <p className="streak-line on"><Icon name="racha" />Llevas {ranking.streak} victorias seguidas</p>}
             <div className="skills" role="radiogroup" aria-label="Dificultad">
               <button className="by-league" role="radio" aria-checked={!chosen} onClick={() => setChosen(null)}><LeagueBadge tier={tier} /><span><strong>Según tu liga</strong><small>{tierName(tier)}. Los rivales mejoran cuando subes</small></span></button>
               {SKILL_ORDER.map((id) => <button key={id} role="radio" aria-checked={!!chosen?.every((s) => s === id)} onClick={() => setChosen(sameSkill(id))}><strong>{SKILLS[id].name}</strong><small>{SKILLS[id].description}</small></button>)}
@@ -86,7 +87,7 @@ export function Home() {
         {lessons.length === 0 && <a className="invite" href={href('aprender')}><Icon name="libro" /><span><strong>¿No has jugado nunca?</strong><small>Empieza por la primera lección</small></span></a>}
         <a className="invite" href={href('anotador')}><Icon name="lapiz" /><span><strong>¿Jugáis con cartas de verdad?</strong><small>Lleva aquí la cuenta de la partida</small></span></a>
       </div>
-      {leaving && <Sheet title="¿Abandonar la partida?" onClose={() => setLeaving(false)}><p>Contará como derrota en el ranking.</p><div className="stack"><button className="btn danger" onClick={leave}>Abandonar</button><button className="btn" onClick={() => setLeaving(false)}>Seguir jugando</button></div></Sheet>}
+      {leaving && <Sheet title="¿Abandonar la partida?" onClose={() => setLeaving(false)}><p>Contará como derrota en el ranking{ranking.streak > 1 && ` y perderás tu racha de ${ranking.streak} victorias`}.</p><div className="stack"><button className="btn danger" onClick={leave}>Abandonar</button><button className="btn" onClick={() => setLeaving(false)}>Seguir jugando</button></div></Sheet>}
     </div>
   )
 }

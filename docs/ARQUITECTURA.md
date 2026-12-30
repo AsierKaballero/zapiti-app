@@ -24,7 +24,7 @@ ESLint impide que el motor, los bots y la mesa importen interfaz o usen el naveg
 
 **La interfaz habla con `TableClient`, no con el motor.** `LocalTable` es la versión con bots.
 
-**La liga sale de los puntos.** `src/ranking/leagues.ts` tiene los escalones como datos, y `src/content/leagues.ts`, sus nombres. Se sube al llegar a los puntos y se baja con un margen. Añadir o mover ligas no toca la pantalla ni lo guardado. `skillsFor` da los rivales de cada liga: la liga decide el nivel de la mesa y `src/ai/skill.ts`, cómo juega cada nivel. `best` guarda el escalón más alto, para futuras recompensas.
+**La liga sale de los puntos.** `src/ranking/leagues.ts` tiene los escalones como datos, y `src/content/leagues.ts`, sus nombres. Se sube al llegar a los puntos y se baja con un margen. Añadir o mover ligas no toca la pantalla ni lo guardado. `skillsFor` da los rivales de cada liga: la liga decide el nivel de la mesa y `src/ai/skill.ts`, cómo juega cada nivel. `best` guarda el escalón más alto, para futuras recompensas; `streak` y `bestStreak`, las victorias seguidas.
 
 ## Cómo crece
 

@@ -25,7 +25,7 @@ export function Table() {
 
 type SavedGame = NonNullable<Schema['game']>
 /** Lo que cambia en el ranking al acabar. `move`: sube (> 0), baja (< 0) o sigue en su liga. */
-type Outcome = { delta: number; tier: Tier; move: number }
+type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number }
 type Tray = 'senas' | 'hablar' | null
 
 /** Orden en pantalla: abajo tú, a la derecha el siguiente, enfrente tu compañero. */
@@ -73,7 +73,7 @@ function Game({ saved }: { saved: SavedGame }) {
     storage.set('ranking', next)
     storage.set('game', null)
     const tier = tierOf(next)
-    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)) })
+    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak })
   }, [progress, saved, table, view.phase, view.chicas, view.rules])
 
   useEffect(() => { setTip(null) }, [progress])
@@ -228,6 +228,7 @@ function HandEnd({ snap, outcome, onNext }: { snap: TableSnapshot; outcome: Outc
         <h2>{won ? '¡Partida ganada!' : 'Partida perdida'}</h2>
         <p>{view.rules.handLimit && `${view.scores[0]} a ${view.scores[1]}. `}{outcome && `${outcome.delta > 0 ? '+' : ''}${outcome.delta} puntos`}</p>
         {outcome && <p className={`league-move ${outcome.move > 0 ? 'rise' : ''}`}><LeagueBadge tier={outcome.tier} /><strong>{outcome.move > 0 ? '¡Subes a ' : outcome.move < 0 ? 'Bajas a ' : 'Sigues en '}{tierName(outcome.tier)}{outcome.move > 0 && '!'}</strong></p>}
+        {outcome && (outcome.streak > 1 || outcome.lostStreak > 1) && <p className={`streak-line ${outcome.streak ? 'on' : ''}`}><Icon name="racha" />{outcome.streak ? `${outcome.streak} victorias seguidas` : `Se corta tu racha de ${outcome.lostStreak}. ¡A por otra!`}</p>}
         <div className="controls"><a className="act gold" href={href()}>Volver al inicio</a><a className="act" href={href('ranking')}>Ver ranking</a></div>
       </div>
     )
