@@ -1,17 +1,19 @@
 import { useState } from 'react'
-import { sameSkill, SKILL_ORDER, SKILLS, topRival, type SkillId, type TableSkills } from '../ai'
+import { sameSkill, SKILL_ORDER, topRival, type SkillId, type TableSkills } from '../ai'
 import { go, href } from '../app/router'
 import { castFor } from '../content/characters'
 import { createGame, randomSeed } from '../engine'
+import { useI18n } from '../i18n/useI18n'
 import { recordMatch } from '../ranking/ranking'
 import { useStored } from '../storage/useStored'
 import { Icon, Segmented, Sheet } from '../ui/bits'
 import { PlayingCard } from '../ui/PlayingCard'
 import { Portrait } from '../ui/Portrait'
 
-const SEATS = [[1, 'Tu compañero'], [0, 'Rival de la derecha'], [2, 'Rival de la izquierda']] as const
+const SEATS = [[1, 'partner'], [0, 'right'], [2, 'left']] as const
 
 export function Home() {
+  const { t } = useI18n()
   const [game, setGame] = useStored('game')
   const [ranking, setRanking] = useStored('ranking')
   const [settings] = useStored('settings')
@@ -35,44 +37,44 @@ export function Home() {
   return (
     <div className="home">
       <header className="hero">
-        <a className="icon-btn settings" href={href('ajustes')} aria-label="Ajustes"><Icon name="ajustes" /></a>
+        <a className="icon-btn settings" href={href('ajustes')} aria-label={t.settings.title}><Icon name="ajustes" /></a>
         <div className="hero-cards" aria-hidden="true"><PlayingCard card="1-espadas" /><PlayingCard card="7-copas" /><PlayingCard card="4-bastos" /></div>
         <h1>Zápiti</h1>
-        <p>El juego de cartas de la Sierra de Gata</p>
+        <p>{t.home.tagline}</p>
       </header>
       <div className="page">
         {game ? (
           <section className="panel resume">
             <div className="cast">{castFor(game.seed).map((c) => <Portrait key={c.id} who={c} glance="frente" />)}</div>
-            <h2>Te esperan en la mesa</h2>
-            <p>Vas {game.state.scores[0]} a {game.state.scores[1]} contra nivel {SKILLS[topRival(game.skills)].name}.</p>
-            <a className="btn primary" href={href('mesa')}>Seguir la partida</a>
-            <button className="btn quiet" onClick={() => setLeaving(true)}>Abandonar</button>
+            <h2>{t.home.waiting}</h2>
+            <p>{t.home.standing(game.state.scores[0], game.state.scores[1], t.skills[topRival(game.skills)].name)}</p>
+            <a className="btn primary" href={href('mesa')}>{t.home.resume}</a>
+            <button className="btn quiet" onClick={() => setLeaving(true)}>{t.home.leave}</button>
           </section>
         ) : (
           <section className="panel">
-            <h2>Echar una partida</h2>
-            <div className="skills" role="radiogroup" aria-label="Dificultad">
-              {SKILL_ORDER.map((id) => <button key={id} role="radio" aria-checked={skills.every((s) => s === id)} onClick={() => setSkills(sameSkill(id))}><strong>{SKILLS[id].name}</strong><small>{SKILLS[id].description}</small></button>)}
+            <h2>{t.home.newGame}</h2>
+            <div className="skills" role="radiogroup" aria-label={t.home.difficulty}>
+              {SKILL_ORDER.map((id) => <button key={id} role="radio" aria-checked={skills.every((s) => s === id)} onClick={() => setSkills(sameSkill(id))}><strong>{t.skills[id].name}</strong><small>{t.skills[id].description}</small></button>)}
             </div>
             <details className="custom">
-              <summary>Elegir el nivel de cada uno</summary>
+              <summary>{t.home.perSeat}</summary>
               {SEATS.map(([seat, label]) => (
-                <label key={seat}>{label}
+                <label key={seat}>{t.home[label]}
                   <select value={skills[seat]} onChange={(e) => setSkills(skills.map((s, i) => (i === seat ? (e.target.value as SkillId) : s)) as unknown as TableSkills)}>
-                    {SKILL_ORDER.map((id) => <option key={id} value={id}>{SKILLS[id].name}</option>)}
+                    {SKILL_ORDER.map((id) => <option key={id} value={id}>{t.skills[id].name}</option>)}
                   </select>
                 </label>
               ))}
             </details>
-            <Segmented label="Duración" value={chicas} onChange={setChicas} options={[{ value: 1, label: 'Una chica' }, { value: 2, label: 'Dos ganadas' }]} />
-            <button className="btn primary" onClick={start}>Sentarse a la mesa</button>
+            <Segmented label={t.home.length} value={chicas} onChange={setChicas} options={[{ value: 1, label: t.home.oneChica }, { value: 2, label: t.home.twoChicas }]} />
+            <button className="btn primary" onClick={start}>{t.home.sit}</button>
           </section>
         )}
-        {lessons.length === 0 && <a className="invite" href={href('aprender')}><Icon name="libro" /><span><strong>¿No has jugado nunca?</strong><small>Empieza por la primera lección</small></span></a>}
-        <a className="invite" href={href('anotador')}><Icon name="lapiz" /><span><strong>¿Jugáis con cartas de verdad?</strong><small>Lleva aquí la cuenta de la partida</small></span></a>
+        {lessons.length === 0 && <a className="invite" href={href('aprender')}><Icon name="libro" /><span><strong>{t.home.never}</strong><small>{t.home.neverHint}</small></span></a>}
+        <a className="invite" href={href('anotador')}><Icon name="lapiz" /><span><strong>{t.home.realCards}</strong><small>{t.home.realCardsHint}</small></span></a>
       </div>
-      {leaving && <Sheet title="¿Abandonar la partida?" onClose={() => setLeaving(false)}><p>Contará como derrota en el ranking.</p><div className="stack"><button className="btn danger" onClick={leave}>Abandonar</button><button className="btn" onClick={() => setLeaving(false)}>Seguir jugando</button></div></Sheet>}
+      {leaving && <Sheet title={t.home.leaveTitle} onClose={() => setLeaving(false)}><p>{t.home.leaveBody}</p><div className="stack"><button className="btn danger" onClick={leave}>{t.home.leave}</button><button className="btn" onClick={() => setLeaving(false)}>{t.home.stay}</button></div></Sheet>}
     </div>
   )
 }

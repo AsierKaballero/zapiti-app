@@ -1,0 +1,150 @@
+import type { SkillId } from '../../ai'
+import type { GestureId, Rank, SenaId, Suit } from '../../engine'
+import type { Speech } from '../../table'
+
+const RANKS: Record<Rank, string> = { 1: 'as', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 10: 'sota', 11: 'caballo', 12: 'rey' }
+const SUITS: Record<Suit, string> = { oros: 'oros', copas: 'copas', espadas: 'espadas', bastos: 'bastos' }
+const card = (rank: Rank, suit: Suit) => `${RANKS[rank]} de ${SUITS[suit]}`
+
+/** Textos de la interfaz en castellano: la referencia que siguen los demás idiomas. */
+export const es = {
+  nav: { label: 'Secciones', play: 'Jugar', learn: 'Aprender', ranking: 'Ranking', scorebook: 'Anotador', rules: 'Reglas' },
+  common: {
+    back: 'Volver', close: 'Cerrar', next: 'Continuar', you: 'Tú', us: 'Nosotros', them: 'Ellos', tie: 'Empate',
+    alVer: 'Al ver',
+    /** Ordinal en femenino: rondas y chicas. */
+    nth: (n: number) => `${n}ª`,
+    chicas: (n: number) => `${n} ${n === 1 ? 'chica' : 'chicas'}`,
+    malos: (n: number) => `${n} malos`,
+    buenos: (n: number) => `${n} buenos`,
+  },
+  card,
+  cardWithArticle: (rank: Rank, suit: Suit) => `${rank === 10 ? 'la' : 'el'} ${card(rank, suit)}`,
+  /** Grupos de cartas por fuerza, de 14 a 1. */
+  hierarchy: {
+    14: { name: 'El 4 de bastos', note: 'La carta más fuerte del juego' },
+    13: { name: 'El 7 de copas', note: 'La segunda mata' },
+    12: { name: 'El 7 de oros', note: 'La tercera mata' },
+    11: { name: 'El as de espadas', note: 'El «as de pichi»' },
+    10: { name: 'Los treses', note: '' },
+    9: { name: 'Los doses', note: '' },
+    8: { name: 'Los otros ases', note: 'Oros, copas y bastos' },
+    7: { name: 'Los reyes', note: '' },
+    6: { name: 'Los caballos', note: '' },
+    5: { name: 'Las sotas', note: '' },
+    4: { name: 'Los sietes falsos', note: 'Espadas y bastos' },
+    3: { name: 'Los seises', note: '' },
+    2: { name: 'Los cincos', note: '' },
+    1: { name: 'Los cuatros falsos', note: 'Oros, copas y espadas' },
+  } as Record<number, { name: string; note: string }>,
+  hierarchyTie: 'Empatan entre sí',
+  senas: { cuatro: '4 de bastos', copas: '7 de copas', oros: '7 de oros', pichi: 'As de espadas', tres: 'Un tres', dos: 'Un dos', as: 'Otro as', nada: 'Nada bueno' } as Record<SenaId, string>,
+  gestures: {
+    cejas: 'Levantar las cejas', guino: 'Guiñar un ojo', lengua: 'Sacar la lengua', beso: 'Tirar un beso',
+    pulgar: 'Enseñar el pulgar', indice: 'Enseñar el índice', menique: 'Enseñar el meñique', ojos: 'Cerrar los ojos',
+  } as Record<GestureId, string>,
+  /** Nombre de cada apuesta, en el orden de `BETS`. */
+  bets: ['Mano', 'Truco', 'Seis', 'Nueve', 'Doce', 'Quince', 'Ahorrisi'] as readonly string[],
+  skills: {
+    aprendiz: { name: 'Aprendiz', description: 'Señas lentas y pocos faroles' },
+    parroquiano: { name: 'Parroquiano', description: 'Se fija y sabe cuándo trucar' },
+    maestro: { name: 'Maestro', description: 'Señas de un suspiro y buena vista' },
+    experto: { name: 'Experto', description: 'No se le escapa una y casi nunca se equivoca' },
+  } as Record<SkillId, { name: string; description: string }>,
+  /** Lo que se dice en la mesa, salvo los gritos de apuesta, que están en `content/cantos.ts`. */
+  speech: {
+    'ven-a-mi': '¡Ven a mí!', 'voy-a-ti': 'Voy a ti', mata: '¡Mata!',
+    quieres: '¿Quieres?', quiero: '¡Quiero!', 'no-quiero': 'No quiero', jugamos: '¡Jugamos!', 'a-casa': 'Nos vamos a casa',
+  } as Record<Speech, string>,
+  advice: {
+    quiero: 'Yo querría.', 'no-quiero': 'Yo no querría.', subir: 'Yo subiría.',
+    play: (withArticle: string) => `Yo tiraría ${withArticle}.`,
+    chance: (outOfTen: number) => `Sin contar las señas, ganáis esta mano unas ${outOfTen} de cada 10 veces.`,
+  },
+  home: {
+    tagline: 'El juego de cartas de la Sierra de Gata',
+    waiting: 'Te esperan en la mesa',
+    standing: (us: number, them: number, level: string) => `Vas ${us} a ${them} contra nivel ${level}.`,
+    resume: 'Seguir la partida', leave: 'Abandonar', newGame: 'Echar una partida', difficulty: 'Dificultad',
+    perSeat: 'Elegir el nivel de cada uno', partner: 'Tu compañero', right: 'Rival de la derecha', left: 'Rival de la izquierda',
+    length: 'Duración', oneChica: 'Una chica', twoChicas: 'Dos ganadas', sit: 'Sentarse a la mesa',
+    never: '¿No has jugado nunca?', neverHint: 'Empieza por la primera lección',
+    realCards: '¿Jugáis con cartas de verdad?', realCardsHint: 'Lleva aquí la cuenta de la partida',
+    leaveTitle: '¿Abandonar la partida?', leaveBody: 'Contará como derrota en el ranking.', stay: 'Seguir jugando',
+  },
+  learn: {
+    lead: 'Ocho lecciones de un par de minutos. Al terminar podrás sentarte en cualquier mesa.',
+    allDone: 'Has completado todas las lecciones. Los ejercicios cambian cada vez, así que puedes repetirlas para practicar.',
+    missing: 'No existe esa lección', missingBody: 'Vuelve a la lista de lecciones.',
+    learnt: 'Lección aprendida', ready: 'Ya sabes jugar al Zápiti',
+    upNext: (title: string) => `Lo siguiente: ${title.toLowerCase()}.`, justSit: 'Solo falta sentarse a la mesa.',
+    nextLesson: 'Siguiente lección', playNow: 'Jugar una partida', toLessons: 'Volver a las lecciones',
+    exit: 'Salir de la lección', progress: 'Progreso de la lección',
+    right: '¡Eso es!', wrong: 'No es así.', topTie: 'Empatan las más altas',
+    signing: 'Vitoria te hace una seña', again: 'Que la repita',
+  },
+  exercises: {
+    winner: '¿Qué carta gana la ronda?',
+    winnerTie: (a: string, b: string) => `${a} y ${b} tienen la misma fuerza: empatan.`,
+    winnerWhy: (a: string) => `${a} está por encima de las otras dos.`,
+    order: 'Toca las cartas de la más fuerte a la más floja', orderWhy: (list: string) => `El orden es ${list}.`,
+    sena: '¿Qué te dice tu compañera?', senaFlash: 'Será un instante. ¿Qué te ha dicho?',
+    coins: '¿Cuántos chinos marcan las monedas?', coinsWhy: (n: number) => `Esa figura son ${n}.`,
+  },
+  ranking: {
+    place: (n: number) => `${n}º`, points: (n: number) => `${n} puntos`,
+    record: (won: number, total: number) => `${won} ganadas de ${total}`, none: 'Todavía no has jugado ninguna partida',
+    toPass: (points: number, name: string) => `A ${points} de adelantar a ${name}`,
+    note: 'Es una clasificación local con vecinos ficticios. Ganar a rivales más difíciles da más puntos, y abandonar cuenta como derrota.',
+    recent: 'Últimas partidas', won: 'Ganada', lost: 'Perdida', playFirst: 'Jugar la primera',
+  },
+  reference: {
+    title: 'Reglas y cartas', rules: 'Reglas', cards: 'Cartas', senas: 'Señas', arrayar: 'Arrayar',
+    sources: 'Fuentes', association: 'Asociación Cultural del Zápiti de Sierra de Gata',
+    arrayarHint: 'Cuatro monedas para contar cada mitad de la chica: primero los 15 malos y luego los 15 buenos.',
+  },
+  scorebook: {
+    lead: 'Lleva la cuenta de una partida de verdad y guárdala o compártela al acabar.',
+    first: 'Primera pareja', second: 'Pareja rival', matchIs: 'La partida es', one: 'A una chica', two: 'A dos ganadas',
+    event: 'Torneo (opcional)', eventExample: 'Fiestas de agosto', start: 'Empezar a anotar', saved: 'Partidas guardadas',
+    pair: 'Pareja', played: 'Jug.', won: 'Gan.', chicas: 'Chicas',
+    live: 'Partida en directo', add: (points: number, name: string) => `Sumar ${points} a ${name}`,
+    finished: 'Chicas jugadas', undo: 'Deshacer', save: 'Guardar partida', end: 'Terminar', reference: 'Consulta',
+    endTitle: '¿Terminar la partida?', endBody: 'Todavía no hay ganador. Puedes guardarla como está o borrarla.', saveAsIs: 'Guardar sin acabar', deleteMatch: 'Borrar la partida',
+    broken: 'Enlace incompleto', brokenBody: 'No se puede leer esta partida. Pide que te envíen el enlace otra vez.',
+    shareTitle: 'Partida de Zápiti', copied: 'Enlace copiado', shareFailed: 'No se ha podido compartir. Copia la dirección del navegador.',
+    unfinished: 'Partida sin acabar', winner: (name: string) => `Gana ${name}`, chicaNth: (n: number) => `${n}ª chica`, inPlay: 'En juego',
+    share: 'Compartir', remove: 'Borrar', keep: 'Guardar en mi registro',
+  },
+  settings: {
+    title: 'Ajustes', language: 'Idioma', deviceLanguage: 'El del dispositivo', name: 'Tu nombre',
+    pace: 'Ritmo de la mesa', calm: 'Tranquilo', normal: 'Normal', fast: 'Rápido',
+    labels: 'Explicar las señas que ves', tips: 'Botón de consejo', beginner: 'Con Aprendiz', always: 'Siempre', never: 'Nunca',
+    cantos: 'Cantos en la mesa', cantosComun: 'Comunes', cantosAcebo: 'De Acebo',
+    house: 'Reglas de la casa', houseHint: 'Cambian de un sitio a otro. Se aplican a las partidas nuevas.',
+    alVer: 'Jugar al ver vale', chinos: (n: number) => `${n} ${n === 1 ? 'chino' : 'chinos'}`,
+    allTied: 'Si empatan las tres rondas', manoWins: 'Gana la mano', nobody: 'No suma nadie',
+  },
+  table: {
+    pause: 'Pausa y reglas', stake: 'Vale', youCall: 'Cantas', hand: 'Tus cartas', play: (card: string) => `Jugar ${card}`,
+    paused: 'La mesa espera', resume: 'Seguir jugando', exit: 'Salir y guardar', yourPartner: (name: string) => `${name}, tu pareja`,
+    looksTable: 'Mira la mesa', looksYou: 'Te mira', looksAt: (name: string) => `Mira a ${name}`,
+    stopLooking: (name: string) => `Dejar de mirar a ${name}`, look: (name: string) => `Fijarse en ${name}`,
+    mano: 'mano', cards: (n: number) => `${n} cartas`, sena: '¡Seña!',
+    rounds: 'Rondas', toPlay: 'Por jugar', ours: 'Nuestra', theirs: 'Suya',
+    signing: (gesture: string) => `Haces la seña: ${gesture.toLowerCase()}`, alVer: 'Estáis al ver. ¿Jugáis?',
+    decides: (name: string) => `${name} decide`, calls: (name: string, bet: string) => `${name} canta ${bet.toLowerCase()}`, thinking: 'Se lo están pensando',
+    roundTied: 'Ronda empatada', roundUs: 'Ronda para nosotros', roundThem: 'Ronda para ellos',
+    senaTime: 'Momento de señas. ¿A quién miras?', youOpen: 'Abres tú, sin prisa', yourTurn: 'Te toca', turnOf: (name: string) => `Juega ${name}`,
+    alVerPlay: 'Jugar', alVerFold: (n: number) => `Irse a casa (−${n})`,
+    askSena: 'Pedir seña', askSenaHint: (name: string) => `Miras a ${name}`,
+    venHint: 'Juega bajo, la gano yo', voyHint: 'Te dejo la ronda', mataHint: 'Tira tu mejor carta',
+    quiero: 'Quiero', noQuiero: 'No quiero', quieres: '¿Quieres?', senaButton: 'Seña', talk: 'Hablar', tip: 'Pedir consejo',
+    byCards: 'Con las cartas', theyDeclined: 'No quisieron', weDeclined: 'No quisisteis', theyFolded: 'Se fueron a casa', weFolded: 'Os fuisteis a casa', threeTies: 'Tres empates: no suma nadie',
+    matchWon: '¡Partida ganada!', matchLost: 'Partida perdida', delta: (d: string) => `${d} puntos en el ranking`, home: 'Volver al inicio', seeRanking: 'Ver ranking',
+    noHand: 'Mano nula', chicaUs: '¡Chica para nosotros!', chicaThem: 'Chica para ellos', pointsUs: (n: number) => `${n} para nosotros`, pointsThem: (n: number) => `${n} para ellos`, deal: 'Repartir',
+  },
+}
+
+/** Todo idioma completo tiene que cumplir esta forma: si falta un texto, no compila. */
+export type Messages = typeof es

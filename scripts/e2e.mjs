@@ -11,8 +11,8 @@ const browser = await launch()
 const errors = []
 const check = (ok, what) => { console.log(`${ok ? 'ok ' : 'MAL'} ${what}`); if (!ok) errors.push(what) }
 
-async function open(viewport, name) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: 'block' })
+async function open(viewport, name, locale = 'es-ES') {
+  const context = await browser.newContext({ viewport, locale, deviceScaleFactor: 1, serviceWorkers: 'block' })
   const page = await context.newPage()
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`) })
@@ -52,6 +52,29 @@ async function pages() {
     }
     await page.goto(`${url}#/reglas`)
     for (const t of ['Cartas', 'Señas', 'Arrayar']) { await page.getByRole('tab', { name: t }).click(); await shot(page, `${label}-reglas-${t}`) }
+    await page.context().close()
+  }
+}
+
+/** Los textos cambian de largo con el idioma: ninguna pantalla puede desbordar. */
+async function languages() {
+  for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
+    const page = await open({ width: 320, height: 640 }, id, tag)
+    check((await page.getAttribute('html', 'lang')) === tag, `${id}: se elige solo según el dispositivo`)
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes']) {
+      await page.goto(`${url}#/${path}`)
+      await page.waitForTimeout(120)
+      check(!(await overflow(page)), `${id}: /${path} no desborda`)
+      await shot(page, `${id}-${path || 'inicio'}`)
+    }
+    await page.goto(url)
+    await page.getByRole('button', { name: play }).click()
+    await page.waitForTimeout(6500)
+    check(!(await overflow(page)), `${id}: la mesa no desborda`)
+    await shot(page, `${id}-mesa`)
+    await page.goto(`${url}#/ajustes`)
+    await page.locator('select').first().selectOption('es')
+    check((await page.textContent('h1')) === 'Ajustes', `${id}: se puede cambiar de idioma en Ajustes`)
     await page.context().close()
   }
 }
@@ -128,7 +151,7 @@ async function game(label, viewport) {
   await page.context().close()
 }
 
-await Promise.all([lessons(), pages(), scorebook(), game('movil', { width: 390, height: 844 }), game('escritorio', { width: 1280, height: 800 }), game('pequeno', { width: 320, height: 568 })])
+await Promise.all([lessons(), pages(), languages(), scorebook(), game('movil', { width: 390, height: 844 }), game('escritorio', { width: 1280, height: 800 }), game('pequeno', { width: 320, height: 568 })])
 await browser.close()
 await server.close()
 if (errors.length) { console.error('\nFallos:\n' + [...new Set(errors)].join('\n')); process.exit(1) }

@@ -3,13 +3,11 @@ import {
   applyAction, createGame, createRandom, honestSenas, partnerOf, SENAS, strength, teamOf, viewFor,
   type GameState, type Random, type Round, type RuleSet, type Seat, type SeatAction, type SenaId,
 } from '../engine'
-import type { Bubble, TableClient, TableCommand, TableSnapshot } from './client'
+import type { Bubble, Speech, TableClient, TableCommand, TableSnapshot } from './client'
 import { SenaChannel } from './senaChannel'
 
 const HUMAN: Seat = 0
 const PARTNER: Seat = 2
-
-export const PHRASES: Record<Phrase, string> = { 'ven-a-mi': '¡Ven a mí!', 'voy-a-ti': 'Voy a ti', mata: '¡Mata!' }
 
 /** Ritmo de la mesa en ms, antes de aplicar la velocidad elegida. */
 const TIMING = { deal: 900, senaWindow: 4200, roundPause: 1700, think: [800, 1700], bubble: 2100, humanSena: 1300, senaGap: 450 } as const
@@ -19,8 +17,6 @@ export interface LocalTableOptions {
   skills: TableSkills
   seed: number
   rules?: Partial<RuleSet>
-  /** Lo que se grita en cada nivel de apuesta. */
-  calls: readonly string[]
   /** 1 = normal; menos es más rápido. */
   pace?: number
   /** Partida guardada. */
@@ -57,11 +53,9 @@ export class LocalTable implements TableClient {
   private spokenRound = ''
   private snapshot!: TableSnapshot
   private readonly pace: number
-  private readonly calls: readonly string[]
 
   constructor(options: LocalTableOptions) {
     this.skills = options.skills
-    this.calls = options.calls
     this.pace = options.pace ?? 1
     this.random = createRandom(options.seed ^ 0x5eed)
     this.state = options.resume ?? createGame({ seed: options.seed, rules: { ...options.rules, players: 4 } })
@@ -98,13 +92,13 @@ export class LocalTable implements TableClient {
         break
       case 'say':
         if (this.state.phase !== 'jugar') return
-        this.say(HUMAN, PHRASES[command.phrase])
+        this.say(HUMAN, { speech: command.phrase })
         this.phraseFor[PARTNER] = command.phrase
         break
       case 'delegate':
         if (!legal.answer || this.delegated) return
         this.delegated = true
-        this.say(HUMAN, '¿Quieres?')
+        this.say(HUMAN, { speech: 'quieres' })
         this.actAt = null
         break
       case 'deal':
@@ -190,13 +184,13 @@ export class LocalTable implements TableClient {
 
   private announce(action: SeatAction): void {
     const { hand } = this.state
-    if (action.type === 'bet') this.say(action.seat, this.calls[hand.bet + 1])
-    if (action.type === 'answer') this.say(action.seat, action.answer === 'subir' ? this.calls[hand.pending!.level + 1] : action.answer === 'quiero' ? '¡Quiero!' : 'No quiero')
-    if (action.type === 'al-ver') this.say(action.seat, action.play ? '¡Jugamos!' : 'Nos vamos a casa')
+    if (action.type === 'bet') this.say(action.seat, { bet: hand.bet + 1 })
+    if (action.type === 'answer') this.say(action.seat, action.answer === 'subir' ? { bet: hand.pending!.level + 1 } : { speech: action.answer })
+    if (action.type === 'al-ver') this.say(action.seat, { speech: action.play ? 'jugamos' : 'a-casa' })
   }
 
-  private say(seat: Seat, text: string): void {
-    this.bubbles = [...this.bubbles.filter((b) => b.seat !== seat), { id: ++this.bubbleId, seat, text, until: this.clock + TIMING.bubble }]
+  private say(seat: Seat, what: { speech: Speech } | { bet: number }): void {
+    this.bubbles = [...this.bubbles.filter((b) => b.seat !== seat), { id: ++this.bubbleId, seat, ...what, until: this.clock + TIMING.bubble }]
   }
 
   // ── Bots ────────────────────────────────────────────────────────────────
@@ -247,7 +241,7 @@ export class LocalTable implements TableClient {
     const roll = this.random()
     const phrase: Phrase | null = mine >= 12 && mine > top && roll < 0.35 ? 'ven-a-mi' : mine <= 6 && roll < 0.15 ? 'mata' : null
     if (!phrase) return
-    this.say(speaker, PHRASES[phrase])
+    this.say(speaker, { speech: phrase })
     this.phraseFor[hand.turn] = phrase
   }
 
@@ -318,7 +312,7 @@ export class LocalTable implements TableClient {
       gaze,
       watched: gaze === null ? null : { seat: gaze, lookingAt: this.channel.gazeOf(gaze), sena: this.channel.perceive(HUMAN, this.clock)?.sena ?? null },
       mySena: this.channel.own(HUMAN, this.clock)?.sena ?? null,
-      bubbles: this.bubbles.map(({ id, seat, text }) => ({ id, seat, text })),
+      bubbles: this.bubbles.map(({ until, ...bubble }) => (void until, bubble)),
       delegated: this.delegated,
     }
     if (this.snapshot && JSON.stringify(next) === JSON.stringify(this.snapshot)) return

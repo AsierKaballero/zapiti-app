@@ -23,6 +23,7 @@ small { font-size: .84rem; color: var(--pizarra); }
 .shell nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; background: var(--papel); border-top: 1px solid var(--linea); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
 .shell nav a { flex: 1; max-width: 130px; min-height: 64px; display: grid; place-content: center; justify-items: center; gap: 2px; font-size: .76rem; font-weight: 600; color: var(--pizarra); text-decoration: none; }
 .shell nav a[aria-current] { color: var(--pimenton); }
+@media (max-width: 359px) { .shell nav a { font-size: .68rem; } }
 
 .page { max-width: 640px; margin: 0 auto; padding: 20px 18px 28px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 .page-head { display: flex; align-items: center; gap: 10px; }

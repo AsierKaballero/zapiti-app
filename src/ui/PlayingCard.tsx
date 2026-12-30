@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
-import { cardName, parseCard, type CardId, type Rank, type Suit } from '../engine'
+import { parseCard, type CardId, type Rank, type Suit } from '../engine'
+import { cardName } from '../i18n'
+import { useI18n } from '../i18n/useI18n'
 
 /** Baraja dibujada para la app: palos y figuras propios, con la «pinta» tradicional del marco. */
 
@@ -58,9 +60,10 @@ function Frame({ suit }: { suit: Suit }) {
 }
 
 export function PlayingCard({ card, className = '' }: { card: CardId; className?: string }) {
+  const { t } = useI18n()
   const { rank, suit } = parseCard(card)
   return (
-    <svg className={`card ${className}`} viewBox="0 0 100 154" role="img" aria-label={cardName(card)}>
+    <svg className={`card ${className}`} viewBox="0 0 100 154" role="img" aria-label={cardName(t, card)}>
       <rect x=".5" y=".5" width="99" height="153" rx="8" fill="#fdfdf8" stroke="#c4c8bd" />
       <Frame suit={suit} />
       {PIPS[rank]?.map(([x, y, s], i) => <g key={i} transform={`translate(${x} ${y}) scale(${s})`}><SuitMark suit={suit} /></g>)}

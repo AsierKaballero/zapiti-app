@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { go, href } from '../app/router'
-import { LESSONS } from '../content/lessons'
 import { createRandom, randomSeed, strength, type CardId } from '../engine'
+import { useI18n } from '../i18n/useI18n'
 import { buildSteps } from '../learn/generators'
 import type { Step } from '../learn/types'
 import { useStored } from '../storage/useStored'
@@ -10,13 +10,14 @@ import { PlayingCard } from '../ui/PlayingCard'
 import { VisualView } from '../ui/Visuals'
 
 export function Learn() {
+  const { t, lessons } = useI18n()
   const [done] = useStored('lessons')
-  const next = LESSONS.find((l) => !done.includes(l.id))
+  const next = lessons.find((l) => !done.includes(l.id))
   return (
-    <Page title="Aprender">
-      <p className="lead">{next ? 'Ocho lecciones de un par de minutos. Al terminar podrás sentarte en cualquier mesa.' : 'Has completado todas las lecciones. Los ejercicios cambian cada vez, así que puedes repetirlas para practicar.'}</p>
+    <Page title={t.nav.learn}>
+      <p className="lead">{next ? t.learn.lead : t.learn.allDone}</p>
       <ol className="lessons">
-        {LESSONS.map((l, i) => (
+        {lessons.map((l, i) => (
           <li key={l.id}>
             <a href={href('leccion', l.id)} className={l === next ? 'next' : done.includes(l.id) ? 'done' : ''}>
               <span className="num">{done.includes(l.id) ? <Icon name="hecho" /> : i + 1}</span>
@@ -30,22 +31,23 @@ export function Learn() {
 }
 
 export function LessonScreen({ id }: { id: string }) {
-  const index = LESSONS.findIndex((l) => l.id === id)
-  const lesson = LESSONS[index]
-  const steps = useMemo(() => (lesson ? buildSteps(lesson, createRandom(randomSeed())) : []), [lesson])
+  const { t, lessons } = useI18n()
+  const index = lessons.findIndex((l) => l.id === id)
+  const lesson = lessons[index]
+  const steps = useMemo(() => (lesson ? buildSteps(t, lesson, createRandom(randomSeed())) : []), [t, lesson])
   const [at, setAt] = useState(0)
   const [done, setDone] = useStored('lessons')
-  if (!lesson) return <Page title="No existe esa lección" back={href('aprender')}><p>Vuelve a la lista de lecciones.</p></Page>
+  if (!lesson) return <Page title={t.learn.missing} back={href('aprender')}><p>{t.learn.missingBody}</p></Page>
 
   if (at === steps.length) {
-    const following = LESSONS[index + 1]
+    const following = lessons[index + 1]
     return (
       <div className="page lesson-end">
         <VisualView visual={{ kind: 'sena', sena: 'cuatro' }} />
-        <h1>{following ? 'Lección aprendida' : 'Ya sabes jugar al Zápiti'}</h1>
-        <p>{following ? `Lo siguiente: ${following.title.toLowerCase()}.` : 'Solo falta sentarse a la mesa.'}</p>
-        {following ? <a className="btn primary" href={href('leccion', following.id)}>Siguiente lección</a> : <a className="btn primary" href={href()}>Jugar una partida</a>}
-        <a className="btn quiet" href={href('aprender')}>Volver a las lecciones</a>
+        <h1>{following ? t.learn.learnt : t.learn.ready}</h1>
+        <p>{following ? t.learn.upNext(following.title) : t.learn.justSit}</p>
+        {following ? <a className="btn primary" href={href('leccion', following.id)}>{t.learn.nextLesson}</a> : <a className="btn primary" href={href()}>{t.learn.playNow}</a>}
+        <a className="btn quiet" href={href('aprender')}>{t.learn.toLessons}</a>
       </div>
     )
   }
@@ -57,8 +59,8 @@ export function LessonScreen({ id }: { id: string }) {
   return (
     <div className="page lesson">
       <header className="lesson-head">
-        <button className="icon-btn" onClick={() => go('aprender')} aria-label="Salir de la lección"><Icon name="cerrar" /></button>
-        <progress max={steps.length} value={at} aria-label="Progreso de la lección" />
+        <button className="icon-btn" onClick={() => go('aprender')} aria-label={t.learn.exit}><Icon name="cerrar" /></button>
+        <progress max={steps.length} value={at} aria-label={t.learn.progress} />
       </header>
       <StepView key={at} step={steps[at]} onNext={advance} />
     </div>
@@ -66,12 +68,13 @@ export function LessonScreen({ id }: { id: string }) {
 }
 
 function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
+  const { t } = useI18n()
   switch (step.kind) {
     case 'info':
       return (
         <>
           <div className="step"><h1>{step.title}</h1>{step.visual && <VisualView visual={step.visual} />}{step.body.map((p) => <p key={p}><Rich>{p}</Rich></p>)}</div>
-          <footer className="step-foot"><button className="btn primary" onClick={onNext}>Continuar</button></footer>
+          <footer className="step-foot"><button className="btn primary" onClick={onNext}>{t.common.next}</button></footer>
         </>
       )
     case 'choice': return <Choice step={step} onNext={onNext} />
@@ -81,10 +84,11 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
 }
 
 function Feedback({ ok, why, onNext }: { ok: boolean; why: string; onNext: () => void }) {
+  const { t } = useI18n()
   return (
     <footer className={`step-foot feedback ${ok ? 'ok' : 'ko'}`} role="status">
-      <p><strong>{ok ? '¡Eso es!' : 'No es así.'}</strong> {why}</p>
-      <button className="btn primary" onClick={onNext} autoFocus>Continuar</button>
+      <p><strong>{ok ? t.learn.right : t.learn.wrong}</strong> {why}</p>
+      <button className="btn primary" onClick={onNext} autoFocus>{t.common.next}</button>
     </footer>
   )
 }
@@ -106,6 +110,7 @@ function Choice({ step, onNext }: { step: Extract<Step, { kind: 'choice' }>; onN
 }
 
 function CardChoice({ step, onNext }: { step: Extract<Step, { kind: 'card' }>; onNext: () => void }) {
+  const { t } = useI18n()
   const [picked, setPicked] = useState<CardId | null | undefined>(undefined)
   const answered = picked !== undefined
   return (
@@ -113,7 +118,7 @@ function CardChoice({ step, onNext }: { step: Extract<Step, { kind: 'card' }>; o
       <div className="step">
         <h1>{step.question}</h1>
         <div className="card-options">{step.options.map((c) => <button key={c} disabled={answered} className={mark(picked === c, c === step.answer, answered)} onClick={() => setPicked(c)}><PlayingCard card={c} /></button>)}</div>
-        {step.tie && <div className="options"><button disabled={answered} className={mark(picked === null, step.answer === null, answered)} onClick={() => setPicked(null)}>Empatan las más altas</button></div>}
+        {step.tie && <div className="options"><button disabled={answered} className={mark(picked === null, step.answer === null, answered)} onClick={() => setPicked(null)}>{t.learn.topTie}</button></div>}
       </div>
       {answered && <Feedback ok={picked === step.answer} why={step.why} onNext={onNext} />}
     </>
