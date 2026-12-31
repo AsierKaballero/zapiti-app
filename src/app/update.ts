@@ -1,34 +1,56 @@
 /** Pantallas sin nada a medias: recargar en ellas no interrumpe a nadie. */
 const QUIET = ['', 'aprender', 'ranking', 'reglas', 'historial']
-const quiet = () => QUIET.includes(window.location.hash.replace(/^#\/?/, '').split('/')[0])
+/** Lo que se guarda solo: se puede recargar mientras la app no está a la vista. */
+const SAVED = [...QUIET, 'mesa', 'ajustes']
+const canReload = () => (document.visibilityState === 'hidden' ? SAVED : QUIET).includes(window.location.hash.replace(/^#\/?/, '').split('/')[0])
+
+/** Código y estilos con los que se abrió esta página: identifican su versión. */
+const ownFiles = () => [...document.querySelectorAll('head script[src], head link[rel=stylesheet]')].map((e) => (e.getAttribute('src') ?? e.getAttribute('href'))!)
 
 /**
- * Guarda la app para usarla sin conexión y la mantiene al día. La versión nueva
- * se descarga por detrás; cuando está lista, la app se recarga sola, salvo que
- * haya una partida, una lección o un anotador a medias: entonces espera a salir.
+ * Guarda la app para usarla sin conexión y la mantiene al día. Al abrirla con
+ * conexión ya llega la versión publicada (`public/sw-al-dia.js`). Si sale otra
+ * con la app abierta, se descarga por detrás y la app se recarga sola, salvo que
+ * haya una partida, una lección o un anotador a medias: entonces espera a salir
+ * o, si la partida está guardada, a que la app quede en segundo plano.
  */
 export function keepUpdated(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
   const { serviceWorker } = navigator
+  const files = ownFiles()
   // En la primera visita no hay versión anterior que sustituir.
   let installed = serviceWorker.controller !== null
   let stale = false
   const apply = () => {
-    if (!stale || !quiet()) return
+    if (!stale || !canReload()) return
     stale = false
     window.location.reload()
   }
   serviceWorker.addEventListener('controllerchange', () => {
-    stale = installed
+    const replaced = installed
     installed = true
-    apply()
+    if (!replaced) return
+    // Puede que esta página ya se abriera con la versión nueva.
+    void fetch('./index.html').then((r) => r.text()).then((html) => !files.every((f) => html.includes(`"${f}"`)), () => true).then((old) => {
+      stale = old
+      apply()
+    })
   })
+  // Contesta al service worker: esta versión se recarga ella misma cuando conviene.
+  serviceWorker.addEventListener('message', (e) => e.ports[0]?.postMessage('ok'))
+  serviceWorker.startMessages()
   window.addEventListener('hashchange', apply)
+  // Una parte que ya no existe en la web, porque se publicó otra versión.
+  window.addEventListener('vite:preloadError', () => { if (stale) window.location.reload() })
   window.addEventListener('load', () => {
     void serviceWorker.register('./sw.js', { scope: './' }).then((registration) => {
+      const look = async () => { try { await registration.update() } catch { /* sin conexión o bloqueado */ } }
+      // El navegador puede aplazar su propia comprobación mientras la mesa está en marcha.
+      void look()
       // En el móvil la app se reanuda sin volver a cargarse: se mira al volver a ella.
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') registration.update().catch(() => undefined)
+        if (document.visibilityState === 'visible') void look()
+        else apply()
       })
     }, () => undefined)
   })

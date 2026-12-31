@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config'
 // propio o un contenedor nativo (Capacitor).
 export default defineConfig({
   base: './',
+  define: { __BUILT_AT__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     VitePWA({
@@ -13,7 +14,7 @@ export default defineConfig({
       injectRegister: false, // Lo registra src/app/update.ts
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       // Al registrar a mano hay que pedir que la versión nueva entre sin esperar.
-      workbox: { skipWaiting: true, clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,bin}'] },
+      workbox: { importScripts: ['sw-al-dia.js'], globIgnores: ['sw-al-dia.js'], skipWaiting: true, clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,bin}'] },
       manifest: {
         name: 'Zápiti',
         short_name: 'Zápiti',

@@ -53,7 +53,7 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **La baraja se dibuja una vez.** `src/ui/naipes.ts` es la fuente de las cartas planas y de las de la mesa. Los palos y las figuras son fotos de modelos 3D propios (`src/ui/baraja`). Para rehacerlas: `python baraja.py` y `python jugadores.py` con los identificadores de las figuras (`rey-copas`), y después `npm run baraja`.
 
-**La app se actualiza sola** (`src/app/update.ts`). La versión nueva se descarga por detrás y la app se recarga al tenerla lista, pero nunca con una partida, una lección o el anotador a medias: espera a que se salga.
+**La app se actualiza sola** (`src/app/update.ts`). Al abrirla con conexión, `public/sw-al-dia.js` enseña directamente la versión publicada; si la red falla o tarda más de 4 segundos, la guardada. Si sale otra con la app abierta, se descarga por detrás y la app se recarga al tenerla lista, pero nunca con una partida, una lección o el anotador a medias a la vista: espera a que se salga o, en la partida, a que la app quede en segundo plano. Al final de Ajustes aparece la fecha de la versión.
 
 ## Cómo crece
 

@@ -1,5 +1,5 @@
 // Recorrido por la app compilada: `npm run build && npm run e2e`.
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { preview } from 'vite'
@@ -356,6 +356,10 @@ async function updates() {
     const edit = (file, from, to) => { const text = readFileSync(join(dir, file), 'utf8'); if (!from.test(text)) throw new Error(`${file}: no se puede cambiar`); writeFileSync(join(dir, file), text.replace(from, to)) }
     edit('index.html', /<title>[^<]*/, `<title>${version}`)
     edit('sw.js', /(url:"index\.html",revision:")[^"]*/, `$1${version}`)
+    // Como en una publicación real, cambia el nombre de algún archivo.
+    const [, css] = readFileSync(join(dir, 'index.html'), 'utf8').match(/assets\/(index-[^"]*\.css)/)
+    renameSync(join(dir, 'assets', css), join(dir, 'assets', `index-${version}.css`))
+    for (const file of ['index.html', 'sw.js']) edit(file, new RegExp(css.replaceAll('.', '\\.')), `index-${version}.css`)
   }
   const site = await preview({ build: { outDir: dir }, preview: { port: 4299, strictPort: false }, logLevel: 'error' })
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES' })
@@ -387,6 +391,26 @@ async function updates() {
   await page.evaluate(() => { location.hash = '#/' })
   check(await arrives('tres'), 'actualiza: al salir de la mesa llega la versión nueva')
   check(await page.evaluate(() => !!JSON.parse(localStorage.getItem('zapiti.v1.game'))), 'actualiza: la partida guardada se conserva')
+
+  // Con la partida a la vista espera; en segundo plano, se pone al día y la partida sigue.
+  await page.evaluate(() => { location.hash = '#/mesa' })
+  await page.waitForSelector('.mine > .hand button')
+  await page.evaluate(() => { window.lista = false; navigator.serviceWorker.addEventListener('controllerchange', () => { window.lista = true }) })
+  publish('cuatro')
+  await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')) })
+  await page.waitForFunction(() => window.lista, null, { timeout: 30000 })
+  await page.waitForTimeout(1000)
+  await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden' }); document.dispatchEvent(new Event('visibilitychange')) })
+  check(await arrives('cuatro') && await page.waitForSelector('.mine > .hand button').then(() => true, () => false), 'actualiza: en segundo plano llega la versión nueva y la partida continúa')
+
+  // Al reabrir, aunque sea en la mesa, sale la publicada sin esperar a la descarga.
+  publish('cinco')
+  await page.reload()
+  check(await page.title() === 'cinco', 'actualiza: al reabrir en plena partida sale ya la versión nueva')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await context.setOffline(true)
+  await page.reload()
+  check(await page.waitForSelector('.mine > .hand button').then(() => true, () => false), 'actualiza: sin conexión se abre la guardada')
   await context.close()
   await site.close()
   rmSync(dir, { recursive: true, force: true })

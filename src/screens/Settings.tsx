@@ -5,10 +5,13 @@ import { useI18n } from '../i18n/useI18n'
 import { useStored } from '../storage/useStored'
 import { Page, Segmented } from '../ui/bits'
 
+/** Cuándo se compiló esta versión: sirve para saber si el móvil tiene la última. */
+declare const __BUILT_AT__: string
+
 const options = (fala: boolean) => LOCALE_IDS.filter((id) => (LOCALES[id].tag === 'fax') === fala).map((id) => <option key={id} value={id} lang={LOCALES[id].tag}>{LOCALES[id].label}</option>)
 
 export function SettingsScreen() {
-  const { t, notice } = useI18n()
+  const { t, notice, tag } = useI18n()
   const [s, set] = useStored('settings')
   return (
     <Page title={t.settings.title} back={href()}>
@@ -31,6 +34,7 @@ export function SettingsScreen() {
         <p>{t.settings.houseHint}</p>
         <Segmented label={t.settings.alVer} value={s.alVerStake} onChange={(alVerStake) => set({ ...s, alVerStake })} options={[{ value: 2, label: t.settings.chinos(2) }, { value: 1, label: t.settings.chinos(1) }]} />
         <Segmented label={t.settings.allTied} value={s.allTied} onChange={(allTied) => set({ ...s, allTied })} options={[{ value: 'mano', label: t.settings.manoWins }, { value: 'nadie', label: t.settings.nobody }]} />
+        <p className="hint">Zápiti · {new Date(__BUILT_AT__).toLocaleString(tag, { dateStyle: 'medium', timeStyle: 'short' })}</p>
       </div>
     </Page>
   )
