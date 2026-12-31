@@ -1,5 +1,7 @@
 // Recorrido por la app compilada: `npm run build && npm run e2e`.
-import { mkdirSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { preview } from 'vite'
 import { launch } from './browser.mjs'
 
@@ -346,10 +348,54 @@ async function scene() {
   await old.context().close()
 }
 
+/** Publica una versión nueva con la app abierta: debe llegar sola y sin cortar la partida. */
+async function updates() {
+  const dir = mkdtempSync(join(tmpdir(), 'zapiti-'))
+  cpSync('dist', dir, { recursive: true })
+  const publish = (version) => {
+    const edit = (file, from, to) => { const text = readFileSync(join(dir, file), 'utf8'); if (!from.test(text)) throw new Error(`${file}: no se puede cambiar`); writeFileSync(join(dir, file), text.replace(from, to)) }
+    edit('index.html', /<title>[^<]*/, `<title>${version}`)
+    edit('sw.js', /(url:"index\.html",revision:")[^"]*/, `$1${version}`)
+  }
+  const site = await preview({ build: { outDir: dir }, preview: { port: 4299, strictPort: false }, logLevel: 'error' })
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES' })
+  await context.addInitScript(() => { const k = 'zapiti.v1.settings'; if (!localStorage.getItem(k)) localStorage.setItem(k, '{"table3d":false}') })
+  const page = await context.newPage()
+  page.on('pageerror', (e) => errors.push(`actualiza: ${e.message}`))
+  const arrives = (version) => page.waitForFunction((v) => document.title === v, version, { timeout: 30000 }).then(() => true, () => false)
+  await page.goto(site.resolvedUrls.local[0])
+  await page.evaluate(() => { window.primera = true })
+  await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 })
+  await page.waitForTimeout(500)
+  check(await page.evaluate(() => window.primera === true), 'actualiza: la primera visita no se recarga')
+
+  publish('dos')
+  await page.reload()
+  check(await arrives('dos'), 'actualiza: al abrir la app llega la versión nueva sola')
+
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  await page.waitForSelector('.mine > .hand button')
+  publish('tres')
+  await page.evaluate(() => {
+    window.misma = true
+    navigator.serviceWorker.addEventListener('controllerchange', () => { window.lista = true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await page.waitForFunction(() => window.lista, null, { timeout: 30000 })
+  await page.waitForTimeout(1000)
+  check(await page.evaluate(() => window.misma === true && location.hash.includes('mesa')), 'actualiza: no corta la partida en curso')
+  await page.evaluate(() => { location.hash = '#/' })
+  check(await arrives('tres'), 'actualiza: al salir de la mesa llega la versión nueva')
+  check(await page.evaluate(() => !!JSON.parse(localStorage.getItem('zapiti.v1.game'))), 'actualiza: la partida guardada se conserva')
+  await context.close()
+  await site.close()
+  rmSync(dir, { recursive: true, force: true })
+}
+
 const sizes = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 }, pequeno: { width: 320, height: 568 } }
 const suites = {
   'repaso-idiomas': reviewLanguages, 'repaso-movil': () => review('movil', sizes.movil), 'repaso-pequeno': () => review('pequeno', sizes.pequeno), 'repaso-escritorio': () => review('escritorio', sizes.escritorio), 'repaso-estrecho': () => review('estrecho', { width: 360, height: 800 }),
-  escena: scene, lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook, ligas: leagues,
+  actualiza: updates, escena: scene, lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook, ligas: leagues,
   'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }

@@ -51,6 +51,8 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **La baraja se dibuja una vez.** `src/ui/naipes.ts` es la fuente de las cartas planas y de las de la mesa.
 
+**La app se actualiza sola** (`src/app/update.ts`). La versión nueva se descarga por detrás y la app se recarga al tenerla lista, pero nunca con una partida, una lección o el anotador a medias: espera a que se salga.
+
 ## Cómo crece
 
 - **Online**: una `RemoteTable` que implemente `TableClient` y un servidor que ejecute `engine` y `SenaChannel`. El servidor es la autoridad y envía a cada jugador solo su vista. Para no hacer esperar, un bot puede ocupar el asiento libre.
