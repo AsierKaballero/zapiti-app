@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "e2e": "node scripts/e2e.mjs",
     "icons": "node scripts/icons.mjs",
-    "retratos": "node scripts/retratos.mjs"
+    "retratos": "node scripts/retratos.mjs",
+    "baraja": "node scripts/baraja.mjs"
   },
   "engines": {
     "node": ">=22"

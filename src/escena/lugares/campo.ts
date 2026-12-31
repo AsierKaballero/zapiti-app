@@ -2,7 +2,7 @@ import * as T from 'three'
 import { F, type Copia, type Taller } from '../taller'
 
 /** El campo: la dehesa, con encinas, cochinos en montanera y un chozo de pastor. */
-export function campo({ N, mat, put, many, lathe, mueble, vecino, motas, cielo, nubes, aves, arboles, tapia, pasta, prado, cierra }: Taller) {
+export function campo({ N, mat, put, many, lathe, mueble, vecino, motas, cielo, nubes, aves, arboles, tapia, pasta, prado, ambiente, maleza, ladera, sombrasDeNube, cierra }: Taller) {
   cielo('#7fc3e4', '#fdf3cf', () => {}, true)
   prado('#a9b45c', ['#97a54c', '#c0c270', '#86994a', '#b8a75a'], '#6b8238', ['#fff6dc', '#f2c738', '#d9684a', '#b58ac0'])
   arboles([[-6.6, -9.4, 1.15], [7.4, -11.2, 1.2], [-13.2, -5.0, 1.15], [13.8, -5.2, 1.15], [1.2, -17.5, 1.1], [-11.5, -17, 1.1], [12.6, -19, 1.1]], { hojas: ['#5d7a45', '#4d6b3b', '#6f8a50'], corteza: 0x5e4a3a, copa: [2.7, 1.1], alto: 4.6, cerca: 5 })
@@ -20,6 +20,8 @@ export function campo({ N, mat, put, many, lathe, mueble, vecino, motas, cielo, 
   pasta('cabra', 5.8, -14.2, 9); pasta('oveja', 10.8, -14.5, 11)
   vecino('boina', { a: '#7a6242', en: [.6, -13], paso: .8, plan: [{ espera: 8, gesto: 'charla', mira: .3 }, { ir: [6.4, -12.6] }, { espera: 7, mira: -.6 }, { ir: [-6.8, -12.8] }, { espera: 9, mira: .9 }, { ir: [.6, -13] }] })
   vecino('mono', { a: '#c9784a', b: '#4d6474', en: [-10.8, -11], paso: .85, plan: [{ espera: 5, gesto: 'llena', mira: .4 }, { ir: [-3.6, -11.6] }, { espera: 7, gesto: 'charla', mira: 1.3 }, { ir: [-10.8, -11] }] })
+  ladera({ tonos: ['#a9b45c', '#8ea04c'], copas: ['#5d7a45', '#4d6b3b', '#6f8a50'], alto: 9 })
+  maleza(170, ['#8fa348', '#a9b455', '#74903e', '#c0bf6a'], ['#fff6dc', '#f2c738', '#d9684a', '#b58ac0']); ambiente([], { borde: .22, oscuro: '45,55,20' }); sombrasDeNube()
   aves(6, 4.4); nubes([[-14, 6.2, 8], [8, 5.4, 6], [24, 7, 9]]); motas(16, 0xfffbe0, .14, [22, 5, 10, -2, -7], .06)
   return cierra({ cielo: '#dcefff', suelo: '#8f9a52', h: 1.35, sol: '#fff0c4', k: 3.1, pos: [-6, 9, 7], contra: '#fff0b8', env: .6, fondo: '#cfe6ea', niebla: '#dfe7c4' })
 }

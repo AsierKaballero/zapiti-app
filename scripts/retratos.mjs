@@ -4,7 +4,7 @@ import { createServer } from 'vite'
 import { launch } from './browser.mjs'
 
 const OUT = 'src/ui/retratos'
-const IDS = ['vitoria', 'eusebio', 'ovidio', 'candela', 'fermin', 'remedios']
+const IDS = ['vitoria', 'eusebio', 'ovidio', 'candela', 'fermin', 'remedios', 'evaristo', 'saturnina', 'bernabe', 'nico', 'casilda', 'zacarias']
 const GESTOS = [null, 'cejas', 'guino', 'lengua', 'beso', 'pulgar', 'indice', 'menique', 'ojos']
 mkdirSync(OUT, { recursive: true })
 const server = await createServer({ server: { port: 4310 }, logLevel: 'error' })

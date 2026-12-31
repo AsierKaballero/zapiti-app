@@ -1,19 +1,26 @@
-"""Formato de las mallas de la app: longitud de la cabecera, cabecera JSON y los datos, todo alineado a 4 bytes."""
-import json,os,numpy as np
-SALIDA=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../src/escena/modelos')
-def guarda(nombre,meta,piezas):
-    cab,dat,o={},[],0
-    def mete(a):
-        nonlocal o
-        b=a.tobytes(); b+=b'\0'*(-len(b)%4); dat.append(b); i=o; o+=len(b); return i
+"""Formato de las mallas de la app, comprimido con gzip: longitud de la cabecera, cabecera JSON y, por pieza, posiciones, normales, color e índices.
+Todo va en diferencias con el vértice anterior y por planos de bytes, que es como mejor se comprime. Lo lee `src/escena/malla.ts`."""
+import gzip,json,os,numpy as np
+AQUI=os.path.dirname(os.path.abspath(__file__))
+SALIDA=os.path.join(AQUI,'../../src/escena/modelos')
+BARAJA=os.path.join(AQUI,'../../.modelos-baraja')   # solo para dibujar las cartas
+def ordena(m):
+    """Triángulos y vértices vecinos, seguidos."""
+    v,t=m['v'],m['t'].astype(int); c=v[t].mean(1); h=float(np.ptp(v,axis=0).max())+1e-6
+    t=t[np.lexsort((c[:,0],np.round(c[:,2]/h*16),np.round(c[:,1]/h*22)))].ravel(); u,p=np.unique(t,return_index=True); o=u[np.argsort(p)]; r=np.empty(len(v),int); r[o]=np.arange(len(o)); return o,r[t]
+def guarda(nombre,meta,piezas,destino=None):
+    cab,dat={},[]
+    dif=lambda a:np.diff(a.astype(int),axis=0,prepend=0)
     for k,m in piezas.items():
-        v=m['v']; q=float(np.abs(v).max())*1.001; assert len(v)<65536
+        o,I=ordena(m); v=m['v'][o]; q=float(np.abs(v).max())*1.001; assert len(v)<65536
         C=np.round(np.clip(m['C'],0,1)*255).astype(np.uint8)
-        if C.shape[1]==3: C=np.concatenate([C,m['l'][:,None]],1)      # vecinos: en vez de la sombra va la articulación
-        N=np.concatenate([np.round(m['N']*127).astype(np.int8),np.zeros((len(v),1),np.int8)],1)
-        P=np.concatenate([np.round(v/q*32767).astype(np.int16),np.zeros((len(v),1),np.int16)],1)
-        cab[k]=dict(q=round(q,5),n=len(v),t=int(m['t'].size),p=mete(P),N=mete(N),c=mete(C),i=mete(m['t'].astype(np.uint16)))
-    h=json.dumps(dict(meta=meta,piezas=cab),separators=(',',':'),default=float).encode(); h+=b' '*(-len(h)%4)
-    os.makedirs(SALIDA,exist_ok=True); r=os.path.join(SALIDA,nombre+'.bin')
-    with open(r,'wb') as f: f.write(np.uint32(len(h)).tobytes()+h+b''.join(dat))
+        if C.shape[1]==3: C=np.concatenate([C,m['l'][:,None].astype(np.uint8)],1)      # vecinos: en vez de la sombra va la articulación, y hay colores que son marcas
+        else: C=(C//4)*4
+        P=dif(np.round(v/q*4095)).astype('<i2'); N=dif(np.round(m['N'][o]*63)).astype(np.int8); C=dif(C[o]).astype(np.uint8)
+        tope=np.maximum.accumulate(np.concatenate([[-1],I]))[:-1]+1; D=(tope-I).astype('<u2')
+        cab[k]=dict(q=round(q,5),n=len(v),t=len(I))
+        dat+=[P.view(np.uint8).reshape(-1,3,2).transpose(1,2,0).tobytes(),N.T.tobytes(),C.T.tobytes(),D.view(np.uint8).reshape(-1,2).T.tobytes()]
+    h=json.dumps(dict(meta=meta,piezas=cab),separators=(',',':'),default=float).encode()
+    carpeta=BARAJA if destino=='baraja' else SALIDA; os.makedirs(carpeta,exist_ok=True); r=os.path.join(carpeta,nombre+'.bin')
+    with open(r,'wb') as f: f.write(gzip.compress(np.uint32(len(h)).tobytes()+h+b''.join(dat),9,mtime=0))
     return os.path.getsize(r)

@@ -22,10 +22,17 @@ export const CHARACTERS: readonly CharacterSpec[] = [
   { id: 'candela', name: 'Candela', trade: 'Agricultora', skin: '#b87850', hair: '#2a1c16', hairStyle: 'melena', hat: 'sombrero', hatColor: '#d9b25f', top: 'camisa', topColor: '#c8662d', shirt: '#f4e7c8' },
   { id: 'fermin', name: 'Fermín', trade: 'Cabrero', skin: '#c58a66', hair: '#5c4a3c', hairStyle: 'corto', hat: 'ninguno', hatColor: '#000', top: 'pelliza', topColor: '#8a6a45', shirt: '#39495a', beard: 'barba' },
   { id: 'remedios', name: 'Remedios', trade: 'Quesera', skin: '#e0a883', hair: '#7a3b22', hairStyle: 'moño', hat: 'ninguno', hatColor: '#000', top: 'delantal', topColor: '#cfd9cf', shirt: '#7c3550', glasses: true },
+  { id: 'evaristo', name: 'Don Evaristo', trade: 'Magnate del jamón', skin: '#e3a680', hair: '#1e191b', hairStyle: 'corto', hat: 'sombrero', hatColor: '#efe4cb', top: 'chaleco', topColor: '#3b2c44', shirt: '#f4efe2', beard: 'bigote' },
+  { id: 'saturnina', name: 'Saturnina', trade: 'Tabernera', skin: '#e8b08d', hair: '#1d1619', hairStyle: 'moño', hat: 'ninguno', hatColor: '#000', top: 'camisa', topColor: '#b0263c', shirt: '#f0dfbb' },
+  { id: 'bernabe', name: 'Tío Bernabé', trade: 'Pastor', skin: '#bd7d58', hair: '#e4dfd4', hairStyle: 'corto', hat: 'sombrero', hatColor: '#4a3a2c', top: 'chaleco', topColor: '#6a3f2a', shirt: '#d8cdb4', beard: 'barba' },
+  { id: 'nico', name: 'Nico', trade: 'Tamborilero', skin: '#cb9069', hair: '#3a2216', hairStyle: 'corto', hat: 'ninguno', hatColor: '#000', top: 'camisa', topColor: '#e2a52c', shirt: '#f6f0e2' },
+  { id: 'casilda', name: 'Casilda', trade: 'Colmenera', skin: '#dfa27a', hair: '#b4592a', hairStyle: 'melena', hat: 'sombrero', hatColor: '#e2bd69', top: 'camisa', topColor: '#f1ecdd', shirt: '#e6b32e' },
+  { id: 'zacarias', name: 'Zacarías', trade: 'Herrero', skin: '#ab6d4c', hair: '#241a18', hairStyle: 'calvo', hat: 'ninguno', hatColor: '#000', top: 'delantal', topColor: '#6b4128', shirt: '#5b6470', beard: 'barba' },
 ]
 
 /** Compañero y rivales de una partida, distintos según la semilla. Asientos 1, 2 y 3. */
 export function castFor(seed: number): [CharacterSpec, CharacterSpec, CharacterSpec] {
-  const start = Math.abs(seed) % CHARACTERS.length
-  return [0, 1, 2].map((i) => CHARACTERS[(start + i) % CHARACTERS.length]) as [CharacterSpec, CharacterSpec, CharacterSpec]
+  // Avanzar un paso primo con el total mezcla la cuadrilla sin repetir a nadie.
+  const n = CHARACTERS.length, s = Math.abs(Math.trunc(seed)), paso = [1, 5, 7, 11][Math.floor(s / n) % 4]
+  return [0, 1, 2].map((i) => CHARACTERS[(s + i * paso) % n]) as [CharacterSpec, CharacterSpec, CharacterSpec]
 }

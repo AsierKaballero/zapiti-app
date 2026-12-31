@@ -1,21 +1,20 @@
 import * as T from 'three'
 
-/** Una pieza del fichero: posiciones de 16 bits, normales y color de 8, y sus triángulos. */
-interface Pieza { q: number; n: number; t: number; p: number; N: number; c: number; i: number }
-export interface Modelo<M> { meta: M; piezas: Record<string, Pieza>; datos: ArrayBuffer; base: number }
+/** Una pieza ya descomprimida. */
+interface Pieza { q: number; n: number; P: Int16Array; N: Int8Array; C: Uint8Array; I: Uint16Array }
+export interface Modelo<M> { meta: M; piezas: Record<string, Pieza> }
 
 const URLS = import.meta.glob<string>('./modelos/*.bin', { query: '?url', import: 'default', eager: true })
 const cache = new Map<string, Promise<Modelo<unknown>>>()
 
 /** Descarga un modelo una sola vez. El formato lo escribe `scripts/modelos/empaqueta.py`. */
-export function cargaModelo<M>(nombre: string): Promise<Modelo<M>> {
+export function cargaModelo<M>(nombre: string, url = URLS[`./modelos/${nombre}.bin`]): Promise<Modelo<M>> {
   let p = cache.get(nombre)
   if (!p) {
-    p = fetch(URLS[`./modelos/${nombre}.bin`]).then(async (r) => {
+    p = fetch(url).then(async (r) => {
       if (!r.ok) throw new Error(`No se ha podido cargar ${nombre}`)
-      const datos = await r.arrayBuffer()
-      const largo = new Uint32Array(datos, 0, 1)[0]
-      return { ...(JSON.parse(new TextDecoder().decode(new Uint8Array(datos, 4, largo))) as { meta: M; piezas: Record<string, Pieza> }), datos, base: 4 + largo }
+      // GitHub Pages no comprime estos ficheros: ya vienen comprimidos y se abren aquí.
+      return abre(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
     })
     // Si falla la red, la próxima partida lo vuelve a intentar.
     p.catch(() => cache.delete(nombre))
@@ -24,19 +23,32 @@ export function cargaModelo<M>(nombre: string): Promise<Modelo<M>> {
   return p as Promise<Modelo<M>>
 }
 
+/** Deshace el formato de `scripts/modelos/empaqueta.py`: diferencias entre vértices, por planos de bytes. */
+function abre(datos: ArrayBuffer): Modelo<unknown> {
+  const b = new Uint8Array(datos), largo = new DataView(datos).getUint32(0, true)
+  const cab = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + largo))) as { meta: unknown; piezas: Record<string, { q: number; n: number; t: number }> }
+  const piezas: Record<string, Pieza> = {}
+  let o = 4 + largo
+  for (const [k, { q, n, t }] of Object.entries(cab.piezas)) {
+    const P = new Int16Array(n * 3), N = new Int8Array(n * 3), C = new Uint8Array(n * 4), I = new Uint16Array(t)
+    for (let e = 0; e < 3; e++, o += n * 2) for (let i = 0, v = 0; i < n; i++) P[i * 3 + e] = v += ((b[o + i] | (b[o + n + i] << 8)) << 16) >> 16
+    for (let e = 0; e < 3; e++, o += n) for (let i = 0, v = 0; i < n; i++) N[i * 3 + e] = v = ((v + b[o + i]) << 24) >> 24
+    for (let e = 0; e < 4; e++, o += n) for (let i = 0, v = 0; i < n; i++) C[i * 4 + e] = v = (v + b[o + i]) & 255
+    for (let i = 0, tope = 0; i < t; i++) { const v = tope - (b[o + i] | (b[o + t + i] << 8)); I[i] = v; if (v === tope) tope++ }
+    o += t * 2
+    piezas[k] = { q, n, P, N, C, I }
+  }
+  return { meta: cab.meta, piezas }
+}
+
 /** Posición, normal y triángulos. El color va aparte porque cada uso lo interpreta a su manera. */
 export function geometria(m: Modelo<unknown>, nombre: string): { g: T.BufferGeometry; color: Uint8Array; n: number } {
-  const o = m.piezas[nombre]
-  const g = new T.BufferGeometry()
-  const p = new Int16Array(m.datos, m.base + o.p, o.n * 4)
-  const N = new Int8Array(m.datos, m.base + o.N, o.n * 4)
-  const pos = new Float32Array(o.n * 3)
-  const nor = new Int8Array(o.n * 3)
-  for (let i = 0; i < o.n; i++) for (let k = 0; k < 3; k++) { pos[i * 3 + k] = (p[i * 4 + k] / 32767) * o.q; nor[i * 3 + k] = N[i * 4 + k] }
+  const { q, n, P, N, C, I } = m.piezas[nombre], g = new T.BufferGeometry(), pos = new Float32Array(n * 3), nor = new Int8Array(n * 3)
+  for (let i = 0; i < n * 3; i++) { pos[i] = (P[i] / 4095) * q; nor[i] = N[i] * 2 }
   g.setAttribute('position', new T.BufferAttribute(pos, 3))
   g.setAttribute('normal', new T.BufferAttribute(nor, 3, true))
-  g.setIndex(new T.BufferAttribute(new Uint16Array(m.datos, m.base + o.i, o.t), 1))
-  return { g, color: new Uint8Array(m.datos, m.base + o.c, o.n * 4), n: o.n }
+  g.setIndex(new T.BufferAttribute(I.slice(), 1))
+  return { g, color: C, n }
 }
 
 /** Una varias piezas del mismo material para dibujarlas de una vez. */

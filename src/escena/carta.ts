@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { parseCard, type CardId } from '../engine'
-import { dorso, naipe, svgSuelto } from '../ui/naipes'
+import { dorso, naipe, precarga, svgSuelto } from '../ui/naipes'
 import { textura } from './materiales'
 
 const W = 1, H = 1.54
@@ -13,11 +13,12 @@ export function rectangulo(w: number, h: number, r: number) {
 const cara = (() => { const g = new T.ShapeGeometry(rectangulo(W, H, .07), 6), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / W + .5, p.getY(i) / H + .5); return g })()
 const canto = new T.ExtrudeGeometry(rectangulo(W, H, .07), { depth: .012, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -.012)
 
-function pinta(dibujo: string, w: number) {
+async function pinta(dibujo: string, w: number) {
+  const svg = await svgSuelto(dibujo)
   return new Promise<HTMLCanvasElement>((ok, ko) => {
     const i = new Image()
     i.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * H); c.getContext('2d', { willReadFrequently: true })!.drawImage(i, 0, 0, c.width, c.height); ok(c) }
-    i.onerror = () => ko(new Error('No se ha podido dibujar la carta')); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgSuelto(dibujo))
+    i.onerror = () => ko(new Error('No se ha podido dibujar la carta')); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
   })
 }
 
@@ -31,7 +32,7 @@ async function relieve(solo: string, w: number) {
   for (let i = 0; i < d.data.length; i += 4) {
     const r = d.data[i], v = d.data[i + 1], b = d.data[i + 2], k = d.data[i + 3] / 255, oro = k && r > 200 && v > 150 && b < 90
     g.data[i] = g.data[i + 1] = g.data[i + 2] = k * (150 + (r * .3 + v * .6 + b * .1) * .4); g.data[i + 3] = 255
-    m.data[i + 1] = oro ? 82 : k ? 105 : 150; m.data[i + 2] = oro ? 190 : 0; m.data[i + 3] = 255
+    m.data[i + 1] = oro ? 90 : k ? 110 : 150; m.data[i + 2] = oro ? 46 : 0; m.data[i + 3] = 255
   }
   hx.putImageData(m, 0, 0); x.putImageData(g, 0, 0); s.drawImage(c, 0, 0, sw, sh); x.imageSmoothingQuality = 'high'; x.globalAlpha = .65; x.drawImage(small, 0, 0, c.width, c.height)
   return { bump: textura(c, false), mr: textura(h, false) }
@@ -43,7 +44,7 @@ export class Baraja {
   private atras?: T.Material
   private filo = new T.MeshBasicMaterial({ color: 0x2a1710 })
 
-  async prepara() { this.atras = new T.MeshBasicMaterial({ map: textura(await pinta(dorso(), 256)) }) }
+  async prepara() { await precarga(); this.atras = new T.MeshBasicMaterial({ map: textura(await pinta(dorso(), 256)) }) }
 
   private frente(id: CardId) {
     let p = this.caras.get(id)
@@ -64,6 +65,6 @@ export class Baraja {
   tapada() { return this.monta(this.atras!) }
   private monta(front: T.Material) {
     const g = new T.Group(), f = new T.Mesh(cara, front), b = new T.Mesh(cara, this.atras), e = new T.Mesh(canto, this.filo)
-    f.position.z = .001; b.position.z = -.013; b.rotation.y = Math.PI; e.castShadow = true; g.add(f, b, e); return g
+    f.position.z = .007; b.position.z = -.019; b.rotation.y = Math.PI; e.castShadow = true; g.add(f, b, e); return g
   }
 }

@@ -2,13 +2,13 @@ import * as T from 'three'
 import { F, lienzo, piedras, trazo, type Copia, type Taller } from '../taller'
 
 /** La ermita: capilla encalada entre castaños, con romeros que suben por el camino. */
-export function ermita({ N, mat, put, many, mueble, plano, vecino, motas, cielo, nubes, aves, arboles, tapia, pasta, prado, cada, group, halo, inkM, cierra }: Taller) {
+export function ermita({ N, mat, put, many, mueble, plano, vecino, motas, cielo, nubes, aves, arboles, tapia, pasta, prado, cada, group, halo, inkM, ambiente, maleza, ladera, sombrasDeNube, cierra }: Taller) {
   cielo('#8fcbe4', '#fff2cc', () => {}, true)
   prado('#a7ad62', ['#96a052', '#bdb872', '#c4a05a', '#87984c'], '#6f8440', ['#fff6dc', '#e9b93a', '#c98a4a'])
   const q = { piedra: ['#c4b49a', '#b3a286', '#d2c3aa', '#a69478'], junta: '#857459' }
   // camino empedrado hasta la puerta
-  const cam = lienzo(256, 1024, (x, R) => piedras(x, R, { ...q, junta: '#9b8b64' }, 0, 0, 256, 1024, (a, b) => Math.abs(a - 128 - Math.sin(b * .009) * 26) < 84, 1.3))
-  const via = new T.Mesh(new T.PlaneGeometry(4.6, 17), new T.MeshBasicMaterial({ map: cam, transparent: true })); via.rotation.x = -Math.PI / 2; via.position.set(3.4, F + .02, -4.6); group.add(via)
+  const cam = lienzo(256, 1700, (x, R) => piedras(x, R, { ...q, junta: '#9b8b64' }, 0, 0, 256, 1700, (a, b) => Math.abs(a - 128 - Math.sin(b * .009) * 26) < 84, 1.3))
+  const via = new T.Mesh(new T.PlaneGeometry(4.6, 30), new T.MeshBasicMaterial({ map: cam, transparent: true })); via.rotation.x = -Math.PI / 2; via.position.set(3.4, F + .008, 1.9); group.add(via)
   // capilla
   const X = 3.4, Z = -15.4, W = 7.6, H = 5.1, D = 6
   const fachada = lienzo(608, 408, (x, R) => {
@@ -43,6 +43,8 @@ export function ermita({ N, mat, put, many, mueble, plano, vecino, motas, cielo,
   vecino('pelo', { b: '#5a6f86', en: [12, -8.4], paso: .85, plan: [{ ir: [4.2, -8.8] }, { ir: [3.4, -11.4] }, { espera: 8, mira: 3.1 }, { ir: [-1.6, -9.8] }, { espera: 6, gesto: 'charla', mira: -1.8 }, { ir: [-11, -9] }, { espera: 5 }, { ir: [12, -8.4] }] })
   vecino('mono', { a: '#e0b04c', b: '#6d3a44', en: [-10.4, -10.4], paso: .85, plan: [{ espera: 4 }, { ir: [-2.9, -10.4] }, { espera: 9, gesto: 'charla', mira: 1.4 }, { ir: [3.2, -11.6] }, { espera: 7, mira: 3.1 }, { ir: [-10.4, -10.4] }] })
   pasta('oveja', -6.4, -15.4, 3); pasta('cabra', 9.6, -15.6, 5); vecino('gato', { en: [5.9, -11.8], mira: -.4, escala: .85 })
+  ladera({ tonos: ['#a7ad62', '#8b9a4e'], copas: ['#7d9a45', '#96a94c', '#b8a63f', '#688a3f'], z0: -21.5, alto: 13 })
+  maleza(130, ['#8fa048', '#a9ad55', '#7a8f42', '#c4a05a'], ['#fff6dc', '#e9b93a', '#c98a4a']); ambiente([], { borde: .22, oscuro: '60,50,20' }); sombrasDeNube()
   aves(5, 5); nubes([[-15, 6.4, 8], [12, 7, 7]])
   // hojas que caen
   const n = 26, hojas = new T.InstancedMesh(new T.CircleGeometry(.1, 5), new T.MeshBasicMaterial({ side: T.DoubleSide }), n), o = new T.Object3D(); hojas.frustumCulled = false

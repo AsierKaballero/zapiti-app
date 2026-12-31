@@ -43,13 +43,15 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **La mesa en 3D es una capa, no otra pantalla.** `Table.tsx` pinta los mismos botones y textos en las dos mesas. En 3D, `src/escena/mesa.ts` dibuja debajo y coloca los asientos sobre las cabezas; las cartas de tu mano se dibujan donde están sus botones, que siguen recibiendo el toque y el teclado. Solo recibe `EstadoMesa`, con lo que el jugador puede ver. Si no hay WebGL, falla la descarga o se elige en Ajustes, se juega en la plana.
 
-**Los personajes y los vecinos se generan con código.** `scripts/modelos` (Python, con numpy, scikit-image y fast-simplification) crea las mallas de `src/escena/modelos`: `python jugadores.py vitoria`, `python vecinos.py`. `npm run retratos` rehace las fotos que usan las lecciones y la consulta.
+**Los personajes y los vecinos se generan con código.** `scripts/modelos` (Python, con numpy, scikit-image y fast-simplification) crea las mallas de `src/escena/modelos`: `python jugadores.py vitoria`, `python vecinos.py`. Son doce personajes. `empaqueta.py` las guarda comprimidas con gzip y `src/escena/malla.ts` las lee. `npm run retratos` rehace las fotos que usan las lecciones y la consulta.
+
+**Cada jugador está sentado en su silla.** `src/escena/silla.ts` hace la silla y `src/escena/brazo.ts` dobla hombro y codo para que la mano llegue adonde toca: a las cartas, a la mesa o a la seña. Al echar una carta, la mano la sigue hasta soltarla.
 
 **Un escenario es una función** en `src/escena/lugares`, que devuelve objetos, luz y movimiento. Añadir uno pide su `PlaceId`, su nombre en cada idioma y su sitio en `src/content/places.ts`, que dice dónde se juega en cada liga.
 
 **La escena se adapta al teléfono.** Si no llega a unas 40 imágenes por segundo, baja la resolución y después quita las sombras. Se detiene en pausa y en segundo plano, y respeta la preferencia de menos movimiento.
 
-**La baraja se dibuja una vez.** `src/ui/naipes.ts` es la fuente de las cartas planas y de las de la mesa.
+**La baraja se dibuja una vez.** `src/ui/naipes.ts` es la fuente de las cartas planas y de las de la mesa. Los palos y las figuras son fotos de modelos 3D propios (`src/ui/baraja`). Para rehacerlas: `python baraja.py` y `python jugadores.py` con los identificadores de las figuras (`rey-copas`), y después `npm run baraja`.
 
 **La app se actualiza sola** (`src/app/update.ts`). La versión nueva se descarga por detrás y la app se recarga al tenerla lista, pero nunca con una partida, una lección o el anotador a medias: espera a que se salga.
 

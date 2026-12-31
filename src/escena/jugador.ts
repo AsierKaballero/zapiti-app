@@ -1,18 +1,32 @@
 import * as T from 'three'
 import type { GestureId } from '../engine'
+import { Brazo, type Agarre, type Postura } from './brazo'
 import { cargaModelo, geometria, junta } from './malla'
 import { softRamp, textura, type Materiales } from './materiales'
 
-interface Meta { eye: [number, number, number, number]; mouth: [number, number, number]; skin: string }
+interface Meta { eye: [number, number, number, number]; mouth: [number, number, number]; skin: string; iris: [string, string]; tocado: 'straw' | 'scarf' | null; hombro: [number, number, number] }
 
-const IRIS: Record<string, [string, string]> = {
-  candela: ['#5b3517', '#a8702f'], eusebio: ['#4a5a3a', '#8b9a5e'], vitoria: ['#3e5b6b', '#86a9b5'],
-  ovidio: ['#3b2a1c', '#7d5530'], fermin: ['#46603f', '#93a765'], remedios: ['#4b3a24', '#9a7a3c'],
-}
-/** Sombreros con textura propia; los demás son de tela. */
-const HAT: Record<string, 'straw' | 'scarf'> = { candela: 'straw', vitoria: 'scarf' }
 const HAIR = ['hair', 'must', 'beard', 'browL', 'browR']
 const MOUTH: Partial<Record<GestureId, string>> = { beso: 'mKiss', lengua: 'mTongue', guino: 'mGrin' }
+/** Altura de la cadera: de ahí para arriba se inclina el cuerpo. */
+const CADERA = -3.9, CUELLO = -1.25
+/** Posturas de los brazos: dónde va la muñeca, hacia dónde apuntan los dedos y la palma, y hacia dónde cae el codo. */
+const ABANICO: Postura = { en: [-.42, -2.24, 1.36], punta: [.12, 1, .1], palma: [0, 0, -1], codo: [-1, -.35, -.1], agarre: 'puno' }
+const MESA: Postura = { en: [.66, -2.27, 1.10], punta: [-.55, -.06, 1], palma: [0, -1, 0], codo: [1, -.1, -.2], agarre: 'plana' }
+const GESTO: Omit<Postura, 'agarre'> = { en: [1.02, -1.42, .95], punta: [.10, 1, .12], palma: [.17, 0, -1], codo: [.9, -1, .1] }
+const REPOSO: Postura = { en: [1.22, -4.0, .2], punta: [0, -1, 0], palma: [-1, 0, 0], codo: [.6, 0, -1], agarre: 'plana' }
+function abeja() {
+  const g = new T.Group(), m = (c: number, o = 1) => new T.MeshToonMaterial({ color: c, gradientMap: softRamp, transparent: o < 1, opacity: o }), bola = new T.SphereGeometry(1, 12, 8)
+  const cuerpo = new T.Mesh(bola, m(0xf0b62a)), raya = new T.Mesh(new T.TorusGeometry(.082, .022, 6, 16), m(0x2a1710)), ala = m(0xffffff, .75)
+  cuerpo.scale.set(.09, .09, .14); g.add(cuerpo, raya)
+  for (const s of [1, -1]) { const a = new T.Group(), h = new T.Mesh(bola, ala); h.scale.set(.10, .012, .06); h.position.x = s * .10; a.position.y = .08; a.add(h); g.add(a) }
+  const cabeza = new T.Mesh(bola, m(0x2a1710)); cabeza.scale.setScalar(.06); cabeza.position.z = .15; g.add(cabeza); return g
+}
+function espejo(g: T.BufferGeometry) {
+  const m = g.clone(); m.scale(-1, 1, 1)
+  const i = m.index!; for (let k = 0; k < i.count; k += 3) { const a = i.getX(k); i.setX(k, i.getX(k + 1)); i.setX(k + 1, a) }
+  return m
+}
 const ease = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
 
 function ojo(iris: [string, string]) {
@@ -39,7 +53,19 @@ export class Jugador {
   private body = new T.Group()
   private face = new T.Group()
   private mouths: Record<string, T.Mesh> = {}
-  private hands: Partial<Record<GestureId, T.Mesh>> = {}
+  /** Del asiento para arriba: se inclina sobre la mesa sin mover las piernas. */
+  readonly busto = new T.Group()
+  /** 1: la mano que hace señas y juega. -1: la que sujeta las cartas. */
+  private brazos!: Record<1 | -1, Brazo>
+  /** Punto que persigue la mano libre mientras juega una carta, en coordenadas del mundo. */
+  alcanza: T.Vector3 | null = null
+  /** Con los brazos caídos, para las fotos. */
+  private reposo = false
+  private inclina = 0
+  /** A la colmenera siempre la ronda una abeja. */
+  private abeja?: T.Group
+  /** Cuánto levanta la cara, para que se le vea desde arriba. */
+  alza = 0
   private brows: T.Mesh[] = []
   private eyes: { spin: T.Group; lid: T.Group; low: T.Mesh; open: number; x: number; y: number }[]
   private gesture: GestureId | null = null
@@ -48,26 +74,24 @@ export class Jugador {
   private brow = 0
   private mouthOn = 'mNeutral'
   private mouthK = 1
-  private handK = 0
-  private handOn: GestureId | null = null
   private sac = { x: 0, y: 0, n: 0 }
   private nod = 0
   private voz = 0
 
-  static async crea(id: string, mats: Materiales) {
-    return new Jugador(id, await cargaModelo<Meta>(`jugador-${id}`), mats)
+  static async crea(id: string, mats: Materiales, url?: string) {
+    return new Jugador(id, await cargaModelo<Meta>(`jugador-${id}`, url), mats)
   }
 
   private constructor(id: string, modelo: Awaited<ReturnType<typeof cargaModelo<Meta>>>, mats: Materiales) {
     this.id = id
-    const { meta } = modelo, [ex, ey, ez, er] = meta.eye, NECK = -1.25, k = new T.Color()
+    const { meta } = modelo, [ex, ey, ez, er] = meta.eye, NECK = CUELLO, k = new T.Color()
     const pieza = (nombre: string) => {
       const { g, color, n } = geometria(modelo, nombre), col = new Float32Array(n * 3), ao = new Float32Array(n)
       for (let i = 0; i < n; i++) { k.setRGB(color[i * 4] / 255, color[i * 4 + 1] / 255, color[i * 4 + 2] / 255, T.SRGBColorSpace); col.set([k.r, k.g, k.b], i * 3); ao[i] = color[i * 4 + 3] / 255 }
       g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('ao', new T.BufferAttribute(ao, 1)); g.computeBoundingSphere()
       return { g, n }
     }
-    this.head.position.set(0, NECK, -.1); this.root.add(this.body, this.head); this.face.position.set(0, -NECK, .1); this.head.add(this.face)
+    this.head.position.set(0, NECK, -.1); this.busto.position.y = CADERA; const torso = new T.Group(); torso.position.y = -CADERA; torso.add(this.body, this.head); this.busto.add(torso); this.root.add(this.busto); this.face.position.set(0, -NECK, .1); this.head.add(this.face)
     const nombres = Object.keys(modelo.piezas), ropa = nombres.filter((n) => n.startsWith('cloth')).map((n) => pieza(n).g)
     const monta = (g: T.BufferGeometry, material: T.Material, menor: boolean, tinta = true) => {
       const mesh = new T.Mesh(g, material); mesh.castShadow = tinta && !menor; mesh.receiveShadow = true
@@ -75,21 +99,28 @@ export class Jugador {
       return mesh
     }
     this.body.add(monta(junta(ropa), mats.cloth, false))
-    for (const nombre of nombres.filter((n) => !n.startsWith('cloth'))) {
+    this.root.add(monta(pieza('legs').g, mats.cloth, false))
+    this.brazos = {} as Record<1 | -1, Brazo>
+    const manos = nombres.filter((n) => n.startsWith('h_'))
+    for (const lado of [1, -1] as const) {
+      const p = (n: string, m: T.Material) => { const g = pieza(n).g; const o = monta(lado === 1 ? g : espejo(g), m, false); (o.children[0] as T.Mesh).material = mats.inkThin; return o }
+      const mias = manos.filter((n) => lado === 1 || n === 'h_puno' || n === 'h_plana')
+      const b = this.brazos[lado] = new Brazo(lado, new T.Vector3(...meta.hombro), p('arm_u', mats.cloth), p('arm_f', mats.cloth), Object.fromEntries(mias.map((n) => [n.slice(2), p(n, mats.skin)])) as Partial<Record<Agarre, T.Mesh>>)
+      torso.add(b.root)
+    }
+    for (const nombre of nombres.filter((n) => !/^(cloth|legs|arm_|h_)/.test(n))) {
       const { g, n } = pieza(nombre), menor = n < 700
-      if (nombre.startsWith('h_')) {
-        const mesh = monta(g, mats.skin, menor); mesh.visible = false; this.hands[nombre.slice(2) as GestureId] = mesh; this.root.add(mesh)
-      } else if (/^m[A-Z]/.test(nombre)) {
+      if (/^m[A-Z]/.test(nombre)) {
         g.translate(-meta.mouth[0], -meta.mouth[1], -meta.mouth[2])
         const mesh = monta(g, mats.mouth, menor, false); mesh.position.fromArray(meta.mouth); mesh.visible = false; this.mouths[nombre] = mesh; this.face.add(mesh)
       } else {
         const ceja = nombre.startsWith('brow')
-        const mesh = monta(g, nombre === 'glasses' ? mats.mouth : HAIR.includes(nombre) ? mats.hair : nombre === 'skin' ? mats.skin : nombre === 'hat0' ? mats[HAT[id] ?? 'cloth'] : mats.cloth, menor, !ceja && nombre !== 'glasses')
+        const mesh = monta(g, nombre === 'glasses' ? mats.mouth : HAIR.includes(nombre) ? mats.hair : nombre === 'skin' ? mats.skin : nombre === 'hat0' ? mats[meta.tocado ?? 'cloth'] : mats.cloth, menor, !ceja && nombre !== 'glasses')
         if (ceja) this.brows.push(mesh)
         this.face.add(mesh)
       }
     }
-    const eyeMat = new T.MeshStandardMaterial({ map: ojo(IRIS[id] ?? IRIS.candela), roughness: .12 })
+    const eyeMat = new T.MeshStandardMaterial({ map: ojo(meta.iris), roughness: .12 })
     const lidMat = new T.MeshToonMaterial({ color: new T.Color(meta.skin).multiply(new T.Color('#eed3c4')), gradientMap: softRamp, side: T.DoubleSide })
     const lash = new T.MeshBasicMaterial({ color: 0x24140d }), seg = 28
     this.eyes = [1, -1].map((s) => {
@@ -101,13 +132,14 @@ export class Jugador {
       e.add(lid, low); return { spin, lid, low, open: 1, x: 0, y: 0 }
     })
     this.mouths.mNeutral.visible = true
+    if (id === 'casilda') this.root.add(this.abeja = abeja())
   }
 
   gesto(g: GestureId | null) { this.gesture = g }
   /** Asiente, como quien aprueba una jugada. */
   asiente() { this.nod = 1 }
   /** Deja la postura ya hecha, para una foto. */
-  posa() { this.t = 0; this.blink = 99; for (let i = 0; i < 90; i++) { this.sac = { x: 0, y: 0, n: 9 }; this.update(.04) } }
+  posa() { this.reposo = true; this.t = 0; this.blink = 99; for (let i = 0; i < 90; i++) { this.sac = { x: 0, y: 0, n: 9 }; this.update(.04) } }
   habla(segundos = .8) { this.voz = segundos }
 
   update(dt: number) {
@@ -118,7 +150,7 @@ export class Jugador {
     this.nod = Math.max(0, this.nod - dt * .9)
     const tilt = g === 'guino' ? -.13 : g === 'beso' ? .07 : 0, up = g === 'cejas' ? -.07 : g === 'lengua' ? .06 : g === 'ojos' ? .10 : 0
     const r = this.head.rotation
-    r.y = ease(r.y, gx * .45 + Math.sin(t * .6 + id) * .03, 5, dt); r.x = ease(r.x, gy * .4 + up + Math.sin(t * .9) * .015 + Math.sin(this.nod * 18) * .10 * this.nod, 7, dt); r.z = ease(r.z, tilt + Math.sin(t * .47 + id) * .02, 6, dt)
+    r.y = ease(r.y, gx * .45 + Math.sin(t * .6 + id) * .03, 5, dt); r.x = ease(r.x, gy * .3 - this.alza + up + Math.sin(t * .9) * .015 + Math.sin(this.nod * 18) * .10 * this.nod, 7, dt); r.z = ease(r.z, tilt + Math.sin(t * .47 + id) * .02, 6, dt)
     this.head.position.z = ease(this.head.position.z, g === 'beso' ? .02 : -.1, 8, dt)
     this.blink -= dt; if (this.blink < 0) this.blink = 1.8 + Math.random() * 3.5
     const bl = this.blink < .13 && !g ? 0 : 1
@@ -134,10 +166,19 @@ export class Jugador {
     else this.mouthK = ease(this.mouthK, 1, 16, dt)
     const m = this.mouths[this.mouthOn], pulse = g === 'beso' ? 1 + Math.max(0, Math.sin(t * 6)) * .16 : g === 'lengua' ? 1 + Math.sin(t * 9) * .04 : 1
     m.scale.set(this.mouthK, this.mouthK * pulse, this.mouthK * pulse)
-    const hand = g && this.hands[g] ? g : null
-    if (hand && this.handOn !== hand) { if (this.handOn) this.hands[this.handOn]!.visible = false; this.handOn = hand; this.hands[hand]!.visible = true; this.handK = 0 }
-    this.handK = ease(this.handK, hand ? 1 : 0, hand ? 9 : 12, dt)
-    if (this.handOn) { const h = this.hands[this.handOn]!; if (!hand && this.handK < .03) { h.visible = false; this.handOn = null }
-      const q = 1 - this.handK; h.position.set(1.02, -1.42 - q * 1.7, .95 - q * .2); h.rotation.set(.12 + q * .7, Math.PI + -.18, -.10 + Math.sin(t * 5) * .035 * this.handK); h.scale.setScalar(.96) }
+    // La espalda se inclina hacia la mesa cuando la mano va lejos.
+    this.inclina = ease(this.inclina, this.alcanza ? .16 : 0, this.alcanza ? 9 : 5, dt); this.busto.rotation.x = this.inclina + Math.sin(t * .8 + id) * .006
+    this.mueveBrazos(t, dt, g)
+    // El tamborilero lleva el ritmo de lo que suena en sus cascos.
+    if (this.id === 'nico' && !g) this.head.position.y = CUELLO - Math.abs(Math.sin(t * 3.4)) * .035
+    if (this.abeja) { const a = this.abeja, u = t * .9; a.visible = !this.reposo; a.position.set(Math.sin(u) * 1.75, .75 + Math.sin(u * 2.3) * .45, Math.cos(u) * 1.35 + .2); a.rotation.set(0, u + Math.PI / 2, Math.sin(t * 5) * .2); for (const k of [2, 3]) a.children[k].rotation.z = (k === 2 ? 1 : -1) * (.5 + Math.sin(t * 60) * .5) }
+  }
+
+  private mueveBrazos(t: number, dt: number, g: GestureId | null) {
+    const libre = this.brazos[1], carta = this.brazos[-1], hace = g && libre.tiene(g) ? g : null, vaiven = Math.sin(t * 1.7) * .012
+    if (this.reposo) { carta.ve(REPOSO, dt); libre.ve(hace ? { ...GESTO, agarre: hace } : REPOSO, dt); return }
+    carta.ve({ ...ABANICO, en: [ABANICO.en[0], ABANICO.en[1] + vaiven, ABANICO.en[2]] }, dt)
+    if (this.alcanza) { const p = this.body.parent!.worldToLocal(this.alcanza.clone()); libre.ve({ en: [p.x, p.y, p.z], punta: [-.25, -.25, 1], palma: [0, -1, -.25], codo: [.8, -.2, 0], agarre: 'plana', prisa: 26 }, dt) }
+    else libre.ve(hace ? { ...GESTO, giro: Math.sin(t * 5) * .035, agarre: hace } : MESA, dt)
   }
 }

@@ -2,10 +2,10 @@ import * as T from 'three'
 import { F, lienzo, piedras, pueblo, type Copia, type Taller } from '../taller'
 
 /** El campanario: la mesa en lo alto de la torre, entre campanas, con los tejados del pueblo a los pies. */
-export function campanario({ N, mat, put, many, lathe, mueble, suelo, vecino, motas, cielo, nubes, aves, cada, group, inkM, cierra }: Taller) {
+export function campanario({ N, mat, put, many, lathe, mueble, suelo, vecino, motas, cielo, nubes, aves, cada, group, inkM, ambiente, rincon, rayo, cierra }: Taller) {
   cielo('#86c8ea', '#fff3cc', (x) => pueblo(x, 700, 330), true, -3)
   const q = { piedra: ['#cdb596', '#bda584', '#d9c4a6', '#b19878'], junta: '#8f7656' }
-  suelo(lienzo(256, 256, (x, R) => { x.fillStyle = '#9c8464'; x.fillRect(0, 0, 256, 256); piedras(x, R, q, -20, 0, 300, 260, () => true, 1.3) }), [6, 7], 27, 32).position.z = 4
+  suelo(lienzo(256, 256, (x, R) => { x.fillStyle = '#9c8464'; x.fillRect(0, 0, 256, 256); piedras(x, R, { ...q, junta: '#a08a6a' }, -20, 0, 300, 260, () => true, .82) }), [7, 8], 27, 32).position.z = 4
   const muro = lienzo(512, 512, (x, R) => { x.fillStyle = q.junta; x.fillRect(0, 0, 512, 512); piedras(x, R, q, -20, 0, 560, 540, () => true, 1.25) }); muro.wrapS = muro.wrapT = T.RepeatWrapping; muro.repeat.set(.1, .1)
   const cara = new T.MeshBasicMaterial({ map: muro }), canto = mat(0xb39a78, 'skin')
   /** Muro con arcos abiertos; `centros` son sus ejes y `r`, el radio. */
@@ -52,6 +52,8 @@ export function campanario({ N, mat, put, many, lathe, mueble, suelo, vecino, mo
   vecino('boina', { a: '#5d6f55', en: [-5.2, -9.7], mira: 1.2, gesto: 'coge' })
   vecino('mono', { a: '#c0694a', b: '#54657a', en: [8.6, -9.6], paso: .8, plan: [{ espera: 9, gesto: 'quieto', mira: 2.9 }, { ir: [5.9, -8.4] }, { espera: 5, gesto: 'charla', mira: -.7 }, { ir: [10.4, -5.4] }, { espera: 8, mira: 1.6 }, { ir: [8.6, -9.6] }] })
   vecino('pelo', { b: '#7a5a48', en: [-10.4, -6], paso: .8, plan: [{ espera: 8, mira: -1.6 }, { ir: [-9.4, -9.4] }, { espera: 9, mira: 3 }, { ir: [-10.4, -6] }] })
+  ambiente([[-7.6, -8, 4], [0, -8, 4], [7.6, -8, 4]], { foco: '255,240,190', borde: .5 }); rincon(26, 2.2, [0, F + .025, -9.5], [Math.PI / 2, 0, Math.PI], .5); rincon(26, 3, [0, F + 1.5, -10.55], [0, 0, 0], .42)
+  for (const x of [-7.6, 0, 7.6]) rayo([x - 1.2, F + 7.5, -10.4], [x + 1.6, F, -4.5], 3.4, .16)
   aves(8, 5.4, -18); nubes([[-12, 5.4, 9], [6, 7, 7], [22, 6, 10]]); motas(12, 0xfffbe0, .13, [20, 8, 8, -2, -7], .06)
   return cierra({ cielo: '#e2f1ff', suelo: '#b59a78', h: 1.3, sol: '#fff0cc', k: 2.9, pos: [-5, 9, 8], contra: '#ffe2a8', env: .6, fondo: '#bfe0ec', niebla: '#d6e2d6' })
 }

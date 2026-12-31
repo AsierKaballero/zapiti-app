@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { detail, outline, softRamp, textura, type Clase } from './materiales'
 import { Vecino, type Opciones, type Tipo } from './vecino'
 
@@ -149,6 +150,50 @@ export function taller() {
     if (flores.length) for (let i = 0; i < 70; i++) { x.fillStyle = flores[(R() * flores.length) | 0]; x.beginPath(); x.arc(R() * 512, R() * 512, 2 + R() * 2, 0, 7); x.fill() }
   }), [8, 8], 90, 80)
 
+  /** Luz sobre el suelo: se oscurece hacia los bordes y bajo la mesa, y se enciende donde da una lámpara (x, z, radio). */
+  const ambiente = (focos: Trio[], { borde = .5, foco = '255,196,110', oscuro = '38,18,10' } = {}) => {
+    const W = 36, D = 30, C = -2, px = 512 / W, map = lienzo(512, Math.round(D * px), (x) => {
+      const h = D * px, en = (a: number, b: number): [number, number] => [(a + W / 2) * px, (b - C + D / 2) * px]
+      const g = x.createRadialGradient(256, h * .56, 90, 256, h * .56, 300); g.addColorStop(0, `rgba(${oscuro},0)`); g.addColorStop(1, `rgba(${oscuro},${borde})`); x.fillStyle = g; x.fillRect(0, 0, 512, h)
+      const [mx, mz] = en(0, 1), m = x.createRadialGradient(mx, mz, 10, mx, mz, 74); m.addColorStop(0, `rgba(${oscuro},.62)`); m.addColorStop(.55, `rgba(${oscuro},.40)`); m.addColorStop(1, `rgba(${oscuro},0)`); x.fillStyle = m; x.fillRect(0, 0, 512, h)
+      for (const [a, b, q] of focos) { const [u, v] = en(a, b), l = x.createRadialGradient(u, v, 0, u, v, q * px); l.addColorStop(0, `rgba(${foco},.42)`); l.addColorStop(1, `rgba(${foco},0)`); x.fillStyle = l; x.fillRect(0, 0, 512, h) }
+    })
+    const m = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, F + .012, C); m.renderOrder = 1; group.add(m)
+  }
+  /** Sombra suave en la base o en lo alto de una pared, para que se note el rincón. */
+  const degradado = (() => { const t = lienzo(4, 64, (x) => { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(30,14,8,0)'); g.addColorStop(1, 'rgba(30,14,8,1)'); x.fillStyle = g; x.fillRect(0, 0, 4, 64) }); return t })()
+  const rincon = (w: number, h: number, pos: Trio, rot: Trio = [0, 0, 0], k = .5) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: degradado, transparent: true, depthWrite: false, opacity: k })); m.position.set(...pos); m.rotation.set(...rot); m.renderOrder = 1; group.add(m) }
+  /** Rayo de sol que entra por un hueco: de `a` a `b`, con ancho `w`. */
+  const rayo = (a: Trio, b: Trio, w: number, k = .22) => {
+    const map = lienzo(64, 128, (x) => { const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,236,180,1)'); g.addColorStop(1, 'rgba(255,220,150,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 128); const l = x.createLinearGradient(0, 0, 64, 0); l.addColorStop(0, 'rgba(0,0,0,1)'); l.addColorStop(.25, 'rgba(0,0,0,0)'); l.addColorStop(.75, 'rgba(0,0,0,0)'); l.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = l; x.fillRect(0, 0, 64, 128) })
+    const p = new T.Vector3(...a), q = new T.Vector3(...b), d = q.clone().sub(p), g = new T.PlaneGeometry(w, d.length()), m = new T.MeshBasicMaterial({ map, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, opacity: k, fog: false })
+    const y = d.clone().normalize().negate(), x = new T.Vector3(1, 0, 0), z = new T.Vector3().crossVectors(x, y).normalize(); x.crossVectors(y, z)
+    const o = new T.Mesh(g, m); o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)); o.position.copy(p.add(q).multiplyScalar(.5)); o.renderOrder = 3; group.add(o); let t = 0; cada.push((dt) => { t += dt; m.opacity = k * (1 + Math.sin(t * .5 + a[0]) * .12) })
+  }
+  /** Hierba con volumen y piedras sueltas alrededor de la mesa. */
+  const maleza = (n: number, tonos: string[], flores: string[] = []) => {
+    const libre = (x: number, z: number) => Math.abs(x) > 4.6 || z < -5.6, hoja = new T.ConeGeometry(.045, .62, 3).translate(0, .31, 0), mata = mergeGeometries([0, 1, 2, 3, 4].map((i) => hoja.clone().rotateZ((i - 2) * .30).rotateY(i * 1.3).translate(Math.sin(i * 2.4) * .10, 0, Math.cos(i * 2.4) * .10)))
+    const lugar = (i: number, k: number): [number, number] => { for (let q = 0; q < 6; q++) { const x = (N(i + q * 77, k) - .5) * 28, z = 4 - N(i + q * 77, k + 1) * 21; if (libre(x, z)) return [x, z] } return [9, -7] }
+    many(mata, sopla(mat(0xffffff)), Array.from({ length: n }, (_, i): Copia => { const [x, z] = lugar(i, 21), e = .7 + N(i, 23) * .9; return [[x, F, z], [0, N(i, 24) * 6, 0], [e, e, e], tonos[(N(i, 25) * tonos.length) | 0]] }), false)
+    many(new T.IcosahedronGeometry(1, 1), mat(0xffffff, 'skin'), Array.from({ length: 26 }, (_, i): Copia => { const [x, z] = lugar(i, 41), e = .12 + N(i, 43) * .26; return [[x, F + e * .3, z], [N(i, 44), N(i, 45) * 6, 0], [e * 1.3, e * .8, e], PAL.piedra[(N(i, 46) * 4) | 0]] }))
+    if (flores.length) many(new T.IcosahedronGeometry(.09, 1), mat(0xffffff), Array.from({ length: 60 }, (_, i): Copia => { const [x, z] = lugar(i, 61); return [[x, F + .34 + N(i, 63) * .2, z], [0, 0, 0], [1, .7, 1], flores[(N(i, 64) * flores.length) | 0]] }), false)
+  }
+  /** Ladera al fondo, con bancales de piedra o suave, y su arbolado cada vez más lejano. */
+  const ladera = ({ tonos, copas, bancales = false, z0 = -20.5, alto = 11 }: { tonos: [string, string]; copas: string[]; bancales?: boolean; z0?: number; alto?: number }) => {
+    const y = (x: number, z: number) => { const u = T.MathUtils.clamp((z0 - z) / 17, 0, 1), h = u * u * (3 - 2 * u) * alto * (1 + .22 * Math.sin(x * .11 + 1) + .10 * Math.sin(x * .31)); if (!bancales) return h + Math.sin(x * .5 + z * .6) * .18 * u; const e = 1.5, k = Math.floor(h / e), f = h / e - k; return (k + T.MathUtils.smoothstep(f, .72, 1)) * e }
+    const g = new T.PlaneGeometry(96, 18, 120, 46).rotateX(-Math.PI / 2).translate(0, 0, z0 - 8.8), p = g.attributes.position, col = new Float32Array(p.count * 3), a = new T.Color(tonos[0]), b = new T.Color(tonos[1]), piedra = new T.Color('#b8a88c'), c = new T.Color()
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), h = y(x, z), muro = bancales && (y(x, z - .4) - h > .32 || h - y(x, z + .4) > .32); p.setY(i, F + h); c.copy(a).lerp(b, .5 + .5 * Math.sin(x * .7 + Math.sin(z * .9) * 2)); if (muro) c.lerp(piedra, .8); col.set([c.r, c.g, c.b], i * 3) }
+    g.computeVertexNormals(); g.setAttribute('color', new T.BufferAttribute(col, 3)); const m = new T.Mesh(g, detail(new T.MeshToonMaterial({ vertexColors: true, gradientMap: softRamp }), 'skin', { ao: false, bump: .6, rim: .1 })); group.add(m)
+    const bola = new T.IcosahedronGeometry(1, 1), q = bola.attributes.position; for (let i = 0; i < q.count; i++) { const v = new T.Vector3().fromBufferAttribute(q, i), n = 1 + .14 * Math.sin(v.x * 6) * Math.sin(v.z * 6 + v.y * 4); q.setXYZ(i, v.x * n, v.y * n * .82, v.z * n) } bola.computeVertexNormals()
+    const cs: Copia[] = [], ts: Copia[] = []; for (let i = 0; i < 74; i++) { const x = (N(i, 71) - .5) * 74, z = z0 - 1.2 - N(i, 72) * 14.5, e = .85 + N(i, 73) * .75, h = F + y(x, z); cs.push([[x, h + 1.35 * e + .5, z], [0, N(i, 74) * 6, 0], [1.25 * e, 1.1 * e, 1.1 * e], copas[(N(i, 75) * copas.length) | 0]]); ts.push([[x, h + .5, z], [0, 0, .1], [e, 1, e]]) }
+    many(bola, mat(0xffffff), cs); many(new T.CylinderGeometry(.13, .2, 1.3, 6), mat(0x6b523c), ts, false)
+  }
+  /** Sombras de nube que cruzan despacio el suelo. */
+  const sombrasDeNube = () => {
+    const map = lienzo(256, 256, (x, R) => { for (let i = 0; i < 5; i++) { const a = R() * 256, b = R() * 256, q = 34 + R() * 40; for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) { const g = x.createRadialGradient(a + dx, b + dy, 4, a + dx, b + dy, q); g.addColorStop(0, 'rgba(40,50,40,.5)'); g.addColorStop(1, 'rgba(40,50,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256) } } }); map.wrapS = map.wrapT = T.RepeatWrapping; map.repeat.set(2, 1.4)
+    const m = new T.Mesh(new T.PlaneGeometry(60, 34), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: .55 })); m.rotation.x = -Math.PI / 2; m.position.set(0, F + .02, -4); m.renderOrder = 1; group.add(m); cada.push((dt) => { map.offset.x -= dt * .006 })
+  }
+
   const cierra = (luz: Luz): Escenario => ({ group, luz, update: (dt) => { for (const v of vivos) v.update(dt); for (const f of cada) f(dt) } })
-  return { group, cada, cielos, N, mat, put, many, lathe, jarra, barro, madera, plano, suelo, vecino, motas, halo, lampara, mueble, cielo, nubes, aves, arboles, tapia, pasta, prado, inkM, cierra }
+  return { group, cada, cielos, N, mat, put, many, lathe, jarra, barro, madera, plano, suelo, vecino, motas, halo, lampara, mueble, cielo, nubes, aves, arboles, tapia, pasta, prado, ambiente, rincon, rayo, maleza, ladera, sombrasDeNube, inkM, cierra }
 }
