@@ -1,4 +1,4 @@
-import type { Phrase } from '../ai'
+import type { Phrase, SeenSena, Style } from '../ai'
 import type { CardId, PlayerView, Round, Seat, SenaId } from '../engine'
 
 /** Lo que se ve del único jugador al que miras. */
@@ -7,10 +7,25 @@ export interface Watched {
   /** A quién mira él, o `null` si mira la mesa. */
   lookingAt: Seat | null
   sena: SenaId | null
+  /** Hace su gesto delator. Cuál es, lo sabe quien pinta al personaje. */
+  tell: boolean
+  /** Asiente: ha captado tu seña. */
+  nod: boolean
+}
+
+/** Carácter de quien ocupa un asiento, sin nombre ni aspecto. */
+export interface TableStyle {
+  play: Style
+  /** Qué delata su gesto: que va de farol o que lleva buena mano. */
+  shows: 'farol' | 'juego'
 }
 
 /** Lo que se dice en voz alta. Viaja como dato: cada jugador lo lee en su idioma. */
-export type Speech = Phrase | 'quieres' | 'quiero' | 'no-quiero' | 'jugamos' | 'a-casa'
+export type Speech = Phrase | 'quieres' | 'quiero' | 'no-quiero' | 'jugamos' | 'a-casa' | Reply | Remark
+/** Lo que contesta tu compañero a una consigna o a una seña. */
+export type Reply = 'voy' | 'vale' | 'no-puedo' | 'ya-he-tirado' | 'visto'
+/** Comentarios al acabar una ronda o una mano. Los de `gana`, `pierde` y `farol` los dice cada uno a su manera. */
+export type Remark = 'bien' | 'buena-retirada' | 'gana' | 'pierde' | 'farol'
 /** Una frase, o el nivel de apuesta que se grita. */
 export type Bubble = { id: number; seat: Seat } & ({ speech: Speech } | { bet: number })
 
@@ -26,6 +41,12 @@ export interface TableSnapshot {
   gaze: Seat | null
   watched: Watched | null
   mySena: SenaId | null
+  /** Si tu compañero captó la última seña que hiciste. */
+  senaReply: 'vista' | 'perdida' | null
+  /** Señas ajenas que has visto en esta mano. */
+  seen: readonly SeenSena[]
+  /** Espera que puedes acortar con `hurry`. */
+  waiting: 'senas' | 'ronda' | null
   bubbles: Bubble[]
   /** Se ha delegado la respuesta en el compañero. */
   delegated: boolean
@@ -38,7 +59,11 @@ export type TableCommand =
   | { type: 'al-ver'; play: boolean }
   | { type: 'deal' }
   | { type: 'look'; at: Seat | null }
+  /** Empieza una seña: dura hasta `sena-end`. */
   | { type: 'sena'; sena: SenaId }
+  | { type: 'sena-end' }
+  /** «Listo»: no hace falta esperar más. */
+  | { type: 'hurry' }
   | { type: 'ask-sena' }
   | { type: 'say'; phrase: Phrase }
   | { type: 'delegate' }

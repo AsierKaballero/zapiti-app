@@ -1,4 +1,5 @@
 import type { CharacterSpec } from '../content/characters'
+import type { TellId } from '../content/styles'
 import type { GestureId } from '../engine'
 
 export type Glance = 'frente' | 'izquierda' | 'derecha' | 'abajo' | 'arriba'
@@ -6,7 +7,7 @@ export type Glance = 'frente' | 'izquierda' | 'derecha' | 'abajo' | 'arriba'
 const EYES: Record<Glance, [number, number]> = { frente: [0, 0.6], izquierda: [-2.4, 0.4], derecha: [2.4, 0.4], abajo: [0, 2.4], arriba: [0, -1.8] }
 
 /** Retrato con expresión: la seña cambia cejas, ojos, boca o mano. */
-export function Portrait({ who, gesture = null, glance = 'abajo', label }: { who: CharacterSpec; gesture?: GestureId | null; glance?: Glance; label?: string }) {
+export function Portrait({ who, gesture = null, tell = null, glance = 'abajo', label }: { who: CharacterSpec; gesture?: GestureId | null; tell?: TellId | null; glance?: Glance; label?: string }) {
   const [dx, dy] = EYES[glance]
   const brows = gesture === 'cejas' ? -8 : 0
   const dark = '#2a1a12'
@@ -33,6 +34,7 @@ export function Portrait({ who, gesture = null, glance = 'abajo', label }: { who
       <g className="brows" style={{ transform: `translateY(${brows}px)` }} stroke={who.hair === '#e4e0d8' ? '#9a948a' : who.hair} strokeWidth="3.200" strokeLinecap="round" fill="none"><path d="M40 50q6-4 13-1M67 49q7-3 13 1" /></g>
       {gesture === 'cejas' && <path d="M24 40l-7-6M22 50h-9M96 40l7-6M98 50h9" stroke="#e0a526" strokeWidth="3" strokeLinecap="round" />}
       {(gesture === 'pulgar' || gesture === 'indice' || gesture === 'menique') && <Hand skin={who.skin} finger={gesture} />}
+      {tell && <Tell skin={who.skin} tell={tell} />}
     </svg>
   )
 }
@@ -59,6 +61,22 @@ function Hand({ skin, finger }: { skin: string; finger: 'pulgar' | 'indice' | 'm
       <path d="M6 2v11M13 2v11M20 2v11" stroke="#5a3320" strokeWidth="1.400" opacity=".6" />
       {finger !== 'pulgar' && <rect x="-3" y="11" width="20" height="8" rx="4" fill={skin} {...stroke} />}
     </g>
+  )
+}
+
+/** Dónde se lleva la mano cada gesto delator y cómo la mueve. */
+const TELLS: Record<TellId, [x: number, y: number, move: 'roza' | 'golpea']> = {
+  panuelo: [84, 26, 'roza'], bigote: [70, 72, 'roza'], frente: [70, 34, 'roza'], ala: [90, 30, 'roza'], barba: [70, 86, 'roza'], gafas: [82, 52, 'roza'],
+  dedos: [80, 110, 'golpea'], mono: [66, 2, 'roza'], cartas: [40, 106, 'roza'], nuca: [92, 62, 'roza'], abeja: [96, 40, 'golpea'], nudillos: [84, 112, 'golpea'],
+}
+function Tell({ skin, tell }: { skin: string; tell: TellId }) {
+  const [x, y, move] = TELLS[tell]
+  return (
+    <g transform={`translate(${x} ${y})`}><g className={`tell ${move}`}>
+      {tell === 'cartas' && <g fill="#fbf6e6" stroke="#5a3320" strokeWidth="1.400"><rect x="-14" y="-16" width="16" height="24" rx="2" transform="rotate(-14)" /><rect x="0" y="-16" width="16" height="24" rx="2" transform="rotate(8)" /></g>}
+      {tell === 'abeja' && <g><ellipse cx="6" cy="-12" rx="5" ry="3.500" fill="#f0b62a" stroke="#2a1710" /><path d="M5 -15q-3-6 2-5M8 -15q4-5 2 0" fill="#fff" stroke="#2a1710" strokeWidth=".8" /></g>}
+      <rect x="0" y="0" width="24" height="19" rx="8" fill={skin} stroke="#5a3320" strokeWidth="1.600" /><path d="M7 2v9M13 2v9M19 3v8" stroke="#5a3320" strokeWidth="1.400" opacity=".6" />
+    </g></g>
   )
 }
 

@@ -1,5 +1,10 @@
 import type { SkillId } from '../../ai'
+import type { CharacterId } from '../../content/characters'
 import type { PlaceId } from '../../content/places'
+import type { FeltId } from '../../content/prizes'
+import type { FamilyId, TellId } from '../../content/styles'
+import type { Reason } from '../../history/moment'
+import type { ChallengeKind } from '../../challenge/daily'
 import type { LeagueId } from '../../ranking/leagues'
 import type { FormatId, GestureId, Rank, SenaId, Suit } from '../../engine'
 import type { Speech } from '../../table'
@@ -62,11 +67,13 @@ export const es = {
   speech: {
     'ven-a-mi': '¡Ven a mí!', 'voy-a-ti': 'Voy a ti', mata: '¡Mata!',
     quieres: '¿Quieres?', quiero: '¡Quiero!', 'no-quiero': 'No quiero', jugamos: '¡Jugamos!', 'a-casa': 'Nos vamos a casa',
+    voy: '¡Voy!', vale: 'Vale', 'no-puedo': 'No puedo', 'ya-he-tirado': 'Ya he tirado', visto: '¡Visto!',
+    bien: '¡Bien jugado!', 'buena-retirada': 'Buena retirada', gana: '¡Esta es nuestra!', pierde: 'Otra vez será', farol: '¡Iba de farol!',
   } as Record<Speech, string>,
   advice: {
     quiero: 'Yo querría.', 'no-quiero': 'Yo no querría.', subir: 'Yo subiría.',
     play: (withArticle: string) => `Yo tiraría ${withArticle}.`,
-    chance: (outOfTen: number) => `Sin contar las señas, ganáis esta mano unas ${outOfTen} de cada 10 veces.`,
+    chance: (outOfTen: number) => `Con lo que se ha visto, ganáis esta mano unas ${outOfTen} de cada 10 veces.`,
   },
   places: { bar: 'Bar de la plaza', olivar: 'Olivar', boiga: 'Boiga', campo: 'Campo', campanario: 'Campanario', ermita: 'Ermita' } as Record<PlaceId, string>,
   home: {
@@ -155,6 +162,7 @@ export const es = {
     share: 'Compartir', remove: 'Borrar', keep: 'Guardar en mi registro',
   },
   settings: {
+    sound: 'Sonido', vibration: 'Vibración', on: 'Sí', off: 'No', felt: 'Tapete', feltHint: 'Los demás se ganan con el reto diario.',
     table: 'Mesa', in3d: 'En 3D', flat: 'Plana',
     title: 'Ajustes', language: 'Idioma', deviceLanguage: 'El del dispositivo', name: 'Tu nombre',
     pace: 'Ritmo de la mesa', calm: 'Tranquilo', normal: 'Normal', fast: 'Rápido',
@@ -165,6 +173,12 @@ export const es = {
     allTied: 'Si empatan las tres rondas', manoWins: 'Gana la mano', nobody: 'No suma nadie',
   },
   table: {
+    ready: 'Listo', speedUp: 'Seguir',
+    /** Lo que está en juego con cada respuesta, antes de elegir. */
+    atStake: (n: number) => `por ${n}`, giveUp: (n: number) => `pierdes ${n}`, betHint: (n: number, now: number) => `Vale ${n}; si no quieren, ${now}`,
+    replySeen: (name: string) => `${name} ha visto tu seña`, replyMissed: (name: string) => `${name} no ha visto tu seña`, nods: 'Asiente',
+    holdHint: 'Mantén pulsada la seña y suelta para acabarla. Corta es más discreta, pero tu compañero tiene que estar mirándote.', tapHint: 'Toca una seña para hacerla. Tu compañero tiene que estar mirándote.',
+    senaSeenBy: (names: readonly string[]) => (names.length ? `Tu seña la ${names.length > 1 ? 'vieron' : 'vio'} ${names.join(' y ')}.` : 'Tu seña no la vio nadie.'),
     leagueUp: (tier: string) => `¡Subes a ${tier}!`,
     leagueDown: (tier: string) => `Bajas a ${tier}`,
     leagueSame: (tier: string) => `Sigues en ${tier}`,
@@ -226,6 +240,54 @@ export const es = {
     couldBet: (bet: string) => `Además, con esta mano podías cantar ${bet.toLowerCase()}.`,
     question: '¿Qué harías ahora?', questionHint: 'En la partida elegiste algo mejorable.',
     reveal: 'Ver la respuesta', stillWrong: 'Tampoco es lo mejor. Prueba otra vez.', inGame: (what: string) => `En la partida: ${what}`, fold: 'Irse a casa',
+  },
+  /** Manera de jugar de cada personaje. */
+  families: { prudente: 'Prudente', equilibrado: 'Equilibrado', lanzado: 'Lanzado', farolero: 'Farolero', cazador: 'Cazador de señas' } as Record<FamilyId, string>,
+  styles: {
+    bernabe: 'El más seguro: si canta, créele.', vitoria: 'Paciente: se retira pronto y no se deja picar.',
+    ovidio: 'Regular, sin sorpresas.', remedios: 'Calcula y tarda en decidir.', fermin: 'Callado: quiere casi todo y sube poco.',
+    zacarias: 'Canta fuerte y le cuesta retirarse.', nico: 'Rápido: truca con poco.', saturnina: 'Habla mucho y resube con ganas.',
+    evaristo: 'Apuesta grande para que te vayas.', casilda: 'Farolea a menudo, pero en pequeño.',
+    candela: 'Caza las señas ajenas mejor que nadie.', eusebio: 'Zorro viejo: hace señas falsas para engañarte.',
+  } as Record<CharacterId, string>,
+  tells: {
+    panuelo: 'Se ajusta el pañuelo', bigote: 'Se atusa el bigote', frente: 'Se seca la frente', ala: 'Se toca el sombrero', barba: 'Se rasca la barba', gafas: 'Se ajusta las gafas',
+    dedos: 'Tamborilea con los dedos', mono: 'Se recoge el moño', cartas: 'Vuelve a mirar sus cartas', nuca: 'Se rasca la nuca', abeja: 'Espanta a su abeja', nudillos: 'Golpea la mesa con los nudillos',
+  } as Record<TellId, string>,
+  /** Frases propias. Lo que no esté aquí sale de `speech`. */
+  voices: {
+    bernabe: { gana: 'Despacio y buena letra', pierde: 'Mañana será otro día', farol: 'Hasta yo me atrevo' }, vitoria: { gana: 'La paciencia da fruto', pierde: 'Ya caerá la nuestra', farol: 'Y no llevaba nada' },
+    ovidio: { gana: 'Recién salida del horno', pierde: 'Se nos ha quemado', farol: 'Mucha miga no tenía' }, remedios: { gana: 'Lo tenía calculado', pierde: 'No me salen las cuentas', farol: 'Era puro suero' },
+    fermin: { gana: 'Pues ya está', pierde: 'Bah', farol: 'No llevaba nada' }, zacarias: { gana: '¡A hierro caliente!', pierde: 'Se ha enfriado la fragua', farol: '¡Puro ruido!' },
+    nico: { gana: '¡Que suene el tamboril!', pierde: 'He perdido el compás', farol: '¡Era de oído!' }, saturnina: { gana: '¡A esta ronda invito yo!', pierde: 'Apúntala en mi cuenta', farol: '¡Te la he colado!' },
+    evaristo: { gana: 'Pata negra', pierde: 'Calderilla', farol: 'No llevaba ni tocino' }, casilda: { gana: 'Dulce como la miel', pierde: 'Esta ha picado', farol: 'Era solo un zumbido' },
+    candela: { gana: 'Os he visto venir', pierde: 'Se me ha escapado', farol: 'No la has cazado' }, eusebio: { gana: 'Más sabe el zorro por viejo', pierde: 'Me habéis pillado', farol: 'Te la he dado con queso' },
+  } as Record<CharacterId, { gana: string; pierde: string; farol: string }>,
+  /** El momento clave de la mano y la explicación de tu compañero. */
+  moment: {
+    bluffPaid: (who: string) => `${who} iba de farol.`, bluffCalled: (who: string) => `${who} iba de farol y no coló.`, yourBluff: '¡Tu farol ha colado!',
+    goodFold: (n: number) => (n > 0 ? `Buena retirada: os ahorrasteis ${n}.` : 'Buena retirada.'), badFold: 'Esa mano se podía ganar.',
+    missedSena: (who: string, card: string) => `Se te escapó la seña de ${who}: ${card.toLowerCase()}.`, caughtSena: (who: string) => `${who} cazó tu seña.`,
+    betterCard: (card: string) => `Había una carta mejor: ${card}.`, shouldAccept: 'Compensaba querer.', shouldFold: 'Compensaba retirarse.', shouldPlay: 'Compensaba jugar.', yourCard: (card: string) => `Tu carta decidió la mano: ${card}.`,
+    retry: 'Repetir esa jugada', practice: 'Repites la jugada. No cuenta para la partida.', again: 'Otra vez', back: 'Volver a la partida',
+    partner: (who: string, why: string) => `${who}: «${why}»`,
+    reasons: {
+      consigna: (card) => `Tiré ${card} porque me lo pediste.`, 'tu-sena': (card) => `Tiré ${card} y me fié de tu seña.`, 'ya-ganabas': (card) => `Ya ganabas tú, así que tiré ${card}.`,
+      'lo-justo': (card) => `Con ${card} me bastaba para ganarles.`, 'no-llegaba': (card) => `No llegaba, así que solté ${card}.`, abrir: (card) => `Salí con ${card} para asegurar la ronda.`,
+    } as Record<Reason, (card: string) => string>,
+  },
+  daily: {
+    title: 'Reto diario', hint: 'Tres manos, las mismas para todos', done: (stars: number, total: number) => `Hoy: ${stars} de ${total} estrellas`, lead: 'Tres manos preparadas, las mismas para todo el mundo. Dos estrellas por conseguirlo y otra por no cometer fallos.',
+    kinds: {
+      abre: { name: 'Sales tú', goal: 'Gana la mano. Fíjate en las señas que ya has visto.' }, responde: { name: 'Te cantan truco', goal: 'Decide si quieres. A veces, acertar es retirarse a tiempo.' }, cierra: { name: 'Juegas el tercero', goal: 'Gana la mano ayudando a tu compañero.' },
+    } as Record<ChallengeKind, { name: string; goal: string }>,
+    start: 'Empezar el reto', resume: 'Seguir el reto', next: 'Mano siguiente', finish: 'Ver el resultado', handOf: (n: number, total: number) => `Mano ${n} de ${total}`, youSaw: (list: string) => `Has visto: ${list}.`,
+    success: '¡Conseguido!', fail: 'Esta vez no', wasFold: 'Lo acertado era retirarse.', stars: (n: number) => `${n} ${n === 1 ? 'estrella' : 'estrellas'}`,
+    streak: (n: number) => (n === 1 ? 'Llevas 1 día seguido' : `Llevas ${n} días seguidos`), best: (n: number) => `Tu mejor racha: ${n}`, bonus: (n: number) => `+${n} puntos en el ranking`, tomorrow: 'Mañana hay otro reto.',
+    prizes: 'Premios', prizeHint: 'Tapetes para tu mesa. Se eligen en Ajustes.', won: 'Ganado', newPrize: (name: string) => `¡Has ganado el tapete ${name.toLowerCase()}!`,
+    goals: { streak: (n: number) => `${n} días seguidos`, perfect: (n: number) => (n === 1 ? 'Un día con todas las estrellas' : `${n} días con todas las estrellas`), total: (n: number) => `${n} estrellas en total` },
+    felts: { verde: 'Verde', granate: 'Granate', azul: 'Azul', miel: 'Miel', pizarra: 'Pizarra' } as Record<FeltId, string>,
+    share: 'Compartir', shareText: (day: string, marks: string, total: string, streak: number) => `Reto del Zápiti, ${day}: ${marks} (${total})${streak > 1 ? `. ${streak} días seguidos` : ''}`,
   },
 }
 

@@ -1,27 +1,32 @@
 import { useEffect, useRef } from 'react'
 import type { Place } from '../content/places'
-import { senaById, strength } from '../engine'
-import type { TableSnapshot } from '../table'
+import { senaById, strength, type Seat } from '../engine'
+import type { TellId } from '../content/styles'
+import { brilliant, finale, tension, type TableSnapshot } from '../table'
 import { Mesa, type EstadoMesa } from './mesa'
 
-function estado({ view, watched, gaze, shownRound, bubbles }: TableSnapshot): EstadoMesa {
+type Reparto = readonly { id: string; tell: TellId }[]
+
+function estado({ view, watched, gaze, shownRound, bubbles }: TableSnapshot, cast: Reparto): EstadoMesa {
   const { plays, winner } = shownRound
   return {
     mira: gaze, gesto: watched?.sena ? senaById(watched.sena).gestureId : null, miraA: watched?.lookingAt ?? null,
     cuantas: view.cardCounts, ronda: plays, gana: plays.length ? plays.reduce((a, b) => (strength(b.card) > strength(a.card) ? b : a)).card : null,
     ganador: winner === 0 || winner === 1 ? winner : null, hablan: bubbles.map((b) => b.seat),
+    delata: watched?.tell && !watched.sena ? cast[watched.seat - 1].tell : null, asiente: !!watched?.nod,
+    tension: tension(view), brilla: brilliant(shownRound), final: finale(view),
   }
 }
 
 /** La mesa en 3D. Se descarga aparte: el resto de la app no carga three.js. */
-export default function Escena({ snap, cast, place, paused, onReady, onFail }: { snap: TableSnapshot; cast: readonly { id: string }[]; place: Place; paused: boolean; onReady: () => void; onFail: () => void }) {
+export default function Escena({ snap, cast, place, felt, paused, onHit, onReady, onFail }: { snap: TableSnapshot; cast: Reparto; place: Place; felt: string; paused: boolean; onHit: (power: number, seat: Seat) => void; onReady: () => void; onFail: () => void }) {
   const ancla = useRef<HTMLSpanElement>(null)
   const mesa = useRef<Mesa | null>(null)
-  const ultimo = useRef(snap)
-  const avisa = useRef({ onReady, onFail })
+  const ultimo = useRef({ snap, cast })
+  const avisa = useRef({ onHit, onReady, onFail })
   const ids = cast.map((c) => c.id).join()
 
-  useEffect(() => { ultimo.current = snap; mesa.current?.pon(estado(snap)) }, [snap])
+  useEffect(() => { ultimo.current = { snap, cast }; mesa.current?.pon(estado(snap, cast)) }, [snap, cast])
   useEffect(() => { mesa.current?.detente(paused) }, [paused])
   useEffect(() => {
     const host = ancla.current!.parentElement!
@@ -35,14 +40,15 @@ export default function Escena({ snap, cast, place, paused, onReady, onFail }: {
     try {
       m = new Mesa(host, c)
       const nueva = m
-      nueva.carga(ids.split(','), { id: place.id, dusk: place.dusk }).then(() => {
+      nueva.carga(ids.split(','), { id: place.id, dusk: place.dusk }, felt).then(() => {
         if (!vivo) return
         mesa.current = nueva
+        nueva.alGolpear = (fuerza, seat) => avisa.current.onHit(fuerza, seat)
         Object.assign(window, { zapitiMesa: nueva })
-        nueva.pon(estado(ultimo.current)); nueva.arranca(); avisa.current.onReady()
+        nueva.pon(estado(ultimo.current.snap, ultimo.current.cast)); nueva.arranca(); avisa.current.onReady()
       }).catch(falla)
     } catch (e) { falla(e) }
     return () => { vivo = false; mesa.current = null; m?.destruye(); c.remove() }
-  }, [ids, place.id, place.dusk])
+  }, [ids, place.id, place.dusk, felt])
   return <span ref={ancla} hidden />
 }

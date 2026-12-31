@@ -48,20 +48,22 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const jitter = (skill: Skill, random: Random) => (random() - 0.5) * 2 * skill.noise
 
 /** Quien apuesta suele llevar algo: se descuenta al aceptar una subida. */
-export const RAISED_RANGE = 0.09
+export const RAISED_RANGE = 0.05
 const foldChance = (level: number) => Math.min(0.65, 0.3 + 0.07 * (level - 1))
 
 export function decideAnswer(k: Knowledge, skill: Skill, random: Random): Answer {
   const pending = k.view.pending!
   const honest = clamp(winChance(k, skill.simulations, random) + jitter(skill, random))
-  const p = clamp(honest - RAISED_RANGE)
+  const p = clamp(honest - RAISED_RANGE + skill.nerve)
   const fold = valueOf(k, 0, stakeAt(k.view, pending.level - 1))
   const accept = valueOf(k, p, BETS[pending.level])
   if (k.view.legal.raise) {
     const next = pending.level + 1
     const f = foldChance(next)
     const raise = f * valueOf(k, 1, BETS[pending.level]) + (1 - f) * valueOf(k, clamp(p - 0.06 * pending.level), BETS[next])
-    if (raise > Math.max(accept, fold) + 0.03 && honest > skill.betAt && random() < skill.aggression) return 'subir'
+    if (raise > Math.max(accept, fold) && honest > skill.betAt - 0.05 && random() < skill.raise) return 'subir'
+    // Resubir de farol: solo la primera vez y con alguna salida si les quieren.
+    if (pending.level === 1 && honest > BLUFF_RANGE[0] && honest < BLUFF_RANGE[1] && random() < skill.bluff * 0.5) return 'subir'
   }
   return accept >= fold ? 'quiero' : 'no-quiero'
 }
@@ -84,7 +86,7 @@ export function decideBet(k: Knowledge, skill: Skill, random: Random): boolean {
   // Último reparto y ni ganando la mano llega: solo queda apostar.
   if (valueOf(k, 1, k.view.stake) === 0 && valueOf(k, 1, BETS[next]) > 0) return true
   if (p > skill.betAt && betPays(k, p)) return random() < skill.aggression
-  return next === 1 && p > BLUFF_RANGE[0] && p < BLUFF_RANGE[1] && random() < skill.bluff
+  return next <= 2 && p > BLUFF_RANGE[0] && p < BLUFF_RANGE[1] && random() < skill.bluff / next
 }
 
 export function decideCard(k: Knowledge, skill: Skill, random: Random, phrase: Phrase | null = null): CardId {

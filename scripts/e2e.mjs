@@ -49,7 +49,7 @@ async function lessons() {
 async function pages() {
   for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }]]) {
     const page = await open(viewport, label)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${label}: /${path} no desborda`)
@@ -66,7 +66,7 @@ async function languages() {
   for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
     const page = await open({ width: 320, height: 640 }, id, tag)
     check((await page.getAttribute('html', 'lang')) === tag, `${id}: se elige solo según el dispositivo`)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${id}: /${path} no desborda`)
@@ -427,11 +427,96 @@ async function updates() {
   rmSync(dir, { recursive: true, force: true })
 }
 
+/** Juega lo que toque hasta que `done` se cumpla. */
+async function playUntil(page, done, ms = 45000) {
+  for (const end = Date.now() + ms; Date.now() < end && !(await done()); await page.waitForTimeout(60))
+    for (const s of ['.status-row .chip', '.controls.answering .act.gold', '.mine > .hand button:enabled']) {
+      const b = await page.$(s)
+      if (b) { await b.click({ timeout: 400 }).catch(() => {}); break }
+    }
+  return done()
+}
+
+/** Reto diario: tres manos, estrellas, racha y lo que se cuenta al acabar cada una. */
+async function daily(label, viewport) {
+  const page = await open(viewport, `reto ${label}`)
+  await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.3, table3d: false })))
+  await page.reload()
+  await page.getByRole('link', { name: /Reto diario/ }).click()
+  await shot(page, `reto-${label}-inicio`)
+  check(!(await overflow(page)), `${label}: la portada del reto no desborda`)
+  await page.getByRole('link', { name: 'Empezar el reto' }).click()
+  for (let i = 1; i <= 3; i++) {
+    await page.waitForFunction((n) => document.querySelector('.deals')?.textContent === `Mano ${n} de 3`, i)
+    if (i === 2) {
+      await page.waitForSelector('.answering')
+      check(!(await overflow(page)) && (await page.textContent('.answering')).includes('pierdes 1'), `${label}: antes de contestar se ve lo que hay en juego`)
+    }
+    await shot(page, `reto-${label}-${i}`)
+    check(await playUntil(page, async () => !!(await page.$('.hand-end'))), `${label}: la mano ${i} del reto termina`)
+    await page.waitForTimeout(400)
+    await shot(page, `reto-${label}-${i}-fin`)
+    check(!(await overflow(page)), `${label}: el final de la mano ${i} cabe`)
+    const retry = page.getByRole('button', { name: 'Repetir esa jugada' })
+    if (await retry.isVisible()) {
+      const stars = await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.daily')).stars.length)
+      await retry.click()
+      check(await playUntil(page, async () => !!(await page.$('.hand-end'))), `${label}: se puede repetir la jugada clave`)
+      check(await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.daily')).stars.length) === stars, `${label}: repetir no puntúa`)
+      await page.getByRole('button', { name: 'Volver a la partida' }).click()
+    }
+    await page.locator('.hand-end .gold').click()
+  }
+  await page.waitForSelector('.result')
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.daily')))
+  check(saved.streak === 1 && saved.stars.length === 3 && saved.current === null, `${label}: el reto cuenta la racha`)
+  check(!(await overflow(page)), `${label}: el resultado del reto no desborda`)
+  await shot(page, `reto-${label}-resultado`)
+  await page.goto(`${url}#/reto/mesa`)
+  await page.waitForSelector('.trials')
+  check(true, `${label}: el reto de hoy no se puede repetir`)
+  await page.context().close()
+}
+
+/** Señas mantenidas, cartas arrastradas y respuesta del compañero. */
+async function gestures() {
+  const page = await open(sizes.movil, 'gestos')
+  await page.getByRole('radio', { name: /Maestro/ }).click()
+  await page.getByRole('button', { name: 'Rápida' }).click()
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  await page.click('.seat.arriba .face')
+  await page.waitForFunction(() => document.querySelector('.seat.arriba .caption')?.textContent === 'Te mira', null, { timeout: 20000 })
+  await page.getByRole('button', { name: 'Seña', exact: true }).click()
+  const sena = await page.locator('.tray.senas button').first().boundingBox()
+  await page.mouse.move(sena.x + 20, sena.y + 20)
+  await page.mouse.down()
+  await page.waitForTimeout(1500)
+  check((await page.textContent('.status')).includes('Haces la seña'), 'gestos: la seña dura mientras se mantiene')
+  await shot(page, 'gestos-sena')
+  await page.mouse.up()
+  const reply = await page.waitForSelector('.status.vista, .status.perdida', { timeout: 6000 }).catch(() => null)
+  check(!!reply, 'gestos: tu compañero confirma si ha visto la seña')
+  await shot(page, 'gestos-confirma')
+  const card = page.locator('.mine > .hand button:enabled').first()
+  for (const end = Date.now() + 40000; Date.now() < end && !(await card.isVisible()); await page.waitForTimeout(150)) await page.locator('.status-row .chip, .hand-end .gold, .controls .act.gold').first().click({ timeout: 300 }).catch(() => {})
+  const count = () => page.locator('.mine > .hand button').count()
+  const before = await count()
+  const box = await card.boundingBox()
+  const drag = async (dy) => { await page.mouse.move(box.x + 30, box.y + 60); await page.mouse.down(); for (let i = 1; i <= 5; i++) { await page.mouse.move(box.x + 30, box.y + 60 - (dy * i) / 5); await page.waitForTimeout(40) } }
+  await drag(15); await page.waitForTimeout(200); await page.mouse.up()
+  check((await count()) === before, 'gestos: arrastrar poco devuelve la carta a la mano')
+  await drag(160); await shot(page, 'gestos-arrastre'); await page.mouse.up()
+  await page.waitForTimeout(100)
+  check((await count()) === before - 1, 'gestos: arrastrar hacia la mesa echa la carta')
+  await page.context().close()
+}
+
 const sizes = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 }, pequeno: { width: 320, height: 568 } }
 const suites = {
   'repaso-idiomas': reviewLanguages, 'repaso-movil': () => review('movil', sizes.movil), 'repaso-pequeno': () => review('pequeno', sizes.pequeno), 'repaso-escritorio': () => review('escritorio', sizes.escritorio), 'repaso-estrecho': () => review('estrecho', { width: 360, height: 800 }),
   actualiza: updates, escena: scene, lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook, ligas: leagues,
   'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
+  gestos: gestures, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }
 // `npm run e2e -- idiomas repaso` recorre solo las partes que empiezan así.

@@ -20,7 +20,13 @@ export type Copia = [Trio, Trio?, Trio?, string?]
 export type Lienzo = CanvasRenderingContext2D
 
 export interface Luz { cielo: string; suelo: string; h: number; sol: string; k: number; pos: Trio; contra: string; env: number; fondo: string; niebla: string }
-export interface Escenario { group: T.Group; luz: Luz; update: (dt: number) => void }
+export interface Escenario {
+  group: T.Group; luz: Luz; update: (dt: number) => void
+  /** Expectación, de 0 a 3: cada vez más vecinos se vuelven hacia la mesa y se callan. */
+  atiende: (tension: number) => void
+  /** El lugar celebra una buena jugada; `fuerza`, de 0 a 1. */
+  celebra: (fuerza: number) => void
+}
 
 export function lienzo(w: number, h: number, draw: (x: Lienzo, R: Azar) => void): T.CanvasTexture {
   const c = document.createElement('canvas'); c.width = w; c.height = h
@@ -54,6 +60,8 @@ const halos = () => lienzo(128, 128, (x) => { const g = x.createRadialGradient(6
 export type Taller = ReturnType<typeof taller>
 export function taller() {
   const group = new T.Group(), vivos: Vecino[] = [], cada: ((dt: number) => void)[] = [], cielos: T.MeshBasicMaterial[] = []
+  /** Alboroto del momento: se enciende al celebrar y se apaga solo. */
+  let alegria = 0
   const inkM = outline(.025), luzHalo = halos()
   /** Azar fijo: el escenario sale siempre igual. */
   const N = (i: number, k: number) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v) }
@@ -89,7 +97,7 @@ export function taller() {
     const pant = new T.Mesh(pg, pm); pant.position.y = -alto - .45; pant.add(new T.Mesh(pg, inkM))
     const b = new T.Mesh(new T.SphereGeometry(.2, 14, 10), new T.MeshBasicMaterial({ color: 0xfff0b8, fog: false })); b.position.y = -alto - .5
     const h = halo(0, -alto - .6, .2, 3.4 * s); g.add(c, pant, b, h); group.add(g)
-    const f = N(x, z) * 6; let t = 0; cada.push((dt) => { t += dt; g.rotation.z = Math.sin(t * .8 + f) * .03 }); return h
+    const f = N(x, z) * 6; let t = 0; cada.push((dt) => { t += dt; g.rotation.z = Math.sin(t * .8 + f) * (.03 + alegria * .06) }); return h
   }
   const mueble = (g: T.BufferGeometry, m: T.Material, o: Trio) => put(g, m, ...o)
 
@@ -115,7 +123,7 @@ export function taller() {
     const ala = new T.BufferGeometry(); ala.setAttribute('position', new T.Float32BufferAttribute([0, 0, .16, 0, 0, -.16, 1, .05, -.05], 3)); ala.setAttribute('normal', new T.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3))
     const negro = new T.MeshBasicMaterial({ color: 0x3a2c24, side: T.DoubleSide }); let ta = 0
     const lista = Array.from({ length: n }, (_, i) => { const g = new T.Group(), a = new T.Mesh(ala, negro), b = new T.Mesh(ala, negro); b.scale.x = -1; g.add(a, b); g.scale.setScalar(.38); group.add(g); return { g, a, b, i } })
-    cada.push((dt) => { ta += dt; for (const { g, a, b, i } of lista) { const q = ((ta * 1.5 + i * 1.6) % 56) - 28; g.position.set(q, alto + Math.sin(ta * .5 + i) * .35 + (i % 3) * .35, z - (i % 2) * 1.6); const f = Math.sin(ta * 9 + i * 2) * (Math.sin(ta * .7 + i) > -.3 ? .6 : .12); a.rotation.z = f; b.rotation.z = -f } })
+    cada.push((dt) => { ta += dt * (1 + alegria * 2.5); for (const { g, a, b, i } of lista) { const q = ((ta * 1.5 + i * 1.6) % 56) - 28; g.position.set(q, alto + Math.sin(ta * .5 + i) * .35 + (i % 3) * .35, z - (i % 2) * 1.6); const f = Math.sin(ta * 9 + i * 2) * (Math.sin(ta * .7 + i) > -.3 ? .6 : .12); a.rotation.z = f; b.rotation.z = -f } })
   }
 
   const viento = { value: 0 }; cada.push((dt) => { viento.value += dt })
@@ -194,6 +202,11 @@ export function taller() {
     const m = new T.Mesh(new T.PlaneGeometry(60, 34), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: .55 })); m.rotation.x = -Math.PI / 2; m.position.set(0, F + .02, -4); m.renderOrder = 1; group.add(m); cada.push((dt) => { map.offset.x -= dt * .006 })
   }
 
-  const cierra = (luz: Luz): Escenario => ({ group, luz, update: (dt) => { for (const v of vivos) v.update(dt); for (const f of cada) f(dt) } })
+  const cierra = (luz: Luz): Escenario => ({
+    group, luz, update: (dt) => { alegria = Math.max(0, alegria - dt * .35); for (const v of vivos) v.update(dt); for (const f of cada) f(dt) },
+    atiende: (tension) => vivos.forEach((v, i) => { v.atento = i % 3 < tension }),
+    // Con poca cosa aplauden unos pocos; con mucha, todos.
+    celebra: (fuerza) => { alegria = Math.max(alegria, fuerza); vivos.forEach((v, i) => { if (i % 3 < fuerza * 3) v.fiesta = 1 + fuerza * 1.6 + (i % 4) * .15 }) },
+  })
   return { group, cada, cielos, N, mat, put, many, lathe, jarra, barro, madera, plano, suelo, vecino, motas, halo, lampara, mueble, cielo, nubes, aves, arboles, tapia, pasta, prado, ambiente, rincon, rayo, maleza, ladera, sombrasDeNube, inkM, cierra }
 }

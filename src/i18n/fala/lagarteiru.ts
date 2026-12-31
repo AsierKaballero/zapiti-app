@@ -69,7 +69,6 @@ export const lagarteiru: PartialMessages = {
     'no-quiero': 'Ei nun quilnía.',
     subir: 'Ei subiría.',
     play: (withArticle) => `Ei tiraría ${withArticle}.`,
-    chance: (outOfTen) => `Sin contal as señas, gañeis esta mano unhas ${outOfTen} de ca 10 vedis.`,
   },
   home: {
     game: 'Zápiti',

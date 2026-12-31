@@ -1,4 +1,4 @@
-import { DECK, handWinner, partnerOf, senaById, shuffle, strength, teamOf, type CardId, type PlayerView, type Random, type Seat, type SenaId, type Team } from '../engine'
+import { DECK, handWinner, partnerOf, senaById, shuffle, strength, teamOf, viewFor, type CardId, type GameState, type PlayerView, type Random, type Seat, type SenaId, type Team } from '../engine'
 
 export interface SeenSena { from: Seat; sena: SenaId }
 
@@ -53,6 +53,14 @@ function certainty(k: Knowledge, simulations: number, random: Random): number {
   let wins = 0
   for (let i = 0; i < simulations; i++) if (rollout(k.view, imagineRead(k, unseen, random), null) === teamOf(k.view.seat)) wins++
   return wins / simulations
+}
+
+/**
+ * Quién ganaría la mano con las cartas reales de todos, si cada uno juega con sentido común.
+ * Es para contar la mano cuando ya ha acabado: nunca debe llegar a quien aún decide.
+ */
+export function likelyWinner(state: GameState): Team | 'nadie' {
+  return rollout(viewFor(state, state.hand.turn), state.hand.cards.map((c) => c.map(strength)), null)
 }
 
 /** Si los rivales apostaron, da más peso a los repartos en que llevan algo. */

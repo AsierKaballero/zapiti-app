@@ -6,7 +6,7 @@
 .dots { display: inline-flex; gap: 3px; } .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.500px solid var(--oro); } .dots .on { background: var(--oro); }
 .stake { text-align: center; background: var(--oro); color: #2a1a10; border-radius: 12px; padding: 3px 13px; line-height: 1.1; } .stake small { color: inherit; font-weight: 700; font-size: .72rem; display: block; } .stake b { font: 400 1.35rem var(--display); }
 
-.felt { position: relative; margin: 2px 8px; border-radius: 26px; background: radial-gradient(ellipse at 50% 45%, #34694f, #214a38 78%); box-shadow: inset 0 0 0 5px #2a180f, inset 0 0 34px #0007; max-width: 900px; width: calc(100% - 16px); justify-self: center; }
+.felt { position: relative; margin: 2px 8px; border-radius: 26px; background: radial-gradient(ellipse at 50% 45%, var(--felt, #37805a), var(--felt-2, #214a38) 78%); box-shadow: inset 0 0 0 5px #2a180f, inset 0 0 34px #0007; max-width: 900px; width: calc(100% - 16px); justify-self: center; }
 
 .seat { position: absolute; width: 112px; text-align: center; display: grid; justify-items: center; transition: filter .25s, opacity .25s; z-index: 1; }
 .seat.arriba { top: 8px; left: 50%; margin-left: -56px; } .seat.izquierda { left: 8px; top: 25%; } .seat.derecha { right: 8px; top: 25%; }
@@ -84,3 +84,29 @@
 .preparando { position: absolute !important; inset: 0; z-index: 0 !important; display: grid; place-content: center; font: 400 1.7rem var(--display); color: #3b2418; animation: pop .3s; }
 .where { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; } .where select { font-weight: 400; font-size: 1rem; }
 @media (min-width: 700px) { .en3d .mine { background: none; } }
+
+/* Señas mantenidas, prisa, apuestas con lo que hay en juego y el relato de la mano. */
+.status-row { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 34px; } .status.vista { color: #bfe8c6; } .status.perdida { color: #ffd0a8; }
+.chip { display: inline-flex; align-items: center; gap: 2px; min-height: 34px; padding: 4px 8px 4px 14px; border-radius: 17px; background: var(--oro); color: #2a1a10; font-weight: 700; flex: none; } .chip .icon { width: 18px; height: 18px; }
+.act small { display: block; color: inherit; font-size: .72rem; font-weight: 600; line-height: 1.15; white-space: normal; opacity: .92; } .answering .act { flex-direction: column; gap: 1px; line-height: 1.2; } .answering .act.square { flex-direction: row; }
+.tray p { grid-column: 1 / -1; font-size: .86rem; line-height: 1.35; color: #f1e4d3; padding: 2px 4px; } .tray.senas button { touch-action: none; -webkit-touch-callout: none; } .tray.senas button:active { background: var(--oro); color: #2a1a10; } .tray.senas button:active small { color: inherit; }
+.mine > .hand button:not(:disabled) { touch-action: none; -webkit-touch-callout: none; } .mine > .hand button.held { transition: none; z-index: 9; position: relative; }
+.brief { font-size: .9rem; line-height: 1.35; text-align: center; background: #2a180fcc; border-radius: 11px; padding: 6px 12px; }
+.story { grid-column: 1 / -1; display: grid; gap: 3px; } .hand-end .story p { font-size: .92rem; line-height: 1.35; } .hand-end .moment { color: #fff; }
+.en3d .hand-end { background: #2a180fd9; border-radius: 16px; padding: 10px 12px; }
+.who { display: grid; gap: 8px; } .who li { display: grid; line-height: 1.35; } .who span { font-size: .93rem; color: var(--pizarra); }
+.caption em { font-style: normal; font-weight: 700; color: #6b4a12; } .caption .nods { color: var(--bien); }
+.nodding .portrait { animation: nod .55s 2; } @keyframes nod { 50% { transform: translateY(5px) rotate(1.500deg); } }
+.tell.roza { animation: roza .7s infinite alternate ease-in-out; } @keyframes roza { to { transform: translate(-5px, 3px); } }
+.tell.golpea { animation: golpea .28s infinite alternate; } @keyframes golpea { to { transform: translateY(-6px); } }
+.stars { color: var(--oro); letter-spacing: .1em; font-size: 1.3em; line-height: 1; }
+/* Los gestos se describen con frases más largas que una mirada: en la mesa plana se parten en dos líneas. */
+.table:not(.en3d) .caption { white-space: normal; max-width: 118px; line-height: 1.25; } .table:not(.en3d) .arriba .caption { width: max-content; }
+.en3d .seat .caption { max-width: 250px; width: max-content; white-space: normal; line-height: 1.25; }
+/* Los bocadillos largos se parten y quedan siempre por delante de los vecinos. */
+.table:not(.en3d) .seat:has(.bubble) { z-index: 7; }
+.table:not(.en3d) .seat .bubble { white-space: normal; width: max-content; max-width: min(42vw, 190px); }
+.table:not(.en3d) .arriba .bubble { max-width: min(30vw, 190px); }
+/* En pantallas bajas, al acabar la mano la mesa se queda con el sitio de las cartas ya jugadas. */
+@media (max-height: 620px) { .table:not(.en3d) .mine:has(.hand-end) > .hand { display: none; } }
+@media (max-width: 359px) { .controls.answering { flex-wrap: nowrap; gap: 4px; } .controls.answering .act { font-size: .84rem; padding-inline: 3px; min-width: 0; } }

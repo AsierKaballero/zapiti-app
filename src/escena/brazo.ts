@@ -2,7 +2,7 @@ import * as T from 'three'
 import type { GestureId } from '../engine'
 
 export type Agarre = GestureId | 'puno' | 'plana'
-type Trio = readonly [number, number, number]
+export type Trio = readonly [number, number, number]
 export interface Postura { en: Trio; punta: Trio; palma: Trio; codo: Trio; agarre: Agarre; giro?: number; prisa?: number }
 
 /** Largo del brazo y del antebrazo hasta la muñeca. */

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Place } from '../content/places'
-import type { CardId, GestureId, Seat } from '../engine'
+import type { TellId } from '../content/styles'
+import { strength, type CardId, type GestureId, type Seat, type Team } from '../engine'
 import { Baraja, rectangulo } from './carta'
 import { Jugador } from './jugador'
 import { montaLugar } from './lugares'
@@ -27,6 +28,15 @@ export interface EstadoMesa {
   ganador: 0 | 1 | null
   /** Quién habla ahora. */
   hablan: readonly Seat[]
+  /** Gesto delator de quien miras, y si asiente porque ha visto tu seña. */
+  delata: TellId | null
+  asiente: boolean
+  /** Expectación, de 0 a 3. */
+  tension: number
+  /** Carta que acaba de sorprender a la mesa. */
+  brilla: CardId | null
+  /** Quién gana la mano y con cuánta fuerza se celebra, de 0 a 1. */
+  final: { winner: Team; force: number } | null
 }
 
 type Rival = 1 | 2 | 3
@@ -61,7 +71,7 @@ export class Mesa {
   private lugar!: Escenario
   private key = new T.DirectionalLight()
   private marco: T.Mesh
-  private estado: EstadoMesa = { mira: null, gesto: null, miraA: null, cuantas: [3, 3, 3, 3], ronda: [], gana: null, ganador: null, hablan: [] }
+  private estado: EstadoMesa = { mira: null, gesto: null, miraA: null, cuantas: [3, 3, 3, 3], ronda: [], gana: null, ganador: null, hablan: [], delata: null, asiente: false, tension: 0, brilla: null, final: null }
   private jugadas = new Map<CardId, Ficha>()
   private mano = new Map<CardId, T.Group | null>()
   private echadas: Echada[] = []
@@ -84,6 +94,10 @@ export class Mesa {
   private quita: (() => void)[] = []
   private root: HTMLElement
   private canvas: HTMLCanvasElement
+  /** Avisa cuando una carta toca la mesa: su fuerza y de quién es. */
+  alGolpear: (fuerza: number, seat: Seat) => void = () => {}
+  private luzBase: [T.Light, number][] = []
+  private penumbra = 0
   /** Para comprobar el rendimiento. */
   stats = { calls: 0, triangles: 0, ms: 0 }
 
@@ -98,10 +112,10 @@ export class Mesa {
   }
 
   /** Descarga y monta todo. Si algo falla, quien la usa vuelve a la mesa plana. */
-  async carga(reparto: readonly string[], place: Place) {
+  async carga(reparto: readonly string[], place: Place, tapete: T.ColorRepresentation = PAL.tapete) {
     const mats = materiales()
     const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(), cargaVecinos()])
-    this.entorno(); this.luces(place); this.tablero()
+    this.entorno(); this.luces(place); this.tablero(tapete)
     RIVALES.forEach((s, i) => {
       const ch = this.jugadores[s] = gente[i], p = SITIO[s]
       ch.alza = .17
@@ -125,17 +139,18 @@ export class Mesa {
     key.color.set(L.sol); key.intensity = L.k * .74; key.position.set(...L.pos); key.castShadow = true; key.shadow.mapSize.set(1280, 1280)
     Object.assign(key.shadow.camera, { left: -7.5, right: 7.5, top: 7.5, bottom: -8, near: 1, far: 32 }); key.shadow.bias = -.0008; key.shadow.normalBias = .035; key.shadow.radius = 3
     rim.position.set(2, 6, -8); for (const l of [hemi, key, rim]) { l.layers.enable(1); this.scene.add(l) }
+    this.luzBase = [hemi, key].map((l) => [l, l.intensity])
     this.scene.environmentIntensity = L.env; this.scene.fog = new T.Fog(L.niebla, 24, 62)
     // El suelo recibe la sombra de la mesa, las sillas y la gente.
     const suelo = new T.Mesh(new T.PlaneGeometry(26, 24), new T.ShadowMaterial({ color: 0x2a120a, opacity: .34 })); suelo.rotation.x = -Math.PI / 2; suelo.position.set(0, F + .03, 1); suelo.receiveShadow = true; suelo.renderOrder = 2; this.scene.add(suelo)
   }
-  private tablero() {
-    const ink = outline(.025), mat = (c: number, k: 'wood' | 'cloth') => detail(new T.MeshToonMaterial({ color: c, gradientMap: softRamp }), k, { ao: false, bump: k === 'wood' ? 1.1 : .7, rim: .12 })
+  private tablero(tapete: T.ColorRepresentation) {
+    const ink = outline(.025), mat = (c: T.ColorRepresentation, k: 'wood' | 'cloth') => detail(new T.MeshToonMaterial({ color: c, gradientMap: softRamp }), k, { ao: false, bump: k === 'wood' ? 1.1 : .7, rim: .12 })
     const tabla = (w: number, d: number, r: number, h: number, m: T.Material, y: number, sombra: boolean) => {
       const g = new T.ExtrudeGeometry(rectangulo(w, d, r), { depth: h, bevelEnabled: true, bevelSize: .07, bevelThickness: .07, bevelSegments: 4, curveSegments: 20 }).rotateX(-Math.PI / 2)
       const o = new T.Mesh(g, m); o.position.set(0, y, TABLA.z); o.castShadow = sombra; o.receiveShadow = true; o.add(new T.Mesh(g, ink)); this.scene.add(o)
     }
-    tabla(TABLA.w, TABLA.d, .9, .22, mat(PAL.mesa, 'wood'), -.36, true); tabla(TABLA.w - .62, TABLA.d - .62, .66, .02, mat(PAL.tapete, 'cloth'), -.10, false)
+    tabla(TABLA.w, TABLA.d, .9, .22, mat(PAL.mesa, 'wood'), -.36, true); tabla(TABLA.w - .62, TABLA.d - .62, .66, .02, mat(tapete, 'cloth'), -.10, false)
     // Pata central, para que la mesa se apoye en el suelo.
     const pata = new T.Mesh(new T.CylinderGeometry(.38, .62, -F - .4, 14), mat(PAL.mesa, 'wood')); pata.position.set(0, (F - .4) / 2, TABLA.z - 1); pata.add(new T.Mesh(pata.geometry, ink)); this.scene.add(pata)
   }
@@ -157,17 +172,24 @@ export class Mesa {
     const antes = this.estado; this.estado = nuevo
     for (const s of RIVALES) {
       const ch = this.jugadores[s]
-      ch.gesto(nuevo.mira === s ? nuevo.gesto : null)
+      ch.gesto(nuevo.mira === s ? nuevo.gesto : null); ch.delata(nuevo.mira === s ? nuevo.delata : null)
+      if (nuevo.mira === s && nuevo.asiente && !antes.asiente) ch.asiente()
       if (nuevo.hablan.includes(s) && !antes.hablan.includes(s)) ch.habla()
       this.abanicos[s].forEach((c, i) => { c.visible = i < nuevo.cuantas[s] })
     }
     if (nuevo.mira !== null && antes.mira === null) { this.yaw = 0; this.encuadra() }
     if (nuevo.ganador !== null && antes.ganador === null) for (const s of RIVALES) if ((s % 2) === nuevo.ganador) this.jugadores[s].asiente()
+    if (nuevo.tension !== antes.tension) this.lugar.atiende(nuevo.tension)
+    // La sorpresa llega cuando la carta cae, no cuando sale de la mano.
+    if (nuevo.brilla && nuevo.brilla !== antes.brilla) this.luego(() => { for (const s of RIVALES) this.jugadores[s].asiente(); this.lugar.celebra(.4) }, 900)
+    if (nuevo.final && !antes.final) { const { winner, force } = nuevo.final; if (force) this.luego(() => { for (const s of RIVALES) if (s % 2 === winner) this.jugadores[s].celebra(force); else this.jugadores[s].protesta(force); this.lugar.celebra(force) }, 700) }
     const quedan = new Set(nuevo.ronda.map((p) => p.card))
     let k = 0
     for (const [id, j] of this.jugadas) if (!quedan.has(id)) { this.jugadas.delete(id); if (j.obj) this.recoge(j.obj, antes.ganador, k++) }
     for (const { seat, card } of nuevo.ronda) if (!this.jugadas.has(card)) void this.tira(seat, card)
   }
+
+  private luego(f: () => void, ms: number) { const id = setTimeout(f, ms); this.quita.push(() => clearTimeout(id)) }
 
   private async tira(seat: Seat, card: CardId) {
     const ficha: Ficha = { seat, n: this.jugadas.size, obj: null, posada: 0, fuerza: 1 }; this.jugadas.set(card, ficha)
@@ -211,7 +233,7 @@ export class Mesa {
       c.quaternion.slerpQuaternions(a.q, b.q, suave(.12, .96, w)); c.scale.setScalar(T.MathUtils.lerp(a.s, b.s, h))
       if (v.f.seat && w < .93) { const o = SITIO[v.f.seat as Rival], atras = new T.Vector3(o.x - c.position.x, 0, o.z - c.position.z).normalize().multiplyScalar(.34 + h * .5); this.jugadores[v.f.seat as Rival].alcanza = c.position.clone().add(atras).setY(Math.max(.16, c.position.y + .10)) }
       if (v.t < 1) return true
-      v.f.posada = 0; v.f.fuerza = 1; if (!this.quieto) this.golpe(b.p, v.f)
+      v.f.posada = 0; v.f.fuerza = 1; this.golpe(b.p, v.f)
       return false
     })
     for (const f of this.jugadas.values()) {
@@ -233,8 +255,11 @@ export class Mesa {
   }
   /** La carta toca la mesa: levanta un poco de polvo y las demás dan un saltito. */
   private golpe(p: T.Vector3, quien: Ficha) {
-    this.polvo.position.set(p.x, .025, p.z); this.polvo.scale.set(1.0 * GRANDE * .72, 1.35 * GRANDE * .72, 1); this.polvo.material.opacity = this.foco > .5 ? 0 : .34; this.temblor = 1
-    for (const f of this.jugadas.values()) if (f !== quien) { f.posada = 0; f.fuerza = .45 }
+    const id = [...this.jugadas].find(([, f]) => f === quien)?.[0], peso = id ? strength(id) / 14 : .5
+    if (id) this.alGolpear(strength(id), quien.seat)
+    if (this.quieto) return
+    this.polvo.position.set(p.x, .025, p.z); this.polvo.scale.set(1.0 * GRANDE * .72, 1.35 * GRANDE * .72, 1); this.polvo.material.opacity = this.foco > .5 ? 0 : .34; this.temblor = .45 + peso * peso * 1.1
+    for (const f of this.jugadas.values()) if (f !== quien) { f.posada = 0; f.fuerza = .2 + peso * .45 }
   }
 
   private mide() {
@@ -275,6 +300,8 @@ export class Mesa {
     }
     // El entorno sigue vivo, pero se calma cuando miras a alguien.
     this.calma += ((this.quieto ? 0 : mira ? .4 : 1) - this.calma) * Math.min(1, dt * 2); this.lugar.update(dt * this.calma)
+    // Con mucho en juego la luz baja un poco y solo queda la mesa.
+    this.penumbra += ((this.estado.tension >= 3 ? .24 : this.estado.tension === 2 ? .1 : 0) - this.penumbra) * Math.min(1, dt * 1.5); for (const [l, k] of this.luzBase) l.intensity = k * (1 - this.penumbra)
     const dm = this.pose.p.distanceTo(this.pose.t), fog = this.scene.fog as T.Fog; fog.near = dm + 2; fog.far = dm + (mira ? 26 : 38)
     this.colocaMano(ahora)
     // Al mirar a alguien, las cartas se ponen en fila delante de él: se siguen leyendo y no le tapan.

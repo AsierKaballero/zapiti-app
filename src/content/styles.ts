@@ -1,0 +1,39 @@
+import { NEUTRAL, type Style } from '../ai'
+import type { TableStyle } from '../table'
+import type { CharacterId } from './characters'
+
+/** Maneras de jugar, a grandes rasgos. */
+export type FamilyId = 'prudente' | 'equilibrado' | 'lanzado' | 'farolero' | 'cazador'
+
+/** Gestos que delatan. No se parecen a ninguna seña: en las señas solo se mueven la cara y un dedo. */
+export type TellId = 'panuelo' | 'bigote' | 'frente' | 'ala' | 'barba' | 'gafas' | 'dedos' | 'mono' | 'cartas' | 'nuca' | 'abeja' | 'nudillos'
+
+export interface CharacterStyle extends TableStyle { family: FamilyId; tell: TellId }
+
+const FAMILIES: Record<FamilyId, Style> = {
+  prudente: { ...NEUTRAL, bold: 0.7, raise: 0.5, bluff: 0.15, betAt: 0.04, nerve: -0.05, talk: 0.7, pace: 1.1 },
+  equilibrado: NEUTRAL,
+  lanzado: { ...NEUTRAL, bold: 1.6, raise: 1.4, bluff: 1.2, betAt: -0.08, nerve: 0.05, talk: 1.3, pace: 0.8 },
+  farolero: { ...NEUTRAL, bold: 1.2, raise: 1.2, bluff: 3, betAt: -0.03, nerve: 0.02, tricks: 1.5 },
+  cazador: { ...NEUTRAL, bold: 0.95, raise: 1.1, bluff: 0.8, tricks: 2, eye: 0.15 },
+}
+
+const style = (family: FamilyId, tell: TellId, shows: 'farol' | 'juego', own: Partial<Style> = {}): CharacterStyle => ({ family, tell, shows, play: { ...FAMILIES[family], ...own } })
+
+/** Un estilo por personaje. La liga pone el nivel; aquí solo se decide su carácter. */
+export const STYLES: Record<CharacterId, CharacterStyle> = {
+  bernabe: style('prudente', 'cartas', 'farol', { bold: 0.6, bluff: 0.05, betAt: 0.06, pace: 1.2 }),
+  vitoria: style('prudente', 'panuelo', 'farol', { nerve: -0.07 }),
+  ovidio: style('equilibrado', 'frente', 'farol'),
+  remedios: style('equilibrado', 'gafas', 'juego', { bluff: 0.7, pace: 1.35 }),
+  fermin: style('equilibrado', 'barba', 'juego', { raise: 0.5, nerve: 0.08, talk: 0.4 }),
+  zacarias: style('lanzado', 'nudillos', 'juego', { nerve: 0.09, bluff: 0.9 }),
+  nico: style('lanzado', 'nuca', 'farol', { betAt: -0.11, pace: 0.6 }),
+  saturnina: style('lanzado', 'mono', 'juego', { raise: 1.7, talk: 2 }),
+  evaristo: style('farolero', 'dedos', 'farol', { raise: 1.6, bluff: 3.2 }),
+  casilda: style('farolero', 'abeja', 'farol', { raise: 0.7, bluff: 3.6 }),
+  candela: style('cazador', 'ala', 'juego', { eye: 0.3, tricks: 1 }),
+  eusebio: style('cazador', 'bigote', 'farol', { tricks: 4, bluff: 1.5 }),
+}
+
+export const styleOf = (who: { id: CharacterId }): CharacterStyle => STYLES[who.id]

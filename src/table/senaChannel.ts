@@ -40,6 +40,12 @@ export class SenaChannel {
     return this.nextId++
   }
 
+  /** Adelanta o retrasa el final de la seña que se está haciendo. */
+  endAt(seat: Seat, until: number): void {
+    const a = this.active[seat]
+    if (a) this.active[seat] = { ...a, until }
+  }
+
   /** Seña que un asiento está haciendo ahora mismo (solo para él). */
   own(seat: Seat, now: number): ActiveSena | null {
     const a = this.active[seat]

@@ -45,6 +45,14 @@ export function recordMatch(state: RankingState, { skills, weight, ...m }: Pick<
   return { rating, streak, bestStreak: Math.max(state.bestStreak, streak), tier: tier.id, best: compareTiers(tier, best) > 0 ? tier.id : best.id, matches: [record, ...state.matches].slice(0, KEEP) }
 }
 
+/** Puntos ganados fuera de las partidas, como en el reto diario. No cuentan como partida ni tocan la racha. */
+export function awardPoints(state: RankingState, points: number): RankingState {
+  const rating = state.rating + Math.max(0, points)
+  const tier = moveTier(tierOf(state), rating, MARGIN)
+  const best = tierOf({ rating: state.rating, tier: state.best })
+  return { ...state, rating, tier: tier.id, best: compareTiers(tier, best) > 0 ? tier.id : best.id }
+}
+
 /** Racha actual y mejor racha de un historial, de la partida más reciente a la más antigua. */
 function streaksOf(matches: readonly MatchRecord[]): Pick<RankingState, 'streak' | 'bestStreak'> {
   let streak = 0

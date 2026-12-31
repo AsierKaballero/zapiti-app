@@ -1,6 +1,8 @@
+export type CharacterId = 'vitoria' | 'eusebio' | 'ovidio' | 'candela' | 'fermin' | 'remedios' | 'evaristo' | 'saturnina' | 'bernabe' | 'nico' | 'casilda' | 'zacarias'
+
 /** Aspecto de un personaje. Son datos: el futuro editor de personajes solo tendrá que producir uno de estos. */
 export interface CharacterSpec {
-  id: string
+  id: CharacterId
   name: string
   trade: string
   skin: string

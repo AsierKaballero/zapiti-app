@@ -1,6 +1,8 @@
 import { sameSkill, type SkillId, type TableSkills } from '../ai'
+import { NO_DAILY, type DailyState } from '../challenge/progress'
 import type { CantosId } from '../content/cantos'
 import type { PlaceId } from '../content/places'
+import type { FeltId } from '../content/prizes'
 import type { GameState } from '../engine'
 import type { ArchivedGame } from '../history/archive'
 import type { HandLog } from '../history/log'
@@ -25,6 +27,10 @@ export interface Settings {
   cantos: CantosId
   /** Mesa y personajes en 3D. */
   table3d: boolean
+  sound: boolean
+  /** Solo donde el navegador lo permite. */
+  vibration: boolean
+  felt: FeltId
 }
 
 /** Todo lo que se guarda. Una clave por apartado, para poder sincronizarlos por separado más adelante. */
@@ -36,16 +42,19 @@ export interface Schema {
   game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[]; place?: PlaceId } | null
   /** Partidas acabadas contra bots, para repasarlas. */
   games: ArchivedGame[]
+  /** Reto diario: avance, racha y mano a medias. */
+  daily: DailyState
   match: Match | null
   history: Match[]
 }
 
 export const DEFAULTS: Schema = {
-  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, felt: 'verde' },
   ranking: INITIAL_RANKING,
   lessons: [],
   game: null,
   games: [],
+  daily: NO_DAILY,
   match: null,
   history: [],
 }

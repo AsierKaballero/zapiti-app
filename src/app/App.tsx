@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useI18n } from '../i18n/useI18n'
+import { Daily, DailyTable } from '../screens/Daily'
 import { History } from '../screens/History'
 import { Home } from '../screens/Home'
 import { Learn, LessonScreen } from '../screens/Learn'
@@ -27,6 +28,7 @@ export function App() {
   useEffect(() => { window.scrollTo(0, 0) }, [path, param])
   // La mesa y las lecciones ocupan toda la pantalla.
   if (path === 'mesa') return <Table />
+  if (path === 'reto' && param === 'mesa') return <DailyTable />
   if (path === 'leccion') return <LessonScreen key={param} id={param} />
   if (path === 'repaso') return <Review key={param} id={param} />
   return (
@@ -39,6 +41,7 @@ export function App() {
 
 function screen(path: string, param: string) {
   switch (path) {
+    case 'reto': return <Daily />
     case 'aprender': return <Learn />
     case 'ranking': return <Ranking />
     case 'anotador': return <Scorebook />

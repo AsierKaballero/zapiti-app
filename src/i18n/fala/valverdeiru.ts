@@ -69,7 +69,6 @@ export const valverdeiru: PartialMessages = {
     'no-quiero': 'Ei nun querría.',
     subir: 'Ei subiría.',
     play: (withArticle) => `Ei tiraría ${withArticle}.`,
-    chance: (outOfTen) => `Sin contal as señas, gañais esta mano unhas ${outOfTen} de ca 10 vecis.`,
   },
   home: {
     game: 'Zápiti',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { honestSenas, type SenaId } from '../engine'
-import { sameSkill, type SkillId } from '../ai'
-import { LocalTable, SenaChannel } from '.'
+import { createRandom, honestSenas, viewFor, type SenaId } from '../engine'
+import { NEUTRAL, sameSkill, winChance, type SkillId } from '../ai'
+import { LocalTable, SenaChannel, type TableSnapshot } from '.'
 
 describe('canal de señas', () => {
   it('solo llega a quien está mirando, y solo mientras dura', () => {
@@ -93,5 +93,103 @@ describe('mesa local', () => {
     run(t, 9000)
     const copy = new LocalTable({ skills: sameSkill('aprendiz'), seed: 99, resume: JSON.parse(JSON.stringify(t.save())) })
     expect(copy.getSnapshot().view).toEqual(t.getSnapshot().view)
+  })
+})
+
+describe('ritmo y conversación', () => {
+  it('«Listo» acaba la espera de las señas, y sin espera no hace nada', () => {
+    const waits = (seed: number) => { const t = new LocalTable({ skills: sameSkill('maestro'), seed }); t.tick(1000); return t }
+    const seed = Array.from({ length: 20 }, (_, i) => i).find((s) => waits(s).getSnapshot().waiting === 'senas')!
+    const [slow, fast] = [waits(seed), waits(seed)]
+    fast.send({ type: 'hurry' })
+    expect(fast.getSnapshot()).toMatchObject({ waiting: null, canAct: true })
+    expect(slow.getSnapshot().canAct).toBe(false)
+    const before = fast.getSnapshot()
+    fast.send({ type: 'hurry' })
+    expect(fast.getSnapshot()).toBe(before)
+  })
+
+  it('tu compañero contesta a cada consigna', () => {
+    const t = new LocalTable({ skills: sameSkill('maestro'), seed: 7 })
+    t.tick(100)
+    t.send({ type: 'say', phrase: 'voy-a-ti' })
+    run(t, 700)
+    expect(t.getSnapshot().bubbles).toContainEqual(expect.objectContaining({ seat: 2, speech: 'vale' }))
+  })
+
+  /** Hace una seña de `ms` mirando a tu compañero y devuelve todo lo que se vio. */
+  const sign = (seed: number, ms: number, look: 2 | null = 2) => {
+    const t = new LocalTable({ skills: sameSkill('maestro'), seed })
+    t.send({ type: 'look', at: look })
+    const after: TableSnapshot[] = []
+    t.send({ type: 'sena', sena: 'nada' })
+    run(t, ms, () => after.push(t.getSnapshot()))
+    t.send({ type: 'sena-end' })
+    run(t, 2500, () => after.push(t.getSnapshot()))
+    return { t, after }
+  }
+
+  it('la seña dura lo que la mantienes, y tu compañero siempre aclara si la ha visto', () => {
+    const rate = (ms: number) => {
+      let seen = 0
+      for (let seed = 0; seed < 40; seed++) {
+        const { t, after } = sign(seed, ms)
+        const reply = after.find((s) => s.senaReply)?.senaReply
+        const logged = t.log()[0].events.some((e) => e.type === 'sena' && e.seat === 0 && e.seenBy.includes(2))
+        expect(reply).toBe(logged ? 'vista' : 'perdida')
+        if (logged) seen++
+      }
+      return seen / 40
+    }
+    expect(rate(2500)).toBeGreaterThan(rate(300) + 0.2)
+  })
+
+  it('asiente si le miras y, si no, te lo dice', () => {
+    const all = (look: 2 | null) => Array.from({ length: 30 }, (_, seed) => sign(seed, 3000, look).after).filter((a) => a.some((s) => s.senaReply === 'vista'))
+    const looked = all(2), away = all(null)
+    expect(looked.length).toBeGreaterThan(0)
+    expect(away.length).toBeGreaterThan(0)
+    looked.forEach((a) => expect(a.some((s) => s.watched?.nod)).toBe(true))
+    away.forEach((a) => expect(a.some((s) => s.bubbles.some((b) => b.seat === 2 && 'speech' in b && b.speech === 'visto'))).toBe(true))
+  })
+})
+
+describe('gestos que delatan', () => {
+  /** Parte de los faroles claros de un rival en que, mirándole, se le ve el gesto. */
+  const telling = (skill: SkillId) => {
+    const style = { play: { ...NEUTRAL, bluff: 6 }, shows: 'farol' as const }
+    let bets = 0, tells = 0
+    for (let seed = 0; seed < 130; seed++) {
+      const t = new LocalTable({ skills: sameSkill(skill), styles: [style, style, style], seed })
+      for (let i = 0; i < 150; i++) {
+        t.tick(100)
+        const { view, canAct } = t.getSnapshot()
+        if (view.phase.startsWith('fin')) break
+        const by = view.pending?.by
+        if (by === 1 || by === 3) {
+          if (winChance({ view: viewFor(t.save(), by), senas: [], rivalTrust: 0 }, 100, createRandom(seed)) > 0.4) break
+          t.send({ type: 'look', at: by })
+          bets++
+          let saw = false
+          run(t, 1800, () => { saw ||= !!t.getSnapshot().watched?.tell })
+          if (saw) tells++
+          break
+        }
+        if (view.legal.alVer) t.send({ type: 'al-ver', play: true })
+        else if (view.legal.answer) t.send({ type: 'answer', answer: 'quiero' })
+        else if (view.legal.play && canAct) t.send({ type: 'play', card: view.cards[0] })
+      }
+    }
+    expect(bets).toBeGreaterThan(8)
+    return tells / bets
+  }
+
+  it('en las ligas bajas se les nota mucho más que en las altas', () => {
+    expect(telling('aprendiz')).toBeGreaterThan(telling('experto') + 0.3)
+  }, 20000)
+
+  it('sin mirarle no se ve', () => {
+    const t = new LocalTable({ skills: sameSkill('aprendiz'), seed: 4 })
+    run(t, 9000, () => expect(t.getSnapshot().watched).toBeNull())
   })
 })

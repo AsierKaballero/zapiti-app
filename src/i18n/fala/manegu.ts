@@ -69,7 +69,6 @@ export const manegu: PartialMessages = {
     'no-quiero': 'Ei nun quindría.',
     subir: 'Ei subiría.',
     play: (withArticle) => `Ei tiraría ${withArticle}.`,
-    chance: (outOfTen) => `Sin contal as señas, gañeis esta mano unhas ${outOfTen} de ca 10 vedis.`,
   },
   home: {
     game: 'Dápiti',

@@ -5,7 +5,7 @@ import { tierName } from '../i18n'
 import { DEFAULT_RULES, FORMATS } from '../engine'
 import { DEFAULTS, Storage } from '../storage/storage'
 import { moveTier, nextTier, skillsFor, TIERS, tierAt, tierOf, tierProgress } from './leagues'
-import { challenge, completeRanking, eloDelta, INITIAL_RANKING, ladder, matchWeight, recordMatch, START_RATING, type RankingState } from './ranking'
+import { awardPoints, challenge, completeRanking, eloDelta, INITIAL_RANKING, ladder, matchWeight, recordMatch, START_RATING, type RankingState } from './ranking'
 
 const play = (skills: Parameters<typeof recordMatch>[1]['skills'], won: boolean) => recordMatch(INITIAL_RANKING, { at: '', won, chicas: [1, 0], skills }).matches[0]
 
@@ -89,4 +89,12 @@ describe('ligas', () => {
     expect(old).toMatchObject({ rating: 1000, tier: 'plata-3', best: 'oro-3', streak: 1, bestStreak: 1, matches })
     expect(DEFAULTS.ranking.tier).toBe('bronce-3')
   })
+})
+
+it('los puntos del reto suman sin contar como partida, y pueden ascender', () => {
+  const next = awardPoints(INITIAL_RANKING, 9)
+  expect(next.rating).toBe(INITIAL_RANKING.rating + 9)
+  expect(next.matches).toEqual(INITIAL_RANKING.matches)
+  expect(awardPoints(INITIAL_RANKING, 400).tier).not.toBe(INITIAL_RANKING.tier)
+  expect(awardPoints(INITIAL_RANKING, -5).rating).toBe(INITIAL_RANKING.rating)
 })

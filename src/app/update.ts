@@ -1,8 +1,10 @@
 /** Pantallas sin nada a medias: recargar en ellas no interrumpe a nadie. */
-const QUIET = ['', 'aprender', 'ranking', 'reglas', 'historial']
+const QUIET = ['', 'aprender', 'ranking', 'reglas', 'historial', 'reto']
 /** Lo que se guarda solo: se puede recargar mientras la app no está a la vista. */
 const SAVED = [...QUIET, 'mesa', 'ajustes']
-const canReload = () => (document.visibilityState === 'hidden' ? SAVED : QUIET).includes(window.location.hash.replace(/^#\/?/, '').split('/')[0])
+/** La mesa del reto (`reto/mesa`) es una partida como otra cualquiera. */
+const screen = () => { const [name, inner] = window.location.hash.replace(/^#\/?/, '').split('/'); return inner === 'mesa' ? inner : name }
+const canReload = () => (document.visibilityState === 'hidden' ? SAVED : QUIET).includes(screen())
 
 /** Código y estilos con los que se abrió esta página: identifican su versión. */
 const ownFiles = () => [...document.querySelectorAll('head script[src], head link[rel=stylesheet]')].map((e) => (e.getAttribute('src') ?? e.getAttribute('href'))!)

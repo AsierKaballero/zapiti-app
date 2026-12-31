@@ -8,6 +8,8 @@
 | `src/ai` | Bots: deciden con la misma vista que tendría una persona | `engine` |
 | `src/table` | Mesa: turnos, tiempos, miradas, señas y voz | `engine`, `ai`, `history` |
 | `src/history` | Registro de cada mano, reconstrucción, valoración y archivo de partidas | `engine`, `ai` |
+| `src/challenge` | Reto diario: manos preparadas, solución y avance | `engine`, `ai`, `history` |
+| `src/sound` | Sonidos generados y vibración | nada |
 | `src/ranking`, `src/scorebook`, `src/learn` | Puntuación, anotador y ejercicios | `engine`, `ai` |
 | `src/content` | Textos, lecciones y personajes, como datos | tipos |
 | `src/i18n` | Textos por idioma y elección del idioma | `content`, tipos |
@@ -25,9 +27,23 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Las señas pasan por `SenaChannel`.** Cada asiento mira a uno como mucho y solo recibe la seña de quien mira, mientras dura. La interfaz no puede mostrar otras porque no le llegan.
 
-**Cada nivel de bot es una fila de `SKILLS`** (`src/ai/skill.ts`): error al valorar, faroles, lectura de las apuestas, duración de la seña, cuánto la retrasa, si se la aguanta al notar que le miran y si engaña. Una seña falsa solo se hace cuando el compañero no mira. Con un jugador simulado de nivel Maestro y compañero Maestro, las victorias son 71 % contra Aprendiz, 53 % contra Parroquiano, 42 % contra Maestro y 33 % contra Experto (210 chicas por nivel). Si se tocan esos números, hay que volver a medir que cada nivel siga siendo más difícil que el anterior.
+**Cada nivel de bot es una fila de `SKILLS`** (`src/ai/skill.ts`): error al valorar, faroles, lectura de las apuestas, duración de la seña, cuánto la retrasa, si se la aguanta al notar que le miran y si engaña. Una seña falsa solo se hace cuando el compañero no mira. Con un jugador simulado de nivel Maestro y compañero Maestro, en partidas rápidas, las victorias son 69 % contra Aprendiz, 59 % contra Parroquiano, 50 % contra Maestro y 46 % contra Experto (80 partidas por nivel, así que cada cifra puede bailar unos 5 puntos). Si se tocan esos números, hay que volver a medir que cada nivel siga siendo más difícil que el anterior.
+
+**El nivel lo pone la liga; el carácter, el personaje.** `STYLES` (`src/content/styles.ts`) da a cada uno una familia, un gesto delator y retoques propios, y `withStyle` los aplica sobre la fila de `SKILLS`. Un personaje nuevo no compila sin su estilo.
+
+**Los gestos delatores no son señas.** Al apostar, un bot puede hacer el suyo; unos delatan un farol y otros, una buena mano. `tell`, `falseTell`, `tellMs` y `tellTimes` dicen cuánto se le nota en cada nivel. La mesa solo avisa de que hay gesto a quien le está mirando; cuál es, lo pone `content`.
 
 **La interfaz habla con `TableClient`, no con el motor.** `LocalTable` es la versión con bots.
+
+**La seña del jugador dura lo que él quiera.** `sena` la empieza y `sena-end` la acaba. Cada asiento que mira necesita un tiempo para captarla, así que alargarla ayuda al compañero y también a los rivales. `senaReply` cuenta si el compañero la vio.
+
+**Las esperas se pueden acortar, no quitar.** `waiting` dice qué se está esperando y `hurry` lo termina. Los bots tardan poco en lo evidente y más en lo dudoso.
+
+**El ambiente solo reacciona a lo público.** `src/table/mood.ts` saca la tensión, la carta brillante y el final de la vista del jugador. La escena y el sonido leen de ahí, así que el entorno no puede revelar cartas.
+
+**El reto diario sale de la fecha.** `src/challenge/daily.ts` busca con una semilla del día tres manos con solución y `solver.ts` comprueba que se pueda acertar con lo que se ve. No hace falta servidor y sale igual en todos los móviles. Cambiar el motor o los bots puede cambiar el reto del día. Los premios (`src/content/prizes.ts`) se deducen del avance guardado.
+
+**El momento clave es un resumen del registro.** `src/history/moment.ts` elige uno por mano y dice desde qué paso se puede repetir. La repetición es otra `LocalTable` y no puntúa.
 
 **El historial guarda sucesos, no pantallas.** De cada mano se anotan el reparto y lo que pasa (cartas, cantos, señas con quién las vio y frases), unos 800 caracteres. `replayHand` la reconstruye con el mismo motor, así que el repaso no puede contradecir las reglas. Si un cambio de reglas deja ilegible un registro antiguo, la app lo dice y no falla. Se guardan 50 partidas, con un tope de tamaño para no dejar sin sitio a la partida en curso.
 
@@ -69,4 +85,5 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 - El ranking es local y sus vecinos son ficticios.
 - El motor admite 2, 4 y 6 jugadores; la mesa, solo 4.
-- No hay sonido.
+- Los sonidos se generan al vuelo; faltan voces grabadas para los cantos.
+- La vibración depende del navegador: en Android funciona y en iPhone, no.
