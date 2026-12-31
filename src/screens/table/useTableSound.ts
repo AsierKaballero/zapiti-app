@@ -1,22 +1,18 @@
 import { useEffect, useRef } from 'react'
-import type { PlaceId } from '../../content/places'
 import { strength } from '../../engine'
-import { hush, play, setSound, startAmbience, stopAmbience, vibrate } from '../../sound/sound'
+import { play, setSound, vibrate } from '../../sound/sound'
 import { useStored } from '../../storage/useStored'
-import { brilliant, finale, tension, type TableSnapshot } from '../../table'
+import { brilliant, finale, type TableSnapshot } from '../../table'
 
 /** Una carta que toca la mesa: cuanto mejor es, más pesa. */
 export const hitForce = (power: number) => (power / 14) ** 2
 
 /** Pone sonido a lo que pasa en la mesa. En 3D, el golpe lo da la escena cuando la carta llega al tapete. */
-export function useTableSound(snap: TableSnapshot, place: PlaceId, flat: boolean, paused: boolean) {
+export function useTableSound(snap: TableSnapshot, flat: boolean) {
   const [{ sound, vibration }] = useStored('settings')
   const { view, shownRound, bubbles } = snap
-  const indoor = place === 'bar' || place === 'boiga'
   const on = useRef({ sound, vibration })
   useEffect(() => { on.current = { sound, vibration }; setSound(sound) }, [sound, vibration])
-  useEffect(() => { if (sound) startAmbience(indoor ? 'bar' : 'campo'); return stopAmbience }, [sound, indoor])
-  useEffect(() => { hush(paused ? 1 : tension(view) / 3) }, [view, paused])
 
   const hit = (power: number, mine: boolean) => { play('golpe', hitForce(power)); if (mine && on.current.vibration) vibrate(8 + Math.round(hitForce(power) * 22)) }
 

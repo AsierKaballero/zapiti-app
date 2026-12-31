@@ -481,6 +481,17 @@ async function daily(label, viewport) {
 /** Señas mantenidas, cartas arrastradas y respuesta del compañero. */
 async function gestures() {
   const page = await open(sizes.movil, 'gestos')
+  // Todo sonido que empieza tiene que tener su final: nada se queda sonando de fondo.
+  await page.addInitScript(() => {
+    const { start, stop } = AudioScheduledSourceNode.prototype
+    window.sonando = new Set(); window.sonidos = 0
+    AudioScheduledSourceNode.prototype.start = function (...a) { window.sonando.add(this); window.sonidos++; return start.apply(this, a) }
+    AudioScheduledSourceNode.prototype.stop = function (...a) { window.sonando.delete(this); return stop.apply(this, a) }
+    // El de los archivos de sonido tiene su propio `start`.
+    const buffer = AudioBufferSourceNode.prototype, own = buffer.start
+    buffer.start = function (...a) { window.sonando.add(this); window.sonidos++; return own.apply(this, a) }
+  })
+  await page.reload()
   await page.getByRole('radio', { name: /Maestro/ }).click()
   await page.getByRole('button', { name: 'Rápida' }).click()
   await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
@@ -508,6 +519,8 @@ async function gestures() {
   await drag(160); await shot(page, 'gestos-arrastre'); await page.mouse.up()
   await page.waitForTimeout(100)
   check((await count()) === before - 1, 'gestos: arrastrar hacia la mesa echa la carta')
+  await page.waitForTimeout(400)
+  check(await page.evaluate(() => window.sonidos > 0 && window.sonando.size === 0), 'gestos: suenan las acciones y nada queda sonando de fondo')
   await page.context().close()
 }
 

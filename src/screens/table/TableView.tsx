@@ -66,7 +66,7 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
   const { view } = snap
   const [scene, setScene] = useState<'cargando' | 'lista' | 'no'>(settings.table3d ? 'cargando' : 'no')
   const felt = FELTS[feltFor(settings.felt, daily)]
-  const hit = useTableSound(snap, place.id, scene === 'no', paused || scene === 'cargando')
+  const hit = useTableSound(snap, scene === 'no')
   const onHit = useRef(hit)
   useEffect(() => { onHit.current = hit })
 

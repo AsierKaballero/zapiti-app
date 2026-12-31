@@ -1,13 +1,11 @@
 /**
  * Sonidos de la mesa. Se fabrican con el sintetizador del navegador: no hay archivos que descargar
- * y funcionan sin conexión. Grabaciones de verdad pueden sustituirlos uno a uno sin tocar a quien los pide.
+ * y funcionan sin conexión. Solo suena lo que pasa: no hay ruido de fondo. Grabaciones de verdad pueden sustituirlos uno a uno sin tocar a quien los pide.
  */
 export type SoundId = 'baraja' | 'roce' | 'golpe' | 'nudillos' | 'chinos' | 'murmullo' | 'aplauso' | 'lamento'
-export type AmbienceId = 'bar' | 'campo'
 
 let ctx: AudioContext | null = null
 let noise: AudioBuffer | null = null
-let ambience: { gain: GainNode; stop: () => void } | null = null
 let on = true
 
 /** Los navegadores solo dejan sonar tras un toque: se crea en el primero. */
@@ -60,36 +58,7 @@ export function play(id: SoundId, force = 0.5): void {
   if (a) MAKE[id](a, Math.min(1, Math.max(0, force)))
 }
 
-export function setSound(enabled: boolean): void {
-  on = enabled
-  if (!on) stopAmbience()
-}
-
-/** Fondo del lugar: voces lejanas en interior, brisa fuera. */
-export function startAmbience(id: AmbienceId): void {
-  const a = audio()
-  if (!a) return
-  stopAmbience()
-  const gain = a.createGain(), nodes: (AudioBufferSourceNode | OscillatorNode)[] = []
-  gain.gain.value = 0; gain.connect(a.destination)
-  const layers = id === 'bar' ? [[280, 3, 0.7], [520, 5, 1.1], [860, 6, 1.7]] : [[420, 0.5, 0.13], [900, 0.8, 0.21]]
-  for (const [freq, q, speed] of layers) {
-    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), depth = a.createGain()
-    src.buffer = noise; src.loop = true; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q
-    g.gain.value = 0.5; lfo.frequency.value = speed; depth.gain.value = 0.35; lfo.connect(depth).connect(g.gain)
-    src.connect(f).connect(g).connect(gain); src.start(0, Math.random()); lfo.start(); nodes.push(src, lfo)
-  }
-  ambience = { gain, stop: () => { nodes.forEach((n) => n.stop()); gain.disconnect() } }
-  hush(0)
-}
-/** Baja el fondo cuando crece la tensión: de 0 (vida normal) a 1 (silencio). */
-export function hush(k: number): void {
-  if (ambience && ctx) ambience.gain.gain.setTargetAtTime(0.05 * (1 - k), ctx.currentTime, 0.35)
-}
-export function stopAmbience(): void {
-  ambience?.stop()
-  ambience = null
-}
+export const setSound = (enabled: boolean): void => { on = enabled }
 
 /** Vibra donde se pueda: el iPhone no lo permite a las páginas web. */
 export const vibrate = (pattern: number | number[]): void => { try { navigator.vibrate?.(pattern) } catch { /* sin permiso */ } }
