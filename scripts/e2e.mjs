@@ -308,6 +308,17 @@ async function reviewLanguages() {
   }))
 }
 
+/** Echa una carta en cuanto toca. Si antes un rival apuesta, hay que contestarle o la partida no sigue. */
+async function playCard(page) {
+  const card = page.locator('.mine > .hand button:enabled').first()
+  const pending = page.locator('.hand-end button, .controls button.act.gold').first()
+  for (const end = Date.now() + 60000; Date.now() < end; await page.waitForTimeout(250)) {
+    if (await card.isVisible()) return card.click({ timeout: 15000 })
+    if (await pending.isVisible()) await pending.click({ timeout: 2000 }).catch(() => {})
+  }
+  throw new Error('no llega el turno de echar una carta')
+}
+
 /** La mesa en 3D: carga, se mira a un jugador, se juega una carta y funciona sin conexión o sin WebGL. */
 async function scene() {
   const ready = (page) => page.waitForSelector('.table.lista', { timeout: 90000 }).then(() => true, () => false)
@@ -326,7 +337,7 @@ async function scene() {
   check(!!(await page.waitForSelector('.seat.arriba.watched', { timeout: 15000, state: 'attached' }).catch(() => null)), 'escena: se mira a un jugador tocándole')
   await page.waitForTimeout(3000)
   await shot(page, 'escena-mirada')
-  await page.locator('.mine > .hand button:enabled').first().click({ timeout: 60000 })
+  await playCard(page)
   await page.waitForFunction(() => document.querySelectorAll('.mine > .hand button').length === 2, null, { timeout: 15000 })
   await page.waitForTimeout(3000)
   await shot(page, 'escena-jugada')
