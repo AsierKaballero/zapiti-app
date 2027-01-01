@@ -3,14 +3,15 @@ import { characterOf } from '../content/characters'
 import { joinedIn } from '../content/neighbours'
 import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
-import { compareTiers, LEAGUES, nextTier, TIERS, tierAt, tierOf, tierProgress } from '../ranking/leagues'
-import { ladder, START_RATING } from '../ranking/ranking'
+import { compareTiers, LEAGUES, TIERS, tierAt, tierOf } from '../ranking/leagues'
+import { ladder, playedIn } from '../ranking/ranking'
 import { worn } from '../content/prizes'
 import { useStored } from '../storage/useStored'
 import { useUnlocked } from '../storage/useUnlocked'
 import { Icon, Page } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
 import { StreakPanel } from './DailyStreak'
+import { Standing } from './Standing'
 
 const shortDate = (iso: string, tag: string) => new Date(iso).toLocaleDateString(tag, { day: 'numeric', month: 'short' })
 
@@ -22,26 +23,16 @@ export function Ranking() {
   const title = worn('title', settings.title, useUnlocked())
   const rows = ladder(settings.name || t.common.you, ranking.rating)
   const place = rows.findIndex((r) => r.you) + 1
-  const won = ranking.matches.filter((m) => m.won).length
   const above = rows[place - 2]
   const tier = tierOf(ranking)
   const best = tierOf({ rating: ranking.rating, tier: ranking.best })
-  const next = nextTier(tier)
-  const progress = tierProgress(tier, ranking.rating, START_RATING)
   return (
     <Page title={t.nav.ranking}>
-      <section className="standing">
-        <LeagueBadge tier={tier} />
-        <div>
-          <h2>{tierName(t, tier)}</h2>
-          <p><strong>{t.ranking.points(ranking.rating)}</strong></p>
-          {next && <progress value={progress} aria-label={t.ranking.toward(tierName(t, next))} />}
-          <p>{next ? t.ranking.missing(next.from - ranking.rating, tierName(t, next)) : t.ranking.summit}</p>
-        </div>
-      </section>
-      <p className="lead">{ranking.matches.length ? t.ranking.record(won, ranking.matches.length) : t.ranking.none}{compareTiers(best, tier) > 0 && `. ${t.ranking.bestLeague(tierName(t, best))}`}</p>
+      <Standing />
+      <p className="lead">{ranking.matches.length ? t.ranking.record(ranking.totals.won, playedIn(ranking.totals)) : t.ranking.none}{compareTiers(best, tier) > 0 && `. ${t.ranking.bestLeague(tierName(t, best))}`}</p>
       {ranking.bestStreak > 0 && <p className={`streak-line ${ranking.streak > 1 ? 'on' : ''}`}><Icon name="racha" /><span>{t.ranking.streak}: <strong>{ranking.streak}</strong>. {t.ranking.bestStreak}: <strong>{ranking.bestStreak}</strong>.</span></p>}
       <StreakPanel />
+      <a className="btn" href={href('perfil')}><Icon name="perfil" />{t.profile.title}</a>
       <a className="btn" href={href('logros')}><Icon name="estrella" />{t.logros.title}</a>
       <section>
         <h2>{t.ranking.leagues}</h2>

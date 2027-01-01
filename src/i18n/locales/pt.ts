@@ -61,7 +61,7 @@ export const pt: Messages = {
       chica: 'Ganha a primeira dupla a chegar a 30 chinos.', dos: 'Ganha a primeira dupla a levar duas chicas.',
     },
     never: 'Nunca jogaste?', neverHint: 'Começa pela primeira lição', realCards: 'Jogam com cartas a sério?', realCardsHint: 'Aponta aqui os pontos da partida',
-    leaveTitle: 'Desistir da partida?', leaveBody: 'Vai contar como derrota no ranking.', stay: 'Continuar a jogar',
+    leaveTitle: 'Desistir da partida?', leaveBody: 'Vai contar como derrota no ranking e como abandono no teu perfil.', stay: 'Continuar a jogar',
   },
   learn: {
     lead: 'Oito lições de um par de minutos. No fim já te podes sentar em qualquer mesa.',
@@ -84,6 +84,12 @@ export const pt: Messages = {
     olivo: { name: 'Oliveira', about: 'Os socalcos de manzanilla cacereña, a azeitona do azeite Gata-Hurdes.' },
     castano: { name: 'Castanheiro', about: 'Os soutos de San Martín de Trevejo, no sopé do Jálama.' },
     jalama: { name: 'Jálama', about: 'Um dos cumes mais altos da serra: Xálima em A Fala.' },
+  },
+  profile: {
+    title: 'O teu perfil', edit: 'Mudar nome e personagem', editShort: 'Editar', character: 'A tua personagem', characterHint: 'Quanto mais alta for a tua liga, mais personagens podes escolher.', noCharacter: 'Escolhe a tua personagem',
+    record: 'As tuas partidas', winRate: 'de vitórias', won: 'Ganhas', lost: 'Perdidas', abandoned: 'Abandonadas', abandonedNote: 'Abandonar conta como derrota na percentagem.', score: 'Pontuação',
+    framed: 'Conquistas emolduradas', frame: 'Emoldurar uma conquista', change: (name) => `Mudar ${name}`, unframe: 'Tirar da moldura', nothing: 'Ainda não tens conquistas para emoldurar. Consegue uma à mesa e volta.',
+    wearing: 'O que estás a usar', changePrizes: 'Mudar prémios', collection: 'A tua coleção',
   },
   ranking: {
     toward: (tier) => `Caminho para ${tier}`,
@@ -267,7 +273,7 @@ export const pt: Messages = {
     groups: { jugadas: 'Jogadas', senas: 'Sinais', juicio: 'Bom jogo', lugares: 'Lugares', hazanas: 'Proezas' },
     got: 'Conseguido', missing: 'Por conseguir', secret: 'Conquista surpresa', secretHint: 'Vais saber quando te acontecer.', pin: (name) => `Perseguir ${name}`, of: (n, need) => `${n} de ${need}`, reached: (name) => `Conquista! ${name}`, beyond: 'Fora da mesa',
     canPartner: 'Ficha completa: já podem jogar juntos. Escolhe-se no Início.', newPartner: (name) => `Ficha completa! ${name} já pode jogar contigo`,
-    marks: { title: 'Marcas pessoais', hand: 'chinos na tua mão mais cara', streak: 'vitórias seguidas', daily: 'dias de desafio seguidos', league: 'a tua melhor liga' },
+    marks: { title: 'Marcas pessoais', played: 'partidas jogadas', peak: 'a tua pontuação mais alta', hand: 'chinos na tua mão mais cara', streak: 'vitórias seguidas', daily: 'dias de desafio seguidos', league: 'a tua melhor liga' },
     feats: {
       farol: { name: 'Bluff vencedor', how: 'Faz passar um bluff e ganha a partida.' },
       ahorrisi: { name: 'Tudo ou nada', how: 'Ganha uma mão com o ahorrisi em jogo. É mais fácil em partidas a chicas.' },

@@ -1,3 +1,4 @@
+import { achieved } from '../achievements/tally'
 import { FACTS, factsOf, GRADES } from '../achievements/dossier'
 import { FEAT_GROUPS, FEAT_IDS, featOf, levelOf } from '../achievements/feats'
 import { isReached, MILESTONE_IDS, MILESTONES } from '../achievements/milestones'
@@ -9,6 +10,7 @@ import { FAMILY_ORDER, styleOf } from '../content/styles'
 import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
 import { LEAGUES, tierOf } from '../ranking/leagues'
+import { playedIn } from '../ranking/ranking'
 import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
 import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
@@ -30,11 +32,7 @@ type Tab = (typeof TABS)[number]
 export function Achievements({ tab }: { tab: string }) {
   const { t } = useI18n()
   const progress = useProgress()
-  const [dossier] = useStored('dossier')
-  const { feats } = progress
-  const sum = <T,>(all: readonly T[], of: (x: T) => number) => all.reduce((n, x) => n + of(x), 0)
-  const won = sum(FEAT_IDS, (id) => levelOf(id, feats[id])) + sum(MILESTONE_IDS, (id) => Number(isReached(id, progress))) + sum(CHARACTERS, (c) => factsOf(dossier, c.id).length)
-  const total = sum(FEAT_IDS, (id) => featOf(id).levels.length) + MILESTONE_IDS.length + CHARACTERS.length * FACTS.length
+  const { won, total } = achieved(progress)
   const open: Tab = TABS.find((x) => x === tab) ?? 'jugadas'
   return (
     <Page title={t.logros.title} back={href()}>
@@ -100,12 +98,12 @@ function Milestones() {
 }
 
 /** Marcas personales: siempre se pueden superar. */
-function Marks() {
+export function Marks() {
   const { t } = useI18n()
-  const [{ rating, best, bestStreak }] = useStored('ranking')
+  const [{ rating, best, bestStreak, peak, totals }] = useStored('ranking')
   const [{ hand }] = useStored('records')
   const [daily] = useStored('daily')
-  const marks = [[t.logros.marks.hand, hand], [t.logros.marks.streak, bestStreak], [t.logros.marks.daily, daily.best], [t.logros.marks.league, tierName(t, tierOf({ rating, tier: best }))]] as const
+  const marks = [[t.logros.marks.played, playedIn(totals)], [t.logros.marks.peak, peak], [t.logros.marks.hand, hand], [t.logros.marks.streak, bestStreak], [t.logros.marks.daily, daily.best], [t.logros.marks.league, tierName(t, tierOf({ rating, tier: best }))]] as const
   return <section><h2>{t.logros.marks.title}</h2><dl className="marks">{marks.map(([name, value]) => <div key={name}><dd>{value}</dd><dt>{name}</dt></div>)}</dl></section>
 }
 

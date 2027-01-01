@@ -15,6 +15,7 @@ import type { ArchivedGame } from '../history/archive'
 import type { HandLog } from '../history/log'
 import type { LocaleId } from '../i18n'
 import { completeRanking, INITIAL_RANKING, type RankingState } from '../ranking/ranking'
+import { NO_PROFILE, type Profile } from '../profile/profile'
 import type { Match } from '../scorebook/scorebook'
 
 export interface Settings {
@@ -77,6 +78,8 @@ export interface Schema {
   /** Lo hecho fuera de la mesa y las marcas personales. */
   deeds: Deeds
   records: Records
+  /** Lo que el jugador elige enseñar en su perfil. */
+  profile: Profile
   match: Match | null
   history: Match[]
 }
@@ -95,6 +98,7 @@ export const DEFAULTS: Schema = {
   places: {},
   deeds: NO_DEEDS,
   records: NO_RECORDS,
+  profile: NO_PROFILE,
   match: null,
   history: [],
 }
@@ -142,7 +146,7 @@ export class Storage {
     const fallback = DEFAULTS[key]
     if (raw === null) return fallback
     try {
-      const value = migrate(key, JSON.parse(raw)) as Schema[K]
+      const value = migrate(key, JSON.parse(raw), () => this.get('games')) as Schema[K]
       // Los ajustes nuevos toman su valor por defecto en datos antiguos.
       return fallback && value && typeof fallback === 'object' && !Array.isArray(fallback) ? { ...fallback, ...value } : value
     } catch {
@@ -152,11 +156,11 @@ export class Storage {
 }
 
 /** Adapta lo guardado por versiones anteriores. */
-function migrate(key: keyof Schema, value: unknown): unknown {
+function migrate(key: keyof Schema, value: unknown, games: () => readonly ArchivedGame[]): unknown {
   // «Tú» era el nombre por defecto; ahora depende del idioma.
   if (key === 'settings' && (value as Settings | null)?.name === 'Tú') return { ...(value as Settings), name: '' }
-  // Rankings de antes de las ligas y las rachas.
-  if (key === 'ranking' && value) return completeRanking(value as RankingState)
+  // Rankings de antes de las ligas, las rachas y el recuento de partidas.
+  if (key === 'ranking' && value) return completeRanking(value as RankingState, (value as RankingState).totals ? [] : games().filter((g) => g.abandoned).map((g) => g.at))
   // Victorias de cuando había variantes al atardecer.
   if (key === 'places' && value) return completeWins(value as Record<string, number>)
   // Partidas de cuando toda la mesa tenía el mismo nivel.

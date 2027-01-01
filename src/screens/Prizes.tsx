@@ -11,7 +11,7 @@ import { tapeteUrl } from '../ui/labrado/tapetes'
 import { Icon } from '../ui/bits'
 import { boastOf } from './table/voice'
 
-const nameOf = (t: Messages, slot: Slot, id: PrizeIds[Slot]) => (slot === 'phrase' ? `«${boastOf(t, id as PrizeIds['phrase'])}»` : (t.prizes.names[slot] as Record<string, string>)[id])
+export const nameOf = (t: Messages, slot: Slot, id: PrizeIds[Slot]) => (slot === 'phrase' ? `«${boastOf(t, id as PrizeIds['phrase'])}»` : (t.prizes.names[slot] as Record<string, string>)[id])
 function goalText(t: Messages, goal: Goal): string {
   switch (goal.kind) {
     case 'feat': return t.prizes.goals.feat(t.logros.feats[goal.feat].name, goal.level)
@@ -24,7 +24,7 @@ function goalText(t: Messages, goal: Goal): string {
 /** Los que se miran de cerca: la muestra va arriba y en grande. */
 const BIG: readonly Slot[] = ['felt', 'back']
 /** Cómo se ve cada premio. Uno de otro sitio pide aquí su muestra. */
-const SAMPLE: { [S in Slot]: (id: PrizeIds[S]) => React.ReactNode } = {
+export const SAMPLE: { [S in Slot]: (id: PrizeIds[S]) => React.ReactNode } = {
   felt: (id) => <img className="felt-sample" src={tapeteUrl(prizeOf('felt', id) as Felt, 240, 400)} width="120" height="200" alt="" />,
   back: (id) => <CardBack back={prizeOf('back', id) as Back} />,
   chinos: (id) => <svg viewBox="-12 -12 24 24" aria-hidden="true"><Chino look={prizeOf('chinos', id) as Chinos} /></svg>,

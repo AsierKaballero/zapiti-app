@@ -53,7 +53,7 @@ async function lessons() {
 async function pages() {
   for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }]]) {
     const page = await open(viewport, label)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'logros', 'cuaderno', 'familias', 'alacena']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${label}: /${path} no desborda`)
@@ -70,7 +70,7 @@ async function languages() {
   for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
     const page = await open({ width: 320, height: 640 }, id, tag)
     check((await page.getAttribute('html', 'lang')) === tag, `${id}: se elige solo según el dispositivo`)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'logros', 'cuaderno', 'familias', 'alacena']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${id}: /${path} no desborda`)
@@ -753,6 +753,39 @@ async function victory() {
 }
 
 /** Señas mantenidas, cartas arrastradas y respuesta del compañero. */
+/** El perfil cuenta lo jugado, también un abandono recién hecho, y recuerda lo que se elige enseñar. */
+async function profile(label, viewport) {
+  const page = await open(viewport, `perfil ${label}`)
+  const match = (i, won) => ({ at: `2026-12-${10 + i}T10:00:00Z`, skill: 'aprendiz', won, chicas: [won ? 1 : 0, won ? 0 : 1], delta: won ? 12 : -12, rating: 860 - i * 5 })
+  await page.evaluate((matches) => {
+    const put = (k, v) => localStorage.setItem(`zapiti.v1.${k}`, JSON.stringify(v))
+    put('ranking', { rating: 830, matches }); put('feats', { farol: 6, 'mano-cara': 1, ahorrisi: 0 })
+  }, [match(0, false), match(1, true), match(2, true), match(3, false)])
+  await page.goto(`${url}#/perfil`); await page.reload()
+  const results = async () => (await page.locator('.results').textContent()).replace(/\s+/g, ' ')
+  check(/50 ?%/.test(await results()) && (await results()).includes('Abandonadas0'), `${label}: un ranking anterior ya trae su porcentaje`)
+  await page.goto(`${url}#/`)
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click(); await page.waitForSelector('.score')
+  await page.goto(`${url}#/`)
+  await page.getByRole('button', { name: 'Abandonar' }).click(); await page.locator('dialog').getByRole('button', { name: 'Abandonar' }).click()
+  await page.getByRole('link', { name: 'Tu perfil' }).click(); await page.waitForSelector('.results')
+  check(/40 ?%/.test(await results()) && (await results()).includes('Perdidas2Abandonadas1'), `${label}: el abandono se cuenta aparte y baja el porcentaje`)
+  await page.getByRole('button', { name: 'Elige tu personaje' }).click()
+  await page.locator('dialog input').fill('Asier'); await page.locator('.faces button', { hasText: 'Ovidio' }).click()
+  check(!(await overflow(page)), `${label}: elegir personaje cabe`); await shot(page, `perfil-${label}-personaje`)
+  await page.getByRole('button', { name: 'Cerrar' }).click()
+  await page.getByRole('button', { name: 'Enmarcar un logro' }).first().click()
+  check((await page.locator('.choices li').count()) === 2, `${label}: solo se enmarca lo conseguido`)
+  await page.locator('.choices button', { hasText: 'Farol ganador' }).click()
+  await page.reload(); await page.waitForSelector('.wall')
+  check((await page.locator('.wall .won').textContent()).includes('Farol ganador') && (await page.textContent('.me-card')).includes('Asier') && (await page.locator('.me-card .portrait').count()) === 1, `${label}: el perfil se recuerda`)
+  check(!(await overflow(page)), `${label}: el perfil cabe`)
+  await page.screenshot({ path: `${SHOTS}/perfil-${label}.png`, fullPage: true })
+  await page.goto(`${url}#/`); check((await page.locator('.hero .me .portrait').count()) === 1, `${label}: Inicio enseña tu personaje`)
+  await shot(page, `perfil-${label}-inicio`)
+  await page.context().close()
+}
+
 /** El modo de prueba lo enseña todo y, al quitarlo, vuelve lo de verdad. */
 async function testing() {
   const page = await open(sizes.pequeno, 'prueba')
@@ -828,6 +861,7 @@ const suites = {
   'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
   'aviso-movil': () => telling('movil', sizes.movil), 'aviso-pequeno': () => telling('pequeno', sizes.pequeno),
   'logros-movil': () => achievements('movil', sizes.movil), 'logros-pequeno': () => achievements('pequeno', sizes.pequeno),
+  'perfil-movil': () => profile('movil', sizes.movil), 'perfil-pequeno': () => profile('pequeno', sizes.pequeno),
   prueba: testing, gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }

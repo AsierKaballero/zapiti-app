@@ -11,6 +11,7 @@
 | `src/challenge` | Reto diario: manos preparadas, solución y avance | `engine`, `ai`, `history` |
 | `src/achievements` | Fichas de los rivales, logros, marcas y avance del jugador | `engine`, `history`, `scorebook`, `content`, tipos |
 | `src/sound` | Sonidos generados y vibración | nada |
+| `src/profile` | Lo que el jugador enseña en su perfil | `achievements`, tipos |
 | `src/ranking`, `src/scorebook`, `src/learn` | Puntuación, anotador y ejercicios | `engine`, `ai` |
 | `src/content` | Textos, lecciones y personajes, como datos | tipos |
 | `src/i18n` | Textos por idioma y elección del idioma | `content`, tipos |
@@ -90,6 +91,8 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **La liga sale de los puntos.** `src/ranking/leagues.ts` tiene los escalones como datos, y los catálogos de `src/i18n`, sus nombres. Se sube al llegar a los puntos y se baja con un margen. Añadir o mover ligas no toca la pantalla ni lo guardado. `skillsFor` da los rivales de cada liga: la liga decide el nivel de la mesa y `src/ai/skill.ts`, cómo juega cada nivel. `best` guarda el escalón más alto, para futuras recompensas; `streak` y `bestStreak`, las victorias seguidas.
 
+**El perfil casi no guarda nada.** `src/profile/profile.ts` solo recuerda lo que el jugador elige: personaje y logros enmarcados. El resto sale de lo ya guardado. Las partidas ganadas, perdidas y abandonadas se cuentan en `ranking.totals`, porque la lista de partidas se recorta a 200; `completeRanking` las calcula para quien viene de antes y reconoce los abandonos por el historial. Un abandono puntúa como derrota y baja el porcentaje, pero se enseña aparte. El perfil se guarda en el dispositivo.
+
 **La mesa en 3D es una capa, no otra pantalla.** `Table.tsx` pinta los mismos botones y textos en las dos mesas. En 3D, `src/escena/mesa.ts` dibuja debajo y coloca los asientos sobre las cabezas; las cartas de tu mano se dibujan donde están sus botones, que siguen recibiendo el toque y el teclado. Solo recibe `EstadoMesa`, con lo que el jugador puede ver. Si no hay WebGL, falla la descarga o se elige en Ajustes, se juega en la plana.
 
 **Los personajes y los vecinos se generan con código.** `scripts/modelos` (Python, con numpy, scikit-image y fast-simplification) crea las mallas de `src/escena/modelos`: `python jugadores.py vitoria`, `python vecinos.py`. Cada familia de sangre tiene su propio fichero (`olivar.py`, `queseria.py`, `fragua.py`…), que se añade a `FAMILIAS` en `jugadores.py`, con una ficha y tres funciones por pariente: pelo, ropa y tocado. Los ocho vecinos del fondo salen del mismo generador, con menos triángulos: `vecinos.py` les pone piernas, mangas y ojos, y `src/escena/vecino.ts` los mueve con un esqueleto de dieciséis huesos. Cada escenario elige la ropa y, si quiere, la piel y el pelo. `empaqueta.py` las guarda comprimidas con gzip y `src/escena/malla.ts` las lee. `npm run retratos` rehace las fotos que usan las lecciones y la consulta.
@@ -116,7 +119,7 @@ En la mesa cada carta es una pieza con grosor, canto redondeado y comba (`src/es
 - **Ranking online**: `recordMatch` pasa al servidor; la pantalla sigue pintando `LadderEntry`.
 - **Personajes**: `CharacterSpec` describe el aspecto en la mesa plana y `scripts/modelos/jugadores.py`, en la 3D.
 - **Repaso online**: el servidor guarda el mismo `HandLog` y lo entrega al acabar la partida, nunca antes, porque lleva las cartas de todos.
-- **Perfil de usuario**: ranking, historial, fichas, logros y avance del reto son apartados de `src/storage`, JSON con identificadores estables y sin textos. Una cuenta podrá subirlos tal cual y enseñar los logros y personajes que elija el jugador; nivel y desbloqueos se calculan de ahí.
+- **Cuentas de usuario**: perfil, ranking, historial, fichas, logros y avance del reto son apartados de `src/storage`, JSON con identificadores estables y sin textos. Una cuenta podrá subirlos tal cual; nivel y desbloqueos se calculan de ahí.
 - **Más logros y premios**: una fila en `FEATS`, `MILESTONES` o `PRIZES`.
 - **Más pueblos, palabras o leyendas**: un pueblo va con su familia (`VILLAGES`); una palabra, en `WORDS`; una leyenda, en `TALES`. Siempre con fuente, y con su texto en cada idioma.
 - **Variantes de pueblo**: `RuleSet` para reglas, `SenaSet` para gestos y `CANTOS` para textos, sin mezclar.
