@@ -691,8 +691,8 @@ async function gestures() {
   await drag(15); await page.waitForTimeout(200); await page.mouse.up()
   check((await count()) === before, 'gestos: arrastrar poco devuelve la carta a la mano')
   await drag(160); await shot(page, 'gestos-arrastre'); await page.mouse.up()
-  await page.waitForTimeout(100)
-  check((await count()) === before - 1, 'gestos: arrastrar hacia la mesa echa la carta')
+  const played = await page.waitForFunction((n) => document.querySelectorAll('.mine > .hand button').length === n, before - 1, { timeout: 5000 }).then(() => true, () => false)
+  check(played, 'gestos: arrastrar hacia la mesa echa la carta')
   await page.waitForTimeout(400)
   check(await page.evaluate(() => window.sonidos > 0 && window.sonando.size === 0), 'gestos: suenan las acciones y nada queda sonando de fondo')
   await page.context().close()
@@ -710,7 +710,13 @@ const suites = {
 }
 // `npm run e2e -- idiomas repaso` recorre solo las partes que empiezan así.
 const chosen = process.argv.slice(2)
-const run = (names) => Promise.all(names.filter((name) => !chosen.length || chosen.some((c) => name.startsWith(c))).map((name) => suites[name]()))
+// Con todas a la vez un equipo pequeño se satura y fallan las que van contra reloj.
+const TOGETHER = 6
+const run = async (names) => {
+  const queue = names.filter((name) => !chosen.length || chosen.some((c) => name.startsWith(c)))
+  const worker = async () => { for (let name = queue.shift(); name; name = queue.shift()) await suites[name]() }
+  await Promise.all(Array.from({ length: TOGETHER }, worker))
+}
 // Las partidas van contra reloj: los idiomas esperan para no quitarles CPU.
 await run(Object.keys(suites).filter((name) => !['idiomas', 'escena', 'actualiza'].includes(name)))
 // Descarga la app entera varias veces con plazo: junto a las partidas no le daba tiempo.
