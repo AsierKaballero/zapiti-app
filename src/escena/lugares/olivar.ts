@@ -8,7 +8,7 @@ export function olivar({ vecino, motas, cielo, nubes, aves, arboles, tapia, past
   tapia(-17, -17, 4, 44)
   ;[[-3.0, -9.4], [-1.6, -11.8], [3.3, -11.4], [1.7, -9.7], [9.3, -10]].forEach(([x, z], i) => pasta('oveja', x, z, i + 1)); pasta('cabra', -8.6, -9.8, 7); pasta('cabra', 4.3, -13.2, 8)
   vecino('boina', { a: '#6f5a3e', en: [-4.2, -13], paso: .8, plan: [{ espera: 6, gesto: 'charla', mira: .6 }, { ir: [2.6, -13.6] }, { espera: 9, gesto: 'quieto', mira: -.4 }, { ir: [9.5, -12.6] }, { espera: 7, mira: -1 }, { ir: [-4.2, -13] }] })
-  vecino('pan', { a: '#8a9bb0', b: '#b5301f', en: [7.4, -10.6], mira: -2.4, gesto: 'coge' }); vecino('mono', { a: '#c98a4a', b: '#5d6b44', en: [-12.6, -10.6], mira: 2.7, gesto: 'coge' })
+  vecino('pan', { a: '#8a9bb0', b: '#b5301f', en: [7.4, -10.6], mira: -2.4, gesto: 'coge' }); vecino('melena', { a: '#b9774a', b: '#e6d3a0', en: [-12.6, -10.6], mira: 2.7, gesto: 'coge' })
   ladera({ tonos: ['#c2b56c', '#a3a858'], copas: ['#8fa172', '#7d9160', '#a3b187', '#6f8656'], bancales: true })
   maleza(150, ['#a8a552', '#8f9a48', '#c4b468', '#7f8f42'], ['#fff6dc', '#f2c738']); ambiente([], { borde: .22, oscuro: '70,58,20' }); sombrasDeNube()
   aves(5); nubes([[-9, 5.0, 7], [5, 4.2, 6], [20, 6.4, 9]]); motas(14, 0xfff6cf, .15, [20, 6, 10, -2, -7], -.18)

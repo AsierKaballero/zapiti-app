@@ -43,6 +43,32 @@ export function outline(w: number, color = 0x2a1710) {
 }
 const DOTS = `{ float s=.225,b=vO.y/s,row=floor(b),yc=(row+.5)*s; float rr=sqrt(max(.02,1.30-(yc-.2)*(yc-.2))); float n=max(3.,floor(6.2832*rr/s)); float a=(atan(vO.x,vO.z)/6.2832+.5)*n+.5*mod(row,2.); float u=length(vec2(fract(a)-.5,fract(b)-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.68,.36),(1.-smoothstep(.15,.19,u))*step(-.55,vO.y)); }`
 
+const AMPLIA = 1 / .64
+/** Vecinos del fondo: el mismo detalle que los jugadores en un solo material. `clase` dice si es piel, tela, pelo o liso. */
+export function gente(): T.Material {
+  const mat = new T.MeshToonMaterial({ vertexColors: true, gradientMap: softRamp })
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader = 'attribute float ao; attribute float clase; varying float vAo; varying float vK; varying vec3 vO;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vO=position*${AMPLIA.toFixed(4)}; vAo=ao; vK=clase;`)
+    s.fragmentShader = 'varying float vAo; varying float vK; varying vec3 vO;\n' + NOISE + '\n' + s.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float h=0.,tint=1.; if(vK<.5){ ${DETAIL.skin} h*=.35; } else if(vK<1.5){ ${DETAIL.cloth} } else if(vK<2.5){ ${DETAIL.hair} }
+        diffuseColor.rgb*=tint; diffuseColor.rgb*=mix(mix(vec3(vAo),vec3(1.),vK<.5?vec3(.38,.12,.08):vec3(.10,.07,.06)),vec3(1.),smoothstep(.75,1.,vAo));`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition); float hx=dFdx(h),hy=dFdy(h); vec3 r1=cross(dy,normal),r2=cross(normal,dx); float det=dot(dx,r1);
+          vec3 g=sign(det)*(hx*r1+hy*r2); normal=normalize(abs(det)*normal-g*.0062); }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float fr=1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.);
+        totalEmissiveRadiance+=vK>2.5?diffuseColor.rgb*.22:diffuseColor.rgb*pow(fr,3.)*.22+(vK<.5?diffuseColor.rgb*vec3(1.,.42,.28)*.05*(.35+fr*.65):vec3(0.));`)
+  }
+  mat.customProgramCacheKey = () => 'gente'; return mat
+}
+/** Contorno de quien lleva esqueleto: se aparta según la normal ya girada, y los ojos no lo llevan. */
+export function contornoGente(w: number, color = 0x2a1710) {
+  const m = new T.MeshBasicMaterial({ color, side: T.BackSide })
+  m.onBeforeCompile = (s) => { s.vertexShader = 'attribute float clase;\n' + s.vertexShader.replace('#include <project_vertex>', `transformed+=normalize(objectNormal)*(clase>2.5?0.:${w.toFixed(4)});\n#include <project_vertex>`) }
+  m.customProgramCacheKey = () => 'inkgente' + w; return m
+}
+
 export type Materiales = ReturnType<typeof materiales>
 export function materiales() {
   const m = (kind: Clase, o: Detalle) => detail(new T.MeshToonMaterial({ vertexColors: true, gradientMap: softRamp }), kind, o)

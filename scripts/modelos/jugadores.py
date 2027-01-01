@@ -3,7 +3,7 @@ import sys,numpy as np
 from multiprocessing import Pool
 from sdf import *
 from empaqueta import guarda
-S=dict(k=.9,skull=(.87,.99,.88),jaw=(.60,.60,.61),jawy=-.48,eye=.235,ex=.33,ey=.07,nose=1.08,cheek=.30,sh=1.08,tri=.85,ear=1.)
+BASE=dict(k=.9,skull=(.87,.99,.88),jaw=(.60,.60,.61),jawy=-.48,eye=.235,ex=.33,ey=.07,nose=1.08,cheek=.30,sh=1.08,tri=.85,ear=1.)
 WHO={
  'candela':dict(skin='#c08055',hair='#2e1c14',age=0,fem=1,wide=.96),
  'eusebio':dict(skin='#cf9068',hair='#a7a39a',age=1,fem=0,wide=1.06),
@@ -18,6 +18,18 @@ WHO={
  'saturnina':dict(skin='#e8b08d',hair='#1d1619',age=0,fem=1,wide=1.13),
  'nico':dict(skin='#cb9069',hair='#3a2216',age=0,fem=0,wide=.95),
 }
+# Vecinos del fondo: la misma cara y la misma mano, con menos triángulos. La app les cambia piel, pelo y ropa.
+L=.21
+for k,o in dict(
+ vboina=dict(skin='#cf9068',hair='#c9c4ba',age=1,fem=0,wide=1.02,forma=dict(nose=1.28,jaw=(.56,.64,.60),ear=1.15)),
+ vgorra=dict(skin='#c58a66',hair='#4a3527',age=0,fem=0,wide=1.10,forma=dict(nose=1.12,jaw=(.68,.58,.62),cheek=.26)),
+ vcalvo=dict(skin='#dba27e',hair='#6b5140',age=0,fem=0,wide=1.12,forma=dict(nose=1.20,cheek=.34,skull=(.86,1.02,.88))),
+ vpelo=dict(skin='#d79c76',hair='#3b271c',age=0,fem=0,wide=.95,forma=dict(nose=.98,jaw=(.58,.62,.60),sh=1.04)),
+ vpan=dict(skin='#dda27b',hair='#d8d2c6',age=1,fem=1,wide=1.03,forma=dict(nose=1.22,cheek=.33)),
+ vmono=dict(skin='#dca07a',hair='#4a2c1c',age=0,fem=1,wide=.97,forma=dict(nose=.98,sh=1.0)),
+ vmelena=dict(skin='#c98f6a',hair='#241814',age=0,fem=1,wide=.95,forma=dict(nose=1.04,jaw=(.55,.62,.59),sh=.98)),
+ vrizos=dict(skin='#e3ae8c',hair='#b9b2a8',age=1,fem=1,wide=1.06,forma=dict(nose=1.06,cheek=.35))).items():
+    o['forma']['tri']=L; WHO[k]=dict(o,lejos=1)
 # Color de los ojos (borde y centro) y material del tocado, si no es tela.
 IRIS={'candela':('#5b3517','#a8702f'),'eusebio':('#4a5a3a','#8b9a5e'),'vitoria':('#3e5b6b','#86a9b5'),'ovidio':('#3b2a1c','#7d5530'),'fermin':('#46603f','#93a765'),'remedios':('#4b3a24','#9a7a3c'),
  'bernabe':('#2f5876','#8fc0d8'),'casilda':('#3d6a3c','#9cbf62'),'evaristo':('#2c1c14','#6b4426'),'zacarias':('#6b4a1c','#c99440'),'saturnina':('#2a1a16','#74462a'),'nico':('#4a2f18','#a06c36')}
@@ -30,7 +42,7 @@ for palo,(r_,m_) in TRAJE.items():
     for f,o in (('sota',dict(skin='#eab892',hair='#8a4a22',age=0,fem=0,wide=.94)),('caballero',dict(skin='#e2ab84',hair='#4a2a1a',age=0,fem=0,wide=.98)),('rey',dict(skin='#e6b28e',hair='#d9d4ca',age=1,fem=0,wide=1.04))):
         WHO[f'{f}-{palo}']=dict(o,ropa=r_,capa=m_); IRIS[f'{f}-{palo}']=('#3a4f6b','#8fb2cf') if f=='rey' else ('#4a2f1c','#9a6a3a'); MANGA[f'{f}-{palo}']=r_; PIERNA[f'{f}-{palo}']=m_
 def build(who):
-    W=WHO[who]; quien=who; who=who.split('-')[0]; K=S['k']; sk=hexc(W['skin']); hair=hexc(W['hair']); w=W['wide']; age,fem=W['age'],W['fem']
+    W=WHO[who]; quien=who; who=who.split('-')[0]; S=dict(BASE,**W.get('forma',{})); lejos=W.get('lejos'); K=S['k']; sk=hexc(W['skin']); hair=hexc(W['hair']); w=W['wide']; age,fem=W['age'],W['fem']
     ex,ey,er=S['ex'],S['ey'],S['eye']; jr=S['jaw']; jy=S['jawy']; sx=S['skull']
     blush=sk*V(1.06,.72,.66); dark=sk*.45
     def M(P): Q=P.copy(); Q[:,0]=np.abs(Q[:,0]); return Q
@@ -148,6 +160,24 @@ def build(who):
             d=sc(P,.085)+locks(P,30,.014); line=P[:,1]-(.58-.30*np.clip(np.abs(P[:,0])-.18,0,1)); d=smax(d,-np.maximum(line,.12-P[:,2]),.07); d=smax(d,-(P[:,1]+.42+.5*np.clip(P[:,2],0,1)),.1)
             bun=sph(P,(0,1.36,-.28),.42)+.035*np.sin(np.arctan2(P[:,0],P[:,2]+.28)*7+P[:,1]*9); d=smin(d,bun,.10)
             return d,np.clip(hair[None]*(1+.20*np.sin(P[:,0]*34+P[:,1]*6)[:,None]),0,1)
+    elif lejos and who!='vpan':
+        def hairf(P):
+            Q=M(P); veta=lambda f,a=.24:np.clip(hair[None]*(1+a*np.sin(np.arctan2(P[:,0],P[:,2])*f+P[:,1]*5)[:,None]),0,1)
+            if who in('vboina','vgorra'):      # corto, con patillas
+                d=sc(P,.055)+locks(P,34,.014); d=smax(d,P[:,2]-.34,.08); d=smax(d,-(P[:,1]+.46),.10); return smin(d,ell(Q,(sx[0]*w*.96,-.10,.30),(.075,.30,.11)),.06),veta(34,.18)
+            if who=='vcalvo':                  # solo a los lados y en la nuca
+                d=sc(P,.085)+locks(P,26,.022); d=smax(d,P[:,1]-.34-.10*P[:,2],.09); d=smax(d,P[:,2]-.26,.08); return smax(d,-(P[:,1]+.50),.10),veta(30)
+            if who=='vpelo':                   # ondulado, con tupé a un lado
+                d=sc(P,.13)+locks(P,13,.038)+.03*np.sin(P[:,0]*12+P[:,2]*9+1); line=P[:,1]-(.58+.10*P[:,0]-.16*np.clip(np.abs(P[:,0])-.40,0,1)); d=smax(d,-np.maximum(line,.16-P[:,2]),.09); d=smax(d,-(P[:,1]+.42),.10)
+                tu=tube(P,[(.52,.86,.60),(.18,1.10,.66),(-.28,1.08,.58),(-.60,.80,.44)],.19)+locks(P,15,.03); return smin(d,tu,.14),veta(28)
+            if who=='vmono':                   # recogido en la nuca, con raya en medio
+                d=sc(P,.09)+locks(P,28,.016); line=P[:,1]-(.78-.66*np.clip(np.abs(P[:,0])-.02,0,1)); d=smax(d,-np.maximum(line,.12-P[:,2]),.07); d=smax(d,-(P[:,1]+.48+.5*np.clip(P[:,2],0,1)),.1)
+                mo=sph(P,(0,.92,-.86),.46)+.04*np.sin(np.arctan2(P[:,0],P[:,1]-.92)*3+np.hypot(P[:,0],P[:,1]-.92)*16); return smin(d,mo,.10),veta(32,.2)
+            if who=='vmelena':                 # suelta hasta los hombros, raya al lado
+                d=sc(P,.12)+locks(P,15,.030); line=P[:,1]-(.66-.55*np.clip(np.abs(P[:,0]-.30)-.02,0,1)); d=smax(d,-np.maximum(line,.14-P[:,2]),.09)
+                on=.07*np.sin(P[:,1]*5.5); side=tube(Q+np.stack([on,0*on,0*on],1),[(.86*w,.45,.24),(1.02*w,-.05,.16),(1.06*w,-.62,.12),(1.02*w,-1.20,.20)],.25)+locks(P,18,.034); back=ell(P,(0,-.42,-.44),(1.02*w,1.16,.50))+locks(P,16,.034); return smin(smin(d,side,.18),back,.25),veta(24)
+            ri=np.sin(P[:,0]*9.5)*np.sin(P[:,1]*9.5+.6)*np.sin(P[:,2]*9.5+1.1); d=ell(P,(0,.34,-.10),(1.08*w,.98,1.02))+.075*ri   # rizo corto
+            line=P[:,1]-(.60+.06*np.cos(P[:,0]*7)-.20*np.clip(np.abs(P[:,0])-.45,0,1)); d=smax(d,-np.maximum(line,.16-P[:,2]),.09); return smax(d,-(P[:,1]+.40),.12),np.clip(hair[None]*(1+.3*ri[:,None]),0,1)
     else:
         def hairf(P):
             Q=M(P); d=sc(P,.075)+locks(P,26,.016)
@@ -160,7 +190,7 @@ def build(who):
         iy=.035 if fem else -.01; pts=[(sg*(ex-.19),by+iy,zf(ex-.19,by+iy)+.035),(sg*(ex-.02),by+.075,zf(ex-.02,by+.075)+.035),(sg*(ex+.22),by-.05,zf(ex+.22,by-.05)+.03)]
         brc=hair*(.70 if age and not fem else .62 if age else .8)
         parts[nm]=((lambda P,p=pts:(tube(P,p,bt,.05,True)*1.0+.012*np.sin(P[:,0]*60+P[:,1]*20)*(1 if not fem else .15),np.repeat(brc[None],len(P),0))),(-.9,by-.25,.2),(.9,by+.35,1.5),.016,500)
-    if who in('eusebio','fermin','bernabe','zacarias','rey','caballero'):
+    if who in('eusebio','fermin','bernabe','zacarias','rey','caballero','vboina','vcalvo'):
         gb={'eusebio':.115,'bernabe':.12,'zacarias':.125,'rey':.10,'caballero':.066}.get(who,.092)
         def must(P):
             Q=M(P); pts=[(.02,my+.155,nz+.10),(.18,my+.135,zf(.18,my+.13)+.09),(.36,my+.02,zf(.36,my+.02)+.06),(.47,my-.09,zf(.47,my-.09)+.03)]
@@ -175,8 +205,8 @@ def build(who):
         def barba(P):
             d=ell(P,(0,jy-.42,.66),(.15,.24,.13))+.012*np.sin(P[:,0]*40); return d,np.repeat(hair[None],len(P),0)
         parts['beard']=(barba,(-.4,-1.4,.3),(.4,-.6,1.2),.018,500)
-    if who in('fermin','bernabe','zacarias','rey'):
-        largo={'fermin':0,'bernabe':.75,'zacarias':.32,'rey':.95}[who]
+    if who in('fermin','bernabe','zacarias','rey','vcalvo'):
+        largo={'vcalvo':.12,'fermin':0,'bernabe':.75,'zacarias':.32,'rey':.95}[who]
         def barba(P):
             Q=M(P); d=base(P)-.075-.05*np.clip(-P[:,1]-.45,0,.6)+.018*np.sin(P[:,0]*24+P[:,1]*7)+.014*np.sin(P[:,1]*26+P[:,0]*9)
             top=P[:,1]-(my+.10+.85*np.clip(Q[:,0]-.34,0,1)**1.2); d=smax(d,top,.07); d=smax(d,-ell(P,(0,my-.02,mz),(.27,.155,.6)),.05); d=smax(d,-P[:,2]-.02,.08)
@@ -184,7 +214,7 @@ def build(who):
         def barbaL(P):
             d,c=barba(P); return smax(d,-ell(P,(0,my-.02,mz),(.25,.14,.6)),.04),c
         parts['beard']=(barbaL,(-1.3,-1.5-largo,-.2),(1.3,.35,1.5),.024,2600)
-    if who=='remedios':
+    if who in('remedios','vrizos'):
         def gafas(P):
             Q=M(P); gz=ez+er*1.12; d=tor(Q,(ex,ey-.02,gz),.315,.028,2); d=np.minimum(d,tube(P,[(-.06,ey+.04,gz+.03),(0,ey+.07,gz+.05),(.06,ey+.04,gz+.03)],.026)); d=np.minimum(d,cap(Q,(ex+.31,ey+.03,gz-.01),(sx[0]*w+.09,ey+.02,.0),.024)); return d,np.repeat(hexc('#3a2b28')[None],len(P),0)
         parts['glasses']=(gafas,(-1.2,-.5,-.1),(1.2,.6,1.4),.016,1500)
@@ -293,6 +323,29 @@ def build(who):
             ca=smax(tor(rot(P,(0,-1.62,-.10),-.30,0),(0,-1.60,-.12),.66,.20,1,(1.05,1,.95))+.02*np.sin(np.arctan2(P[:,0],P[:,2])*6),-9+0*P[:,0],.01)
             cj=tube(Q,[(.16,-1.74,.56),(.20,-2.10,zt(-2.10,.08)+.02),(.17,-2.42,zt(-2.42,.08)+.02)],.032); ta=ell(P,(0,-2.62,zt(-2.62,.08)-.02),(.34,.34,.05)); fr=np.hypot(P[:,0],(P[:,1]+2.62))
             return [(smin(t,ca,.08),A,4600),(cj,B,500),(ta,hexc('#a8322b'),500),(np.minimum(ell(P,(0,-2.62,zt(-2.62,.08)+.02),(.17,.17,.05)),smax(np.abs(np.abs((np.arctan2(P[:,0],P[:,1]+2.62)*8/6.2832)%1-.5)*fr)-.028,smax(fr-.28,np.abs(P[:,2]-zt(-2.62,.08)-.02)-.03,.01),.01)),hexc('#f6f0e2'),700)]
+    elif lejos:
+        A,B,cr=V(1,0,1),V(0,1,1),hexc('#efe8d8')
+        def cloth(P):
+            Q=M(P); t=smax(smax(torso(P,.05)+fold(P),-neck(P,.03),.05),-(P[:,1]+(3.46 if who!='vgorra' else 3.9)),.04); ci=smax(np.abs(torso(P,.11))-.05,np.abs(P[:,1]+3.37)-.11,.03)
+            abre=lambda g,y0,m:smax(smax(torso(P,g)+fold(P)*.8,-neck(P,.09),.05),np.where(P[:,2]>0,.05+(P[:,1]-y0)*m-Q[:,0],-1),.04)
+            tira=lambda g,x0,a:smax(smax(np.abs(torso(P,g))-.03,np.abs(Q[:,0]-x0+.10*(P[:,1]+2.0))-a,.02),-(P[:,1]+3.40),.03)
+            if who=='vboina':  # chaqueta de pana abierta y camisa
+                sol=smax(np.abs(torso(P,.15))-.035,np.abs(Q[:,0]-(.16+(P[:,1]+3.1)*.36))-.11,.03); sol=smax(smax(sol,np.abs(P[:,1]+2.25)-.68,.03),-P[:,2],.03)
+                bo=smax(np.abs(torso(P,.14))-.03,np.maximum(np.abs(Q[:,0]-.56)-.20,np.abs(P[:,1]+3.15)-.13),.03); return [(smax(torso(P,.03),-neck(P,.03),.05),cr,1400),(smax(abre(.13,-3.1,.36),-(P[:,1]+4.12),.05),A,3600),(smin(sol,smax(bo,-P[:,2],.03),.01),A*.82,1300),(*collar(P,cr),800),(*uni(btn(P,(-2.2,-2.55,-2.9),'#8a6a45',.03)),300)]
+            if who=='vgorra':  # jersey gordo de cuello vuelto
+                j_=t+.014*np.sin(np.arctan2(P[:,0],P[:,2])*46); cu=smax(np.abs(neck(P,.10))-.085+.014*np.sin(np.arctan2(P[:,0],P[:,2])*30),np.abs(P[:,1]+1.50)-.19,.07); ba=smax(np.abs(torso(P,.09))-.06+.014*np.sin(np.arctan2(P[:,0],P[:,2])*46),np.abs(P[:,1]+3.72)-.15,.05); return [(j_,A,3800),(smin(cu,ba,.01),A*.86,1800)]
+            if who=='vcalvo':  # camisa y tirantes
+                return [(t,A,3600),(tira(.10,.52,.07),B,1300),(ci,hexc('#4a2f1f'),800),(*collar(P,A*.92),800),(*uni(btn(P,(-2.1,-2.45,-2.8,-3.1),'#efe3c8')),300)]
+            if who=='vpelo':   # camisa blanca y chaleco abrochado
+                ch=smax(smax(abre(.10,-2.75,.52),Q[:,0]-.84*sh*w,.05),-(P[:,1]+3.74-.16*np.clip(1-3*Q[:,0],0,1)),.04); return [(smax(smax(torso(P,.04)+fold(P),-neck(P,.03),.05),-(P[:,1]+3.5),.04),cr,2400),(ch,B,2600),(*collar(P,cr*1.02),800),(*uni(btn(P,(-2.9,-3.15,-3.4),'#d6a647',.11)),300)]
+            if who=='vpan':    # blusa y toquilla cruzada
+                u=torso(P,.15)+.022*np.sin(P[:,0]*9+P[:,1]*6); tq=smax(np.abs(u)-.05,-(P[:,1]+2.85-.45*Q[:,0]),.05); tq=smax(tq,P[:,1]+1.56,.05)
+                return [(t,A,2600),(tq,hexc('#4a4350'),3400),(ci,A*.8,700)]
+            if who=='vmono':   # blusa abotonada, cuello redondo
+                cu=smax(np.abs(neck(P,.15)+.10*(P[:,1]+1.5))-.045,np.abs(P[:,1]+1.60+.10*P[:,2])-.10,.04); return [(t,A,3800),(cu,cr,900),(ci,B*.8,800),(*uni(btn(P,(-1.95,-2.3,-2.65,-3.0),'#f3e6cc')),300)]
+            if who=='vmelena': # vestido con escote y pañuelo al cuello
+                pa=smax(np.abs(neck(P,.11)+.03*np.sin(np.arctan2(P[:,0],P[:,2])*8))-.06,np.abs(P[:,1]+1.54+.14*P[:,2])-.13,.06); pi=smin(ell(P,(.22,-1.74,.52),(.13,.11,.11)),smax(cap(P,(.26,-1.80,.55),(.42,-2.20,.64),.05,.12),np.abs(P[:,2]-.60)-.07,.04),.06); return [(t,A,3800),(smin(pa,pi,.05),B,1300),(ci,hexc('#5a3422'),800)]
+            return [(smax(torso(P,.03),-neck(P,.03),.05),cr,1400),(smax(abre(.11,-3.9,.16)+.012*np.sin(P[:,0]*40),-(P[:,1]+3.78),.05),A,3600),(*collar(P,cr),800),(*uni(btn(P,(-2.3,-2.7,-3.1),'#d9c9a6',.03)),300)]   # rebeca de punto
     elif who in('sota','caballero','rey'):
         A,B,G=hexc(W['ropa']),hexc(W['capa']),hexc('#f0c24a')
         def cloth(P):
@@ -311,7 +364,7 @@ def build(who):
             return [(t,A,3200),(tq,hexc('#3d3a40'),2400),(*collar(P,hexc('#eef1ec'),h=.22),700),(*uni(btn(P,(-2.2,-2.5,-2.8),'#e9dfc6')),500)]
     many('cloth',cloth,(-1.8,-4.3,-1.1),(1.8,-1.2,1.15))
     # ---- piernas, dobladas bajo la mesa: pantalón o falda larga
-    tela=PIERNA[quien]
+    tela=PIERNA.get(quien,'#ffffff')
     def legs(P):
         Q=M(P)
         if fem: d=smin(cap(P,(0,-3.72,.05),(0,-3.78,1.05),.62,.60),cap(P,(0,-3.85,1.10),(0,-5.55,1.22),.58,.74),.3)+.03*np.sin(np.arctan2(P[:,0],P[:,2]-1.1)*9)*np.clip(-3.9-P[:,1],0,1)
@@ -356,7 +409,20 @@ def build(who):
             puff=smin(ell(q,(0,1.14,0),(1.10*w,.36,1.04)),ell(q,(.30,1.30,.05),(.66,.26,.62)),.2)+.030*np.sin(a*11)*np.clip(1.5-q[:,1],0,1); puff=smax(puff,.86-q[:,1],.05)
             return [(puff,bl,2600),(band,bl*.97,1100)]
         hb=((-1.6,.35,-1.5),(1.6,1.9,1.5))
-    elif who in('fermin','remedios'): hat=None
+    elif who=='vboina':
+        def hat(P):
+            q=rot(rot(P,(0,.75,0),.12,0),(0,.75,0),-.20,2); d=ell(q,(-.10,.92,.04),(1.16*w,.30,1.12)); d=smax(d,-ell(q,(0,.42,-.02),(sx[0]*w+.02,.62,sx[2]+.02)),.05)+.014*np.sin(q[:,0]*6+q[:,2]*5); d=smin(d,tor(q,(0,.68,-.02),.90,.055,1,(w*sx[0]/.9,1,sx[2]/.9)),.05)
+            return [(smin(d,cap(q,(-.06,1.16,0),(-.10,1.33,-.03),.035),.05),hexc('#2b2a33'),2600)]
+        hb=((-1.5,.2,-1.4),(1.5,1.6,1.4))
+    elif who=='vgorra':
+        def hat(P):          # gorra de visera
+            q=rot(P,(0,.75,0),.10,0); d=ell(q,(0,.84,.10),(1.08*w,.40,1.20)); d=smax(d,-ell(q,(0,.40,-.02),(sx[0]*w+.02,.62,sx[2]+.02)),.05)+.012*np.sin(np.arctan2(q[:,0],q[:,2])*8); d=smin(d,tor(q,(0,.66,-.02),.90,.06,1,(w*sx[0]/.9,1,sx[2]/.9)),.05)
+            r_=np.hypot(q[:,0]/w,q[:,2]-.10); vi=smax(smax(np.abs(q[:,1]-.66+.16*(r_-.9)+.10*q[:,0]**2)-.035,r_-1.34,.04),smax(.84-r_,.30-q[:,2],.05),.04); return [(smin(d,ell(q,(0,1.22,.08),(.08,.04,.08)),.03),V(0,1,1),2600),(vi,V(0,.8,.8),900)]
+        hb=((-1.5,.2,-1.4),(1.5,1.6,1.7))
+    elif who in('fermin','remedios','vcalvo','vpelo','vmono','vrizos'): hat=None
+    elif who=='vmelena':
+        def hat(P): Q=M(P); return [(ell(Q,(sx[0]*w+.16,-.44,.06),(.05,.09,.05)),hexc('#f0c040'),500)]
+        hb=((-1.4,-.8,-.4),(1.4,.1,.5))
     elif who in('bernabe','evaristo','caballero'):
         fc,cc={'bernabe':(hexc('#4a3a2c'),hexc('#c9a24a')),'evaristo':(hexc('#efe4cb'),hexc('#3b2c44')),'caballero':(hexc(W.get('capa','#000000')),hexc('#f0c24a'))}[who]; ala,alto=dict(bernabe=(1.52,.70),evaristo=(1.46,.74),caballero=(1.62,.56))[who]
         def hat(P):
@@ -408,7 +474,7 @@ def build(who):
             return [(np.minimum(d,ar),G,4200),(bl,G*1.05,1200),(ge,hexc('#d0302f'),1100)]
         hb=((-1.5,.3,-1.5),(1.5,1.9,1.5))
     else:
-        rc=hexc('#b5301f')
+        rc=hexc('#b5301f') if not lejos else V(0,1,1)
         def hat(P):
             Q=M(P); d=np.abs(sc(P,.15)+.012*np.sin(np.arctan2(P[:,0],P[:,1]-.3)*9)*np.clip(1-P[:,2],0,1))-.045
             face=ell(P,(0,-.10,1.0),(.80*w,.86,1.45)); d=smax(d,-face,.05); d=smax(d,-(P[:,1]+.75+.2*P[:,2]),.05)
@@ -428,13 +494,17 @@ def build(who):
             if up: L=.95 if i==0 else .80; f=cap(P,(x,.30,.0),(x+(.0 if i==0 else .07),L,.01),.082 if i==0 else .072,.066 if i==0 else .056)
             else: f=smin(cap(P,(x,H[i],.02),(x,H[i]-.02,.17),.078),cap(P,(x,H[i]-.03,.19),(x,H[i]-.20,.17),.070),.04)
             d=smin(d,f,.028)
+        if kind=='suelta':  # caída, con los dedos algo cerrados
+            d=smin(box(P,(0,.17,0),(.255,.225,.11),.10),cap(P,(0,-.4,-.02),(0,.05,-.01),.155,.18),.10)
+            for i,(x,l) in enumerate(zip(X,(.36,.42,.40,.32))): g=.10+.05*i; d=smin(d,smin(cap(P,(x,.32,0),(x*.96,.32+l*.6,g*.7),.080,.076),cap(P,(x*.96,.32+l*.6,g*.7),(x*.90,.32+l*.95,g+.20),.076,.064),.03),.03)
+            return smin(d,smin(cap(P,(-.22,.08,.05),(-.33,.30,.15),.09,.08),cap(P,(-.33,.30,.15),(-.25,.52,.25),.078,.064),.04),.05)
         if kind=='plana':   # relajada, con los dedos juntos y algo doblados
             d=smin(box(P,(0,.17,0),(.255,.225,.11),.10),cap(P,(0,-.4,-.02),(0,.05,-.01),.155,.18),.10)
             for x,l in zip(X,(.40,.47,.44,.34)): d=smin(d,smin(cap(P,(x,.32,0),(x*.94,.32+l*.55,.02),.078,.074),cap(P,(x*.94,.32+l*.55,.02),(x*.86,.32+l,.12),.074,.062),.03),.03)
             return smin(d,smin(cap(P,(-.22,.08,.04),(-.36,.30,.09),.09,.08),cap(P,(-.36,.30,.09),(-.30,.52,.15),.078,.064),.04),.05)
         th=smin(cap(P,(-.23,.12,.05),(-.33,.36,.06),.095,.085),cap(P,(-.33,.36,.06),(-.33,.68,.03),.082,.07),.04) if kind=='pulgar' else smin(cap(P,(-.24,.05,.08),(-.20,.20,.22),.09,.08),cap(P,(-.20,.20,.22),(.05,.23,.27),.078,.066),.04)
         return smin(d,th,.05)
-    slv=MANGA[quien]
+    slv=MANGA.get(quien,'#ffffff')
     def nails(P,kind):
         if kind=='indice': return ell(P,(-.195,.95,-.055),(.045,.06,.02))
         if kind=='menique': return ell(P,(.26,.80,-.045),(.038,.05,.02))
@@ -450,6 +520,10 @@ def build(who):
         m=smax(cap(P,(0,0,0),(0,.95,0),.245,.20)+arruga(P,17),P[:,1]-.86,.03); pu=smax(np.abs(np.hypot(P[:,0],P[:,2])-.20)-.035,np.abs(P[:,1]-.80)-.085,.03)
         m=smax(m,-cap(P,(0,.74,0),(0,1.2,0),.17),.02); return paint([(m,sv),(pu,sv*.88)])
     parts['arm_f']=(fore,(-.4,-.4,-.4),(.4,1.0,.4),.026,1100)
+    if lejos:           # el vecino no hace señas ni come: su cuerpo lo pone vecinos.py
+        for k in list(parts):
+            if k.startswith(('h_','arm_','legs')) or k in('mGrin','mKiss','mTongue'): del parts[k]
+        parts['mano']=(lambda P:(hand(P,'suelta'),sk+(blush-sk)*(np.clip((P[:,1]-.25)/.5,0,1)*.28)[:,None]),(-.6,-.45,-.4),(.6,1.15,.6),.030,1750)
     # ---- escena para la oclusión
     solids=[skin_d]+[ (lambda P,f=parts[k][0]:f(P)[0]) for k in parts if k[:3] in ('hai','hat','clo','bea') and parts[k][4]>1000 ]+([lambda P:parts['must'][0](P)[0]] if 'must' in parts else [])
     eyes=lambda P:sph(M(P),(ex,ey,ez),er)
@@ -457,13 +531,14 @@ def build(who):
     parts['skin']=(skin,(-1.35,-1.75,-1.1),(1.35,1.3,1.6),.026,9000)
     out={}
     for nm,(f,lo,hi,stp,tr) in parts.items():
-        small=nm[0]=='m' and nm!='must' or nm.startswith('brow'); hn=nm.startswith(('h_','arm_'))
+        small=nm[0]=='m' and nm!='must' or nm.startswith('brow'); hn=nm.startswith(('h_','arm_','mano'))
         sc_=(lambda P,f=f:f(P)[0]) if hn else (None if small else scene)
         if '-' in quien and not small: stp,tr=max(.012,stp*.62),40000 if tr>1000 else tr*3
-        m=mesh(f,lo,hi,stp,int(tr*(S['tri'] if not small else 1)),sc_)
+        m=mesh(f,lo,hi,stp,int(tr*(S['tri'] if not small else .4 if lejos else 1)),sc_,agg=9 if lejos else 3)
         if m is None: print('vacío',who,nm); continue
         v,N,C,t=m; out[nm]=dict(v=v,N=N,C=C,t=t)
+    if lejos: return dict(ojo=(ex,ey,ez,er),hombro=1.04*S['sh']*w,cadera=.86*S['sh']*w,piel=sk,pelo=hair),out
     return quien,dict(eye=[ex,ey,ez,er],iris=IRIS[quien],tocado=TOCADO.get(quien),mouth=[0,my,mz],skin=W['skin'],hombro=[1.04*S['sh']*w,-2.10,-.09]),out
 if __name__=='__main__':
     with Pool(4) as p:
-        for who,meta,piezas in p.imap_unordered(build,sys.argv[1:] or list(WHO)): print(who,guarda(f'jugador-{who}',meta,piezas,'baraja' if '-' in who else None),{k:len(x['v']) for k,x in piezas.items()},flush=True)
+        for who,meta,piezas in p.imap_unordered(build,sys.argv[1:] or [k for k in WHO if not WHO[k].get('lejos')]): print(who,guarda(f'jugador-{who}',meta,piezas,'baraja' if '-' in who else None),{k:len(x['v']) for k,x in piezas.items()},flush=True)

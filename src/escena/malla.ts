@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 /** Una pieza ya descomprimida. */
-interface Pieza { q: number; n: number; P: Int16Array; N: Int8Array; C: Uint8Array; I: Uint16Array }
+interface Pieza { q: number; n: number; P: Int16Array; N: Int8Array; C: Uint8Array; I: Uint16Array; X?: Uint8Array }
 export interface Modelo<M> { meta: M; piezas: Record<string, Pieza> }
 
 const URLS = import.meta.glob<string>('./modelos/*.bin', { query: '?url', import: 'default', eager: true })
@@ -26,17 +26,20 @@ export function cargaModelo<M>(nombre: string, url = URLS[`./modelos/${nombre}.b
 /** Deshace el formato de `scripts/modelos/empaqueta.py`: diferencias entre vértices, por planos de bytes. */
 function abre(datos: ArrayBuffer): Modelo<unknown> {
   const b = new Uint8Array(datos), largo = new DataView(datos).getUint32(0, true)
-  const cab = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + largo))) as { meta: unknown; piezas: Record<string, { q: number; n: number; t: number }> }
+  const cab = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + largo))) as { meta: unknown; piezas: Record<string, { q: number; n: number; t: number; x?: number }> }
   const piezas: Record<string, Pieza> = {}
   let o = 4 + largo
-  for (const [k, { q, n, t }] of Object.entries(cab.piezas)) {
+  for (const [k, { q, n, t, x }] of Object.entries(cab.piezas)) {
     const P = new Int16Array(n * 3), N = new Int8Array(n * 3), C = new Uint8Array(n * 4), I = new Uint16Array(t)
     for (let e = 0; e < 3; e++, o += n * 2) for (let i = 0, v = 0; i < n; i++) P[i * 3 + e] = v += ((b[o + i] | (b[o + n + i] << 8)) << 16) >> 16
     for (let e = 0; e < 3; e++, o += n) for (let i = 0, v = 0; i < n; i++) N[i * 3 + e] = v = ((v + b[o + i]) << 24) >> 24
     for (let e = 0; e < 4; e++, o += n) for (let i = 0, v = 0; i < n; i++) C[i * 4 + e] = v = (v + b[o + i]) & 255
     for (let i = 0, tope = 0; i < t; i++) { const v = tope - (b[o + i] | (b[o + t + i] << 8)); I[i] = v; if (v === tope) tope++ }
     o += t * 2
-    piezas[k] = { q, n, P, N, C, I }
+    // Solo los vecinos llevan esqueleto: huesos, peso y material de cada vértice.
+    const X = x ? new Uint8Array(n * x) : undefined
+    if (X && x) for (let e = 0; e < x; e++, o += n) for (let i = 0, v = 0; i < n; i++) X[i * x + e] = v = (v + b[o + i]) & 255
+    piezas[k] = { q, n, P, N, C, I, X }
   }
   return { meta: cab.meta, piezas }
 }

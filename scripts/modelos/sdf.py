@@ -48,7 +48,7 @@ def grad(f,P,e=.006):
         d=np.zeros(3,np.float32); d[a]=e; g[:,a]=f(P+d)[0]-f(P-d)[0]
     return g/(np.linalg.norm(g,axis=1,keepdims=True)+1e-9)
 
-def mesh(f,lo,hi,step,tris,scene=None,ao=(.55,.5)):
+def mesh(f,lo,hi,step,tris,scene=None,ao=(.55,.5),agg=3):
     lo,hi=np.array(lo,np.float32),np.array(hi,np.float32); n=np.ceil((hi-lo)/step).astype(int)+1
     ax=[lo[i]+np.arange(n[i],dtype=np.float32)*step for i in range(3)]
     G=np.empty(n,np.float32)
@@ -58,7 +58,7 @@ def mesh(f,lo,hi,step,tris,scene=None,ao=(.55,.5)):
     G=np.pad(G,1,constant_values=1.)
     if G.min()>=0: return None
     v,t,_,_=marching_cubes(G,0); v=(v-1)*step+lo; v=v.astype(np.float32); t=t[:,::-1].astype(np.int32)
-    if len(t)>tris: v,t=fast_simplification.simplify(v,t,target_count=tris,agg=3); v=v.astype(np.float32); t=t.astype(np.int32)
+    if len(t)>tris: v,t=fast_simplification.simplify(v,t,target_count=tris,agg=agg); v=v.astype(np.float32); t=t.astype(np.int32)
     # orientación hacia fuera
     N=grad(f,v); fn=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]])
     if (fn*N[t[:,0]]).sum()<0: t=t[:,::-1].copy(); fn=-fn

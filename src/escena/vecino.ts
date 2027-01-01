@@ -1,40 +1,48 @@
 import * as T from 'three'
 import { cargaModelo, geometria, type Modelo } from './malla'
-import { softRamp } from './materiales'
+import { contornoGente, gente, softRamp } from './materiales'
 
-export type Tipo = 'boina' | 'pelo' | 'pan' | 'mono' | 'oveja' | 'cabra' | 'cerdo' | 'gato' | 'ciguena'
+export type Persona = 'boina' | 'gorra' | 'calvo' | 'pelo' | 'pan' | 'mono' | 'melena' | 'rizos'
+export type Tipo = Persona | 'oveja' | 'cabra' | 'cerdo' | 'gato' | 'ciguena'
 type Gesto = 'quieto' | 'charla' | 'bebe' | 'sentado' | 'sentado-bebe' | 'trapo' | 'coge' | 'llena' | 'pasta'
 type Punto = readonly [number, number]
 /** `ir` camina hasta un punto; `espera` se queda haciendo algo; `salta` reaparece fuera de la vista. */
 export interface Paso { ir?: Punto; espera?: number; gesto?: Gesto; mira?: number; salta?: Punto }
-export interface Opciones { a?: string; b?: string; escala?: number; suelo?: number; en?: Punto; mira?: number; plan?: Paso[]; gesto?: Gesto; paso?: number; cosa?: T.Object3D }
-type Articulaciones = Record<string, [number, number, number][]>
+/** `a` y `b`: ropa de arriba y de abajo. `piel` y `pelo` cambian los del modelo. */
+export interface Opciones { a?: string; b?: string; piel?: string; pelo?: string; escala?: number; suelo?: number; en?: Punto; mira?: number; plan?: Paso[]; gesto?: Gesto; paso?: number; cosa?: T.Object3D }
+interface Meta { piv: [number, number, number][]; piel?: string; pelo?: string }
 
-let modelo: Modelo<Articulaciones>
+let modelo: Modelo<Record<string, Meta>>
 const formas = new Map<string, ReturnType<typeof geometria>>()
-export async function cargaVecinos() { modelo = await cargaModelo<Articulaciones>('vecinos') }
+export async function cargaVecinos() { modelo = await cargaModelo<Record<string, Meta>>('vecinos') }
 
-/** La malla se comparte; cada vecino solo tiene sus colores de ropa, que en el modelo van en magenta y cian. */
-function forma(tipo: Tipo, a: string, b: string) {
+/** Huesos de una persona: 0 torso, 1-2 muslos, 3-4 brazos, 5 cabeza, 6-7 piernas, 8-9 antebrazos, 10-11 ojos, 12-13 párpados, 14-15 falda. */
+const PADRE = [-1, -1, -1, 0, 0, 0, 1, 2, 3, 4, 5, 5, 5, 5, -1, 14]
+const PADRE_ANIMAL = [-1, -1, -1, -1, -1, -1]
+
+/** La malla se comparte; cada vecino solo tiene su color de piel, pelo y ropa. El formato lo escribe `scripts/modelos/vecinos.py`. */
+function forma(tipo: Tipo, a: string, b: string, piel?: string, pelo?: string) {
+  const X = modelo.piezas[tipo].X!
   let o = formas.get(tipo)
   if (!o) {
     o = geometria(modelo, tipo)
-    const limb = new Float32Array(o.n); for (let i = 0; i < o.n; i++) limb[i] = o.color[i * 4 + 3]
-    o.g.setAttribute('limb', new T.BufferAttribute(limb, 1)); formas.set(tipo, o)
+    const { n, color } = o, hueso = new Uint16Array(n * 4), peso = new Float32Array(n * 4), ao = new Float32Array(n), clase = new Float32Array(n)
+    for (let i = 0; i < n; i++) { const w = X[i * 3 + 1] / 255; hueso[i * 4] = X[i * 3] & 15; hueso[i * 4 + 1] = X[i * 3] >> 4; peso[i * 4] = w; peso[i * 4 + 1] = 1 - w; ao[i] = color[i * 4 + 3] / 255; clase[i] = X[i * 3 + 2] & 3 }
+    o.g.setAttribute('skinIndex', new T.BufferAttribute(hueso, 4)); o.g.setAttribute('skinWeight', new T.BufferAttribute(peso, 4)); o.g.setAttribute('ao', new T.BufferAttribute(ao, 1)); o.g.setAttribute('clase', new T.BufferAttribute(clase, 1)); formas.set(tipo, o)
   }
-  const g = new T.BufferGeometry(), col = new Float32Array(o.n * 3), k = new T.Color(), ta = new T.Color(a), tb = new T.Color(b)
-  for (const n of ['position', 'normal', 'limb']) g.setAttribute(n, o.g.attributes[n])
+  const g = new T.BufferGeometry(), col = new Float32Array(o.n * 3), k = new T.Color(), meta = modelo.meta[tipo], srgb = (c: string) => { k.set(c).convertLinearToSRGB(); return [k.r, k.g, k.b] }
+  const ta = srgb(a), tb = srgb(b), tp = srgb(piel ?? meta.piel ?? '#ffffff'), th = srgb(pelo ?? meta.pelo ?? '#ffffff'), uno = [.5, .5, .5]
+  for (const n in o.g.attributes) g.setAttribute(n, o.g.attributes[n])
   g.setIndex(o.g.index)
-  for (let i = 0; i < o.n; i++) { const [r, v, z] = [o.color[i * 4], o.color[i * 4 + 1], o.color[i * 4 + 2]], q = r === 255 && v === 0 && z === 255 ? ta : r === 0 && v === 255 && z === 255 ? tb : k.setRGB(r / 255, v / 255, z / 255, T.SRGBColorSpace); col.set([q.r, q.g, q.b], i * 3) }
+  for (let i = 0; i < o.n; i++) {
+    const x = X[i * 3 + 2], quien = x >> 2, t = quien === 1 ? ta : quien === 2 ? tb : quien === 3 ? ((x & 3) === 2 ? th : tp) : uno
+    k.setRGB(Math.min(1, o.color[i * 4] / 127.5 * t[0]), Math.min(1, o.color[i * 4 + 1] / 127.5 * t[1]), Math.min(1, o.color[i * 4 + 2] / 127.5 * t[2]), T.SRGBColorSpace); col.set([k.r, k.g, k.b], i * 3)
+  }
   g.setAttribute('color', new T.BufferAttribute(col, 3)); g.boundingSphere = new T.Sphere(new T.Vector3(0, 3, 0), 5); return g
 }
-const HUESO = `attribute float limb; uniform vec3 uPiv[6]; uniform vec3 uRot[6];
-vec3 gira(vec3 p,vec3 r){float s=sin(r.x),c=cos(r.x);p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);s=sin(r.y);c=cos(r.y);p.xz=vec2(c*p.x+s*p.z,-s*p.x+c*p.z);s=sin(r.z);c=cos(r.z);p.xy=vec2(c*p.x-s*p.y,s*p.x+c*p.y);return p;}\n`
-function articula<M extends T.Material>(m: M, piv: T.Vector3[], rot: T.Vector3[], tinta = ''): M {
-  m.onBeforeCompile = (s) => { s.uniforms.uPiv = { value: piv }; s.uniforms.uRot = { value: rot }
-    s.vertexShader = HUESO + s.vertexShader.replace('#include <beginnormal_vertex>', 'int li=int(limb+.5); vec3 objectNormal=gira(normal,uRot[li]);').replace('#include <begin_vertex>', `int lj=int(limb+.5); vec3 transformed=gira(position-uPiv[lj],uRot[lj])+uPiv[lj]; ${tinta ? `transformed+=gira(normalize(normal),uRot[lj])*${tinta};` : ''}`) }
-  m.customProgramCacheKey = () => 'vecino' + (tinta || ''); return m
-}
+const MATS = { gente: gente(), tinta: contornoGente(.014) }
+/** Vaso de vino, para quien bebe. */
+const VASO = new T.LatheGeometry([[.001, 0], [.085, 0], [.115, .27], [.10, .27], [.075, .03]].map(([x, y]) => new T.Vector2(x, y)), 12), VINO = new T.CylinderGeometry(.10, .085, .16, 12)
 const sombra = (() => { const g = new T.CircleGeometry(1, 24).rotateX(-Math.PI / 2), m = new T.MeshBasicMaterial({ color: 0x1a0f08, transparent: true, opacity: .26, depthWrite: false }); return () => new T.Mesh(g, m) })()
 const suave = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
 
@@ -48,7 +56,9 @@ export class Vecino {
   private tipo: Tipo
   private cuatro: boolean
   private cuerpo = new T.Group()
-  private rot = Array.from({ length: 6 }, () => new T.Vector3())
+  private huesos: T.Bone[] = []
+  private parpadea = Math.random() * 4
+  private ojeada = { x: 0, y: 0, n: 0 }
   private plan?: Paso[]
   private gesto: Gesto
   private paso: number
@@ -61,11 +71,14 @@ export class Vecino {
   private v = 0
   private resta: number
 
-  constructor(tipo: Tipo, { a = '#6b7d8f', b = '#7c3f35', escala = .95, suelo = 0, en = [0, 0], mira = 0, plan, gesto = 'quieto', paso = 1.15, cosa }: Opciones = {}) {
+  constructor(tipo: Tipo, { a = '#6b7d8f', b = '#7c3f35', piel, pelo, escala = .95, suelo = 0, en = [0, 0], mira = 0, plan, gesto = 'quieto', paso = 1.15, cosa }: Opciones = {}) {
     this.tipo = tipo; this.cuatro = tipo === 'oveja' || tipo === 'cabra' || tipo === 'cerdo'
-    const piv = modelo.meta[tipo].map((p) => new T.Vector3(...p)), g = forma(tipo, a, b)
-    this.cuerpo.add(new T.Mesh(g, articula(new T.MeshToonMaterial({ vertexColors: true, gradientMap: softRamp }), piv, this.rot)))
-    this.cuerpo.add(new T.Mesh(g, articula(new T.MeshBasicMaterial({ color: 0x3a2418, side: T.BackSide }), piv, this.rot, '.022')))
+    const piv = modelo.meta[tipo].piv, padre = piv.length > 6 ? PADRE : PADRE_ANIMAL, g = forma(tipo, a, b, piel, pelo), raiz = new T.Group()
+    this.huesos = piv.map(() => new T.Bone())
+    piv.forEach((p, i) => { const q = padre[i], h = this.huesos[i]; if (q < 0) { h.position.set(...p); raiz.add(h) } else { h.position.set(p[0] - piv[q][0], p[1] - piv[q][1], p[2] - piv[q][2]); this.huesos[q].add(h) } })
+    raiz.updateMatrixWorld(true); const esqueleto = new T.Skeleton(this.huesos); this.cuerpo.add(raiz)
+    for (const m of [MATS.gente, MATS.tinta]) { const malla = new T.SkinnedMesh(g, m); malla.bind(esqueleto, new T.Matrix4()); malla.boundingSphere = g.boundingSphere!.clone(); this.cuerpo.add(malla) }
+    if (gesto.endsWith('bebe') || plan?.some((p) => p.gesto === 'bebe')) { const v = new T.Group(); v.add(new T.Mesh(VASO, new T.MeshToonMaterial({ color: 0xdfeae6, gradientMap: softRamp, transparent: true, opacity: .55, side: T.DoubleSide })), new T.Mesh(VINO, new T.MeshToonMaterial({ color: 0x7a1f2e, gradientMap: softRamp }))); v.children[1].position.y = .10; v.position.set(.13, -.90, -.04); v.rotation.x = Math.PI / 2; v.scale.setScalar(1.35); this.huesos[9].add(v) }
     const s = sombra(), chico = tipo === 'gato' || tipo === 'ciguena'; s.scale.set(chico ? .45 : .85, 1, this.cuatro ? 1.1 : chico ? .5 : .75); s.position.y = .02
     this.obj.add(this.cuerpo, s); this.obj.scale.setScalar(escala); this.obj.position.set(en[0], suelo, en[1]); this.obj.rotation.y = this.giro = this.frente = mira
     this.plan = plan; this.gesto = gesto; this.paso = paso; this.resta = plan?.[0]?.espera ?? 0
@@ -82,22 +95,44 @@ export class Vecino {
     else if (s?.ir) { const dx = s.ir[0] - p.x, dz = s.ir[1] - p.z, d = Math.hypot(dx, dz); if (d < .12) this.siguiente(); else { quiere = this.paso; const a = Math.atan2(dx, dz); this.giro = a; const k = Math.min(1, d / (this.v * dt + 1e-6)); p.x += dx / d * this.v * dt * Math.min(1, k); p.z += dz / d * this.v * dt * Math.min(1, k) } }
     else if (s) { g = s.gesto ?? 'quieto'; if (s.mira !== undefined) this.giro = s.mira; this.resta -= dt; if (this.resta < 0) this.siguiente() }
     this.v = suave(this.v, quiere, 4, dt); const o = this.obj; let da = (this.giro - o.rotation.y) % 6.2832; if (da > Math.PI) da -= 6.2832; if (da < -Math.PI) da += 6.2832; o.rotation.y += da * (1 - Math.exp(-3.5 * dt))
-    this.f += this.v * dt * (this.cuatro ? 3.4 : 2.1); const w = Math.min(1, this.v / this.paso), r = this.rot, t = this.t, k = 1 - Math.exp(-7 * dt), a = Math.sin(this.f), pon = (i: number, x: number, y = 0, z = 0) => { r[i].x += (x - r[i].x) * k; r[i].y += (y - r[i].y) * k; r[i].z += (z - r[i].z) * k }
-    this.cuerpo.position.y = Math.abs(Math.cos(this.f)) * .06 * w + (g === 'sentado' || g === 'sentado-bebe' ? -.95 : 0); this.cuerpo.scale.y = 1 + Math.sin(t * 1.6) * .004
+    this.f += this.v * dt * (this.cuatro ? 3.4 : 1.75); const w = Math.min(1, this.v / this.paso), h = this.huesos, t = this.t, k = 1 - Math.exp(-7 * dt), a = Math.sin(this.f), pon = (i: number, x: number, y = 0, z = 0) => { const r = h[i].rotation; r.x += (x - r.x) * k; r.y += (y - r.y) * k; r.z += (z - r.z) * k }
+    const sienta = g.startsWith('sentado')
+    this.cuerpo.position.y = Math.abs(Math.cos(this.f)) * .05 * w - .04 * w + (sienta ? -.95 : 0)
     if (this.tipo === 'gato') { pon(1, 0, Math.sin(t * 1.3) * .35); pon(5, Math.sin(t * .4) * .08, Math.sin(t * .33) * .7); return }
     if (this.tipo === 'ciguena') { const crota = Math.max(0, Math.sin(t * .35)) ** 6; pon(5, -crota * 1.5 + Math.sin(t * .5) * .1, Math.sin(t * .4) * .5); pon(1, -crota * Math.max(0, Math.sin(t * 26)) * .22); return }
     if (this.cuatro) { const pasta = g === 'pasta' && !this.fiesta; pon(1, a * .45 * w); pon(4, a * .45 * w); pon(2, -a * .45 * w); pon(3, -a * .45 * w); pon(5, pasta ? .85 + Math.sin(t * 5) * .05 : Math.sin(t * .8) * .08, pasta ? Math.sin(t * .5) * .3 : Math.sin(t * .5) * .35); return }
-    const falda = this.tipo === 'pan' || this.tipo === 'mono', L = falda ? .24 : .52; pon(1, -a * L * w); pon(2, a * L * w); let i = a * .42 * w, d = -a * .42 * w, iz = .06, dz = -.06, cx = Math.sin(t * .7) * .04, cy = Math.sin(t * .37) * .28 * (1 - w * .6)
-    if (g === 'sentado' || g === 'sentado-bebe') { pon(1, -1.45); pon(2, -1.45); i = d = -.75 + Math.sin(t * .8) * .05 }
-    if (!w || w < .3) {
-      if (g === 'charla') { i = -.65 + Math.sin(t * 2.3) * .28; d = -.35 + Math.sin(t * 1.7 + 1) * .2; cx = Math.sin(t * 2.1) * .07 }
-      if (g === 'bebe' || g === 'sentado-bebe') { const b = Math.max(0, Math.sin(t * .55)) ** 3; d = -.55 - b * 1.55; dz = b * .42; cx = -b * .20 }
-      if (g === 'trapo') { i = -.95 + Math.sin(t * 3) * .10; d = -.95; iz = .1 + Math.cos(t * 3) * .22; cx = .22 }
-      if (g === 'coge') { i = -2.55 + Math.sin(t * 1.4) * .16; d = -2.35 + Math.sin(t * 1.4 + 1.8) * .2; cx = -.32 }
-      if (g === 'llena') { i = d = -.95 + Math.sin(t * .6) * .04; cx = .35; cy = 0 }
+    this.persona(dt, g, w, a, sienta, pon)
+  }
+
+  /** Andar, charlar, beber... con codos y rodillas. Cada giro llega poco a poco a su sitio. */
+  private persona(dt: number, g: Gesto, w: number, a: number, sienta: boolean, pon: (i: number, x: number, y?: number, z?: number) => void) {
+    const t = this.t, h = this.huesos, falda = FALDAS.has(this.tipo), L = falda ? .30 : .50, c = Math.cos(this.f), respira = Math.sin(t * 1.6) * .012
+    // La rodilla se dobla al llevar la pierna hacia delante.
+    if (sienta) { pon(1, -1.36, .10); pon(2, -1.36, -.10); pon(6, 1.34); pon(7, 1.34); pon(14, -1.32); pon(15, 1.24) }
+    else { pon(1, -a * L * w); pon(2, a * L * w); pon(6, (.10 + Math.max(0, c) * (falda ? .55 : .85)) * w); pon(7, (.10 + Math.max(0, -c) * (falda ? .55 : .85)) * w); pon(14, Math.sin(this.f * 2) * .03 * w, 0, a * .05 * w); pon(15, .10 * w) }
+    // Brazo y codo de cada lado: i el izquierdo, d el derecho, que es el que bebe.
+    let i = a * .42 * w + respira, d = -a * .42 * w + respira, ci = -.16 - (.25 + a * .15) * w, cd = -.16 - (.25 - a * .15) * w, iz = .05, dz = -.05, iy = 0, dy = 0, cx = Math.sin(t * .7) * .04, cy = Math.sin(t * .37) * .30 * (1 - w * .6), cz = Math.sin(t * .29) * .03, tx = .03 * w + respira, ty = a * .07 * w
+    const tz = Math.sin(t * .31) * .02 * (1 - w)
+    if (sienta) { i = d = -.42; ci = cd = -1.05; iz = -.06; dz = .06; tx = .06 + respira }
+    if (w < .3) {
+      if (g === 'charla') {
+        // Gesticula a ratos con una mano o con la otra y asiente.
+        const u = Math.max(0, Math.sin(t * .8)), v = Math.max(0, Math.sin(t * .8 + 2.4)); i = -.15 - u * .55; ci = -.35 - u * 1.25 + Math.sin(t * 4.2) * .22 * u; iz = .06 + u * .12; iy = u * .3; d = -.15 - v * .5; cd = -.35 - v * 1.2 + Math.sin(t * 3.6) * .22 * v; dz = -.06 - v * .12; dy = -v * .3
+        cx = Math.sin(t * 2.1) * .07 * (u + v); cz = Math.sin(t * .9) * .07; ty += Math.sin(t * .8) * .08
+      }
+      if (g === 'bebe' || g === 'sentado-bebe') { const b = Math.max(0, Math.sin(t * .55)) ** 3; d = -.42 - b * .62; cd = -1.20 - b * .98; dy = b * .35; dz = .04 + b * .10; cx = -b * .22; tx -= b * .05 }
+      if (g === 'trapo') { i = -.70 + Math.sin(t * 3) * .12; ci = -.62 - Math.sin(t * 3) * .16; iz = Math.cos(t * 3) * .20; d = -.55; cd = -.75; cx = .26; tx = .14; ty = Math.cos(t * 3) * .06 }
+      if (g === 'coge') { i = -2.45 + Math.sin(t * 1.4) * .16; ci = -.35 + Math.sin(t * 1.4) * .25; d = -2.2 + Math.sin(t * 1.4 + 1.8) * .2; cd = -.40 + Math.sin(t * 1.4 + 1.8) * .25; cx = -.38; cy *= .4; tx = -.06 }
+      if (g === 'llena') { i = d = -.62 + Math.sin(t * .6) * .04; ci = cd = -.72; iz = -.06; dz = .06; cx = .36; cy = 0; tx = .18 }
     }
-    if (this.fiesta > 0) { const c = Math.sin(t * 15) * .16; i = d = -1.75 + Math.sin(t * 3) * .1; iz = -.16 + c; dz = .16 - c; cx = -.08; cy = 0; if (!g.startsWith('sentado')) this.cuerpo.position.y += Math.abs(Math.sin(t * 7)) * .07 }
-    if (this.cosa) { i = d = -1.05; iz = -.12; dz = .12 }
-    pon(3, i, 0, iz); pon(4, d, 0, dz); pon(5, cx, cy)
+    if (this.fiesta > 0) { const p = Math.sin(t * 15) * .2; i = d = -.5; ci = cd = -1.75; iy = -.42 + p; dy = .42 - p; iz = dz = 0; cx = -.08; cy = 0; tx = 0; if (!sienta) this.cuerpo.position.y += Math.abs(Math.sin(t * 7)) * .07 }
+    if (this.cosa) { i = d = -.72; ci = cd = -.95; iz = -.10; dz = .10; iy = -.12; dy = .12; tx = -.05 }
+    pon(0, tx, ty, tz); pon(3, i, iy, iz); pon(4, d, dy, dz); pon(8, ci); pon(9, cd); pon(5, cx - tx * .6, cy - ty * .5, cz)
+    // Ojos: miradas sueltas y parpadeo.
+    const o = this.ojeada; o.n -= dt; if (o.n < 0) { o.x = (Math.random() - .5) * .6; o.y = (Math.random() - .5) * .2; o.n = 1 + Math.random() * 3 }
+    const mx = this.atento || this.fiesta > 0 ? 0 : o.x; for (const e of [10, 11]) pon(e, o.y, mx)
+    this.parpadea -= dt; if (this.parpadea < 0) this.parpadea = 2 + Math.random() * 4
+    const abre = this.parpadea < .14 ? .70 : this.fiesta > 0 ? -.45 : -.56; for (const e of [12, 13]) { const r = h[e].rotation; r.x += (abre - r.x) * (1 - Math.exp(-35 * dt)) }
   }
 }
+const FALDAS = new Set<Tipo>(['pan', 'mono', 'melena', 'rizos'])
