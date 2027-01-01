@@ -22,13 +22,15 @@ export function Controls({ snap, bets, table, tray, setTray, partner, names, eas
 
   const answering = legal.answer && !snap.delegated
   const tell = (about: SeenSena) => { table.send({ type: 'aviso', about }); setTray(null) }
+  // Al contestar hay poco sitio: se ofrece la última y, al contarla, la anterior.
+  const latest = snap.tellable.at(-1)
   const next = Math.min(view.bet + 1, MAX_BET)
   return (
     <>
       {tip && <p className="tip">{tip}</p>}
       {tray === 'senas' && <SenaTray table={table} mine={(s) => isHonest(s, view.cards)} easy={easy} onDone={() => setTray(null)} />}
       {tray === 'hablar' && <div className="tray">{snap.tellable.map((s) => <button key={`${s.from}${s.sena}`} className="tell" onClick={() => tell(s)}><strong>{tellOf(t, s, names)}</strong><small>{t.table.tellHint(partner.name)}</small></button>)}<button onClick={() => { table.send({ type: 'ask-sena' }); setTray(null) }}><strong>{t.table.askSena}</strong><small>{t.table.askSenaHint(partner.name)}</small></button>{PHRASES.map((p) => <button key={p} onClick={() => { table.send({ type: 'say', phrase: p }); setTray(null) }}><strong>{t.speech[p]}</strong><small>{{ 'ven-a-mi': t.table.venHint, 'voy-a-ti': t.table.voyHint, mata: t.table.mataHint }[p]}</small></button>)}</div>}
-      {answering && snap.tellable.length > 0 && <div className="tells" role="group" aria-label={t.table.tellHint(partner.name)}>{snap.tellable.map((s) => <button key={`${s.from}${s.sena}`} className="chip" onClick={() => tell(s)}><Icon name="voz" />{tellOf(t, s, names)}</button>)}</div>}
+      {answering && latest && <div className="tells"><button className="chip" title={t.table.tellHint(partner.name)} onClick={() => tell(latest)}><Icon name="voz" />{tellOf(t, latest, names)}</button></div>}
       <div className={`controls ${answering ? 'answering' : ''}`}>
         {answering && pending ? (
           <>

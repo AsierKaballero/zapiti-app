@@ -520,10 +520,28 @@ async function telling(label, viewport) {
   await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
   await page.waitForSelector('.controls')
   check(!(await page.$('.badge')), `${label}: sin señas vistas no hay nada que contar`)
-  let told = false, chips = false
+  let told = false, chips = false, stretched = false
   const end = Date.now() + 80000
-  while (Date.now() < end && !(told && chips)) {
+  while (Date.now() < end && !(told && chips && stretched)) {
     if (!(await page.$('.seat.derecha.watched'))) await page.click('.seat.derecha .face', { timeout: 400 }).catch(() => {})
+    if (!stretched && (await page.$('.controls.answering .act.red'))) {
+      // El peor caso no sale en todas las partidas: se ponen los textos más largos y se mide.
+      const fits = await page.evaluate(() => {
+        const red = document.querySelector('.controls.answering .act.red'), coins = [...document.querySelectorAll('.score .coins')]
+        if (!red) return null
+        // Sobre una copia, para no tocar los nodos de React.
+        const long = red.cloneNode()
+        long.innerHTML = 'Ahorrisi<small>por 18</small>'
+        red.style.display = 'none'
+        red.after(long)
+        const inside = [...document.querySelectorAll('.controls .act, .mine, .score')].every((e) => e.getBoundingClientRect().right <= innerWidth) && coins.every((e) => e.getBoundingClientRect().right <= innerWidth)
+          && [...document.querySelectorAll('.controls .act')].every((e) => e === red || e.scrollWidth <= e.clientWidth + 1)
+        long.remove()
+        red.style.display = ''
+        return inside
+      })
+      if (fits !== null) { stretched = true; check(fits, `${label}: caben las respuestas con los nombres más largos`) }
+    }
     if (!chips && (await page.$('.tells .chip'))) {
       chips = true
       check(await page.evaluate(() => [...document.querySelectorAll('.tells .chip, .mine > .hand button, .controls button')].every((e) => { const r = e.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight + 1 })) && !(await overflow(page)), `${label}: al contestar también se puede contar, y cabe`)
@@ -546,6 +564,7 @@ async function telling(label, viewport) {
     }
     await page.waitForTimeout(80)
   }
+  check(stretched, `${label}: se ha podido medir la fila de respuestas`)
   check(told, `${label}: se cuenta una seña al compañero`)
   if (!chips) console.log(`aviso ${label}: no ha coincidido una apuesta con una seña por contar`)
   await page.context().close()
