@@ -3,10 +3,13 @@ import type { Gift } from '../../clans/clans'
 import { strength } from '../../engine'
 import { play, setSound, vibrate } from '../../sound/sound'
 import { useStored } from '../../storage/useStored'
-import { brilliant, finale, type TableSnapshot } from '../../table'
+import { brilliant, finale, isTreat, type ExpressionId, type TableSnapshot } from '../../table'
 
 /** Una carta que toca la mesa: cuanto mejor es, más pesa. */
 export const hitForce = (power: number) => (power / 14) ** 2
+
+/** Los gestos que suenan. Un convite suena al posarse. */
+const DEEDS: Partial<Record<ExpressionId, () => void>> = { aplauso: () => play('aplauso', 0), mesa: () => play('golpe', .6) }
 
 /** Pone sonido a lo que pasa en la mesa. En 3D, el golpe lo da la escena cuando la carta llega al tapete. */
 export function useTableSound(snap: TableSnapshot, flat: boolean, gifts: readonly Gift[]) {
@@ -34,6 +37,16 @@ export function useTableSound(snap: TableSnapshot, flat: boolean, gifts: readonl
 
   const cry = bubbles.find((b) => 'bet' in b)?.id
   useEffect(() => { if (cry) { play('nudillos'); if (on.current.vibration) vibrate([18, 40, 18]) } }, [cry])
+
+  const deed = bubbles.findLast((b) => 'express' in b)
+  useEffect(() => {
+    if (!deed || !('express' in deed)) return
+    const { express } = deed
+    if (!isTreat(express)) { DEEDS[express]?.(); return }
+    const timer = setTimeout(() => play('loza'), flat ? 120 : 750)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deed?.id])
 
   const ended = view.result ? `${view.handNumber}|${view.phase}` : null
   useEffect(() => {

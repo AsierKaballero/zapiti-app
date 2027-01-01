@@ -4,7 +4,8 @@ import {
   type GameState, type Random, type Round, type RuleSet, type Seat, type SeatAction, type SenaId,
 } from '../engine'
 import { appendEvent, isUntouched, markSeen, startHandLog, type HandLog, type LogEvent } from '../history/log'
-import type { Bubble, Remark, Reply, Speech, TableClient, TableCommand, TableSnapshot, TableStyle } from './client'
+import type { Bubble, Remark, Reply, Speech, TableClient, TableCommand, TableSnapshot, TableStyle, Treat } from './client'
+import { EXPRESSIONS, expressionsOf, isTreat, type ExpressionId, type TreatId } from './expressions'
 import { SenaChannel } from './senaChannel'
 
 const HUMAN: Seat = 0
@@ -20,6 +21,9 @@ const HAND_SENA = { min: 300, max: 4000, press: 220, tap: 450, easyTap: 1300 } a
 const TELL = { from: [400, 900], every: 1500 } as const
 /** Por debajo, quien apuesta va de farol; por encima, lleva buena mano. */
 const BLUFFING = 0.5, STRONG = 0.68
+
+/** Expresiones: cuánto hay que esperar entre una y otra, cuánto tardan en contestarte y cada cuánto lo hacen o convidan ellos. */
+const EXPRESS = { wait: 2600, reply: [700, 700], partner: 0.85, rival: 0.6, aside: 0.25, treat: 0.07, treatAt: [1200, 2500] } as const
 
 const NO_STYLE: TableStyle = { play: NEUTRAL, shows: 'farol' }
 export type TableStyles = readonly [TableStyle, TableStyle, TableStyle]
@@ -87,6 +91,11 @@ export class LocalTable implements TableClient {
   private signing: { id: number; from: number; seen: boolean; held: boolean } | null = null
   /** Señas de los rivales que ya has contado en esta mano. */
   private told: readonly SeenSena[] = []
+  /** Lo convidado en esta mano y desde cuándo puedes volver a expresar algo. */
+  private treats: readonly Treat[] = []
+  private expressAt = 0
+  /** Azar aparte para las expresiones: así no cambian ni una jugada. */
+  private chat: Random
   private senaReply: { state: 'vista' | 'perdida'; until: number } | null = null
 
   constructor(options: LocalTableOptions) {
@@ -94,6 +103,7 @@ export class LocalTable implements TableClient {
     this.skills = options.skills.map((id, i) => withStyle(SKILLS[id], styles[i].play))
     this.pace = options.pace ?? 1
     this.random = createRandom(options.seed ^ 0x5eed)
+    this.chat = createRandom(options.seed ^ 0xc4a7)
     this.state = options.resume ?? createGame({ seed: options.seed, rules: { ...options.rules, players: 4 } })
     this.hands = options.log ?? []
     this.channel = new SenaChannel(4)
@@ -163,6 +173,14 @@ export class LocalTable implements TableClient {
         this.record({ type: 'say', seat: HUMAN, speech: 'quieres' })
         this.actAt = null
         break
+      case 'express': {
+        if (this.clock < this.expressAt) return
+        this.expressAt = this.clock + EXPRESS.wait
+        const to = this.channel.gazeOf(HUMAN)
+        this.express(HUMAN, command.id, to ?? (isTreat(command.id) ? PARTNER : null))
+        this.answerExpression(command.id, to)
+        break
+      }
       case 'deal':
         if (this.state.phase !== 'fin-mano' && this.state.phase !== 'fin-chica') return
         this.state = applyAction(this.state, { type: 'deal' })
@@ -242,6 +260,8 @@ export class LocalTable implements TableClient {
       nextSenaAt: this.clock + TIMING.deal + 300 + this.random() * this.senaDelay(seat),
       decoy: seat !== HUMAN && this.random() < this.skillOf(seat).falseSena,
     }))
+    this.treats = []
+    this.offerTreat()
     this.told = []
     if (this.recording) this.hands.at(-1)!.events.forEach((e) => { if (e.type === 'aviso') this.hear(e.seat, e.about) })
     this.senaTimeOpen = this.state.hand.rounds[0].plays.length === 0
@@ -295,7 +315,7 @@ export class LocalTable implements TableClient {
     if (action.type === 'al-ver') this.say(action.seat, { speech: action.play ? 'jugamos' : 'a-casa' })
   }
 
-  private say(seat: Seat, what: { speech: Speech } | { bet: number } | { about: SeenSena }): void {
+  private say(seat: Seat, what: { speech: Speech } | { bet: number } | { about: SeenSena } | { express: ExpressionId; to: Seat | null }): void {
     // Lo que se dice no tapa el grito de la apuesta.
     this.bubbles = [...this.bubbles.filter((b) => b.seat !== seat || ('bet' in b && !('bet' in what))), { id: ++this.bubbleId, seat, ...what, until: this.clock + TIMING.bubble }]
   }
@@ -357,6 +377,42 @@ export class LocalTable implements TableClient {
     const heat = points >= 3 ? 0.8 : 0.25
     this.remark(voice(winner), 'gana', heat)
     this.remark(voice(1 - winner), 'pierde', heat * 0.6)
+  }
+
+  // ── Expresiones ─────────────────────────────────────────────────────────
+  // Solo usan el azar de `chat` y nunca miran las cartas: no dicen nada de la mano ni la cambian.
+
+  private express(seat: Seat, id: ExpressionId, to: Seat | null): void {
+    this.say(seat, { express: id, to })
+    if (isTreat(id) && to !== null) this.treats = [...this.treats.filter((x) => x.to !== to), { id: this.bubbleId, item: id, from: seat, to }]
+  }
+
+  /** Un bot se expresa si no está hablando ya ni se le está escapando un gesto delator, que no se debe tapar. */
+  private botExpress(seat: Seat, id: ExpressionId, to: Seat): void {
+    if (!this.handOver() && !this.minds[seat].tell && !this.bubbles.some((b) => b.seat === seat)) this.express(seat, id, to)
+  }
+
+  /** Contesta aquel a quien miras; si no miras a nadie, tu compañero y a veces un rival. Los más habladores, más. */
+  private answerExpression(id: ExpressionId, to: Seat | null): void {
+    const answer = (seat: Seat, likely: number) => {
+      // Un convite se agradece siempre.
+      if (this.chat() >= (isTreat(id) ? 1 : likely * Math.max(0.5, this.skillOf(seat).talk))) return
+      const options = EXPRESSIONS[id][seat === PARTNER ? 'friend' : 'rival']
+      const reply = options[Math.floor(this.chat() * options.length)]
+      this.soon(EXPRESS.reply[0] + this.chat() * EXPRESS.reply[1], () => this.botExpress(seat, reply, HUMAN))
+    }
+    if (to !== null) return answer(to, to === PARTNER ? EXPRESS.partner : EXPRESS.rival)
+    answer(PARTNER, EXPRESS.partner)
+    if (!isTreat(id)) answer(this.chat() < 0.5 ? 1 : 3, EXPRESS.aside)
+  }
+
+  /** De vez en cuando alguien convida al empezar una mano que no sea la primera. */
+  private offerTreat(): void {
+    const seat = 1 + Math.floor(this.chat() * 3)
+    if (this.hands.length < 2 || this.chat() >= EXPRESS.treat * 3 * this.skillOf(seat).talk) return
+    const others = [0, 1, 2, 3].filter((s) => s !== seat), to = others[Math.floor(this.chat() * 3)]
+    const items = expressionsOf('convite') as TreatId[], item = items[Math.floor(this.chat() * items.length)]
+    this.soon(EXPRESS.treatAt[0] + this.chat() * EXPRESS.treatAt[1], () => this.botExpress(seat, item, to))
   }
 
   // ── Bots ────────────────────────────────────────────────────────────────
@@ -603,6 +659,8 @@ export class LocalTable implements TableClient {
       tellable: this.tellable(),
       waiting: this.waiting(),
       bubbles: this.bubbles.map(({ until, ...bubble }) => (void until, bubble)),
+      treats: this.treats,
+      canExpress: this.clock >= this.expressAt,
       delegated: this.delegated,
     }
     if (this.snapshot && JSON.stringify(next) === JSON.stringify(this.snapshot)) return

@@ -2,7 +2,7 @@
  * Sonidos de la mesa. Se fabrican con el sintetizador del navegador: no hay archivos que descargar
  * y funcionan sin conexión. Solo suena lo que pasa: no hay ruido de fondo. Grabaciones de verdad pueden sustituirlos uno a uno sin tocar a quien los pide.
  */
-export type SoundId = 'baraja' | 'roce' | 'golpe' | 'nudillos' | 'chinos' | 'murmullo' | 'aplauso' | 'lamento' | 'campana'
+export type SoundId = 'baraja' | 'roce' | 'golpe' | 'nudillos' | 'chinos' | 'murmullo' | 'aplauso' | 'lamento' | 'campana' | 'loza'
 
 let ctx: AudioContext | null = null
 let noise: AudioBuffer | null = null
@@ -51,6 +51,7 @@ const MAKE: Record<SoundId, (a: AudioContext, force: number) => void> = {
   murmullo: (a, k) => { for (let i = 0; i < 5; i++) hiss(a, { at: Math.random() * 0.5, dur: 0.35 + Math.random() * 0.3, gain: 0.03 + k * 0.05, freq: 300 + Math.random() * 500, q: 4 }, 0.12) },
   aplauso: (a, k) => { for (let i = 0; i < 10 + k * 26; i++) hiss(a, { at: 0.05 + Math.random() * (0.6 + k * 0.7), dur: 0.035, gain: 0.03 + Math.random() * 0.05, freq: 1000 + Math.random() * 1100, q: 1.4 }) },
   campana: (a) => { for (const [i, base] of [392, 494, 392, 587].entries()) for (const [f, g] of [[.5, .05], [1, .09], [1.19, .045], [1.5, .03], [2, .035], [2.74, .015]]) tone(a, { at: i * .42, dur: 1.9 / f ** .5, gain: g, freq: base * f }) },
+  loza: (a) => { tone(a, { dur: 0.10, gain: 0.16, freq: 190, to: 120 }); for (const f of [1150, 1840]) tone(a, { at: 0.01, dur: 0.14, gain: 0.035, freq: f, to: f * 0.97 }) },
   lamento: (a, k) => { for (const f of [330, 262, 392]) hiss(a, { at: Math.random() * 0.1, dur: 0.75, gain: 0.05 + k * 0.05, freq: f * 1.25, to: f * 0.8, q: 9 }, 0.15) },
 }
 

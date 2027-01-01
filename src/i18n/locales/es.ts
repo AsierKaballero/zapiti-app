@@ -14,7 +14,7 @@ import type { ChallengeKind } from '../../challenge/daily'
 import type { DayStatus } from '../../challenge/progress'
 import type { LeagueId } from '../../ranking/leagues'
 import type { FormatId, GestureId, Rank, SenaId, Suit } from '../../engine'
-import type { Speech } from '../../table'
+import type { ExpressionId, ExpressionKind, Speech } from '../../table'
 
 const RANKS: Record<Rank, string> = { 1: 'as', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 10: 'sota', 11: 'caballo', 12: 'rey' }
 const SUITS: Record<Suit, string> = { oros: 'oros', copas: 'copas', espadas: 'espadas', bastos: 'bastos' }
@@ -77,6 +77,17 @@ export const es = {
     voy: '¡Voy!', vale: 'Vale', 'no-puedo': 'No puedo', 'ya-he-tirado': 'Ya he tirado', 'ya-la-vi': 'Ya la vi', visto: '¡Visto!',
     bien: '¡Bien jugado!', 'buena-retirada': 'Buena retirada', gana: '¡Esta es nuestra!', pierde: 'Otra vez será', delata: 'A ver, a ver', farol: '¡Iba de farol!',
   } as Record<Speech, string>,
+  expressions: {
+    title: 'Frases, gestos y convites', hint: 'Están en la mesa, en el botón Hablar. No cambian el juego ni dicen nada de las cartas.', ready: 'Disponible',
+    tabs: { mate: 'Consignas', frase: 'Frases', gesto: 'Gestos', convite: 'Convidar' } as Record<'mate' | ExpressionKind, string>,
+    toAll: 'Va para toda la mesa. Si miras a alguien, te contesta.', to: (name: string) => `Para ${name}. Mira a otro jugador para cambiar.`,
+    offer: (item: string, name: string) => `${item} para ${name}`, offerYou: (item: string) => `${item} para ti`, earned: (name: string) => `Nuevo en la mesa: ${name}`,
+    names: {
+      gracias: '¡Gracias!', animo: '¡Vamos allá!', buena: '¡Qué jugada!', suerte: '¡Vaya suerte!', calma: 'Sin prisa', veremos: 'Ya veremos', madre: '¡Madre mía!',
+      saludo: 'Saludo', aplauso: 'Aplauso', risa: 'Risa', hombros: 'Encogerse de hombros', mesa: 'Golpe en la mesa',
+      aceitunas: 'Aceitunas', pitarra: 'Vino de pitarra', queso: 'Queso', castanas: 'Castañas asadas', perrunillas: 'Perrunillas', cafe: 'Café',
+    } as Record<ExpressionId, string>,
+  },
   advice: {
     quiero: 'Yo querría.', 'no-quiero': 'Yo no querría.', subir: 'Yo subiría.',
     play: (withArticle: string) => `Yo tiraría ${withArticle}.`,

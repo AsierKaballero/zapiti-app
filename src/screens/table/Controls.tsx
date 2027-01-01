@@ -1,14 +1,14 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
-import type { Phrase, SeenSena } from '../../ai'
+import type { SeenSena } from '../../ai'
 import type { BetText } from '../../content/cantos'
 import type { CharacterSpec } from '../../content/characters'
 import { BETS, isHonest, MAX_BET, SENAS, stakeAt, type SenaId } from '../../engine'
 import { useI18n } from '../../i18n/useI18n'
 import type { TableClient, TableSnapshot } from '../../table'
 import { Icon } from '../../ui/bits'
+import { TalkTray } from './TalkTray'
 import { tellOf } from './voice'
 
-const PHRASES: readonly Phrase[] = ['ven-a-mi', 'voy-a-ti', 'mata']
 export type Tray = 'senas' | 'hablar' | null
 
 interface Props { snap: TableSnapshot; bets: readonly BetText[]; table: TableClient; tray: Tray; setTray: (t: Tray) => void; partner: CharacterSpec; names: readonly string[]; /** Con un compañero aprendiz basta un toque para hacer una seña. */ easy: boolean; onTip?: () => void; tip: string | null }
@@ -29,7 +29,7 @@ export function Controls({ snap, bets, table, tray, setTray, partner, names, eas
     <>
       {tip && <p className="tip">{tip}</p>}
       {tray === 'senas' && <SenaTray table={table} mine={(s) => isHonest(s, view.cards)} easy={easy} onDone={() => setTray(null)} />}
-      {tray === 'hablar' && <div className="tray">{snap.tellable.map((s) => <button key={`${s.from}${s.sena}`} className="tell" onClick={() => tell(s)}><strong>{tellOf(t, s, names)}</strong><small>{t.table.tellHint(partner.name)}</small></button>)}<button onClick={() => { table.send({ type: 'ask-sena' }); setTray(null) }}><strong>{t.table.askSena}</strong><small>{t.table.askSenaHint(partner.name)}</small></button>{PHRASES.map((p) => <button key={p} onClick={() => { table.send({ type: 'say', phrase: p }); setTray(null) }}><strong>{t.speech[p]}</strong><small>{{ 'ven-a-mi': t.table.venHint, 'voy-a-ti': t.table.voyHint, mata: t.table.mataHint }[p]}</small></button>)}</div>}
+      {tray === 'hablar' && <TalkTray snap={snap} table={table} partner={partner} names={names} onDone={() => setTray(null)} />}
       {answering && latest && <div className="tells"><button className="chip" title={t.table.tellHint(partner.name)} onClick={() => tell(latest)}><Icon name="voz" />{tellOf(t, latest, names)}</button></div>}
       <div className={`controls ${answering ? 'answering' : ''}`}>
         {answering && pending ? (

@@ -37,6 +37,17 @@ export const pt: Messages = {
   speech: { 'ven-a-mi': 'Vem a mim!', 'voy-a-ti': 'Vou a ti', mata: 'Mata!', quieres: 'Queres?', quiero: 'Quero!', 'no-quiero': 'Não quero', jugamos: 'Jogamos!', 'a-casa': 'Vamos para casa',
     voy: 'Vou!', vale: 'Está bem', 'no-puedo': 'Não posso', 'ya-he-tirado': 'Já joguei', 'ya-la-vi': 'Já vi', visto: 'Visto!',
     bien: 'Bem jogado!', 'buena-retirada': 'Boa retirada', gana: 'Esta é nossa!', pierde: 'Fica para a próxima', delata: 'Ora vejamos', farol: 'Era bluff!' },
+  expressions: {
+    title: 'Frases, gestos e ofertas', hint: 'Estão na mesa, no botão Falar. Não mudam o jogo nem dizem nada das cartas.', ready: 'Disponível',
+    tabs: { mate: 'Parceiro', frase: 'Frases', gesto: 'Gestos', convite: 'Oferecer' },
+    toAll: 'É para toda a mesa. Se olhares para alguém, responde-te.', to: (name) => `Para ${name}. Olha para outro jogador para mudar.`,
+    offer: (item, name) => `${item} para ${name}`, offerYou: (item) => `${item} para ti`, earned: (name) => `Novo na mesa: ${name}`,
+    names: {
+      gracias: 'Obrigado!', animo: 'Vamos lá!', buena: 'Que jogada!', suerte: 'Que sorte!', calma: 'Sem pressa', veremos: 'Logo se vê', madre: 'Meu Deus!',
+      saludo: 'Saudação', aplauso: 'Aplauso', risa: 'Riso', hombros: 'Encolher os ombros', mesa: 'Pancada na mesa',
+      aceitunas: 'Azeitonas', pitarra: 'Vinho de pitarra', queso: 'Queijo', castanas: 'Castanhas assadas', perrunillas: 'Bolachas perrunillas', cafe: 'Café',
+    },
+  },
   advice: {
     quiero: 'Eu queria.', 'no-quiero': 'Eu não queria.', subir: 'Eu subia.', play: (c) => `Eu jogava ${c}.`,
     chance: (n) => `Pelo que se viu, ganham esta mão cerca de ${n} em cada 10 vezes.`,

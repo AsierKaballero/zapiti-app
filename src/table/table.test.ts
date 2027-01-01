@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createRandom, honestSenas, viewFor, type SenaId } from '../engine'
 import { NEUTRAL, sameSkill, winChance, type SkillId } from '../ai'
-import { LocalTable, SenaChannel, type TableSnapshot } from '.'
+import { EXPRESSION_IDS, LocalTable, SenaChannel, type TableSnapshot } from '.'
 
 describe('canal de señas', () => {
   it('solo llega a quien está mirando, y solo mientras dura', () => {
@@ -260,5 +260,35 @@ describe('contar una seña de un rival', () => {
     const chance = (told: boolean) => winChance({ view, senas: told ? [{ from: 1, sena: 'cuatro', told: true }] : [], rivalTrust: 0 }, 3000, createRandom(5))
     expect(view.cards).not.toContain('4-bastos')
     expect(chance(true)).toBeLessThan(chance(false) - 0.03)
+  })
+})
+
+describe('expresiones', () => {
+  const table = (seed: number) => new LocalTable({ skills: sameSkill('maestro'), seed })
+
+  it('no cambian nada del juego', () => {
+    for (let seed = 0; seed < 6; seed++) {
+      const [quiet, chatty] = [table(seed), table(seed)]
+      for (let i = 0; i < 400; i++) {
+        if (i % 20 === 0) chatty.send({ type: 'express', id: EXPRESSION_IDS[(i / 20) % EXPRESSION_IDS.length] })
+        for (const t of [quiet, chatty]) { t.tick(100); const { view, canAct } = t.getSnapshot(); if (view.legal.play && canAct) t.send({ type: 'play', card: view.cards[0] }) }
+      }
+      expect(chatty.save()).toEqual(quiet.save())
+      expect(chatty.log()).toEqual(quiet.log())
+    }
+  })
+
+  it('lo convidado queda delante de quien miras, o de tu compañero, hasta acabar la mano', () => {
+    const t = table(4)
+    t.send({ type: 'express', id: 'aceitunas' })
+    expect(t.getSnapshot()).toMatchObject({ treats: [{ item: 'aceitunas', from: 0, to: 2 }], canExpress: false })
+    t.send({ type: 'express', id: 'pitarra' })
+    expect(t.getSnapshot().treats).toHaveLength(1)
+    const replies = new Set<string>()
+    run(t, 2600, () => t.getSnapshot().bubbles.forEach((b) => { if ('express' in b && b.seat === 2) replies.add(b.express) }))
+    expect([...replies]).toEqual(['gracias'])
+    t.send({ type: 'look', at: 1 })
+    t.send({ type: 'express', id: 'pitarra' })
+    expect(t.getSnapshot().treats.map((x) => x.to)).toEqual([2, 1])
   })
 })

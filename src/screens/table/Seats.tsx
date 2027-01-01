@@ -3,10 +3,11 @@ import type { CharacterSpec } from '../../content/characters'
 import { styleOf } from '../../content/styles'
 import { senaById, strength, type Seat } from '../../engine'
 import { useI18n } from '../../i18n/useI18n'
-import type { TableSnapshot } from '../../table'
+import { EXPRESSIONS, type TableSnapshot } from '../../table'
 import { CardBack, PlayingCard } from '../../ui/PlayingCard'
+import { TreatArt } from '../../ui/TreatArt'
 import { Portrait, type Glance } from '../../ui/Portrait'
-import { speechOf, tellOf } from './voice'
+import { expressionOf, speechOf, tellOf } from './voice'
 
 /** Orden en pantalla: abajo tú, a la derecha el siguiente, enfrente tu compañero. */
 const PLACES = ['abajo', 'derecha', 'arriba', 'izquierda'] as const
@@ -22,21 +23,24 @@ export function SeatView({ seat, who, snap, names, bets, cry, labels, read, onLo
   const { view, watched } = snap
   const looking = watched?.seat === seat ? watched : null
   const bubble = snap.bubbles.findLast((b) => b.seat === seat)
-  const line = bubble && (cry === bubble.id ? null : 'bet' in bubble ? bets[bubble.bet].call : 'about' in bubble ? tellOf(t, bubble.about, names) : speechOf(t, bubble.speech, who.id))
+  const line = bubble && (cry === bubble.id ? null : 'bet' in bubble ? bets[bubble.bet].call : 'about' in bubble ? tellOf(t, bubble.about, names) : 'express' in bubble ? expressionOf(t, bubble, names) : speechOf(t, bubble.speech, who.id))
+  const express = bubble && 'express' in bubble ? bubble.express : undefined
+  const treat = view.phase.startsWith('fin') ? undefined : snap.treats.find((x) => x.to === seat)
   const sena = looking?.sena ? senaById(looking.sena) : null
   const { tell, shows } = styleOf(who)
   const lookText = !looking ? '' : looking.lookingAt === null ? t.table.looksTable : looking.lookingAt === 0 ? t.table.looksYou : t.table.looksAt(names[looking.lookingAt])
   // El gesto se describe sin decir qué significa hasta que lo has aprendido en su ficha.
   const caption = sena ? <strong>{labels ? t.senas[sena.id] : t.table.sena}</strong> : looking?.nod ? <strong className="nods">{t.table.nods}</strong> : looking?.tell && (labels || read) ? <em>{t.tells[tell]}{read && `. ${t.logros.hints[shows]}`}</em> : lookText
   return (
-    <div data-seat={seat} className={`seat ${PLACES[seat]} ${looking ? 'watched' : ''} ${looking?.nod ? 'nodding' : ''} ${view.turn === seat && view.phase === 'jugar' ? 'turn' : ''}`}>
+    <div data-seat={seat} data-express={express} className={`seat ${PLACES[seat]} ${looking ? 'watched' : ''} ${looking?.nod ? 'nodding' : ''} ${view.turn === seat && view.phase === 'jugar' ? 'turn' : ''}`}>
       <button className="face" onClick={onLook} aria-pressed={!!looking} aria-label={looking ? t.table.stopLooking(who.name) : t.table.look(who.name)}>
         <Portrait who={who} gesture={sena?.gestureId ?? null} tell={looking?.tell && !sena ? tell : null} glance={looking && looking.lookingAt !== null ? GLANCES[seat][looking.lookingAt] : 'abajo'} />
       </button>
       <p className="name">{who.name}{view.mano === seat && <span className="tag">{t.table.mano}</span>}</p>
       <div className="backs" aria-label={t.table.cards(view.cardCounts[seat])}>{Array.from({ length: view.cardCounts[seat] }, (_, i) => <CardBack key={i} />)}</div>
+      {treat && <TreatArt key={treat.id} item={treat.item} />}
       {looking && <p className="caption" role="status">{caption}</p>}
-      {bubble && line && <p key={bubble.id} className="bubble">{line}{read && 'speech' in bubble && bubble.speech === 'delata' && <small>{t.logros.hints[shows]}</small>}</p>}
+      {bubble && line && <p key={bubble.id} className={`bubble ${express && EXPRESSIONS[express].kind !== 'frase' ? 'deed' : ''}`}>{line}{read && 'speech' in bubble && bubble.speech === 'delata' && <small>{t.logros.hints[shows]}</small>}</p>}
     </div>
   )
 }

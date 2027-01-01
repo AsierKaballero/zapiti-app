@@ -38,6 +38,17 @@ export const fr: Messages = {
   speech: { 'ven-a-mi': 'Laisse-moi faire !', 'voy-a-ti': 'À toi', mata: 'Joue fort !', quieres: 'Tu suis ?', quiero: 'Je suis !', 'no-quiero': 'Je passe', jugamos: 'On joue !', 'a-casa': 'On rentre à la maison',
     voy: 'J’y vais !', vale: 'D’accord', 'no-puedo': 'Je ne peux pas', 'ya-he-tirado': 'J’ai déjà joué', 'ya-la-vi': 'Je l’ai vu aussi', visto: 'Vu !',
     bien: 'Bien joué !', 'buena-retirada': 'Bien vu de passer', gana: 'Celle-ci est à nous !', pierde: 'Ce sera la prochaine', delata: 'Voyons, voyons', farol: 'Je bluffais !' },
+  expressions: {
+    title: 'Phrases, gestes et offres', hint: 'À la table, sous le bouton Parler. Elles ne changent pas le jeu et ne disent rien des cartes.', ready: 'Disponible',
+    tabs: { mate: 'Partenaire', frase: 'Phrases', gesto: 'Gestes', convite: 'Offrir' },
+    toAll: 'Pour toute la table. Regarde quelqu’un et il te répondra.', to: (name) => `Pour ${name}. Regarde un autre joueur pour changer.`,
+    offer: (item, name) => `${item} pour ${name}`, offerYou: (item) => `${item} pour toi`, earned: (name) => `Nouveau à table : ${name}`,
+    names: {
+      gracias: 'Merci !', animo: 'C’est parti !', buena: 'Quel coup !', suerte: 'Quelle chance !', calma: 'Rien ne presse', veremos: 'On verra bien', madre: 'Oh là là !',
+      saludo: 'Salut', aplauso: 'Applaudissements', risa: 'Rire', hombros: 'Hausser les épaules', mesa: 'Coup sur la table',
+      aceitunas: 'Olives', pitarra: 'Vin de pitarra', queso: 'Fromage', castanas: 'Châtaignes grillées', perrunillas: 'Biscuits perrunillas', cafe: 'Café',
+    },
+  },
   advice: {
     quiero: 'Moi, je suivrais.', 'no-quiero': 'Moi, je passerais.', subir: 'Moi, je relancerais.', play: (c) => `Moi, je jouerais ${c}.`,
     chance: (n) => `D’après ce qu’on a vu, vous gagnez cette donne environ ${n} fois sur 10.`,

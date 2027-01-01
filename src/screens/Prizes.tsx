@@ -10,10 +10,11 @@ import { CardBack, PlayingCard } from '../ui/PlayingCard'
 import { tapeteUrl } from '../ui/labrado/tapetes'
 import { Icon } from '../ui/bits'
 import { OutfitSample } from '../ui/OutfitSample'
+import { Expressions } from './Expressions'
 import { boastOf } from './table/voice'
 
 export const nameOf = (t: Messages, slot: Slot, id: PrizeIds[Slot]) => (slot === 'phrase' ? `«${boastOf(t, id as PrizeIds['phrase'])}»` : (t.prizes.names[slot] as Record<string, string>)[id])
-function goalText(t: Messages, goal: Goal): string {
+export function goalText(t: Messages, goal: Goal): string {
   switch (goal.kind) {
     case 'feat': return t.prizes.goals.feat(t.logros.feats[goal.feat].name, goal.level)
     case 'milestone': return t.prizes.goals.milestone(t.logros.milestones[goal.id].name)
@@ -39,7 +40,7 @@ export const SAMPLE: { [S in Slot]: (id: PrizeIds[S]) => React.ReactNode } = {
 
 /** Todos los premios: los ganados se ponen con un toque y los demás dicen cómo se consiguen. */
 export function Prizes() {
-  return <>{SLOTS.map((slot) => <Shelf key={slot} slot={slot} />)}</>
+  return <>{SLOTS.map((slot) => <Shelf key={slot} slot={slot} />)}<Expressions /></>
 }
 
 function Shelf({ slot }: { slot: Slot }) {

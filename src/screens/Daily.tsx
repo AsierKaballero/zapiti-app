@@ -6,17 +6,19 @@ import { characterOf } from '../content/characters'
 import { seatCast } from '../content/neighbours'
 import { VARIANTS } from '../content/places'
 import { progressFrom } from '../achievements/progress'
+import { newExpressions } from '../content/expressions'
 import { newPrizes, type Won } from '../content/prizes'
 import { createRandom } from '../engine'
 import { useI18n } from '../i18n/useI18n'
 import { awardPoints } from '../ranking/ranking'
 import { storage } from '../storage/storage'
 import { useStored } from '../storage/useStored'
-import { LocalTable } from '../table'
+import { LocalTable, type ExpressionId } from '../table'
 import { Icon, Page } from '../ui/bits'
 import { Retrato } from '../ui/Retrato'
 import { Prizes } from './Prizes'
 import { stylesOf, TableView, type HandEndInfo } from './table/TableView'
+import { NewExpressions } from './Expressions'
 import { NewPrizes } from './Prizes'
 
 export const Stars = ({ n }: { n: number }) => { const { t } = useI18n(); return <span className="stars" role="img" aria-label={t.daily.stars(n)}>{'★'.repeat(n)}{'☆'.repeat(MAX_STARS - n)}</span> }
@@ -122,7 +124,7 @@ function RepeatEnd({ stars: count, first, lines, onAgain }: { stars: () => numbe
   )
 }
 
-interface Earned { stars: number; points: number; prizes: Won[]; streak: number }
+interface Earned { stars: number; points: number; prizes: Won[]; expressions: readonly ExpressionId[]; streak: number }
 
 function Trials({ day, start }: { day: string; start: number }) {
   const [settings] = useStored('settings')
@@ -150,7 +152,7 @@ function Trials({ day, start }: { day: string; start: number }) {
       storage.set('daily', after)
       if (points) storage.set('ranking', awardPoints(storage.get('ranking'), points))
       const now = progressFrom((key) => storage.get(key))
-      setEarned({ stars, points, streak: after.last === before.last ? 0 : after.streak, prizes: newPrizes({ ...now, daily: before }, now) })
+      setEarned({ stars, points, streak: after.last === before.last ? 0 : after.streak, prizes: newPrizes({ ...now, daily: before }, now), expressions: newExpressions({ ...now, daily: before }, now) })
     })
   }, [table, day, index, challenge])
 
@@ -173,7 +175,7 @@ function TrialEnd({ info: { lines, retry }, earned, fold, last, onNext }: { info
       {lines}
       {!!earned?.streak && <p className="moment streak-line on"><Icon name="racha" /><strong>{t.daily.dayCounts(earned.streak)}</strong></p>}
       {!!earned?.points && <p className="moment"><strong>{t.daily.bonus(earned.points)}</strong></p>}
-      {earned && <NewPrizes prizes={earned.prizes} />}
+      {earned && <><NewPrizes prizes={earned.prizes} /><NewExpressions ids={earned.expressions} /></>}
       <div className="controls"><button className="act gold" onClick={onNext} autoFocus>{last ? t.daily.finish : t.daily.next}</button>{retry && <button className="act" onClick={retry}><Icon name="deshacer" />{t.moment.retry}</button>}</div>
     </div>
   )

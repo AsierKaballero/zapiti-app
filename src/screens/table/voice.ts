@@ -3,7 +3,8 @@ import type { PrizeIds } from '../../content/prizes'
 import { BOASTS, SAYINGS, type Saying } from '../../content/sayings'
 import { LOCALES, type Messages } from '../../i18n'
 import type { SeenSena } from '../../ai'
-import type { Speech } from '../../table'
+import type { Seat } from '../../engine'
+import { isTreat, type ExpressionId, type Speech } from '../../table'
 
 /** Cada personaje celebra, encaja y presume a su manera; lo demás se dice igual. */
 export const speechOf = (t: Messages, speech: Speech, who?: CharacterId): string =>
@@ -20,3 +21,9 @@ export const sayingOf = (t: Messages, who: CharacterId): string => {
 
 /** Lo que dices tú al ganar: una frase del idioma de la app o una de A Fala, que no se traduce. */
 export const boastOf = (t: Messages, id: PrizeIds['phrase']): string => (BOASTS as Partial<Record<PrizeIds['phrase'], Saying>>)[id]?.text ?? t.prizes.names.phrase[id]
+
+/** Lo que se expresa: la frase, el nombre del gesto o a quién se convida. */
+export const expressionOf = (t: Messages, { express, to }: { express: ExpressionId; to: Seat | null }, names: readonly string[]): string => {
+  const name = t.expressions.names[express]
+  return !isTreat(express) || to === null ? name : to === 0 ? t.expressions.offerYou(name) : t.expressions.offer(name, names[to])
+}

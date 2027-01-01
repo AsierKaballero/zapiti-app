@@ -14,7 +14,7 @@ import { useSierraCards } from '../../storage/useDeck'
 import { useGifts } from '../../storage/useGifts'
 import { useStored } from '../../storage/useStored'
 import { useUnlocked } from '../../storage/useUnlocked'
-import { finale, LocalTable, type TableSnapshot, type TableStyles } from '../../table'
+import { EXPRESSIONS, finale, LocalTable, type TableSnapshot, type TableStyles } from '../../table'
 import { Icon, Sheet } from '../../ui/bits'
 import { Coins } from '../../ui/Coins'
 import { Reference } from '../Reference'
@@ -26,7 +26,8 @@ import { useDossier } from './useDossier'
 import { useFelt } from './useFelt'
 import { useStory, type Story } from './useStory'
 import { useTableSound } from './useTableSound'
-import { boastOf, sayingOf, tellOf } from './voice'
+import { TreatArt } from '../../ui/TreatArt'
+import { boastOf, expressionOf, sayingOf, tellOf } from './voice'
 
 const Escena = lazy(() => import('../../escena/Escena'))
 /** Si la mesa en 3D no se puede descargar o falla, se juega en la plana. */
@@ -120,7 +121,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
   }
   const { dossier, news } = useDossier(snap, story, cast, !practice)
   const lines = <StoryLines story={story} cast={cast} news={practice ? [] : news} />
-  const ids = useMemo(() => cast.map((c) => ({ id: c.id, tell: styleOf(c).tell })), [cast])
+  const ids = useMemo(() => cast.map((c) => ({ id: c.id, tell: styleOf(c).tell, humor: styleOf(c).family })), [cast])
 
   return (
     <div className={`table ${scene === 'no' ? '' : `en3d ${scene}`}`} style={{ '--felt': felt.color, '--felt-2': felt.dark } as React.CSSProperties}>
@@ -138,7 +139,8 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
         <RoundDots snap={snap} />
         {cry && 'bet' in cry && <p key={cry.id} className="cry"><small>{cry.seat === 0 ? t.table.youCall : names[cry.seat]}</small>{bets[cry.bet].call}</p>}
         <Trick snap={snap} names={names} />
-        {snap.bubbles.map((b) => b.seat === 0 && !('bet' in b) && <p key={b.id} className="bubble own">{'about' in b ? tellOf(t, b.about, names) : t.speech[b.speech]}</p>)}
+        {snap.bubbles.map((b) => b.seat === 0 && !('bet' in b) && <p key={b.id} className={`bubble own ${'express' in b && EXPRESSIONS[b.express].kind !== 'frase' ? 'deed' : ''}`}>{'about' in b ? tellOf(t, b.about, names) : 'express' in b ? expressionOf(t, b, names) : t.speech[b.speech]}</p>)}
+        {!over && snap.treats.map((x) => x.to === 0 && <TreatArt key={x.id} item={x.item} />)}
         {proud && <p className="bubble own">{boastOf(t, worn('phrase', settings.phrase, progress)!)}</p>}
       </main>
 

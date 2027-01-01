@@ -1,5 +1,6 @@
 import type { Phrase, SeenSena, Style } from '../ai'
 import type { CardId, PlayerView, Round, Seat, SenaId } from '../engine'
+import type { ExpressionId, TreatId } from './expressions'
 
 /** Lo que se ve del único jugador al que miras. */
 export interface Watched {
@@ -26,8 +27,10 @@ export type Speech = Phrase | 'quieres' | 'quiero' | 'no-quiero' | 'jugamos' | '
 export type Reply = 'voy' | 'vale' | 'ya-la-vi' | 'no-puedo' | 'ya-he-tirado' | 'visto'
 /** Comentarios al acabar una ronda o una mano, y `delata`, la frase que se le escapa al apostar. Los de `gana`, `pierde`, `farol` y `delata` los dice cada uno a su manera. */
 export type Remark = 'bien' | 'buena-retirada' | 'gana' | 'pierde' | 'farol' | 'delata'
-/** Una frase, el nivel de apuesta que se grita o una seña que se cuenta. */
-export type Bubble = { id: number; seat: Seat } & ({ speech: Speech } | { bet: number } | { about: SeenSena })
+/** Algo a lo que se convida y que se queda sobre la mesa, delante de quien lo recibe. */
+export interface Treat { id: number; item: TreatId; from: Seat; to: Seat }
+/** Una frase, el nivel de apuesta que se grita, una seña que se cuenta o una expresión, que puede ir para alguien. */
+export type Bubble = { id: number; seat: Seat } & ({ speech: Speech } | { bet: number } | { about: SeenSena } | { express: ExpressionId; to: Seat | null })
 
 /** Estado que pinta la interfaz: la vista legal del jugador y lo que percibe de la mesa. */
 export interface TableSnapshot {
@@ -50,6 +53,10 @@ export interface TableSnapshot {
   /** Espera que puedes acortar con `hurry`. */
   waiting: 'senas' | 'ronda' | null
   bubbles: Bubble[]
+  /** Lo que hay convidado en esta mano: como mucho, una cosa delante de cada uno. */
+  treats: readonly Treat[]
+  /** Falso durante un momento después de expresar algo. */
+  canExpress: boolean
   /** Se ha delegado la respuesta en el compañero. */
   delegated: boolean
 }
@@ -71,6 +78,8 @@ export type TableCommand =
   /** Cuenta a tu compañero una seña de `tellable`. Lo oye toda la mesa. */
   | { type: 'aviso'; about: SeenSena }
   | { type: 'delegate' }
+  /** Una frase, un gesto o un convite para quien miras; si no miras a nadie, el convite es para tu compañero. No cambia el juego. */
+  | { type: 'express'; id: ExpressionId }
 
 /**
  * Frontera entre la interfaz y quien dirige la partida. `LocalTable` la cumple

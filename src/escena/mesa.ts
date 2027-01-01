@@ -1,15 +1,18 @@
 import * as T from 'three'
 import type { Gift, GiftId } from '../clans/clans'
 import type { Variant } from '../content/places'
-import type { TellId } from '../content/styles'
+import type { FamilyId, TellId } from '../content/styles'
 import { strength, type CardId, type GestureId, type Seat, type Team } from '../engine'
 import type { Back, Felt, PrizeIds } from '../content/prizes'
 import { ALTO_CARTA, Baraja, posa, rectangulo } from './carta'
 import { sinAmontonar } from './regalos'
+import type { ExpressionId, Treat } from '../table'
+import { Convites } from './convites'
 import { Jugador } from './jugador'
 import { montaLugar } from './lugares'
 import { detail, materiales, outline, softRamp, textura } from './materiales'
 import { tapete } from '../ui/labrado/tapetes'
+import { AL_EXPRESAR, HUMOR } from './reacciones'
 import { silla } from './silla'
 import { F, PAL, type Escenario } from './taller'
 import { cargaVecinos } from './vecino'
@@ -41,7 +44,16 @@ export interface EstadoMesa {
   brilla: CardId | null
   /** Quién gana la mano y con cuánta fuerza se celebra, de 0 a 1. */
   final: { winner: Team; force: number } | null
+  /** Lo que expresa cada uno a la vista de todos, con su número para no repetirlo. */
+  expresan: readonly { id: number; seat: Seat; que: ExpressionId }[]
+  /** Lo que hay convidado sobre la mesa. */
+  convites: readonly Treat[]
+  /** Número de mano. */
+  mano: number
 }
+
+/** Quién ocupa un asiento: su modelo y su carácter. */
+export interface Sentado { id: string; humor: FamilyId }
 
 type Rival = 1 | 2 | 3
 const RIVALES: readonly Rival[] = [1, 2, 3]
@@ -80,7 +92,9 @@ export class Mesa {
   private lugar!: Escenario
   private key = new T.DirectionalLight()
   private marco: T.Mesh
-  private estado: EstadoMesa = { mira: null, gesto: null, miraA: null, cuantas: [3, 3, 3, 3], ronda: [], gana: null, ganador: null, hablan: [], delata: null, asiente: false, tension: 0, brilla: null, final: null }
+  private estado: EstadoMesa = { mira: null, gesto: null, miraA: null, cuantas: [3, 3, 3, 3], ronda: [], gana: null, ganador: null, hablan: [], delata: null, asiente: false, tension: 0, brilla: null, final: null, expresan: [], convites: [], mano: 0 }
+  private reparto: readonly Sentado[] = []
+  private convites = new Convites()
   private jugadas = new Map<CardId, Ficha>()
   private mano = new Map<CardId, T.Group | null>()
   private echadas: Echada[] = []
@@ -121,11 +135,12 @@ export class Mesa {
   }
 
   /** Descarga y monta todo. Si algo falla, quien la usa vuelve a la mesa plana. */
-  async carga(reparto: readonly string[], place: Variant, felt: Felt, reverso: Back, sierra: readonly CardId[], regalos: readonly Gift[], celebracion: PrizeIds['celebration']) {
+  async carga(reparto: readonly Sentado[], place: Variant, felt: Felt, reverso: Back, sierra: readonly CardId[], regalos: readonly Gift[], celebracion: PrizeIds['celebration']) {
     const mats = materiales()
-    const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(reverso, sierra), cargaVecinos()])
+    const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1].id, mats))), this.baraja.prepara(reverso, sierra), cargaVecinos()])
     // El turno sale de quién se sienta: no cambia si la mesa se vuelve a montar a mitad de partida.
-    const turno = reparto.join('').split('').reduce((n, l) => n + l.charCodeAt(0), 0)
+    const turno = reparto.map((c) => c.id).join('').split('').reduce((n, l) => n + l.charCodeAt(0), 0)
+    this.reparto = reparto; this.scene.add(this.convites.group)
     this.entorno(); this.luces(place, sinAmontonar(regalos.map((g) => g.id), turno), celebracion); this.tablero(felt)
     RIVALES.forEach((s, i) => {
       const ch = this.jugadores[s] = gente[i], p = SITIO[s]
@@ -197,11 +212,29 @@ export class Mesa {
     if (nuevo.tension !== antes.tension) this.lugar.atiende(nuevo.tension)
     // La sorpresa llega cuando la carta cae, no cuando sale de la mano.
     if (nuevo.brilla && nuevo.brilla !== antes.brilla) this.luego(() => { for (const s of RIVALES) this.jugadores[s].asiente(); this.lugar.celebra(.4) }, 900)
-    if (nuevo.final && !antes.final) { const { winner, force } = nuevo.final; if (force) this.luego(() => { for (const s of RIVALES) if (s % 2 === winner) this.jugadores[s].celebra(force); else this.jugadores[s].protesta(force); this.lugar.celebra(force); if (winner === 0) this.lugar.gana() }, 700) }
+    if (nuevo.final && !antes.final) { const { winner, force } = nuevo.final; if (force) this.luego(() => { for (const s of RIVALES) this.vive(s, s % 2 === winner, force, nuevo.mano); this.lugar.celebra(force); if (winner === 0) this.lugar.gana() }, 700) }
+    for (const { id, seat, que } of nuevo.expresan) if (seat && !antes.expresan.some((x) => x.id === id)) this.expresa(seat as Rival, que)
+    if (nuevo.convites !== antes.convites) this.convites.pon(nuevo.convites.map((x) => ({ ...x, de: this.manos(x.from) })))
     const quedan = new Set(nuevo.ronda.map((p) => p.card))
     let k = 0
     for (const [id, j] of this.jugadas) if (!quedan.has(id)) { this.jugadas.delete(id); if (j.obj) this.recoge(j.obj, antes.ganador, k++) }
     for (const { seat, card } of nuevo.ronda) if (!this.jugadas.has(card)) void this.tira(seat, card)
+  }
+
+  /** Cada uno gana y pierde a su manera, y va cambiando de una mano a otra. */
+  private vive(s: Rival, gana: boolean, fuerza: number, mano: number) {
+    const modos = HUMOR[this.reparto[s - 1].humor][gana ? 'gana' : 'pierde']
+    this.jugadores[s].reacciona(modos[(mano + s) % modos.length], .9 + fuerza * 1.3)
+  }
+  private expresa(s: Rival, que: ExpressionId) {
+    const r = AL_EXPRESAR[que], ch = this.jugadores[s]
+    if (r) ch.reacciona(r); else ch.asiente()
+    if (r === 'mesa' && !this.quieto) this.luego(() => { this.temblor = .7 }, 260)
+  }
+  /** Sobre la mesa, a la altura de las manos de cada uno. */
+  private manos(seat: Seat): T.Vector3 {
+    if (!seat) return new T.Vector3(.4, .3, 5.2)
+    const { x, z } = SITIO[seat as Rival]; return new T.Vector3(x * .72, .35, z * .72)
   }
 
   private luego(f: () => void, ms: number) { const id = setTimeout(f, ms); this.quita.push(() => clearTimeout(id)) }
@@ -322,7 +355,7 @@ export class Mesa {
     // Al mirar a alguien, las cartas se ponen en fila delante de él: se siguen leyendo y no le tapan.
     if (mira) this.ultima = mira as Rival
     this.foco = this.quieto ? (mira ? 1 : 0) : this.foco + ((mira ? 1 : 0) - this.foco) * Math.min(1, dt * 7)
-    this.mueveCartas(dt)
+    this.mueveCartas(dt); this.convites.update(this.quieto ? 1 : dt)
     const g = this.estado.gana && this.jugadas.get(this.estado.gana)?.obj; this.marco.visible = !!g && !this.echadas.some((v) => v.c === g)
     if (g && this.marco.parent !== g) { g.add(this.marco); }
   }

@@ -38,6 +38,17 @@ export const en: Messages = {
   speech: { 'ven-a-mi': 'Leave it to me!', 'voy-a-ti': 'It’s yours', mata: 'Go high!', quieres: 'Are you in?', quiero: 'I’m in!', 'no-quiero': 'I’m out', jugamos: 'We play!', 'a-casa': 'We’re going home',
     voy: 'On it!', vale: 'All right', 'no-puedo': 'I can’t', 'ya-he-tirado': 'I’ve already played', 'ya-la-vi': 'I saw it too', visto: 'Got it!',
     bien: 'Well played!', 'buena-retirada': 'Good fold', gana: 'This one’s ours!', pierde: 'Next time', delata: 'Let’s see, let’s see', farol: 'I was bluffing!' },
+  expressions: {
+    title: 'Phrases, gestures and treats', hint: 'Find them at the table, under the Talk button. They do not change the game or say anything about the cards.', ready: 'Available',
+    tabs: { mate: 'Partner', frase: 'Phrases', gesto: 'Gestures', convite: 'Treats' },
+    toAll: 'For the whole table. Look at someone and they will answer.', to: (name) => `For ${name}. Look at another player to change.`,
+    offer: (item, name) => `${item} for ${name}`, offerYou: (item) => `${item} for you`, earned: (name) => `New at the table: ${name}`,
+    names: {
+      gracias: 'Thank you!', animo: 'Here we go!', buena: 'What a play!', suerte: 'Lucky you!', calma: 'No rush', veremos: 'We will see', madre: 'Oh my!',
+      saludo: 'Wave', aplauso: 'Applause', risa: 'Laugh', hombros: 'Shrug', mesa: 'Thump the table',
+      aceitunas: 'Olives', pitarra: 'Pitarra wine', queso: 'Cheese', castanas: 'Roast chestnuts', perrunillas: 'Perrunilla biscuits', cafe: 'Coffee',
+    },
+  },
   advice: {
     quiero: 'I would accept.', 'no-quiero': 'I would decline.', subir: 'I would raise.', play: (c) => `I would play ${c}.`,
     chance: (n) => `From what you have seen, you win this hand about ${n} times out of 10.`,

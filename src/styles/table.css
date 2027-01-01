@@ -126,3 +126,18 @@
 /* Con los nombres largos (Ahorrisi) o muchos chinos, las filas se encogen en vez de ensanchar la mesa. */
 .mine { grid-template-columns: minmax(0, 1fr); } .score { grid-template-columns: 44px minmax(0, 1fr) auto minmax(0, 1fr); }
 @media (max-width: 359px) { .controls.answering .act { font-size: .8rem; white-space: normal; flex-shrink: 1; } .controls.answering .act.square { flex: 0 0 40px; } .team .coins { width: 46px; } .team > div { gap: 2px; } }
+/* Bandeja de hablar: pestañas arriba; en pantallas bajas se desplaza. */
+.tray.talk { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: min(48dvh, 400px); overflow-y: auto; overscroll-behavior: contain; }
+.talk-tabs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: 4px; } .tray .talk-tabs button { min-height: 44px; padding: 4px 2px; font-size: .88rem; font-weight: 700; background: none; color: #e3cfb8; } .tray .talk-tabs button[aria-pressed='true'] { background: #fff; color: var(--tinta); }
+@media (max-height: 700px) { .tray.talk:has(p) button { min-height: 46px; } }
+.tray.talk button:disabled { opacity: .45; } .tray button .treat { width: 34px; height: 34px; justify-self: center; }
+@media (min-width: 480px) { .tray.talk:has(p) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Los gestos y convites se cuentan, no se dicen: van en cursiva y sin bocadillo blanco. */
+.bubble.deed { background: #fff3d6; font: italic 600 .98rem/1.2 var(--body); }
+.prizes li > div.won { border-style: solid; color: inherit; background: var(--papel); } .prizes li > div.won > :first-child { opacity: 1; }
+.felt .treat { position: absolute; z-index: 3; width: 42px; height: 42px; filter: drop-shadow(0 3px 2px #0006); animation: pop .3s; pointer-events: none; }
+.felt > .treat { right: 14px; bottom: 10px; } .seat .treat { top: 26px; right: -24px; } .seat.derecha .treat { right: auto; left: -24px; } .seat.arriba .treat { top: 60px; right: -52px; } .en3d .treat { display: none; } .en3d .tray .treat { display: block; }
+.table:not(.en3d) [data-express='risa'] .portrait { animation: rie .22s 6 alternate ease-in-out; } @keyframes rie { to { transform: translateY(-4px) rotate(-2deg); } }
+.table:not(.en3d) :is([data-express='aplauso'], [data-express='mesa']) .portrait { animation: rie .16s 8 alternate; }
+.table:not(.en3d) :is([data-express='saludo'], [data-express='gracias']) .portrait { animation: nod .55s 2; }
+.table:not(.en3d) [data-express='hombros'] .portrait { animation: encoge .5s 2 alternate ease-out; } @keyframes encoge { to { transform: translateY(5px) scaleX(1.05); } }
