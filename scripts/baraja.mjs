@@ -3,8 +3,10 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { launch } from './browser.mjs'
 
-const OUT = 'src/ui/baraja', PALOS = ['oros', 'copas', 'espadas', 'bastos']
-const FOTOS = [['oro', 260], ['copa', 330], ['espada', 620], ['basto-v', 620], ['basto-r', 400], ['basto-o', 400], ['as-oros', 460], ...PALOS.flatMap((p) => [[`sota:${p}`, 620], [`caballo:${p}`, 620], [`rey:${p}`, 620]])]
+const OUT = process.env.SALIDA ?? 'src/ui/baraja', PALOS = ['oros', 'copas', 'espadas', 'bastos']
+const serie = (figuras, s = '', alto = 620) => [['oro' + s, 260], ['copa' + s, 330], ['espada' + s, 620], ['basto-v' + s, 620], ['basto-r' + s, 400], ['basto-o' + s, 400], ['as-oros' + s, 460], ...PALOS.flatMap((p) => figuras.map((f) => [`${f}:${p}`, alto]))]
+// La baraja de siempre y la de la Sierra, que lleva una «s» en los palos y sus propias figuras.
+const FOTOS = [...serie(['sota', 'caballo', 'rey']), ...serie(['mozo', 'jinete', 'patriarca'], '-s', 680)]
 mkdirSync(OUT, { recursive: true })
 const server = await createServer({ server: { port: 4311 }, logLevel: 'error' })
 await server.listen()

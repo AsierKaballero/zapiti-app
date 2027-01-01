@@ -62,4 +62,4 @@ export function play(id: SoundId, force = 0.5): void {
 export const setSound = (enabled: boolean): void => { on = enabled }
 
 /** Vibra donde se pueda: el iPhone no lo permite a las páginas web. */
-export const vibrate = (pattern: number | number[]): void => { try { navigator.vibrate?.(pattern) } catch { /* sin permiso */ } }
+export const vibrate = (pattern: number | number[]): void => { if (navigator.userActivation?.hasBeenActive === false) return; try { navigator.vibrate?.(pattern) } catch { /* sin permiso */ } }

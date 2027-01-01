@@ -20,28 +20,30 @@ const GIRO = { oro: [.16, -.42, 0], copa: [.30, -.2, 0], espada: [0, -.5, 0], 'b
 const PALO = { oros: 'oro', copas: 'copa', espadas: 'espada', bastos: 'basto-v' }
 const pon = (j, lado, en, punta, palma, codo, agarre = 'puno') => { for (let i = 0; i < 40; i++) j.brazos[lado].ve({ en, punta, palma, codo, agarre }, .1) }
 /** Simbolo en la mano: su punto de agarre queda en el puño. */
-async function lleva(j, palo, en, z, s = 1) {
-  const o = await pieza(PALO[palo], .035), g = new T.Group(); g.add(o); const [x, y] = en
+async function lleva(j, palo, en, z, s = 1, serie = '') {
+  const o = await pieza(PALO[palo] + serie, serie ? .024 : .035), g = new T.Group(); g.add(o); const [x, y] = en
   if (palo === 'oros') { o.scale.setScalar(.82 * s); o.rotation.set(.05, -.35, 0); g.position.set(x, y + 1.10, z) }
   if (palo === 'copas') { o.scale.setScalar(.72 * s); o.rotation.x = .16; g.position.set(x, y + .78, z) }
   if (palo === 'espadas') { o.scale.setScalar(1.08 * s); o.rotation.set(0, -.5, 0); g.position.set(x, y + 1.72 * s, z); g.rotation.z = x > 0 ? -.10 : .10 }
   if (palo === 'bastos') { o.scale.setScalar(1.02 * s); g.position.set(x, y + 1.35 * s, z); g.rotation.z = x > 0 ? -.10 : .10 }
   j.brazos[1].root.parent.add(g)
 }
-async function figura(tipo, palo) {
-  const g = new T.Group(), nombre = tipo === 'caballo' ? 'caballero' : tipo, j = await Jugador.crea(`${nombre}-${palo}`, mats, `/.modelos-baraja/jugador-${nombre}-${palo}.bin`)
+/** Las de la baraja de la Sierra posan como las otras, con sus propios palos. */
+const SIERRA = { mozo: 'sota', jinete: 'caballo', patriarca: 'rey' }
+async function figura(quien, palo) {
+  const g = new T.Group(), tipo = SIERRA[quien] ?? quien, serie = quien in SIERRA ? '-s' : '', nombre = quien === 'caballo' ? 'caballero' : quien, j = await Jugador.crea(`${nombre}-${palo}`, mats, `/.modelos-baraja/jugador-${nombre}-${palo}.bin`)
   j.gaze = { x: tipo === 'caballo' ? .3 : -.10, y: .02 }; j.posa(); g.add(j.root)
   const aire = palo === 'oros' || palo === 'copas'
   if (tipo === 'caballo') {
-    const h = await pieza('caballo-' + palo, .035); h.scale.setScalar(1.28); h.rotation.y = -.10; g.add(h)
+    const h = await pieza(`caballo-${palo}${serie}`, .035); h.scale.setScalar(1.28); h.rotation.y = -.10; g.add(h)
     j.root.position.set(.10, 1.45 + 3.9 * .98, 0); j.root.scale.setScalar(.98); j.root.rotation.y = -1.15; j.busto.rotation.y = .78
     pon(j, -1, [-.55, -2.75, 1.35], [.2, .5, 1], [.6, -.4, 0], [-1, -.4, -.3]); const en = [1.95, -2.10, .55]
-    pon(j, 1, en, [.05, 1, .1], [-.4, 0, -1], [.8, -1, -.2]); await lleva(j, palo, [en[0], en[1] + .18], en[2], 1)
+    pon(j, 1, en, [.05, 1, .1], [-.4, 0, -1], [.8, -1, -.2]); await lleva(j, palo, [en[0], en[1] + .18], en[2], 1, serie)
     return { g, w: 9.6, h: 12.4, cx: -.25, cy: 2.45 }
   }
   j.root.rotation.y = tipo === 'sota' ? .30 : -.22
   const en = tipo === 'sota' ? [1.62, -2.35, .85] : [1.72, -2.30, .80]
-  pon(j, 1, en, [.05, 1, .1], [.17, 0, -1], [.8, -1, -.2]); await lleva(j, palo, [en[0], en[1] + .18], en[2], aire ? 1.12 : 1.05)
+  pon(j, 1, en, [.05, 1, .1], [.17, 0, -1], [.8, -1, -.2]); await lleva(j, palo, [en[0], en[1] + .18], en[2], aire ? 1.12 : 1.05, serie)
   if (tipo === 'sota') pon(j, -1, [-1.18, -3.30, .42], [.8, -.5, .2], [0, 0, -1], [-1, 0, -.35], 'plana')
   else pon(j, -1, [-.30, -2.95, 1.10], [.7, .25, .2], [0, 0, -1], [-1, -.3, -.2])
   return { g, w: 6.4, h: 9.4, cx: .25, cy: -2.35 }
@@ -51,8 +53,8 @@ window.foto = async (que, alto) => {
   s.environment = mapa; s.environmentIntensity = .5; s.add(k, new T.HemisphereLight('#f6f2ff', '#a5836a', 2.5))
   let f; const [tipo, palo] = que.split(':')
   if (palo) f = await figura(tipo, palo)
-  else if (que === 'as-oros') { const g = new T.Group(), o = await pieza('oro', .02), v = await pieza('rama', .02); o.rotation.set(.10, -.28, 0); o.scale.setScalar(1.02); v.position.z = -.2; g.add(o, v); f = { g, w: 3.6, h: 3.6, cx: 0, cy: 0 } }
-  else { const o = await pieza(que, que === 'oro' ? .045 : .045); o.rotation.set(...(GIRO[que] ?? [.34, -.32, 0])); f = { g: o, w: 4.4, h: 4.4, cx: 0, cy: 0 } }
+  else if (/^as-oros/.test(que)) { const s = que.slice(7); const g = new T.Group(), o = await pieza('oro' + s, s ? .014 : .02), v = await pieza('rama' + s, .02); o.rotation.set(.10, -.28, 0); o.scale.setScalar(1.02); v.position.z = -.2; g.add(o, v); f = { g, w: 4, h: 4, cx: 0, cy: 0 } }
+  else { const o = await pieza(que, que.endsWith('-s') ? .022 : .045); o.rotation.set(...(GIRO[que.replace(/-s$/, '')] ?? [.34, -.32, 0])); f = { g: o, w: 4.4, h: 4.4, cx: 0, cy: 0 } }
   s.add(f.g); const m = Math.max(f.w, f.h) / 2; Object.assign(cam, { left: -m, right: m, top: m, bottom: -m, near: .1, far: 60 }); cam.updateProjectionMatrix(); cam.position.set(f.cx, f.cy + (palo ? 3.2 : 0), 24); cam.lookAt(f.cx, f.cy, 0)
   r.render(s, cam)
   // Se recorta a lo dibujado.

@@ -4,7 +4,7 @@ import type { Variant } from '../content/places'
 import type { TellId } from '../content/styles'
 import { strength, type CardId, type GestureId, type Seat, type Team } from '../engine'
 import type { Back, Felt, PrizeIds } from '../content/prizes'
-import { Baraja, rectangulo } from './carta'
+import { ALTO_CARTA, Baraja, posa, rectangulo } from './carta'
 import { sinAmontonar } from './regalos'
 import { Jugador } from './jugador'
 import { montaLugar } from './lugares'
@@ -59,6 +59,11 @@ const FILA: readonly Seat[] = [3, 2, 0, 1], DELANTE = 2.55
 const GRANDE = 1.46
 interface Pose { p: T.Vector3; q: T.Quaternion; s: number }
 interface Ficha { seat: Seat; n: number; obj: T.Group | null; /** Segundos desde que tocó la mesa. */ posada: number; fuerza: number }
+/** Filo dorado que asoma por detrás de una carta: la que va ganando y las tuyas cuando te toca. */
+const marcoDorado = (() => {
+  const forma = new T.ShapeGeometry(rectangulo(1.1, 1.64, .1), 6), oro = new T.MeshBasicMaterial({ color: 0xffc53a })
+  return () => { const m = new T.Mesh(forma, oro); m.name = 'marco'; m.position.z = -.034; return m }
+})()
 /** Una carta que se echa: se coge, se levanta y se planta en la mesa. */
 interface Echada { f: Ficha; c: T.Group; t: number; dura: number; coge: number; alto: number; a: Pose }
 /** Una carta que se recoge al acabar la ronda. */
@@ -111,7 +116,7 @@ export class Mesa {
     const r = this.renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping; r.toneMappingExposure = 1.12
     this.scene.add(this.camera)
-    this.marco = new T.Mesh(new T.ShapeGeometry(rectangulo(1.12, 1.66, .1), 6), new T.MeshBasicMaterial({ color: 0xffc53a })); this.marco.visible = false
+    this.marco = marcoDorado(); this.marco.visible = false
     this.polvo = new T.Mesh(new T.RingGeometry(.86, 1, 40), new T.MeshBasicMaterial({ color: 0xfff3d2, transparent: true, opacity: 0, depthWrite: false })); this.polvo.rotation.x = -Math.PI / 2; this.scene.add(this.polvo)
   }
 
@@ -205,18 +210,18 @@ export class Mesa {
     const ficha: Ficha = { seat, n: this.jugadas.size, obj: null, posada: 0, fuerza: 1 }; this.jugadas.set(card, ficha)
     const propia = this.mano.get(card), c = propia ?? await this.baraja.carta(card)
     if (this.jugadas.get(card) !== ficha) { c.removeFromParent(); return }
-    if (propia) { this.mano.delete(card); this.scene.attach(c) }
+    if (propia) { this.mano.delete(card); c.getObjectByName('marco')?.removeFromParent(); this.scene.attach(c) }
     else if (seat === 0) { c.position.set(0, 1.4, 6); c.scale.setScalar(.9); this.scene.add(c) }
     else {
       // Sale del abanico, con el dorso hacia ti.
       const o = this.abanicos[seat as Rival][Math.min(2, this.estado.cuantas[seat])]
       o.getWorldPosition(c.position); o.getWorldQuaternion(c.quaternion); c.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI)); c.scale.setScalar(o.getWorldScale(new T.Vector3()).x); this.scene.add(c)
     }
-    c.traverse((o) => o.layers.set(0)); ficha.obj = c
+    c.traverse((o) => { o.layers.set(0); if (o.name === '') o.castShadow = o.receiveShadow = true }); posa(c, false); ficha.obj = c
     this.echadas.push({ f: ficha, c, t: 0, dura: seat ? 1.05 : .58, coge: seat ? .24 : 0, alto: seat ? 1.75 : 1.9, a: { p: c.position.clone(), q: c.quaternion.clone(), s: c.scale.x } })
   }
   private recoge(c: T.Group, ganador: 0 | 1 | null, k: number) {
-    this.echadas = this.echadas.filter((v) => v.c !== c)
+    this.echadas = this.echadas.filter((v) => v.c !== c); posa(c, false)
     const z = ganador === 0 ? 7.6 : ganador === 1 ? -3.2 : 1.6
     this.recogidas.push({ c, t: -k * .05, a: { p: c.position.clone(), q: c.quaternion.clone(), s: c.scale.x }, b: new T.Vector3(ganador === 1 ? 2.2 : 0, .05 + k * .015, ganador === 1 ? -.6 : z), giro: (k - 1.5) * .12 })
   }
@@ -225,7 +230,7 @@ export class Mesa {
   private sitio({ seat, n }: Ficha): Pose {
     const k = this.foco, m = T.MathUtils.lerp, [x, z, giro] = TAPETE[seat], s = SITIO[this.ultima], a = s.giro * .55, f = (FILA.indexOf(seat) - 1.5) * .57
     return {
-      p: new T.Vector3(m(x, s.x + Math.sin(a) * DELANTE + Math.cos(a) * f, k), m(.03 + n * .016, .24, k), m(z, s.z + Math.cos(a) * DELANTE - Math.sin(a) * f, k)),
+      p: new T.Vector3(m(x, s.x + Math.sin(a) * DELANTE + Math.cos(a) * f, k), m(.03 + n * ALTO_CARTA * GRANDE, .24, k), m(z, s.z + Math.cos(a) * DELANTE - Math.sin(a) * f, k)),
       q: new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2 + .5 * k, a * k, giro * (1 - k), 'YXZ')), s: m(GRANDE, .54, k),
     }
   }
@@ -243,7 +248,7 @@ export class Mesa {
       c.quaternion.slerpQuaternions(a.q, b.q, suave(.12, .96, w)); c.scale.setScalar(T.MathUtils.lerp(a.s, b.s, h))
       if (v.f.seat && w < .93) { const o = SITIO[v.f.seat as Rival], atras = new T.Vector3(o.x - c.position.x, 0, o.z - c.position.z).normalize().multiplyScalar(.34 + h * .5); this.jugadores[v.f.seat as Rival].alcanza = c.position.clone().add(atras).setY(Math.max(.16, c.position.y + .10)) }
       if (v.t < 1) return true
-      v.f.posada = 0; v.f.fuerza = 1; this.golpe(b.p, v.f)
+      posa(v.c, true); v.f.posada = 0; v.f.fuerza = 1; this.golpe(b.p, v.f)
       return false
     })
     for (const f of this.jugadas.values()) {
@@ -319,23 +324,26 @@ export class Mesa {
     this.foco = this.quieto ? (mira ? 1 : 0) : this.foco + ((mira ? 1 : 0) - this.foco) * Math.min(1, dt * 7)
     this.mueveCartas(dt)
     const g = this.estado.gana && this.jugadas.get(this.estado.gana)?.obj; this.marco.visible = !!g && !this.echadas.some((v) => v.c === g)
-    if (g && this.marco.parent !== g) { g.add(this.marco); this.marco.position.z = -.021 }
+    if (g && this.marco.parent !== g) { g.add(this.marco); }
   }
 
   /** Tus cartas se dibujan justo donde están sus botones: el botón recibe el toque y el teclado. */
   private colocaMano(ahora: number) {
     const base = this.root.getBoundingClientRect(), vistas = new Set<CardId>(), z = 6, p = new T.Vector3()
-    const botones = [...this.root.querySelectorAll<HTMLElement>('[data-card]')].map((el) => ({ id: el.dataset.card as CardId, r: el.getBoundingClientRect() }))
+    const botones = [...this.root.querySelectorAll<HTMLElement>('[data-card]')].map((el) => ({ id: el.dataset.card as CardId, toca: !(el as HTMLButtonElement).disabled, r: el.getBoundingClientRect() }))
     const punto = (x: number, y: number) => { p.set(((x - base.left) / base.width) * 2 - 1, 1 - ((y - base.top) / base.height) * 2, .5).applyMatrix4(this.camera.projectionMatrixInverse); return p.multiplyScalar(-z / p.z) }
-    for (const { id, r } of botones) {
+    for (const { id, toca, r } of botones) {
       vistas.add(id)
       if (!this.mano.has(id)) {
         this.mano.set(id, null)
-        void this.baraja.carta(id).then((c) => { if (this.mano.has(id) && !this.mano.get(id)) { c.traverse((o) => { o.layers.set(1); o.castShadow = false }); this.mano.set(id, c); this.camera.add(c) } })
+        void this.baraja.carta(id).then((c) => { if (this.mano.has(id) && !this.mano.get(id)) { c.add(marcoDorado()); c.traverse((o) => { o.layers.set(1); o.castShadow = o.receiveShadow = false }); this.mano.set(id, c); this.camera.add(c) } })
       }
       const c = this.mano.get(id); if (!c || !r.width) continue
       const a = punto(r.left, r.top).x, b = punto(r.right, r.top).x, m = punto((r.left + r.right) / 2, (r.top + r.bottom) / 2)
-      c.position.set(m.x, m.y, -z); c.rotation.set(-.05, 0, this.quieto ? 0 : Math.sin(ahora / 1400 + r.left) * .006); c.scale.setScalar(b - a)
+      c.getObjectByName('marco')!.visible = toca
+      // Algo echadas hacia atrás y abiertas en abanico: así se les ve el canto y la luz les corre por la cara.
+      const lado = (r.left + r.right) / 2 - base.left - base.width / 2, vaiven = this.quieto ? 0 : Math.sin(ahora / 1400 + r.left)
+      c.position.set(m.x, m.y + (b - a) * .05, -z); c.rotation.set(-.2 + vaiven * .02, -lado / base.width * .75 + vaiven * .03, vaiven * .006); c.scale.setScalar((b - a) * .92)
     }
     for (const [id, c] of this.mano) if (!vistas.has(id) && !this.jugadas.has(id) && !this.estado.ronda.some((x) => x.card === id)) { c?.removeFromParent(); this.mano.delete(id) }
   }
