@@ -1,5 +1,7 @@
 import * as T from 'three'
+import type { GiftId } from '../../clans/clans'
 import type { Place, PlaceId } from '../../content/places'
+import { REGALOS } from '../regalos'
 import { taller, type Escenario, type Luz, type Taller } from '../taller'
 import { bar } from './bar'
 import { boiga } from './boiga'
@@ -17,8 +19,9 @@ const atardecer = (l: Luz): Luz => ({
   contra: '#ff9a5a', env: l.env, fondo: mezcla(l.fondo, '#f0a070', .7), niebla: mezcla(l.niebla, '#eda274', .7),
 })
 
-export function montaLugar({ id, dusk }: Place): Escenario {
+export function montaLugar({ id, dusk }: Place, regalos: readonly GiftId[] = []): Escenario {
   const t = taller(), e = LUGARES[id](t)
+  for (const r of regalos) REGALOS[r]?.(t, id)
   if (!dusk) return e
   for (const m of t.cielos) m.color.set('#ffb98c')
   // Los suelos no reciben luz: se tiñen aparte.

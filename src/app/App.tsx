@@ -2,9 +2,11 @@ import { useEffect } from 'react'
 import { catchUp } from '../achievements/catchUp'
 import { useI18n } from '../i18n/useI18n'
 import { Daily, DailyRepeat, DailyTable } from '../screens/Daily'
+import { Families } from '../screens/Families'
 import { History } from '../screens/History'
 import { Home } from '../screens/Home'
 import { Learn, LessonScreen } from '../screens/Learn'
+import { Notebook } from '../screens/Notebook'
 import { Ranking } from '../screens/Ranking'
 import { Reference } from '../screens/Reference'
 import { Review } from '../screens/Review'
@@ -49,6 +51,9 @@ function screen(path: string, param: string) {
     case 'reto': return <Daily />
     case 'aprender': return <Learn />
     case 'logros': return <Achievements tab={param} />
+    case 'cuaderno': return <Notebook />
+    case 'familias': return <Families />
+    case 'invitar': return <Home invited={param} />
     case 'ranking': return <Ranking />
     case 'anotador': return <Scorebook />
     case 'reglas': return <Reference />

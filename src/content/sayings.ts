@@ -12,7 +12,7 @@ export interface Saying {
  * Las palabras salen del glosario; las frases las ha compuesto Claude y faltan por revisar con hablantes.
  */
 export const SAYINGS: Partial<Record<CharacterId, Saying>> = {
-  vitoria: { text: 'Hoixhi a sorti é miña', speech: 'manegu' },
+  evaristo: { text: 'Hoixhi a sorti é miña', speech: 'manegu' },
   nico: { text: 'Esta vai de verdai', speech: 'valverdeiru' },
   casilda: { text: 'Istu é mel', speech: 'lagarteiru' },
 }

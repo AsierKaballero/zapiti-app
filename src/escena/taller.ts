@@ -26,6 +26,8 @@ export interface Escenario {
   atiende: (tension: number) => void
   /** El lugar celebra una buena jugada; `fuerza`, de 0 a 1. */
   celebra: (fuerza: number) => void
+  /** Tu pareja ha ganado la mano. */
+  gana: () => void
 }
 
 export function lienzo(w: number, h: number, draw: (x: Lienzo, R: Azar) => void): T.CanvasTexture {
@@ -59,7 +61,7 @@ const halos = () => lienzo(128, 128, (x) => { const g = x.createRadialGradient(6
 
 export type Taller = ReturnType<typeof taller>
 export function taller() {
-  const group = new T.Group(), vivos: Vecino[] = [], cada: ((dt: number) => void)[] = [], cielos: T.MeshBasicMaterial[] = []
+  const group = new T.Group(), vivos: Vecino[] = [], cada: ((dt: number) => void)[] = [], cielos: T.MeshBasicMaterial[] = [], alGanar: (() => void)[] = []
   /** Alboroto del momento: se enciende al celebrar y se apaga solo. */
   let alegria = 0
   const inkM = outline(.025), luzHalo = halos()
@@ -203,10 +205,10 @@ export function taller() {
   }
 
   const cierra = (luz: Luz): Escenario => ({
-    group, luz, update: (dt) => { alegria = Math.max(0, alegria - dt * .35); for (const v of vivos) v.update(dt); for (const f of cada) f(dt) },
+    group, luz, gana: () => alGanar.forEach((f) => f()), update: (dt) => { alegria = Math.max(0, alegria - dt * .35); for (const v of vivos) v.update(dt); for (const f of cada) f(dt) },
     atiende: (tension) => vivos.forEach((v, i) => { v.atento = i % 3 < tension }),
     // Con poca cosa aplauden unos pocos; con mucha, todos.
     celebra: (fuerza) => { alegria = Math.max(alegria, fuerza); vivos.forEach((v, i) => { if (i % 3 < fuerza * 3) v.fiesta = 1 + fuerza * 1.6 + (i % 4) * .15 }) },
   })
-  return { group, cada, cielos, N, mat, put, many, lathe, jarra, barro, madera, plano, suelo, vecino, motas, halo, lampara, mueble, cielo, nubes, aves, arboles, tapia, pasta, prado, ambiente, rincon, rayo, maleza, ladera, sombrasDeNube, inkM, cierra }
+  return { group, cada, alGanar, cielos, N, mat, put, many, lathe, jarra, barro, madera, plano, suelo, vecino, motas, halo, lampara, mueble, cielo, nubes, aves, arboles, tapia, pasta, prado, ambiente, rincon, rayo, maleza, ladera, sombrasDeNube, inkM, cierra }
 }

@@ -61,6 +61,12 @@ export function naipe(n: Rank, palo: Suit, solo = false): string {
   const num = (r: number) => `<g transform="rotate(${r} 50 77)"><rect x="3" y="4.500" width="${n > 9 ? 17 : 11}" height="17" rx="2" fill="${PAPEL}"/><text x="${n > 9 ? 3.500 : 4}" y="18" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="16" letter-spacing="${n > 9 ? -.8 : 0}" fill="${TINTA}">${n}</text></g>`
   return `<rect width="100" height="154" fill="${PAPEL}"/>${marco(palo)}${simbolos(n, palo)}${num(0)}${num(180)}`
 }
+/** La misma carta en la baraja antigua de la Sierra: papel tostado, orla doble y, donde queda hueco, una rama de olivo. */
+export function naipeAntiguo(n: Rank, palo: Suit): string {
+  const papel = '#ead3a2', rama = n === 4 ? `<g transform="translate(50 77)" stroke="${TINTA}" stroke-width=".9"><path d="M-13 9Q-2 3 13-10" fill="none" stroke="#6b4a24" stroke-width="2"/><g fill="#71803a">${[[-9, 7, -75], [-3, 4, 110], [1, 1, -70], [6, -4, 105], [10, -8, -60], [13, -10, 45]].map(([x, y, r]) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0Q5-4 11 0Q5 4 0 0z"/>`).join('')}</g><ellipse cx="-2" cy="9" rx="3" ry="4" fill="#3f2b45"/><ellipse cx="7" cy="2" rx="3" ry="4" fill="#55632b"/></g>` : ''
+  return `<defs><filter id="tostado"><feColorMatrix values=".62 .3 .08 0 .02 .2 .62 .1 0 0 .12 .28 .42 0 -.02 0 0 0 1 0"/></filter><radialGradient id="roce" r=".8"><stop offset=".55" stop-color="#8a5a24" stop-opacity="0"/><stop offset="1" stop-color="#8a5a24" stop-opacity=".5"/></radialGradient></defs>`
+    + `<g filter="url(#tostado)">${naipe(n, palo)}</g><rect width="100" height="154" fill="${papel}" style="mix-blend-mode:multiply"/><path d="M11 11H89V143H11z" fill="none" stroke="#7a4a1e" stroke-width=".7"/>${rama}<rect width="100" height="154" fill="url(#roce)"/><path d="M0 52q7 3 12 1M100 109q-8-2-13 1M63 154q-1-6 2-9" fill="none" stroke="#6b431c" stroke-width=".6" opacity=".7"/>`
+}
 /** Reverso de la baraja, con los colores y el dibujo que lleve puestos. */
 export function dorso({ color, line, motif }: Pick<Back, 'color' | 'line' | 'motif'>): string {
   const r = []

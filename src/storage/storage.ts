@@ -1,4 +1,5 @@
 import { sameSkill, type SkillId, type TableSkills } from '../ai'
+import type { GiftId } from '../clans/clans'
 import type { DossierState } from '../achievements/dossier'
 import type { FeatId, FeatState } from '../achievements/feats'
 import { NO_DEEDS, type Deeds } from '../achievements/milestones'
@@ -40,6 +41,8 @@ export interface Settings {
   back: PrizeIds['back']
   chinos: PrizeIds['chinos']
   title: PrizeIds['title'] | null
+  /** Regalos de las familias que se han guardado para no verlos. */
+  putAway: GiftId[]
   /** Logro que se persigue: su avance se ve en Inicio. */
   pinned: FeatId | null
 }
@@ -68,7 +71,7 @@ export interface Schema {
 }
 
 export const DEFAULTS: Schema = {
-  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, felt: 'verde', back: 'rombos', chinos: 'laton', title: null, pinned: null },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, felt: 'verde', back: 'rombos', chinos: 'laton', title: null, putAway: [], pinned: null },
   ranking: INITIAL_RANKING,
   lessons: [],
   quiz: [],

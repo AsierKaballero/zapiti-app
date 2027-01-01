@@ -3,6 +3,9 @@ import sys,numpy as np
 from multiprocessing import Pool
 from sdf import *
 from empaqueta import guarda
+from types import SimpleNamespace
+import olivar
+FAMILIAS=(olivar,)   # cada familia vive en su fichero y solo hay que sumarla aquí
 BASE=dict(k=.9,skull=(.87,.99,.88),jaw=(.60,.60,.61),jawy=-.48,eye=.235,ex=.33,ey=.07,nose=1.08,cheek=.30,sh=1.08,tri=.85,ear=1.)
 WHO={
  'candela':dict(skin='#c08055',hair='#2e1c14',age=0,fem=1,wide=.96),
@@ -36,6 +39,8 @@ IRIS={'candela':('#5b3517','#a8702f'),'eusebio':('#4a5a3a','#8b9a5e'),'vitoria':
 TOCADO={'candela':'straw','vitoria':'scarf','casilda':'straw'}
 MANGA={'candela':'#cf6a2e','eusebio':'#e9e6da','vitoria':'#66793f','ovidio':'#7fa0b5','fermin':'#8f6c46','remedios':'#8a3f5c','bernabe':'#d8cdb4','casilda':'#f1ecdd','evaristo':'#3b2c44','zacarias':'#5b6470','saturnina':'#b0263c','nico':'#e2a52c'}
 PIERNA={'candela':'#4d5f45','eusebio':'#4b463f','vitoria':'#3b3740','ovidio':'#5a6470','fermin':'#5b4a38','remedios':'#4a4f63','bernabe':'#4c4a42','casilda':'#7d6b4c','evaristo':'#3b2c44','zacarias':'#3c3a3e','saturnina':'#2f2a36','nico':'#44597a'}
+for fam in FAMILIAS:
+    for k,o in fam.PERSONAJES.items(): WHO[k]=o; IRIS[k],MANGA[k],PIERNA[k]=o['iris'],o['manga'],o['pierna']
 # Figuras de la baraja: visten los colores de su palo (ropa y capa). Solo se usan para dibujar las cartas.
 TRAJE={'oros':('#e9b021','#a8232b'),'copas':('#c22a2f','#2f5f8f'),'espadas':('#3f78b8','#b52b30'),'bastos':('#5b9a35','#c9862a')}
 for palo,(r_,m_) in TRAJE.items():
@@ -105,7 +110,8 @@ def build(who):
         return smax(P[:,2]*-1+z0-.0, P[:,1]-y0-.0,.12)
     def locks(P,f=16,a=.022): return a*np.sin(np.arctan2(P[:,0],P[:,2]+.15)*f+np.sin(P[:,1]*3)*1.2)
     sc=lambda P,g:ell(P,(0,.20,-.03),(sx[0]*w+g,sx[1]+g,sx[2]+g))
-    if who=='candela':
+    if 'pelo' in W: hairf=W['pelo'](SimpleNamespace(**locals()))
+    elif who=='candela':
         def hairf(P):
             Q=M(P); cap_=sc(P,.09)+locks(P)
             line=P[:,1]-(.50+.34*np.exp(-(P[:,0]/.40)**2)-.25*np.abs(P[:,0]))   # raya y nacimiento
@@ -185,13 +191,13 @@ def build(who):
             return d,np.clip(hair[None]*(1+.10*np.sin(P[:,0]*42)[:,None]),0,1)
     parts['hair']=(hairf,(-1.5,-2,-1.2),(1.5,1.95,1.35),.028,5200)
     # ---- cejas
-    bt=(.044 if not age else .05) if fem else {'zacarias':.115,'bernabe':.105,'evaristo':.058}.get(who,.078); by=ey+er*1.28
+    bt=(.044 if not age else .05) if fem else {'zacarias':.115,'bernabe':.105,'evaristo':.058}.get(who,W.get('ceja',.078)); by=ey+er*1.28
     for sg,nm in ((1,'browR'),(-1,'browL')):
         iy=.035 if fem else -.01; pts=[(sg*(ex-.19),by+iy,zf(ex-.19,by+iy)+.035),(sg*(ex-.02),by+.075,zf(ex-.02,by+.075)+.035),(sg*(ex+.22),by-.05,zf(ex+.22,by-.05)+.03)]
         brc=hair*(.70 if age and not fem else .62 if age else .8)
         parts[nm]=((lambda P,p=pts:(tube(P,p,bt,.05,True)*1.0+.012*np.sin(P[:,0]*60+P[:,1]*20)*(1 if not fem else .15),np.repeat(brc[None],len(P),0))),(-.9,by-.25,.2),(.9,by+.35,1.5),.016,500)
-    if who in('eusebio','fermin','bernabe','zacarias','rey','caballero','vboina','vcalvo'):
-        gb={'eusebio':.115,'bernabe':.12,'zacarias':.125,'rey':.10,'caballero':.066}.get(who,.092)
+    if who in('eusebio','fermin','bernabe','zacarias','rey','caballero','vboina','vcalvo') or 'bigote' in W:
+        gb={'eusebio':.115,'bernabe':.12,'zacarias':.125,'rey':.10,'caballero':.066}.get(who,W.get('bigote',.092))
         def must(P):
             Q=M(P); pts=[(.02,my+.155,nz+.10),(.18,my+.135,zf(.18,my+.13)+.09),(.36,my+.02,zf(.36,my+.02)+.06),(.47,my-.09,zf(.47,my-.09)+.03)]
             return tube(Q,pts,gb,.06,True)+.012*np.sin(Q[:,0]*50+Q[:,1]*46),np.clip(hair[None]*(1+.16*np.sin(Q[:,0]*50+Q[:,1]*46)[:,None]),0,1)
@@ -250,7 +256,8 @@ def build(who):
     def collar(P,c,w0=.56,h=.34):   # cuello de camisa: dos hojas
         Q=M(P); pl=rot(Q,(0,-1.62,0),-.42,0); d=np.abs(np.hypot(pl[:,0],(pl[:,2]+.10)*1.02)-(.50 if not fem else .45)-.16*(-1.42-pl[:,1]))-.035
         d=smax(d,np.abs(pl[:,1]+1.62)-h*.5,.04); d=smax(d,-(Q[:,0]-.045-(-1.52-P[:,1])*.42*(P[:,2]>0)),.03); return d,c
-    if who=='candela':
+    if 'ropa' in W: cloth=W['ropa'](SimpleNamespace(**locals()))
+    elif who=='candela':
         A,B=hexc('#cf6a2e'),hexc('#f3e4c2')
         def cloth(P):
             t=torso(P,.05)+fold(P); t=smax(t,-neck(P,.03),.05); plk=smax(np.abs(P[:,0])-.09,smax(t-.02,-P[:,2],.02),.02)
@@ -383,7 +390,8 @@ def build(who):
         return paint([(d,hexc(tela)),(ell(Q,(.40,-5.98,1.42),(.23,.20,.46)),hexc('#33241c'))])
     parts['legs']=(legs,(-1.9,-6.65,-1.9),(1.9,-3.1,2.1),.045,1700 if '-' not in quien else 3600)
     # ---- tocados
-    if who=='candela':
+    if 'tocado' in W: hat,hb=W['tocado'](SimpleNamespace(**locals()))
+    elif who=='candela':
         st,bd=hexc('#e2bd69'),hexc('#a8371f')
         def hat(P):
             q=rot(P,(0,.75,0),.10,0); r=np.hypot(q[:,0],q[:,2]*1.02); wav=.05*np.sin(np.arctan2(q[:,0],q[:,2])*3+1)

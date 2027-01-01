@@ -1,4 +1,4 @@
-export type CharacterId = 'vitoria' | 'eusebio' | 'ovidio' | 'candela' | 'fermin' | 'remedios' | 'evaristo' | 'saturnina' | 'bernabe' | 'nico' | 'casilda' | 'zacarias'
+export type CharacterId = 'vitoria' | 'eusebio' | 'ovidio' | 'candela' | 'fermin' | 'remedios' | 'evaristo' | 'saturnina' | 'bernabe' | 'nico' | 'casilda' | 'zacarias' | 'amparo' | 'julian' | 'ines' | 'tome'
 
 /** Aspecto de un personaje. Son datos: el futuro editor de personajes solo tendrá que producir uno de estos. */
 export interface CharacterSpec {
@@ -30,6 +30,10 @@ export const CHARACTERS: readonly CharacterSpec[] = [
   { id: 'nico', name: 'Nico', trade: 'Tamborilero', skin: '#cb9069', hair: '#3a2216', hairStyle: 'corto', hat: 'ninguno', hatColor: '#000', top: 'camisa', topColor: '#e2a52c', shirt: '#f6f0e2' },
   { id: 'casilda', name: 'Casilda', trade: 'Colmenera', skin: '#dfa27a', hair: '#b4592a', hairStyle: 'melena', hat: 'sombrero', hatColor: '#e2bd69', top: 'camisa', topColor: '#f1ecdd', shirt: '#e6b32e' },
   { id: 'zacarias', name: 'Zacarías', trade: 'Herrero', skin: '#ab6d4c', hair: '#241a18', hairStyle: 'calvo', hat: 'ninguno', hatColor: '#000', top: 'delantal', topColor: '#6b4128', shirt: '#5b6470', beard: 'barba' },
+  { id: 'amparo', name: 'Amparo', trade: 'Molinera', skin: '#d79a73', hair: '#6b4a36', hairStyle: 'melena', hat: 'ninguno', hatColor: '#000', top: 'delantal', topColor: '#ece2cc', shirt: '#c4623a' },
+  { id: 'julian', name: 'Julián', trade: 'Vareador', skin: '#b87a56', hair: '#8d867c', hairStyle: 'corto', hat: 'boina', hatColor: '#6d6a52', top: 'chaleco', topColor: '#7a5636', shirt: '#4f7390', beard: 'bigote' },
+  { id: 'ines', name: 'Inés', trade: 'Catadora de aceite', skin: '#dda27b', hair: '#5a3522', hairStyle: 'moño', hat: 'ninguno', hatColor: '#000', top: 'camisa', topColor: '#3f6b4a', shirt: '#f0ead9' },
+  { id: 'tome', name: 'Tomé', trade: 'Tractorista', skin: '#c98d66', hair: '#57402f', hairStyle: 'corto', hat: 'boina', hatColor: '#3f8a55', top: 'delantal', topColor: '#3e5f8a', shirt: '#c8452f' },
 ]
 
 export const characterOf = (id: CharacterId): CharacterSpec => CHARACTERS.find((c) => c.id === id)!
@@ -40,9 +44,11 @@ export const castOf = ({ cast, seed }: { cast?: readonly CharacterId[]; seed: nu
   return who?.length === 3 && who.every(Boolean) ? who : castFor(seed)
 }
 
+/** Cuántos personajes había cuando el reparto salía de la semilla. No cambia, para que esas partidas sigan con los suyos. */
+const FIRST = 12
 /** Reparto de las partidas antiguas: sale solo de la semilla. */
 export function castFor(seed: number): [CharacterSpec, CharacterSpec, CharacterSpec] {
   // Avanzar un paso primo con el total mezcla la cuadrilla sin repetir a nadie.
-  const n = CHARACTERS.length, s = Math.abs(Math.trunc(seed)), paso = [1, 5, 7, 11][Math.floor(s / n) % 4]
+  const n = FIRST, s = Math.abs(Math.trunc(seed)), paso = [1, 5, 7, 11][Math.floor(s / n) % 4]
   return [0, 1, 2].map((i) => CHARACTERS[(s + i * paso) % n]) as [CharacterSpec, CharacterSpec, CharacterSpec]
 }

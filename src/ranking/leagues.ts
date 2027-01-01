@@ -52,6 +52,9 @@ export const tierOf = ({ rating, tier }: { rating: number; tier: string }): Tier
 
 export const nextTier = (tier: Tier): Tier | null => TIERS[indexOf(tier.id) + 1] ?? null
 
+/** Si `best`, la liga más alta alcanzada, llega hasta `league`. */
+export const hasReached = (league: LeagueId, best: LeagueId): boolean => LEAGUES.findIndex((l) => l.id === league) <= LEAGUES.findIndex((l) => l.id === best)
+
 /** Más de 0 si `a` está por encima de `b`. */
 export const compareTiers = (a: Tier, b: Tier): number => indexOf(a.id) - indexOf(b.id)
 

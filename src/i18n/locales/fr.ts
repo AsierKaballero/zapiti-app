@@ -181,6 +181,7 @@ export const fr: Messages = {
   },
   families: { prudente: 'Prudent', equilibrado: 'Équilibré', lanzado: 'Audacieux', farolero: 'Bluffeur', cazador: 'Chasseur de signes' },
   styles: {
+    amparo: 'Elle attend son heure, puis elle presse.', julian: 'Il regarde chaque carte deux fois avant de bouger un chino.', ines: 'Fine : elle accepte rarement avec une mauvaise main.', tome: 'Tranquille, mais une fois lancé il ne freine plus.',
     bernabe: 'Le plus sûr : s’il annonce, crois-le.', vitoria: 'Patiente : elle passe tôt et ne se laisse pas piquer.',
     ovidio: 'Régulier, sans surprise.', remedios: 'Elle calcule et prend son temps.', fermin: 'Discret : il suit presque tout et relance peu.',
     zacarias: 'Il annonce fort et déteste passer.', nico: 'Rapide : il annonce truco avec peu.', saturnina: 'Elle parle beaucoup et adore relancer.',
@@ -192,11 +193,13 @@ export const fr: Messages = {
     dedos: 'Il pianote sur la table', mono: 'Elle arrange son chignon', cartas: 'Il regarde encore ses cartes', nuca: 'Il se gratte la nuque', abeja: 'Elle chasse son abeille', nudillos: 'Il cogne la table du poing',
   },
   voices: {
-    bernabe: { gana: 'Qui va lentement va sûrement', pierde: 'Demain est un autre jour', farol: 'Même moi, j’ose', delata: 'On verra si ça se dégage' }, vitoria: { gana: 'La patience porte ses fruits', pierde: 'La nôtre viendra', farol: 'Et je n’avais rien', delata: 'Aujourd’hui la chance est à moi' },
+    amparo: { gana: 'Première pression', pierde: 'Il faut moudre encore', farol: 'Ce n’était que du marc', delata: 'Je m’arrange avec ce que j’ai' }, julian: { gana: 'Ils sont tombés comme des olives', pierde: 'J’ai gaulé le mauvais arbre', farol: 'Il n’y avait même pas un noyau', delata: 'Il tombera bien quelque chose' },
+    ines: { gana: 'Vierge extra', pierde: 'Ça me laisse une fin amère', farol: 'Je vous ai vendu de la petite huile', delata: 'Ça sent bon' }, tome: { gana: 'Et le moteur au ralenti !', pierde: 'J’ai calé', farol: 'J’étais au point mort !', delata: 'Moi, je suis en première' },
+    bernabe: { gana: 'Qui va lentement va sûrement', pierde: 'Demain est un autre jour', farol: 'Même moi, j’ose', delata: 'On verra si ça se dégage' }, vitoria: { gana: 'La patience porte ses fruits', pierde: 'La nôtre viendra', farol: 'Et je n’avais rien', delata: 'Celle-ci est mûre' },
     ovidio: { gana: 'Tout juste sorti du four', pierde: 'On l’a brûlée', farol: 'Il n’y avait que la croûte', delata: 'C’est cuit à point' }, remedios: { gana: 'J’avais tout calculé', pierde: 'Le compte n’y est pas', farol: 'Ce n’était que du petit-lait', delata: 'Chaque chose en son temps' },
     fermin: { gana: 'Voilà', pierde: 'Bah', farol: 'Je n’avais rien', delata: 'Bien, bien' }, zacarias: { gana: 'Battre le fer chaud !', pierde: 'La forge a refroidi', farol: 'Que du bruit !', delata: 'J’appelle un chat un chat' },
     nico: { gana: 'Que sonne le tambour !', pierde: 'J’ai perdu le rythme', farol: 'Joué à l’oreille !', delata: 'Celle-ci, c’est pour de vrai' }, saturnina: { gana: 'C’est ma tournée !', pierde: 'Mets ça sur ma note', farol: 'Je t’ai bien eu !', delata: 'Demandez déjà l’addition' },
-    evaristo: { gana: 'Premier choix', pierde: 'De la petite monnaie', farol: 'Même pas du lard', delata: 'Le meilleur du meilleur' }, casilda: { gana: 'Doux comme le miel', pierde: 'Celle-là a piqué', farol: 'Juste un bourdonnement', delata: 'C’est du miel' },
+    evaristo: { gana: 'Premier choix', pierde: 'De la petite monnaie', farol: 'Même pas du lard', delata: 'Aujourd’hui la chance est à moi' }, casilda: { gana: 'Doux comme le miel', pierde: 'Celle-là a piqué', farol: 'Juste un bourdonnement', delata: 'C’est du miel' },
     candela: { gana: 'Je vous ai vus venir', pierde: 'Elle m’a échappé', farol: 'Tu l’as ratée', delata: 'Avec votre permission' }, eusebio: { gana: 'Vieux renard sait tout', pierde: 'Vous m’avez eu', farol: 'Tu es tombé dedans', delata: 'À mon âge, on ne ment plus' },
   },
   moment: {
@@ -250,6 +253,47 @@ export const fr: Messages = {
     grades: { estilo: 'connu', significado: 'percé à jour', victoria: 'battu' },
     means: { farol: 'C’est souvent un bluff', juego: 'Souvent de bonnes cartes' }, hints: { farol: 'Bluff ?', juego: 'Bonnes cartes ?' }, unknownStyle: 'Tu ne connais pas encore son style.', record: (won, games) => `${won} gagnées sur ${games}`, notMet: 'Pas encore de partie',
     locked: (league) => `Apparaît en ligue ${league}`, joins: (names) => `Nouveaux rivaux : ${names}`, joined: (names) => `Nouveaux rivaux ! ${names}`, learned: (what) => `Fiche à jour : ${what}`,
+  },
+  clans: {
+    title: 'Familles', lead: 'Joue contre chaque parent pour compléter l’arbre. Chacun te raconte un bout de leur histoire.',
+    met: (n, total) => `Tu en connais ${n} sur ${total}`, notPlayed: 'Tu n’as pas encore joué contre cette personne', file: (n, total) => `Fiche : ${n} sur ${total}`,
+    invite: 'Inviter', invited: (name) => `${name} s’assiéra en face, comme rival.`, uninvite: 'Annuler l’invitation',
+    story: 'Leur histoire', untold: (n) => (n === 1 ? 'Il reste un bout à entendre.' : `Il reste ${n} bouts à entendre.`), told: (name, clan) => `${name} t’a raconté quelque chose : ${clan}`,
+    gifts: 'Cadeaux', gift: (name) => `Cadeau ! ${name}`, putAway: 'Ranger', takeOut: 'Sortir', together: (names, clan) => `${clan} : ${names} sont parents.`,
+    goals: { mitad: 'Joue contre la moitié de la famille', todos: 'Joue contre toute la famille', fichas: 'Complète la fiche de chacun' },
+    kin: { abuela: 'Grand-mère', abuelo: 'Grand-père', hija: 'Fille', hijo: 'Fils', nieta: 'Petite-fille', nieto: 'Petit-fils' },
+    giftNames: {
+      tinajas: { name: 'Jarres d’huile', what: 'Elles décorent le lieu où tu joues.' },
+      vareo: { name: 'Gaulage', what: 'Gagne une main dans l’oliveraie et les olives tombent sur les toiles.' },
+      'cuatro-de-antes': { name: 'Le 4 de bâtons d’autrefois', what: 'La première carte de l’ancien jeu de la Sierra. Elle remplace la tienne.' },
+    },
+    names: {
+      olivar: {
+        name: 'La famille de l’Oliveraie', place: 'Robledillo de Gata',
+        story: {
+          vitoria: 'Vitoria et Bernabé se sont connus partenaires de Zápiti. Ils ont gagné et n’ont plus jamais changé de partenaire.',
+          bernabe: 'Bernabé raconte qu’il n’a bluffé qu’une fois. Il a misé l’âne et il est rentré à pied.',
+          amparo: 'Amparo a appris à jouer au moulin, en attendant que l’huile coule. C’est de là que vient sa patience.',
+          julian: 'Julián gaule les oliviers comme il joue : il regarde deux fois où il va frapper.',
+          ines: 'Sa grand-mère a appris les signes à Inés avant les lettres. Elle goûte l’huile les yeux fermés, mais ne joue jamais ainsi.',
+          tome: 'Tomé a donné à son tracteur le nom de l’âne, Lucero. Celui-là, personne ne le mise.',
+        },
+      },
+    },
+  },
+  notebook: {
+    title: 'Carnet de la Sierra', lead: 'Chaque nouvelle ligue ouvre une page sur l’endroit où l’on joue.',
+    league: (name) => `Ligue ${name}`, locked: (name) => `S’ouvre quand tu atteins la ligue ${name}.`, source: (name) => `Source : ${name}`, opened: (title) => `Nouvelle page dans ton carnet : ${title}`,
+    pages: {
+      bronce: { title: 'De vive voix', body: 'Le Zápiti est un jeu de la Sierra de Gata, au nord-ouest de Cáceres. Pendant des générations, on l’a appris en regardant et en jouant, des grands-parents aux petits-enfants.' },
+      plata: { title: 'Des oliviers à flanc de colline', body: 'Les pentes de la sierra sont cultivées en terrasses, surtout avec des oliviers et des vignes. De là viennent son huile et son vin de pitarra.' },
+      oro: { title: 'La boiga', body: 'À San Martín de Trevejo, on appelle « boiga » la cave de la maison. En pierre, au rez-de-chaussée, elle abritait le vin et le bétail.' },
+      diamante: { title: 'La tour qui fait bande à part', body: 'Le clocher de San Martín de Trevejo est séparé de l’église. Il est en granit, sa partie haute a été refaite au XVIe siècle et il garde les armes de Charles Quint.' },
+      bellota: { title: 'La montanera', body: 'En automne et en hiver, les porcs ibériques parcourent la dehesa à la recherche des glands des chênes verts et des chênes-lièges. Cette saison s’appelle la montanera.' },
+      olivo: { title: 'Une seule olive', body: 'L’huile Gata-Hurdes se fait uniquement avec la manzanilla cacereña, noire à maturité. Dans les oliveraies les plus hautes, presque tout se fait à la main.' },
+      castano: { title: 'La châtaigneraie des Ojestos', body: 'Elle se trouve à San Martín de Trevejo et c’est la plus grande d’Estrémadure. Elle est protégée comme arbre remarquable.' },
+      jalama: { title: 'La montagne qui fut un dieu', body: 'À Villamiel, on a trouvé un autel ancien dédié à Salama, une divinité qui porte le même nom que le Jálama. Au sommet, il reste les ruines d’un ermitage de San Casiano.' },
+    },
   },
   prizes: {
     title: 'Prix', wearing: 'Utilisé', wear: 'Gagné. Touche pour l’utiliser', titleHint: (n) => (n ? 'Il s’affiche sous ton nom dans le classement. Touche-le encore pour l’enlever.' : 'Il s’affichera sous ton nom dans le classement.'),

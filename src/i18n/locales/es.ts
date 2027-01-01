@@ -3,6 +3,7 @@ import type { MilestoneId } from '../../achievements/milestones'
 import type { FeatGroup, FeatId } from '../../achievements/feats'
 import type { SkillId } from '../../ai'
 import type { CharacterId } from '../../content/characters'
+import type { ClanId, GiftId, Kin, Milestone } from '../../clans/clans'
 import type { PlaceId } from '../../content/places'
 import type { PrizeIds } from '../../content/prizes'
 import type { FamilyId, TellId } from '../../content/styles'
@@ -250,6 +251,7 @@ export const es = {
   /** Manera de jugar de cada personaje. */
   families: { prudente: 'Prudente', equilibrado: 'Equilibrado', lanzado: 'Lanzado', farolero: 'Farolero', cazador: 'Cazador de señas' } as Record<FamilyId, string>,
   styles: {
+    amparo: 'Espera su momento y entonces aprieta.', julian: 'Mira cada carta dos veces antes de mover un chino.', ines: 'Fina: rara vez quiere una mano mala.', tome: 'Tranquilo, pero si arranca no frena.',
     bernabe: 'El más seguro: si canta, créele.', vitoria: 'Paciente: se retira pronto y no se deja picar.',
     ovidio: 'Regular, sin sorpresas.', remedios: 'Calcula y tarda en decidir.', fermin: 'Callado: quiere casi todo y sube poco.',
     zacarias: 'Canta fuerte y le cuesta retirarse.', nico: 'Rápido: truca con poco.', saturnina: 'Habla mucho y resube con ganas.',
@@ -262,11 +264,13 @@ export const es = {
   } as Record<TellId, string>,
   /** Frases propias. Lo que no esté aquí sale de `speech`. */
   voices: {
-    bernabe: { gana: 'Despacio y buena letra', pierde: 'Mañana será otro día', farol: 'Hasta yo me atrevo', delata: 'A ver si escampa' }, vitoria: { gana: 'La paciencia da fruto', pierde: 'Ya caerá la nuestra', farol: 'Y no llevaba nada', delata: 'Hoy la suerte es mía' },
+    amparo: { gana: 'Ha salido del primer prensado', pierde: 'Esto hay que molerlo más', farol: 'Era todo alpechín', delata: 'Con lo que hay, me apaño' }, julian: { gana: 'Han caído como aceitunas', pierde: 'He vareado el árbol que no era', farol: 'Ahí no había ni hueso', delata: 'Algo caerá' },
+    ines: { gana: 'Virgen extra', pierde: 'Me ha dejado un final amargo', farol: 'Os he dado gato por aceite', delata: 'Esto tiene buen aroma' }, tome: { gana: '¡Y con el motor al ralentí!', pierde: 'Se me ha calado', farol: '¡Iba en punto muerto!', delata: 'Yo voy en primera' },
+    bernabe: { gana: 'Despacio y buena letra', pierde: 'Mañana será otro día', farol: 'Hasta yo me atrevo', delata: 'A ver si escampa' }, vitoria: { gana: 'La paciencia da fruto', pierde: 'Ya caerá la nuestra', farol: 'Y no llevaba nada', delata: 'Esta ya está madura' },
     ovidio: { gana: 'Recién salida del horno', pierde: 'Se nos ha quemado', farol: 'Mucha miga no tenía', delata: 'Esto está en su punto' }, remedios: { gana: 'Lo tenía calculado', pierde: 'No me salen las cuentas', farol: 'Era puro suero', delata: 'Cada cosa a su tiempo' },
     fermin: { gana: 'Pues ya está', pierde: 'Bah', farol: 'No llevaba nada', delata: 'Bueno, bueno' }, zacarias: { gana: '¡A hierro caliente!', pierde: 'Se ha enfriado la fragua', farol: '¡Puro ruido!', delata: 'Al pan, pan' },
     nico: { gana: '¡Que suene el tamboril!', pierde: 'He perdido el compás', farol: '¡Era de oído!', delata: 'Esta va de verdad' }, saturnina: { gana: '¡A esta ronda invito yo!', pierde: 'Apúntala en mi cuenta', farol: '¡Te la he colado!', delata: 'Id pidiendo la cuenta' },
-    evaristo: { gana: 'Pata negra', pierde: 'Calderilla', farol: 'No llevaba ni tocino', delata: 'De lo bueno, lo mejor' }, casilda: { gana: 'Dulce como la miel', pierde: 'Esta ha picado', farol: 'Era solo un zumbido', delata: 'Esto es miel' },
+    evaristo: { gana: 'Pata negra', pierde: 'Calderilla', farol: 'No llevaba ni tocino', delata: 'Hoy la suerte es mía' }, casilda: { gana: 'Dulce como la miel', pierde: 'Esta ha picado', farol: 'Era solo un zumbido', delata: 'Esto es miel' },
     candela: { gana: 'Os he visto venir', pierde: 'Se me ha escapado', farol: 'No la has cazado', delata: 'Con vuestro permiso' }, eusebio: { gana: 'Más sabe el zorro por viejo', pierde: 'Me habéis pillado', farol: 'Te la he dado con queso', delata: 'A mi edad ya no se miente' },
   } as Record<CharacterId, { gana: string; pierde: string; farol: string; delata: string }>,
   /** El momento clave de la mano y la explicación de tu compañero. */
@@ -321,6 +325,48 @@ export const es = {
     grades: { estilo: 'conocido', significado: 'calado', victoria: 'vencido' } as Record<Grade, string>,
     means: { farol: 'Suele ir de farol', juego: 'Suele llevar buenas cartas' }, hints: { farol: '¿Farol?', juego: '¿Buenas cartas?' }, unknownStyle: 'Aún no conoces su estilo.', record: (won: number, games: number) => `${won} ganadas de ${games}`, notMet: 'Sin partidas todavía',
     locked: (league: string) => `Aparece en la liga ${league}`, joins: (names: string) => `Nuevos rivales: ${names}`, joined: (names: string) => `¡Nuevos rivales! ${names}`, learned: (what: string) => `Ficha al día: ${what}`,
+  },
+  /** Familias de sangre de los personajes: árbol, historia y regalos. */
+  clans: {
+    title: 'Familias', lead: 'Juega contra cada pariente para completar el árbol. Todos te cuentan un trozo de su historia.',
+    met: (n: number, total: number) => `Conoces a ${n} de ${total}`, notPlayed: 'Aún no has jugado en su contra', file: (n: number, total: number) => `Ficha: ${n} de ${total}`,
+    invite: 'Invitar', invited: (name: string) => `${name} se sentará enfrente, como rival.`, uninvite: 'Quitar la invitación',
+    story: 'Su historia', untold: (n: number) => (n === 1 ? 'Falta un trozo por oír.' : `Faltan ${n} trozos por oír.`), told: (name: string, clan: string) => `${name} te ha contado algo: ${clan}`,
+    gifts: 'Regalos', gift: (name: string) => `¡Regalo! ${name}`, putAway: 'Guardar', takeOut: 'Sacar', together: (names: string, clan: string) => `${clan}: ${names} son parientes.`,
+    goals: { mitad: 'Juega contra la mitad de la familia', todos: 'Juega contra toda la familia', fichas: 'Completa las fichas de todos' } as Record<Milestone, string>,
+    kin: { abuela: 'Abuela', abuelo: 'Abuelo', hija: 'Hija', hijo: 'Hijo', nieta: 'Nieta', nieto: 'Nieto' } as Record<Kin, string>,
+    giftNames: {
+      tinajas: { name: 'Tinajas de aceite', what: 'Adornan el sitio donde juegas.' },
+      vareo: { name: 'Vareo', what: 'Al ganar una mano en el olivar, caen aceitunas sobre los mantos.' },
+      'cuatro-de-antes': { name: 'El 4 de bastos de antes', what: 'La primera carta de la baraja antigua de la Sierra. Sustituye a la tuya.' },
+    } as Record<GiftId, { name: string; what: string }>,
+    names: {
+      olivar: {
+        name: 'La familia del Olivar', place: 'Robledillo de Gata',
+        story: {
+          vitoria: 'Vitoria y Bernabé se conocieron jugando al Zápiti de compañeros. Ganaron, y ya no cambiaron de pareja.',
+          bernabe: 'Bernabé cuenta que solo ha ido de farol una vez. Se jugó el burro y volvió a casa andando.',
+          amparo: 'Amparo aprendió a jugar en el molino, mientras esperaba a que saliera el aceite. De ahí le viene la paciencia.',
+          julian: 'Julián varea los olivos como juega: mira dos veces dónde va a dar.',
+          ines: 'A Inés, su abuela le enseñó las señas antes que las letras. Cata el aceite con los ojos cerrados, pero la partida no.',
+          tome: 'Tomé le puso a su tractor el nombre del burro, Lucero. Ese no se lo juega nadie.',
+        },
+      },
+    } as Record<ClanId, { name: string; place: string; story: Partial<Record<CharacterId, string>> }>,
+  },
+  notebook: {
+    title: 'Cuaderno de la Sierra', lead: 'Cada liga nueva abre una página sobre el sitio donde se juega.',
+    league: (name: string) => `Liga ${name}`, locked: (name: string) => `Se abre al llegar a la liga ${name}.`, source: (name: string) => `Fuente: ${name}`, opened: (title: string) => `Página nueva en tu cuaderno: ${title}`,
+    pages: {
+      bronce: { title: 'De viva voz', body: 'El Zápiti es un juego de la Sierra de Gata, al noroeste de Cáceres. Durante generaciones se aprendió mirando y jugando, de abuelos a nietos.' },
+      plata: { title: 'Olivos en la ladera', body: 'Las laderas de la sierra se cultivan en bancales, sobre todo con olivos y viñas. De ahí salen su aceite y su vino de pitarra.' },
+      oro: { title: 'La boiga', body: 'En San Martín de Trevejo llaman «boiga» a la bodega de la casa. Es de piedra, ocupa la planta baja y en ella se guardaban el vino y el ganado.' },
+      diamante: { title: 'La torre que va por libre', body: 'El campanario de San Martín de Trevejo está separado de la iglesia. Es de granito, su parte alta se rehízo en el siglo XVI y conserva el escudo de Carlos V.' },
+      bellota: { title: 'La montanera', body: 'En otoño e invierno, los cerdos ibéricos recorren la dehesa en busca de bellotas de encinas y alcornoques. A esa temporada se la llama montanera.' },
+      olivo: { title: 'Una sola aceituna', body: 'El aceite Gata-Hurdes se hace solo con manzanilla cacereña, negra cuando madura. En los olivares más altos casi todo se trabaja a mano.' },
+      castano: { title: 'El castañar de los Ojestos', body: 'Está en San Martín de Trevejo y es el mayor castañar de Extremadura. Está protegido como árbol singular.' },
+      jalama: { title: 'El monte que fue un dios', body: 'En Villamiel apareció un altar antiguo dedicado a Salama, una divinidad con el mismo nombre que el Jálama. En la cima hay ruinas de una ermita de San Casiano.' },
+    } as Record<LeagueId, { title: string; body: string }>,
   },
   prizes: {
     title: 'Premios', wearing: 'Puesto', wear: 'Ganado. Toca para ponerlo', titleHint: (n: number): string => (n ? 'Sale bajo tu nombre en el Ranking. Tócalo otra vez para quitarlo.' : 'Saldrá bajo tu nombre en el Ranking.'),

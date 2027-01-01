@@ -1,0 +1,59 @@
+import { FACTS, factsOf, knows, type DossierState } from '../achievements/dossier'
+import type { CharacterId } from '../content/characters'
+import type { CardId } from '../engine'
+
+/** Familias de sangre, para distinguirlas de las maneras de jugar de `content/styles.ts`. */
+export type ClanId = 'olivar'
+export type Kin = 'abuela' | 'abuelo' | 'hija' | 'hijo' | 'nieta' | 'nieto'
+export type GiftId = 'tinajas' | 'vareo' | 'cuatro-de-antes'
+/** Lo que hay que saber de la familia: haber jugado contra la mitad o contra todos, o tener sus fichas completas. */
+export type Milestone = 'mitad' | 'todos' | 'fichas'
+
+export interface Gift { id: GiftId; at: Milestone; /** Carta de la baraja antigua que trae. */ card?: CardId }
+export interface Clan {
+  id: ClanId
+  /** El árbol, por generaciones, de los mayores a los pequeños. Cada uno cuenta un trozo de la historia. */
+  tree: readonly (readonly { id: CharacterId; kin: Kin }[])[]
+  /** Nunca dan ventaja: cambian cómo se ve la mesa. */
+  gifts: readonly Gift[]
+}
+
+/** Añadir una familia es sumarla aquí, con sus personajes y sus textos. El árbol, los avisos y los regalos salen solos. */
+export const CLANS: readonly Clan[] = [
+  {
+    id: 'olivar',
+    tree: [
+      [{ id: 'vitoria', kin: 'abuela' }, { id: 'bernabe', kin: 'abuelo' }],
+      [{ id: 'amparo', kin: 'hija' }, { id: 'julian', kin: 'hijo' }],
+      [{ id: 'ines', kin: 'nieta' }, { id: 'tome', kin: 'nieto' }],
+    ],
+    gifts: [{ id: 'tinajas', at: 'mitad' }, { id: 'vareo', at: 'todos' }, { id: 'cuatro-de-antes', at: 'fichas', card: '4-bastos' }],
+  },
+]
+
+export const membersOf = (clan: Clan): CharacterId[] => clan.tree.flat().map((m) => m.id)
+export const clanOf = (id: CharacterId): Clan | undefined => CLANS.find((c) => membersOf(c).includes(id))
+/** Ya se ha acabado una partida en su contra. */
+export const hasMet = (dossier: DossierState, id: CharacterId): boolean => knows(dossier, id, 'estilo')
+
+/** Cuánto se lleva de un regalo y cuánto hace falta. */
+export function giftProgress(clan: Clan, at: Milestone, dossier: DossierState): { have: number; need: number } {
+  const all = membersOf(clan)
+  if (at === 'fichas') return { have: all.reduce((n, id) => n + factsOf(dossier, id).length, 0), need: all.length * FACTS.length }
+  const need = at === 'mitad' ? Math.ceil(all.length / 2) : all.length
+  return { have: Math.min(need, all.filter((id) => hasMet(dossier, id)).length), need }
+}
+export const giftsOf = (dossier: DossierState): Gift[] =>
+  CLANS.flatMap((clan) => clan.gifts.filter(({ at }) => { const { have, need } = giftProgress(clan, at, dossier); return have >= need }))
+
+/** Parientes que comparten mesa. */
+export function relatives(cast: readonly CharacterId[]): { clan: ClanId; ids: CharacterId[] } | null {
+  for (const clan of CLANS) { const ids = cast.filter((id) => membersOf(clan).includes(id)); if (ids.length > 1) return { clan: clan.id, ids } }
+  return null
+}
+
+/** Lo que cambia entre dos momentos: a quién se ha conocido y qué regalos se han ganado. */
+export const clanNews = (before: DossierState, after: DossierState): { met: CharacterId[]; gifts: GiftId[] } => {
+  const had = giftsOf(before)
+  return { met: CLANS.flatMap(membersOf).filter((id) => hasMet(after, id) && !hasMet(before, id)), gifts: giftsOf(after).filter((g) => !had.includes(g)).map((g) => g.id) }
+}

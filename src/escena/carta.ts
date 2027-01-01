@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type { Back } from '../content/prizes'
 import { parseCard, type CardId } from '../engine'
-import { dorso, naipe, precarga, svgSuelto } from '../ui/naipes'
+import { dorso, naipe, naipeAntiguo, precarga, svgSuelto } from '../ui/naipes'
 import { textura } from './materiales'
 
 const W = 1, H = 1.54
@@ -45,14 +45,16 @@ export class Baraja {
   private atras?: T.Material
   private filo = new T.MeshBasicMaterial({ color: 0x2a1710 })
 
-  async prepara(reverso: Back) { await precarga(); this.atras = new T.MeshBasicMaterial({ map: textura(await pinta(dorso(reverso), 256)) }) }
+  private antiguas: readonly CardId[] = []
+  /** `antiguas`: las que se dibujan como en la baraja de antes. */
+  async prepara(reverso: Back, antiguas: readonly CardId[] = []) { this.antiguas = antiguas; await precarga(); this.atras = new T.MeshBasicMaterial({ map: textura(await pinta(dorso(reverso), 256)) }) }
 
   private frente(id: CardId) {
     let p = this.caras.get(id)
     if (p) this.caras.delete(id)
     else {
       const { rank, suit } = parseCard(id)
-      p = Promise.all([pinta(naipe(rank, suit), 512), relieve(naipe(rank, suit, true), 384)]).then(([map, { bump, mr }]) =>
+      p = Promise.all([pinta(this.antiguas.includes(id) ? naipeAntiguo(rank, suit) : naipe(rank, suit), 512), relieve(naipe(rank, suit, true), 384)]).then(([map, { bump, mr }]) =>
         new T.MeshStandardMaterial({ map: textura(map), color: 0xdcd7ce, bumpMap: bump, bumpScale: 5, metalnessMap: mr, roughnessMap: mr, metalness: 1, roughness: 1 }))
       p.catch(() => this.caras.delete(id))
     }

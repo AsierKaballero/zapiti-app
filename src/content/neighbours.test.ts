@@ -34,8 +34,17 @@ describe('personajes por ligas', () => {
     }
   })
 
+  it('guarda un sitio a quien falta por conocer y respeta al invitado', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      expect(seatCast('bronce', 'oro', createRandom(seed), { isNew: (id) => id === 'julian' })[0]).toBe('julian')
+      const cast = seatCast('oro', 'oro', createRandom(seed), { guest: 'vitoria', isNew: () => true })
+      expect(cast[0]).toBe('vitoria'); expect(new Set(cast).size).toBe(3)
+      expect(seatCast('bronce', 'bronce', createRandom(seed), { guest: 'tome' })).not.toContain('tome')
+    }
+  })
+
   it('al bajar de liga no se pierde a nadie', () => {
-    expect(newcomers('bronce', 'plata')).toEqual(['nico', 'zacarias'].toSorted((a, b) => CHARACTERS.findIndex((c) => c.id === a) - CHARACTERS.findIndex((c) => c.id === b)))
+    expect(newcomers('bronce', 'plata')).toEqual(['nico', 'zacarias', 'ines', 'tome'].toSorted((a, b) => CHARACTERS.findIndex((c) => c.id === a) - CHARACTERS.findIndex((c) => c.id === b)))
     expect(newcomers('oro', 'bronce')).toEqual([])
     expect(JOINS.eusebio).toBe('olivo')
   })
