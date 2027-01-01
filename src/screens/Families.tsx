@@ -29,7 +29,7 @@ function Family({ clan }: { clan: Clan }) {
       <header><h2>{name}</h2><p>{place}. {t.clans.met(met.length, all.length)}</p></header>
       <ol className="tree">{clan.tree.map((row, i) => <li key={i}><ul>{row.map((m) => <Relative key={m.id} {...m} dossier={dossier} />)}</ul></li>)}</ol>
       <h3>{t.clans.story}</h3>
-      <div className="story">{met.map((id) => <p key={id}>{story[id]}</p>)}{met.length < all.length && <p className="hint">{t.clans.untold(all.length - met.length)}</p>}</div>
+      <div className="tale">{met.map((id) => <p key={id}>{story[id]}</p>)}{met.length < all.length && <p className="hint">{t.clans.untold(all.length - met.length)}</p>}</div>
       <h3>{t.clans.gifts}</h3>
       <Gifts clan={clan} dossier={dossier} />
     </section>

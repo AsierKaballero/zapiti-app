@@ -1,5 +1,5 @@
 /** Pantallas sin nada a medias: recargar en ellas no interrumpe a nadie. */
-const QUIET = ['', 'aprender', 'ranking', 'reglas', 'historial', 'reto', 'logros', 'cuaderno', 'familias']
+const QUIET = ['', 'aprender', 'ranking', 'reglas', 'historial', 'reto', 'logros', 'cuaderno', 'familias', 'alacena']
 /** Lo que se guarda solo: se puede recargar mientras la app no está a la vista. */
 const SAVED = [...QUIET, 'mesa', 'ajustes']
 /** La mesa del reto (`reto/mesa`) es una partida como otra cualquiera. Repetir una mano no se guarda: ahí no se recarga. */

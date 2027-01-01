@@ -54,6 +54,7 @@ const PATHS = {
   reglas: 'M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4',
   ajustes: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
   ojo: 'M2 12q10-12 20 0-10 12-20 0zM12 9a3 3 0 100 6 3 3 0 000-6',
+  alacena: 'M5 4h14v17H5zM5 12h14M9 12V8h3v4M14 21v-5h2v5',
   olivo: 'M5 20Q11 13 19 4M9 15q-5 0-6-5 5 0 6 5M13 11q-1-5 3-8 1 5-3 8M12 12q5-1 8 3-5 2-8-3',
   voz: 'M4 5h16v11h-9l-5 4v-4H4z',
   idea: 'M9 18h6M10 21h4M8 14q-3-2-3-6 1-5 7-5t7 5q0 4-3 6v1H8z',

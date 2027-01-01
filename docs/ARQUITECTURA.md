@@ -40,6 +40,8 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Las familias son datos.** `src/clans/clans.ts` lleva el árbol y los regalos de cada una; quién conoces y qué has ganado se calcula de `dossier`, sin guardar nada más. Para añadir una: sus personajes, una entrada en `CLANS`, sus textos en `clans.names` y, si un regalo se ve en la mesa, una función en `src/escena/regalos.ts`. Los regalos no dan ventaja y se pueden guardar. `seatCast` sienta a la derecha al invitado o a alguien a quien aún no te hayas enfrentado.
 
+**Cada vecino deja un recuerdo en la alacena.** Se gana con la primera victoria, que ya está en `dossier`. La pieza se modela en `scripts/modelos/recuerdos.py` y se fotografía con `npm run recuerdos`; una prueba avisa si falta la de algún personaje.
+
 **El Cuaderno de la Sierra tiene una página por liga.** `src/content/notebook.ts` lleva la fuente de cada una, los catálogos de `src/i18n` su texto y `npm run cuaderno` su foto, sacada del propio escenario. Una página sin fuente no compila.
 
 **Cada mano se reconstruye y se valora una vez.** `replayHand` y `judgeHand` recuerdan lo ya calculado de cada registro, porque lo miran el momento clave, los logros y el repaso.

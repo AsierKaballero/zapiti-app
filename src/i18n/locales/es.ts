@@ -354,6 +354,16 @@ export const es = {
       },
     } as Record<ClanId, { name: string; place: string; story: Partial<Record<CharacterId, string>> }>,
   },
+  /** Lo que da cada vecino la primera vez que le ganas. */
+  souvenirs: {
+    title: 'Alacena', lead: 'La primera vez que le ganas a alguien, te da algo suyo.', count: (n: number, total: number) => `${n} de ${total} recuerdos`, locked: (name: string) => `Gánale a ${name}`, given: (name: string, what: string) => `${name} te da un recuerdo: ${what}`,
+    items: {
+      vitoria: { name: 'Cesta de aceitunas', note: 'De la última cogida, verdes y moradas.' }, eusebio: { name: 'Boina', note: 'Ha visto más partidas que nadie.' }, ovidio: { name: 'Hogaza', note: 'Todavía templada.' }, candela: { name: 'Calabaza', note: 'La más grande de su huerta.' },
+      fermin: { name: 'Cencerro', note: 'De una cabra que nunca se pierde.' }, remedios: { name: 'Queso', note: 'Le falta una cuña: era para probarlo.' }, evaristo: { name: 'Jamón', note: 'Dice que no es el bueno. Es el bueno.' }, saturnina: { name: 'Jarra de pitarra', note: 'Invita la casa.' },
+      bernabe: { name: 'Cayado', note: 'Lo talló esperando a las ovejas.' }, nico: { name: 'Tamboril', note: 'Con las baquetas de repuesto.' }, casilda: { name: 'Tarro de miel', note: 'La abeja de la etiqueta es la suya.' }, zacarias: { name: 'Herradura', note: 'Trae suerte, pero no en las cartas.' },
+      amparo: { name: 'Alcuza', note: 'Con ella se rellenan todas las vinagreras de la casa.' }, julian: { name: 'Rama de olivo', note: 'Cayó sin que la tocara la vara.' }, ines: { name: 'Vaso de cata', note: 'Es azul para que el color del aceite no engañe.' }, tome: { name: 'Llave del tractor', note: 'La de repuesto. La otra no la suelta.' },
+    } as Record<CharacterId, { name: string; note: string }>,
+  },
   notebook: {
     title: 'Cuaderno de la Sierra', lead: 'Cada liga nueva abre una página sobre el sitio donde se juega.',
     league: (name: string) => `Liga ${name}`, locked: (name: string) => `Se abre al llegar a la liga ${name}.`, source: (name: string) => `Fuente: ${name}`, opened: (title: string) => `Página nueva en tu cuaderno: ${title}`,

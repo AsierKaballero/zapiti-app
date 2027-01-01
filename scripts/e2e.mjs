@@ -49,7 +49,7 @@ async function lessons() {
 async function pages() {
   for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }]]) {
     const page = await open(viewport, label)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'logros', 'cuaderno', 'familias']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'logros', 'cuaderno', 'familias', 'alacena']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${label}: /${path} no desborda`)
@@ -66,7 +66,7 @@ async function languages() {
   for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
     const page = await open({ width: 320, height: 640 }, id, tag)
     check((await page.getAttribute('html', 'lang')) === tag, `${id}: se elige solo según el dispositivo`)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'logros', 'cuaderno', 'familias']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'logros', 'cuaderno', 'familias', 'alacena']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${id}: /${path} no desborda`)
@@ -222,6 +222,7 @@ async function quick(label, viewport) {
   check(Object.values(files).filter((d) => d.games === 1 && d.won === Number(m.won)).length === 2, `${label}: la partida se apunta en la ficha de los dos rivales`)
   await shot(page, `rapida-${label}-final`)
   check(await page.evaluate(() => document.querySelector('.hand-end').getBoundingClientRect().bottom <= innerHeight), `${label}: el final cabe a lo alto`)
+  check(await page.evaluate(() => { const n = document.querySelector('.news'), p = n.firstElementChild ?? n.appendChild(document.createElement('p')); p.textContent ||= 'Novedad'; for (let i = 0; i < 9; i++) n.append(p.cloneNode(true)); return document.querySelector('.hand-end .controls').getBoundingClientRect().bottom <= innerHeight }), `${label}: el final cabe aunque haya muchas novedades`)
   check(!(await overflow(page)), `${label}: caben los botones del final`)
   await page.getByRole('link', { name: 'Repasar' }).click()
   await page.waitForSelector('.review')
@@ -611,11 +612,18 @@ async function achievements(label, viewport) {
   check((await page.locator('.notebook li:not(.locked)').count()) === 3 && (await page.textContent('.notebook')).includes('La boiga'), `${label}: el cuaderno abre una página por liga alcanzada`)
   check(!(await overflow(page)), `${label}: el cuaderno no desborda`)
   await shot(page, `logros-${label}-cuaderno`)
+  await page.goBack()
+  await page.click('a[href="#/alacena"]')
+  await page.waitForSelector('.cupboard')
+  check((await page.locator('.cupboard .won').count()) >= 1 && (await page.locator('.cupboard li').count()) === 16, `${label}: la alacena guarda algo de cada vecino vencido`)
+  check(!(await overflow(page)), `${label}: la alacena no desborda`)
+  await shot(page, `logros-${label}-alacena`)
+  await page.goBack()
   // Familias: el árbol, la historia que cuenta cada pariente, los regalos y la invitación.
   await page.evaluate(() => { const d = { games: 2, won: 1, tells: 3, said: 1, solo: 1 }; localStorage.setItem('zapiti.v1.dossier', JSON.stringify(Object.fromEntries(['vitoria', 'bernabe', 'amparo'].map((id) => [id, d])))); location.hash = '#/familias' })
   await page.reload()
   await page.waitForSelector('.tree')
-  check((await page.locator('.tree .met').count()) === 3 && (await page.locator('.story p:not(.hint)').count()) === 3, `${label}: el árbol enseña a quien ya conoces y lo que te ha contado`)
+  check((await page.locator('.tree .met').count()) === 3 && (await page.locator('.tale p:not(.hint)').count()) === 3, `${label}: el árbol enseña a quien ya conoces y lo que te ha contado`)
   check((await page.locator('.clan .feats li.won').count()) === 1, `${label}: con media familia llega el primer regalo`)
   check(!(await overflow(page)), `${label}: las familias no desbordan`)
   await shot(page, `logros-${label}-familias`)

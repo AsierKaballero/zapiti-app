@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { catchUp } from '../achievements/catchUp'
 import { useI18n } from '../i18n/useI18n'
 import { Daily, DailyRepeat, DailyTable } from '../screens/Daily'
+import { Cupboard } from '../screens/Cupboard'
 import { Families } from '../screens/Families'
 import { History } from '../screens/History'
 import { Home } from '../screens/Home'
@@ -52,6 +53,7 @@ function screen(path: string, param: string) {
     case 'aprender': return <Learn />
     case 'logros': return <Achievements tab={param} />
     case 'cuaderno': return <Notebook />
+    case 'alacena': return <Cupboard />
     case 'familias': return <Families />
     case 'invitar': return <Home invited={param} />
     case 'ranking': return <Ranking />

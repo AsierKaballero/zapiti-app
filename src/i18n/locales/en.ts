@@ -282,6 +282,15 @@ export const en: Messages = {
       },
     },
   },
+  souvenirs: {
+    title: 'Cupboard', lead: 'The first time you beat someone, they give you something of theirs.', count: (n, total) => `${n} of ${total} keepsakes`, locked: (name) => `Beat ${name}`, given: (name, what) => `${name} gives you a keepsake: ${what}`,
+    items: {
+      vitoria: { name: 'Basket of olives', note: 'From the last picking, green and purple.' }, eusebio: { name: 'Beret', note: 'It has seen more games than anyone.' }, ovidio: { name: 'Country loaf', note: 'Still warm.' }, candela: { name: 'Pumpkin', note: 'The biggest in her garden.' },
+      fermin: { name: 'Goat bell', note: 'From a goat that never gets lost.' }, remedios: { name: 'Cheese', note: 'There’s a wedge missing: that was the sample.' }, evaristo: { name: 'Ham', note: 'He says it isn’t the good one. It is.' }, saturnina: { name: 'Jug of pitarra wine', note: 'It’s on the house.' },
+      bernabe: { name: 'Shepherd’s crook', note: 'He carved it while minding the sheep.' }, nico: { name: 'Tabor', note: 'With the spare drumsticks.' }, casilda: { name: 'Jar of honey', note: 'The bee on the label is her own.' }, zacarias: { name: 'Horseshoe', note: 'It brings luck, just not at cards.' },
+      amparo: { name: 'Oil can', note: 'It fills every cruet in the house.' }, julian: { name: 'Olive branch', note: 'It fell without a single blow.' }, ines: { name: 'Tasting glass', note: 'Blue, so the colour of the oil can’t fool you.' }, tome: { name: 'Tractor key', note: 'The spare. He never lets go of the other one.' },
+    },
+  },
   notebook: {
     title: 'Sierra notebook', lead: 'Each new league opens a page about the place where you play.',
     league: (name) => `${name} league`, locked: (name) => `Opens when you reach the ${name} league.`, source: (name) => `Source: ${name}`, opened: (title) => `New page in your notebook: ${title}`,
