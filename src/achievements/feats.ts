@@ -1,3 +1,4 @@
+import { variantsOf, type PlaceId, type PlaceWins } from '../content/places'
 import { isHonest, MAX_BET, partnerOf, strength, teamOf, type RuleSet, type Seat } from '../engine'
 import { replayHand, type HandLog, type LogEvent, type Step } from '../history/log'
 import { betsOf, wasBluff, wasTimelyFold } from '../history/moment'
@@ -7,7 +8,7 @@ import { isMistake, judgeHand } from '../history/review'
 interface Played { hands: readonly (readonly Step[])[]; me: Seat; won: boolean }
 
 /** Apartados de la pantalla de logros, en orden. Las hazañas son de un solo nivel. */
-export const FEAT_GROUPS = ['jugadas', 'senas', 'juicio', 'hazanas'] as const
+export const FEAT_GROUPS = ['jugadas', 'senas', 'juicio', 'lugares', 'hazanas'] as const
 export type FeatGroup = (typeof FEAT_GROUPS)[number]
 
 interface Feat {
@@ -16,8 +17,16 @@ interface Feat {
   levels: readonly number[]
   /** Sorpresa: no se dice cómo se consigue hasta lograrlo. */
   hidden?: boolean
+  /** Se mira en cada partida. Los de escenario no lo llevan: salen de la cuenta de victorias por sitio. */
   done: (game: Played) => boolean
+  place?: PlaceId
 }
+
+/**
+ * Dominar un escenario: su nivel lo dan las victorias en la variante en la que menos llevas, de modo que hay que
+ * ganar en todas. Un escenario nuevo solo pide su fila en `FEATS` y su texto.
+ */
+const masterOf = (place: PlaceId): Feat => ({ group: 'lugares', levels: [1, 5, 15], place, done: () => false })
 
 const last = (steps: readonly Step[]) => steps[steps.length - 1].after
 const resultOf = (steps: readonly Step[]) => last(steps).hand.result
@@ -73,6 +82,12 @@ export const FEATS = {
     group: 'juicio', levels: [1, 10, 30],
     done: ({ hands, me }) => hands.length >= ENOUGH_HANDS && !hands.some((steps) => judgeHand(steps, me).some(isMistake)),
   },
+  'lugar-bar': masterOf('bar'),
+  'lugar-olivar': masterOf('olivar'),
+  'lugar-boiga': masterOf('boiga'),
+  'lugar-campo': masterOf('campo'),
+  'lugar-campanario': masterOf('campanario'),
+  'lugar-ermita': masterOf('ermita'),
   'ahorrisi-de-farol': { group: 'hazanas', levels: [1], done: inWonHand((steps, me) => betsOf(steps).some((s) => s.event!.seat === me && s.after.hand.pending?.level === MAX_BET && wasBluff(s, me))) },
   'vuelta-al-marcador': {
     group: 'hazanas', levels: [1],
@@ -108,6 +123,10 @@ export function featsIn(rules: RuleSet, log: readonly HandLog[], me: Seat, won: 
 export const addFeats = (state: FeatState, ids: readonly FeatId[]): FeatState => ids.reduce<FeatState>((s, id) => ({ ...s, [id]: (s[id] ?? 0) + 1 }), state)
 
 export const recordFeats = (state: FeatState, rules: RuleSet, log: readonly HandLog[], me: Seat, won: boolean): FeatState => addFeats(state, featsIn(rules, log, me, won))
+
+/** Pone al día los logros de escenario tras una victoria. */
+export const placeFeats = (state: FeatState, wins: PlaceWins): FeatState =>
+  FEAT_IDS.reduce<FeatState>((s, id) => { const { place } = featOf(id); return place ? { ...s, [id]: Math.min(...variantsOf(place).map((v) => wins[v] ?? 0)) } : s }, state)
 
 /** Los que han subido de nivel entre dos momentos. */
 export const levelUps = (before: FeatState, after: FeatState): { id: FeatId; level: number }[] =>

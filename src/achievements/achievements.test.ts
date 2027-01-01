@@ -6,7 +6,8 @@ import type { ArchivedGame } from '../history/archive'
 import type { Match } from '../scorebook/scorebook'
 import { Storage } from '../storage/storage'
 import { catchUp } from './catchUp'
-import { FEAT_IDS, FEATS, levelOf, levelUps, recordFeats, type FeatId } from './feats'
+import { PLACE_IDS } from '../content/places'
+import { FEAT_IDS, featOf, FEATS, levelOf, levelUps, placeFeats, recordFeats, type FeatId } from './feats'
 import { deedsFrom, NO_DEEDS, recordScored } from './milestones'
 import { NO_RECORDS, recordMarks } from './records'
 
@@ -157,4 +158,12 @@ describe('logros fuera de la mesa', () => {
     expect(recordScored(NO_DEEDS, match('a', 30, { teaching: true }), [])).toEqual({ ...NO_DEEDS, scored: 1, taught: 1 })
     expect(deedsFrom([match('a', 30, { event: 'Agosto' }), match('b', 30), match('c', 30, { event: 'Agosto' })])).toEqual({ ...NO_DEEDS, scored: 3, tournament: 2 })
   })
+})
+
+it('dominar un escenario pide ganar en todas sus variantes', () => {
+  expect(placeFeats({}, { bar: 5, olivar: 9 })).toMatchObject({ 'lugar-bar': 5, 'lugar-olivar': 0 })
+  const after = placeFeats({ farol: 2 }, { olivar: 9, 'olivar-tarde': 1 })
+  expect(after).toMatchObject({ farol: 2, 'lugar-olivar': 1 })
+  expect(levelUps({}, { 'lugar-olivar': 1 })).toEqual([{ id: 'lugar-olivar', level: 1 }])
+  for (const id of PLACE_IDS) expect(FEAT_IDS.filter((f) => featOf(f).place === id), id).toHaveLength(1)
 })

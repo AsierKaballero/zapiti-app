@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DECK, parseCard } from '../engine'
 import { LEAGUES } from '../ranking/leagues'
 import { naipe } from '../ui/naipes'
-import { PLACE_IDS, placeFor, resolvePlace } from './places'
+import { PLACE_IDS, placeFor, resolvePlace, variantOf, VARIANTS } from './places'
 
 describe('escenarios', () => {
   it('cada ascenso de liga cambia de sitio o de luz', () => {
@@ -12,6 +12,8 @@ describe('escenarios', () => {
   })
   it('manda el elegido y uno desconocido deja el de la liga', () => {
     expect(resolvePlace('ermita', 'bronce')).toEqual({ id: 'ermita' })
+    expect(resolvePlace('campo-tarde', 'bronce')).toEqual({ id: 'campo', dusk: true })
+    expect(VARIANTS.map((v) => variantOf(resolvePlace(v, 'bronce')))).toEqual(VARIANTS)
     expect(resolvePlace(undefined, 'bronce')).toEqual({ id: 'bar' })
     expect(resolvePlace('luna', 'olivo')).toEqual({ id: 'olivar', dusk: true })
   })

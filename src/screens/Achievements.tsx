@@ -4,6 +4,7 @@ import { isReached, MILESTONE_IDS, MILESTONES } from '../achievements/milestones
 import { href } from '../app/router'
 import { CHARACTERS, type CharacterSpec } from '../content/characters'
 import { isUnlocked, JOINS } from '../content/neighbours'
+import { variantsOf } from '../content/places'
 import { FAMILY_ORDER, styleOf } from '../content/styles'
 import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
@@ -53,19 +54,20 @@ export function Achievements({ tab }: { tab: string }) {
 
 function Feats() {
   const { t } = useI18n()
-  const [feats] = useStored('feats')
+  const [feats] = useStored('feats'), [wins] = useStored('places')
   const [settings, set] = useStored('settings')
   return <>{FEAT_GROUPS.map((group) => (
     <section key={group}>
       <h2>{t.logros.groups[group]}</h2>
       <ul className="feats">{FEAT_IDS.filter((id) => featOf(id).group === group).map((id) => {
-        const { levels, hidden } = featOf(id), times = feats[id] ?? 0, level = levelOf(id, times), steps = levels.length > 1, done = level === levels.length
+        const { levels, hidden, place } = featOf(id), times = feats[id] ?? 0, level = levelOf(id, times), steps = levels.length > 1, done = level === levels.length
         const { name, how } = t.logros.feats[id], secret = hidden && !level, pinned = settings.pinned === id
         return (
           <li key={id} className={level ? 'won' : ''}>
             <span className="medal" aria-label={steps ? t.logros.level(level) : level ? t.logros.got : t.logros.missing} role="img">{level && steps ? 'I'.repeat(level) : <Icon name={level ? 'hecho' : 'estrella'} />}</span>
             <span className="what">
               <strong>{secret ? t.logros.secret : name}</strong><span>{secret ? t.logros.secretHint : how}</span>
+              {place && variantsOf(place).length > 1 && <small>{variantsOf(place).map((v) => `${t.places[v]}: ${wins[v] ?? 0}`).join('. ')}</small>}
               {steps && !done && <progress value={times / levels[level]} aria-label={name} />}
               {steps && <small>{done ? t.logros.top(times) : t.logros.toNext(times, levels[level], level + 1)}</small>}
             </span>

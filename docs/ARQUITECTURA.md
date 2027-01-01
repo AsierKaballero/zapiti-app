@@ -42,6 +42,8 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Cada vecino deja un recuerdo en la alacena.** Se gana con la primera victoria, que ya está en `dossier`. La pieza se modela en `scripts/modelos/recuerdos.py` y se fotografía con `npm run recuerdos`; una prueba avisa si falta la de algún personaje.
 
+**Dominar un escenario pide ganar en todas sus variantes.** `variantsOf` (`src/content/places.ts`) dice si un sitio se juega de día y al atardecer; las victorias se guardan por variante en `places` y el logro cuenta la que menos lleva. Un escenario nuevo, como el Ayuntamiento, necesita su sitio en `PLACE_IDS`, su montaje en `src/escena/lugares`, su fila `lugar-…` en `FEATS` y sus textos.
+
 **El Cuaderno de la Sierra tiene una página por liga.** `src/content/notebook.ts` lleva la fuente de cada una, los catálogos de `src/i18n` su texto y `npm run cuaderno` su foto, sacada del propio escenario. Una página sin fuente no compila.
 
 **Cada mano se reconstruye y se valora una vez.** `replayHand` y `judgeHand` recuerdan lo ya calculado de cada registro, porque lo miran el momento clave, los logros y el repaso.

@@ -4,7 +4,7 @@ import { go, href } from '../app/router'
 import { hasMet } from '../clans/clans'
 import { castOf, CHARACTERS } from '../content/characters'
 import { isUnlocked, seatCast } from '../content/neighbours'
-import { PLACE_IDS, placeFor, type PlaceId } from '../content/places'
+import { placeFor, variantOf, VARIANTS, type Variant } from '../content/places'
 import { createGame, createRandom, FORMATS, randomSeed, type FormatId } from '../engine'
 import { archiveGame } from '../history/archive'
 import { tierName } from '../i18n'
@@ -38,7 +38,7 @@ export function Home({ invited }: { invited?: string }) {
   /** Sin elegir nada, la mesa la pone la liga. */
   const skills = chosen ?? skillsFor(tier)
   const [format, setFormat] = useState<FormatId>('chica')
-  const [place, setPlace] = useState<PlaceId | null>(null)
+  const [place, setPlace] = useState<Variant | null>(null)
   const [leaving, setLeaving] = useState(false)
 
   const start = () => {
@@ -100,9 +100,9 @@ export function Home({ invited }: { invited?: string }) {
             <Segmented label={t.home.length} value={format} onChange={setFormat} options={[{ value: 'rapida', label: t.home.quick }, { value: 'chica', label: t.home.oneChica }, { value: 'dos', label: t.home.twoChicas }]} />
             <p className="hint" role="status">{t.home.formatHints[format]}</p>
             {format === 'rapida' && settings.table3d && <label className="where">{t.home.where}
-              <select value={place ?? ''} onChange={(e) => setPlace((e.target.value || null) as PlaceId | null)}>
-                <option value="">{t.home.whereLeague(t.places[placeFor(tier.league).id])}</option>
-                {PLACE_IDS.map((id) => <option key={id} value={id}>{t.places[id]}</option>)}
+              <select value={place ?? ''} onChange={(e) => setPlace((e.target.value || null) as Variant | null)}>
+                <option value="">{t.home.whereLeague(t.places[variantOf(placeFor(tier.league))])}</option>
+                {VARIANTS.map((id) => <option key={id} value={id}>{t.places[id]}</option>)}
               </select>
             </label>}
             <button className="btn primary" onClick={start}>{t.home.sit}</button>

@@ -221,6 +221,7 @@ async function quick(label, viewport) {
   const files = await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.dossier')))
   check(Object.values(files).filter((d) => d.games === 1 && d.won === Number(m.won)).length === 2, `${label}: la partida se apunta en la ficha de los dos rivales`)
   await shot(page, `rapida-${label}-final`)
+  check((await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('zapiti.v1.places') ?? '{}')).reduce((a, b) => a + b, 0))) === Number(m.won), `${label}: la victoria se apunta en su escenario`)
   check(await page.evaluate(() => document.querySelector('.hand-end').getBoundingClientRect().bottom <= innerHeight), `${label}: el final cabe a lo alto`)
   check(await page.evaluate(() => { const n = document.querySelector('.news'), p = n.firstElementChild ?? n.appendChild(document.createElement('p')); p.textContent ||= 'Novedad'; for (let i = 0; i < 9; i++) n.append(p.cloneNode(true)); return document.querySelector('.hand-end .controls').getBoundingClientRect().bottom <= innerHeight }), `${label}: el final cabe aunque haya muchas novedades`)
   check(!(await overflow(page)), `${label}: caben los botones del final`)
@@ -522,8 +523,9 @@ async function telling(label, viewport) {
   await page.waitForSelector('.controls')
   check(!(await page.$('.badge')), `${label}: sin señas vistas no hay nada que contar`)
   let told = false, chips = false, stretched = false
-  const end = Date.now() + 80000
-  while (Date.now() < end && !(told && chips && stretched)) {
+  const start = Date.now()
+  // Que un rival apueste depende del reparto: para medir la respuesta se espera más que para lo demás.
+  while (Date.now() - start < (stretched ? 80000 : 180000) && !(told && chips && stretched)) {
     if (!(await page.$('.seat.derecha.watched'))) await page.click('.seat.derecha .face', { timeout: 400 }).catch(() => {})
     if (!stretched && (await page.$('.controls.answering .act.red'))) {
       // El peor caso no sale en todas las partidas: se ponen los textos más largos y se mide.
@@ -710,7 +712,9 @@ const suites = {
 const chosen = process.argv.slice(2)
 const run = (names) => Promise.all(names.filter((name) => !chosen.length || chosen.some((c) => name.startsWith(c))).map((name) => suites[name]()))
 // Las partidas van contra reloj: los idiomas esperan para no quitarles CPU.
-await run(Object.keys(suites).filter((name) => name !== 'idiomas' && name !== 'escena'))
+await run(Object.keys(suites).filter((name) => !['idiomas', 'escena', 'actualiza'].includes(name)))
+// Descarga la app entera varias veces con plazo: junto a las partidas no le daba tiempo.
+await run(['actualiza'])
 await run(['idiomas'])
 await run(['escena'])
 await browser.close()
