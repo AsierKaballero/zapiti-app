@@ -155,11 +155,11 @@ describe('ritmo y conversación', () => {
 })
 
 describe('gestos que delatan', () => {
-  /** Parte de los faroles claros de un rival en que, mirándole, se le ve el gesto. */
-  const telling = (skill: SkillId) => {
+  /** Parte de los faroles claros de un rival en que, mirándole o no, se le ve el gesto o se le oye su frase. */
+  const telling = (skill: SkillId, looking = true, hands = 130) => {
     const style = { play: { ...NEUTRAL, bluff: 6 }, shows: 'farol' as const }
-    let bets = 0, tells = 0
-    for (let seed = 0; seed < 130; seed++) {
+    let bets = 0, seen = 0, heard = 0
+    for (let seed = 0; seed < hands; seed++) {
       const t = new LocalTable({ skills: sameSkill(skill), styles: [style, style, style], seed })
       for (let i = 0; i < 150; i++) {
         t.tick(100)
@@ -168,11 +168,17 @@ describe('gestos que delatan', () => {
         const by = view.pending?.by
         if (by === 1 || by === 3) {
           if (winChance({ view: viewFor(t.save(), by), senas: [], rivalTrust: 0 }, 100, createRandom(seed)) > 0.4) break
-          t.send({ type: 'look', at: by })
+          t.send({ type: 'look', at: looking ? by : null })
           bets++
-          let saw = false
-          run(t, 1800, () => { saw ||= !!t.getSnapshot().watched?.tell })
-          if (saw) tells++
+          let saw = false, said = false
+          run(t, 1800, () => {
+            const { watched, bubbles } = t.getSnapshot()
+            saw ||= !!watched?.tell
+            said ||= bubbles.some((b) => b.seat === by && 'speech' in b && b.speech === 'delata')
+          })
+          expect(saw && said).toBe(false)
+          if (saw) seen++
+          if (said) heard++
           break
         }
         if (view.legal.alVer) t.send({ type: 'al-ver', play: true })
@@ -181,15 +187,78 @@ describe('gestos que delatan', () => {
       }
     }
     expect(bets).toBeGreaterThan(8)
-    return tells / bets
+    return { seen: seen / bets, heard: heard / bets, any: (seen + heard) / bets }
   }
 
   it('en las ligas bajas se les nota mucho más que en las altas', () => {
-    expect(telling('aprendiz')).toBeGreaterThan(telling('experto') + 0.3)
+    expect(telling('aprendiz').any).toBeGreaterThan(telling('experto').any + 0.3)
+  }, 20000)
+
+  it('se delatan con el gesto o con la frase, y la frase se oye sin mirarles', () => {
+    const looking = telling('aprendiz', true, 500), away = telling('aprendiz', false, 500)
+    expect(looking.seen).toBeGreaterThan(0.2)
+    expect(looking.heard).toBeGreaterThan(0.2)
+    expect(away.seen).toBe(0)
+    expect(away.heard).toBeGreaterThan(0.2)
   }, 20000)
 
   it('sin mirarle no se ve', () => {
     const t = new LocalTable({ skills: sameSkill('aprendiz'), seed: 4 })
     run(t, 9000, () => expect(t.getSnapshot().watched).toBeNull())
+  })
+})
+
+describe('contar una seña de un rival', () => {
+  /** Mira al asiento 1 hasta cazarle una seña. */
+  const caught = (skill: SkillId = 'aprendiz') => {
+    for (let seed = 0; seed < 60; seed++) {
+      const t = new LocalTable({ skills: sameSkill(skill), seed })
+      t.send({ type: 'look', at: 1 })
+      for (let i = 0; i < 90 && !t.getSnapshot().tellable.length; i++) t.tick(100)
+      if (t.getSnapshot().tellable.length) return t
+    }
+    throw new Error('sin señas')
+  }
+  const avisos = (t: LocalTable) => t.log().at(-1)!.events.filter((e) => e.type === 'aviso')
+
+  it('solo se puede si la has visto, y una vez', () => {
+    const blind = new LocalTable({ skills: sameSkill('aprendiz'), seed: 1 })
+    run(blind, 4000, () => expect(blind.getSnapshot().tellable).toEqual([]))
+    blind.send({ type: 'aviso', about: { from: 1, sena: 'cuatro' } })
+    expect(avisos(blind)).toHaveLength(0)
+
+    const t = caught()
+    const [about] = t.getSnapshot().tellable
+    expect(about.from).toBe(1)
+    t.send({ type: 'aviso', about })
+    t.send({ type: 'aviso', about })
+    expect(avisos(t)).toHaveLength(1)
+    expect(t.getSnapshot().tellable).not.toContainEqual(about)
+    expect(t.getSnapshot().bubbles).toContainEqual(expect.objectContaining({ seat: 0, about }))
+    run(t, 700)
+    expect(t.getSnapshot().bubbles.some((b) => b.seat === 2 && 'speech' in b && ['vale', 'ya-la-vi'].includes(b.speech))).toBe(true)
+  })
+
+  it('las de tu compañero no se cuentan', () => {
+    const t = new LocalTable({ skills: sameSkill('aprendiz'), seed: 7 })
+    t.send({ type: 'look', at: 2 })
+    run(t, 6000, () => expect(t.getSnapshot().tellable).toEqual([]))
+    expect(t.getSnapshot().seen.length).toBeGreaterThan(0)
+  })
+
+  it('al reanudar la partida, lo contado sigue contado', () => {
+    const t = caught()
+    const [about] = t.getSnapshot().tellable
+    t.send({ type: 'aviso', about })
+    const again = new LocalTable({ skills: sameSkill('aprendiz'), seed: 1, resume: t.save(), log: t.log() })
+    expect(again.getSnapshot().seen).toContainEqual(about)
+    expect(again.getSnapshot().tellable).not.toContainEqual(about)
+  })
+
+  it('el compañero la tiene en cuenta: teme más a quien lleva el 4 de bastos', () => {
+    const view = viewFor(new LocalTable({ skills: sameSkill('aprendiz'), seed: 3 }).save(), 2)
+    const chance = (told: boolean) => winChance({ view, senas: told ? [{ from: 1, sena: 'cuatro', told: true }] : [], rivalTrust: 0 }, 3000, createRandom(5))
+    expect(view.cards).not.toContain('4-bastos')
+    expect(chance(true)).toBeLessThan(chance(false) - 0.03)
   })
 })

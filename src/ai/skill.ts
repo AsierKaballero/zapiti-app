@@ -39,6 +39,8 @@ export interface Skill {
   /** Duración del gesto en ms y cuántas veces lo repite mientras le miran esperando. */
   tellMs: number
   tellTimes: number
+  /** De las veces que se delata, cuántas es con su frase en vez de con el gesto. La frase se oye sin mirarle. */
+  tellAloud: number
   /** Cuánto habla en la mesa y cuánto tarda en decidir. 1 = lo normal. */
   talk: number
   pace: number
@@ -47,19 +49,19 @@ export interface Skill {
 export const SKILLS: Record<SkillId, Skill> = {
   aprendiz: {
     id: 'aprendiz',
-    rating: 900, simulations: 24, noise: 0.3, betAt: 0.74, aggression: 0.28, raise: 0.5, bluff: 0.08, nerve: 0, betRead: 0, attention: 0.35, rivalTrust: 0.3, falseSena: 0, senaMs: 2000, senaDelay: 1500, guard: 0, tell: 0.95, falseTell: 0.04, tellMs: 2200, tellTimes: 9, talk: 1, pace: 1,
+    rating: 900, simulations: 24, noise: 0.3, betAt: 0.74, aggression: 0.28, raise: 0.5, bluff: 0.08, nerve: 0, betRead: 0, attention: 0.35, rivalTrust: 0.3, falseSena: 0, senaMs: 2000, senaDelay: 1500, guard: 0, tell: 0.95, falseTell: 0.04, tellMs: 2200, tellTimes: 9, tellAloud: 0.5, talk: 1, pace: 1,
   },
   parroquiano: {
     id: 'parroquiano',
-    rating: 1200, simulations: 90, noise: 0.16, betAt: 0.69, aggression: 0.3, raise: 0.65, bluff: 0.12, nerve: 0, betRead: 0.15, attention: 0.65, rivalTrust: 0.65, falseSena: 0.05, senaMs: 1200, senaDelay: 4500, guard: 0.5, tell: 0.75, falseTell: 0.1, tellMs: 1500, tellTimes: 3, talk: 1, pace: 1,
+    rating: 1200, simulations: 90, noise: 0.16, betAt: 0.69, aggression: 0.3, raise: 0.65, bluff: 0.12, nerve: 0, betRead: 0.15, attention: 0.65, rivalTrust: 0.65, falseSena: 0.05, senaMs: 1200, senaDelay: 4500, guard: 0.5, tell: 0.75, falseTell: 0.1, tellMs: 1500, tellTimes: 3, tellAloud: 0.45, talk: 1, pace: 1,
   },
   maestro: {
     id: 'maestro',
-    rating: 1500, simulations: 200, noise: 0.05, betAt: 0.65, aggression: 0.32, raise: 0.8, bluff: 0.15, nerve: 0, betRead: 0.35, attention: 0.85, rivalTrust: 0.75, falseSena: 0.1, senaMs: 750, senaDelay: 8000, guard: 0.8, tell: 0.45, falseTell: 0.15, tellMs: 950, tellTimes: 2, talk: 1, pace: 1,
+    rating: 1500, simulations: 200, noise: 0.05, betAt: 0.65, aggression: 0.32, raise: 0.8, bluff: 0.15, nerve: 0, betRead: 0.35, attention: 0.85, rivalTrust: 0.75, falseSena: 0.1, senaMs: 750, senaDelay: 8000, guard: 0.8, tell: 0.45, falseTell: 0.15, tellMs: 950, tellTimes: 2, tellAloud: 0.35, talk: 1, pace: 1,
   },
   experto: {
     id: 'experto',
-    rating: 1750, simulations: 500, noise: 0, betAt: 0.64, aggression: 0.34, raise: 0.85, bluff: 0.18, nerve: 0, betRead: 0.5, attention: 0.98, rivalTrust: 0.85, falseSena: 0.15, senaMs: 500, senaDelay: 11000, guard: 0.92, tell: 0.25, falseTell: 0.15, tellMs: 600, tellTimes: 1, talk: 1, pace: 1,
+    rating: 1750, simulations: 500, noise: 0, betAt: 0.64, aggression: 0.34, raise: 0.85, bluff: 0.18, nerve: 0, betRead: 0.5, attention: 0.98, rivalTrust: 0.85, falseSena: 0.15, senaMs: 500, senaDelay: 11000, guard: 0.92, tell: 0.25, falseTell: 0.15, tellMs: 600, tellTimes: 1, tellAloud: 0.25, talk: 1, pace: 1,
   },
 }
 

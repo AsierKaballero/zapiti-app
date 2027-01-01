@@ -53,6 +53,9 @@ El diccionario sí recoge el nombre del juego: **dápiti** en mañegu y **zápit
 | Enseñar el índice | Ensinal o índici | Ensinal u índici | Isinal u índici |
 | Enseñar el meñique | Ensinal o piriquín | Ensinal u miñiqui | Isinal u piriquiñu |
 | Cerrar los ojos | Fechal os ollus | Fechal us ollus | Fechal us ollus |
+| Hoy la suerte es mía (Vitoria, al apostar) | Hoixhi a sorti é miña | | |
+| Esta va de verdad (Nico, al apostar) | | Esta vai de verdai | |
+| Esto es miel (Casilda, al apostar) | | | Istu é mel |
 | ¡Truco! | ¡Trucu! | ¡Trucu! | ¡Trucu! |
 | ¡Valen seis! | ¡Valin seis! | ¡Valin seis! | ¡Valin seis! |
 | ¡Valen nueve! | ¡Valin novi! | ¡Valin novi! | ¡Valin novi! |

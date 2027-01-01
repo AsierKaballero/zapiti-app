@@ -83,7 +83,7 @@ export const FEATS = {
       return last(end).chicas[us] > before.chicas[us]
     }),
   },
-  'ganar-al-ver': { group: 'hazanas', levels: [1], done: inWonHand((steps, me) => steps.some(({ event }) => event?.type === 'al-ver' && event.play && teamOf(event.seat) === teamOf(me))) },
+  'ganar-al-ver': { group: 'hazanas', levels: [1], done: inWonHand((steps, me) => { const { scores, rules } = steps[0].before; return resultOf(steps)!.reason === 'rondas' && scores[teamOf(me)] === rules.chicaTarget - 1 }) },
   'tres-empates': { group: 'hazanas', levels: [1], hidden: true, done: inWonHand((steps) => roundsOf(steps).length === 3 && roundsOf(steps).every((r) => r.winner === 'tie')) },
   'a-cero': {
     group: 'hazanas', levels: [1], hidden: true,

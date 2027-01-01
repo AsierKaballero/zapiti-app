@@ -51,8 +51,8 @@ export interface Schema {
   lessons: string[]
   /** Lecciones acabadas sin fallar ninguna pregunta. */
   quiz: string[]
-  /** Partida en curso. Sin `cast`, quién se sienta lo dice la semilla; sin `place`, el escenario es el de la liga. */
-  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[]; place?: PlaceId; cast?: readonly CharacterId[] } | null
+  /** Partida en curso. `helped`: se ha pedido algún consejo. Sin `cast`, quién se sienta lo dice la semilla; sin `place`, el escenario es el de la liga. */
+  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[]; place?: PlaceId; cast?: readonly CharacterId[]; helped?: boolean } | null
   /** Partidas acabadas contra bots, para repasarlas. */
   games: ArchivedGame[]
   /** Reto diario: avance, racha y mano a medias. */

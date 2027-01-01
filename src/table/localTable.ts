@@ -11,7 +11,7 @@ const HUMAN: Seat = 0
 const PARTNER: Seat = 2
 
 /** Ritmo de la mesa en ms, antes de aplicar la velocidad elegida. */
-const TIMING = { deal: 800, senaWindow: 4200, roundPause: 1500, bubble: 2100, senaGap: 450, partnerDelay: 1500, holdBack: [900, 1000], reply: 450, replyShown: 2400, nod: 1100, remark: 500 } as const
+const TIMING = { deal: 800, senaWindow: 4200, roundPause: 1500, bubble: 2100, senaGap: 450, partnerDelay: 1500, holdBack: [900, 1000], reply: 450, replyShown: 2400, nod: 1100, remark: 500, aloud: 900 } as const
 /** Cuánto se lo piensa un bot: lo evidente sale solo; lo dudoso, no. */
 const THINK = { obvio: [350, 300], normal: [650, 550], dudoso: [1200, 900] } as const
 /** Señas del humano. Un toque breve dura `tap`; con un compañero aprendiz, `easyTap`, para que baste con tocar. */
@@ -85,6 +85,8 @@ export class LocalTable implements TableClient {
   private later: { at: number; run: () => void }[] = []
   /** Seña del humano en curso o recién hecha, a la espera de saber si su compañero la captó. */
   private signing: { id: number; from: number; seen: boolean; held: boolean } | null = null
+  /** Señas de los rivales que ya has contado en esta mano. */
+  private told: readonly SeenSena[] = []
   private senaReply: { state: 'vista' | 'perdida'; until: number } | null = null
 
   constructor(options: LocalTableOptions) {
@@ -144,6 +146,16 @@ export class LocalTable implements TableClient {
         this.record({ type: 'say', seat: HUMAN, speech: command.phrase })
         this.answerPhrase(command.phrase)
         break
+      case 'aviso': {
+        const about = this.tellable().find((s) => s.from === command.about.from && s.sena === command.about.sena)
+        if (!about) return
+        this.say(HUMAN, { about })
+        this.record({ type: 'aviso', seat: HUMAN, about })
+        const known = this.minds[PARTNER].seen.some((s) => s.from === about.from && s.sena === about.sena)
+        this.hear(HUMAN, about)
+        this.soon(TIMING.reply, () => this.say(PARTNER, { speech: known ? 'ya-la-vi' : 'vale' }))
+        break
+      }
       case 'delegate':
         if (!legal.answer || this.delegated) return
         this.delegated = true
@@ -230,6 +242,8 @@ export class LocalTable implements TableClient {
       nextSenaAt: this.clock + TIMING.deal + 300 + this.random() * this.senaDelay(seat),
       decoy: seat !== HUMAN && this.random() < this.skillOf(seat).falseSena,
     }))
+    this.told = []
+    if (this.recording) this.hands.at(-1)!.events.forEach((e) => { if (e.type === 'aviso') this.hear(e.seat, e.about) })
     this.senaTimeOpen = this.state.hand.rounds[0].plays.length === 0
     this.holdUntil = this.clock + TIMING.deal
     // Si abre un bot, deja un momento para las señas antes de la primera carta.
@@ -281,8 +295,9 @@ export class LocalTable implements TableClient {
     if (action.type === 'al-ver') this.say(action.seat, { speech: action.play ? 'jugamos' : 'a-casa' })
   }
 
-  private say(seat: Seat, what: { speech: Speech } | { bet: number }): void {
-    this.bubbles = [...this.bubbles.filter((b) => b.seat !== seat), { id: ++this.bubbleId, seat, ...what, until: this.clock + TIMING.bubble }]
+  private say(seat: Seat, what: { speech: Speech } | { bet: number } | { about: SeenSena }): void {
+    // Lo que se dice no tapa el grito de la apuesta.
+    this.bubbles = [...this.bubbles.filter((b) => b.seat !== seat || ('bet' in b && !('bet' in what))), { id: ++this.bubbleId, seat, ...what, until: this.clock + TIMING.bubble }]
   }
 
   private soon(ms: number, run: () => void): void {
@@ -301,6 +316,20 @@ export class LocalTable implements TableClient {
     else if (phrase === 'mata' && Math.max(...hand.cards[PARTNER].map(strength)) <= Math.max(0, ...plays.map((p) => strength(p.card)))) reply = 'no-puedo'
     this.phraseFor[PARTNER] = reply === 'voy' ? phrase : null
     this.soon(TIMING.reply, () => this.say(PARTNER, { speech: reply }))
+  }
+
+  /** Señas de los rivales que has visto y aún no has contado. */
+  private tellable(): SeenSena[] {
+    if (this.handOver()) return []
+    return this.minds[HUMAN].seen.filter((s) => teamOf(s.from) !== teamOf(HUMAN) && !this.told.some((x) => x.from === s.from && x.sena === s.sena))
+  }
+
+  /** Lo dicho en voz alta llega a tu compañero, pero también al del rival, que se entera si era verdad. */
+  private hear(speaker: Seat, { from, sena }: SeenSena): void {
+    this.told = [...this.told, { from, sena }]
+    const mate = this.minds[partnerOf(speaker, 4)]
+    mate.seen = [...mate.seen.filter((s) => s.from !== from || s.sena !== sena), { from, sena, told: true }]
+    if (isHonest(sena, this.state.hand.cards[from])) this.remember(partnerOf(from, 4), { from, sena })
   }
 
   private remark(seat: Seat, speech: Remark, likely: number): void {
@@ -365,13 +394,18 @@ export class LocalTable implements TableClient {
     return p < 0.12 || p > 0.95 ? 'obvio' : 'normal'
   }
 
-  /** Al apostar, a cada uno se le puede escapar su gesto. Los mejores lo dominan, y a veces lo hacen sin motivo. */
+  /** Al apostar, a cada uno se le puede escapar su gesto o su frase. Los mejores lo dominan, y a veces lo hacen sin motivo. */
   private giveAway(seat: Seat): void {
     if (seat === HUMAN) return
-    const { tell, falseTell, tellTimes, tellMs } = this.skillOf(seat)
+    const { tell, falseTell, tellTimes, tellMs, tellAloud } = this.skillOf(seat)
     const p = winChance(this.knowledge(seat), 120, this.random)
     const reason = this.styles[seat - 1].shows === 'farol' ? p < BLUFFING : p > STRONG
     if (this.random() >= (reason ? tell : falseTell)) return
+    if (this.random() < tellAloud) {
+      const { handNumber } = this.state
+      this.soon(TIMING.aloud, () => { if (this.state.phase === 'responder' && this.state.handNumber === handNumber && this.state.hand.pending!.by === seat) this.say(seat, { speech: 'delata' }) })
+      return
+    }
     const from = this.clock + TELL.from[0] + this.random() * TELL.from[1]
     this.minds[seat].tell = { from, until: from + tellMs, times: tellTimes }
   }
@@ -566,6 +600,7 @@ export class LocalTable implements TableClient {
       mySena: this.channel.own(HUMAN, this.clock)?.sena ?? null,
       senaReply: this.senaReply?.state ?? null,
       seen: [...this.minds[HUMAN].seen],
+      tellable: this.tellable(),
       waiting: this.waiting(),
       bubbles: this.bubbles.map(({ until, ...bubble }) => (void until, bubble)),
       delegated: this.delegated,

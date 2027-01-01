@@ -1,4 +1,4 @@
-import type { Fact } from '../../achievements/dossier'
+import type { Fact, Grade } from '../../achievements/dossier'
 import type { MilestoneId } from '../../achievements/milestones'
 import type { FeatGroup, FeatId } from '../../achievements/feats'
 import type { SkillId } from '../../ai'
@@ -71,8 +71,8 @@ export const es = {
   speech: {
     'ven-a-mi': '¡Ven a mí!', 'voy-a-ti': 'Voy a ti', mata: '¡Mata!',
     quieres: '¿Quieres?', quiero: '¡Quiero!', 'no-quiero': 'No quiero', jugamos: '¡Jugamos!', 'a-casa': 'Nos vamos a casa',
-    voy: '¡Voy!', vale: 'Vale', 'no-puedo': 'No puedo', 'ya-he-tirado': 'Ya he tirado', visto: '¡Visto!',
-    bien: '¡Bien jugado!', 'buena-retirada': 'Buena retirada', gana: '¡Esta es nuestra!', pierde: 'Otra vez será', farol: '¡Iba de farol!',
+    voy: '¡Voy!', vale: 'Vale', 'no-puedo': 'No puedo', 'ya-he-tirado': 'Ya he tirado', 'ya-la-vi': 'Ya la vi', visto: '¡Visto!',
+    bien: '¡Bien jugado!', 'buena-retirada': 'Buena retirada', gana: '¡Esta es nuestra!', pierde: 'Otra vez será', delata: 'A ver, a ver', farol: '¡Iba de farol!',
   } as Record<Speech, string>,
   advice: {
     quiero: 'Yo querría.', 'no-quiero': 'Yo no querría.', subir: 'Yo subiría.',
@@ -200,7 +200,7 @@ export const es = {
     roundTied: 'Ronda empatada', roundUs: 'Ronda para nosotros', roundThem: 'Ronda para ellos',
     senaTime: 'Momento de señas. ¿A quién miras?', youOpen: 'Abres tú, sin prisa', yourTurn: 'Te toca', turnOf: (name: string) => `Juega ${name}`,
     alVerPlay: 'Jugar', alVerFold: (n: number) => `Irse a casa (−${n})`,
-    askSena: 'Pedir seña', askSenaHint: (name: string) => `Miras a ${name}`,
+    tell: (who: string, what: string) => `He visto a ${who}: ${what}`, tellHint: (partner: string) => `Díselo a ${partner}. Os oye toda la mesa`, askSena: 'Pedir seña', askSenaHint: (name: string) => `Miras a ${name}`,
     venHint: 'Juega bajo, la gano yo', voyHint: 'Te dejo la ronda', mataHint: 'Tira tu mejor carta',
     quiero: 'Quiero', noQuiero: 'No quiero', quieres: '¿Quieres?', senaButton: 'Seña', talk: 'Hablar', tip: 'Pedir consejo',
     byCards: 'Con las cartas', theyDeclined: 'No quisieron', weDeclined: 'No quisisteis', theyFolded: 'Se fueron a casa', weFolded: 'Os fuisteis a casa', threeTies: 'Tres empates: no suma nadie',
@@ -262,13 +262,13 @@ export const es = {
   } as Record<TellId, string>,
   /** Frases propias. Lo que no esté aquí sale de `speech`. */
   voices: {
-    bernabe: { gana: 'Despacio y buena letra', pierde: 'Mañana será otro día', farol: 'Hasta yo me atrevo' }, vitoria: { gana: 'La paciencia da fruto', pierde: 'Ya caerá la nuestra', farol: 'Y no llevaba nada' },
-    ovidio: { gana: 'Recién salida del horno', pierde: 'Se nos ha quemado', farol: 'Mucha miga no tenía' }, remedios: { gana: 'Lo tenía calculado', pierde: 'No me salen las cuentas', farol: 'Era puro suero' },
-    fermin: { gana: 'Pues ya está', pierde: 'Bah', farol: 'No llevaba nada' }, zacarias: { gana: '¡A hierro caliente!', pierde: 'Se ha enfriado la fragua', farol: '¡Puro ruido!' },
-    nico: { gana: '¡Que suene el tamboril!', pierde: 'He perdido el compás', farol: '¡Era de oído!' }, saturnina: { gana: '¡A esta ronda invito yo!', pierde: 'Apúntala en mi cuenta', farol: '¡Te la he colado!' },
-    evaristo: { gana: 'Pata negra', pierde: 'Calderilla', farol: 'No llevaba ni tocino' }, casilda: { gana: 'Dulce como la miel', pierde: 'Esta ha picado', farol: 'Era solo un zumbido' },
-    candela: { gana: 'Os he visto venir', pierde: 'Se me ha escapado', farol: 'No la has cazado' }, eusebio: { gana: 'Más sabe el zorro por viejo', pierde: 'Me habéis pillado', farol: 'Te la he dado con queso' },
-  } as Record<CharacterId, { gana: string; pierde: string; farol: string }>,
+    bernabe: { gana: 'Despacio y buena letra', pierde: 'Mañana será otro día', farol: 'Hasta yo me atrevo', delata: 'A ver si escampa' }, vitoria: { gana: 'La paciencia da fruto', pierde: 'Ya caerá la nuestra', farol: 'Y no llevaba nada', delata: 'Hoy la suerte es mía' },
+    ovidio: { gana: 'Recién salida del horno', pierde: 'Se nos ha quemado', farol: 'Mucha miga no tenía', delata: 'Esto está en su punto' }, remedios: { gana: 'Lo tenía calculado', pierde: 'No me salen las cuentas', farol: 'Era puro suero', delata: 'Cada cosa a su tiempo' },
+    fermin: { gana: 'Pues ya está', pierde: 'Bah', farol: 'No llevaba nada', delata: 'Bueno, bueno' }, zacarias: { gana: '¡A hierro caliente!', pierde: 'Se ha enfriado la fragua', farol: '¡Puro ruido!', delata: 'Al pan, pan' },
+    nico: { gana: '¡Que suene el tamboril!', pierde: 'He perdido el compás', farol: '¡Era de oído!', delata: 'Esta va de verdad' }, saturnina: { gana: '¡A esta ronda invito yo!', pierde: 'Apúntala en mi cuenta', farol: '¡Te la he colado!', delata: 'Id pidiendo la cuenta' },
+    evaristo: { gana: 'Pata negra', pierde: 'Calderilla', farol: 'No llevaba ni tocino', delata: 'De lo bueno, lo mejor' }, casilda: { gana: 'Dulce como la miel', pierde: 'Esta ha picado', farol: 'Era solo un zumbido', delata: 'Esto es miel' },
+    candela: { gana: 'Os he visto venir', pierde: 'Se me ha escapado', farol: 'No la has cazado', delata: 'Con vuestro permiso' }, eusebio: { gana: 'Más sabe el zorro por viejo', pierde: 'Me habéis pillado', farol: 'Te la he dado con queso', delata: 'A mi edad ya no se miente' },
+  } as Record<CharacterId, { gana: string; pierde: string; farol: string; delata: string }>,
   /** El momento clave de la mano y la explicación de tu compañero. */
   moment: {
     bluffPaid: (who: string) => `${who} iba de farol.`, bluffCalled: (who: string) => `${who} iba de farol y no coló.`, yourBluff: '¡Tu farol ha colado!',
@@ -315,8 +315,10 @@ export const es = {
       maestro: { name: 'Quien enseña', how: 'Apunta una partida con alguien que esté aprendiendo.' },
     } as Record<MilestoneId, { name: string; how: string }>,
     toNext: (n: number, need: number, level: number) => `${n} de ${need} ${need === 1 ? 'partida' : 'partidas'} para el nivel ${'I'.repeat(level)}`, top: (n: number) => `Nivel máximo. Lo has hecho en ${n} partidas`, level: (n: number) => `Nivel ${n}`, levelUp: (name: string, level: number) => `¡Logro! ${name}${level ? ` ${'I'.repeat(level)}` : ''}`,
-    facts: { estilo: 'Estilo', gesto: 'Gesto', significado: 'Qué significa', victoria: 'Victoria' } as Record<Fact, string>,
-    howTo: { estilo: 'Acaba una partida en su contra', gesto: 'Obsérvale cuando haga una apuesta', victoria: 'Gánale una partida' } as Record<Exclude<Fact, 'significado'>, string>, seeAgain: (n: number) => `Obsérvale el gesto en ${n} ${n === 1 ? 'mano' : 'manos'} más`,
+    facts: { estilo: 'Estilo', gesto: 'Gesto', frase: 'Frase', significado: 'Qué significa', victoria: 'Victoria', solo: 'Sin consejos' } as Record<Fact, string>,
+    howTo: { estilo: 'Acaba una partida en su contra', gesto: 'Obsérvale cuando haga una apuesta', frase: 'Escucha lo que dice al apostar', victoria: 'Gánale una partida', solo: 'Gánale una partida sin pedir consejos' } as Record<Exclude<Fact, 'significado'>, string>, seeAgain: (n: number) => `Fíjate en su gesto o su frase en ${n} ${n === 1 ? 'mano' : 'manos'} más`,
+    inSpeech: (speech: string, meaning: string) => `En ${speech[0].toLowerCase()}${speech.slice(1)}: «${meaning}».`,
+    grades: { estilo: 'conocido', significado: 'calado', victoria: 'vencido' } as Record<Grade, string>,
     means: { farol: 'Suele ir de farol', juego: 'Suele llevar buenas cartas' }, hints: { farol: '¿Farol?', juego: '¿Buenas cartas?' }, unknownStyle: 'Aún no conoces su estilo.', record: (won: number, games: number) => `${won} ganadas de ${games}`, notMet: 'Sin partidas todavía',
     locked: (league: string) => `Aparece en la liga ${league}`, joins: (names: string) => `Nuevos rivales: ${names}`, joined: (names: string) => `¡Nuevos rivales! ${names}`, learned: (what: string) => `Ficha al día: ${what}`,
   },

@@ -23,6 +23,7 @@ import { StoryLines } from './StoryLines'
 import { useDossier } from './useDossier'
 import { useStory, type Story } from './useStory'
 import { useTableSound } from './useTableSound'
+import { sayingOf, tellOf } from './voice'
 
 const Escena = lazy(() => import('../../escena/Escena'))
 /** Si la mesa en 3D no se puede descargar o falla, se juega en la plana. */
@@ -46,6 +47,8 @@ interface Props {
   note?: string | null
   /** Aviso sobre las cartas mientras se juega. */
   brief?: string | null
+  /** Se ha pedido un consejo. */
+  onAdvice?: () => void
   /** Qué se enseña al acabar una mano. */
   end: (info: HandEndInfo) => ReactNode
 }
@@ -54,7 +57,7 @@ interface Props {
  * La mesa tal como se ve y se toca. No sabe si es una partida o un reto: quien la usa
  * guarda el avance y decide qué viene después de cada mano.
  */
-export function TableView({ table, skills, cast, place, note, brief, end }: Props) {
+export function TableView({ table, skills, cast, place, note, brief, onAdvice, end }: Props) {
   const [settings] = useStored('settings')
   const progress = useProgress()
   const { t } = useI18n()
@@ -93,6 +96,7 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
   const askTip = () => {
     const advice = advise(view, snap.seen)
     if (!advice) return
+    if (!practice) onAdvice?.()
     const what = 'card' in advice ? t.advice.play(cardWithArticle(t, advice.card)) : t.advice[advice.answer]
     setTip({ at: moment, text: `${what} ${t.advice.chance(Math.round(advice.chance * 10))}` })
   }
@@ -125,14 +129,14 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
         <RoundDots snap={snap} />
         {cry && 'bet' in cry && <p key={cry.id} className="cry"><small>{cry.seat === 0 ? t.table.youCall : names[cry.seat]}</small>{bets[cry.bet].call}</p>}
         <Trick snap={snap} names={names} />
-        {snap.bubbles.map((b) => b.seat === 0 && 'speech' in b && <p key={b.id} className="bubble own">{t.speech[b.speech]}</p>)}
+        {snap.bubbles.map((b) => b.seat === 0 && !('bet' in b) && <p key={b.id} className="bubble own">{'about' in b ? tellOf(t, b.about, names) : t.speech[b.speech]}</p>)}
       </main>
 
       <section className="mine">
         {!over && practice && <p className="brief">{t.moment.practice}</p>}
         {!over && !practice && brief && <p className="brief">{brief}</p>}
         {!over && <div className="status-row"><Status snap={snap} names={names} bets={bets} />{snap.waiting && <button className="chip" onClick={() => active.send({ type: 'hurry' })}>{snap.waiting === 'senas' ? t.table.ready : t.table.speedUp}<Icon name="adelante" /></button>}</div>}
-        {!over ? <Controls snap={snap} bets={bets} table={active} tray={tray} setTray={setTray} partner={cast[1]} easy={skills[1] === 'aprendiz'} onTip={allowed(settings.tips, topRival(skills) === 'aprendiz') ? askTip : undefined} tip={tip?.at === moment ? tip.text : null} />
+        {!over ? <Controls snap={snap} bets={bets} table={active} tray={tray} setTray={setTray} partner={cast[1]} names={names} easy={skills[1] === 'aprendiz'} onTip={allowed(settings.tips, topRival(skills) === 'aprendiz') ? askTip : undefined} tip={tip?.at === moment ? tip.text : null} />
           : practice ? (
             <div className={`hand-end ${view.result!.winner === 0 ? 'us' : 'them'}`} role="status">
               <h2>{view.result!.winner === 0 ? t.table.pointsUs(view.result!.points) : view.result!.winner === 1 ? t.table.pointsThem(view.result!.points) : t.table.noHand}</h2>
@@ -145,7 +149,7 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
 
       {paused && <Sheet title={t.table.paused} onClose={() => setPaused(false)}>
         <div className="row"><button className="btn primary" onClick={() => setPaused(false)}>{t.table.resume}</button><a className="btn" href={href()}>{t.table.exit}</a></div>
-        <ul className="who">{[1, 0, 2].map((i) => <li key={i}><strong>{i === 1 ? t.table.yourPartner(cast[i].name) : cast[i].name}</strong><span>{t.skills[skills[i]].name}. {knows(dossier, cast[i].id, 'estilo') ? `${t.families[styleOf(cast[i]).family]}. ${t.styles[cast[i].id]}` : t.logros.unknownStyle}{knows(dossier, cast[i].id, 'gesto') && ` ${t.tells[styleOf(cast[i]).tell]}${knows(dossier, cast[i].id, 'significado') ? `: ${t.logros.means[styleOf(cast[i]).shows].toLowerCase()}` : ''}.`}</span></li>)}</ul>
+        <ul className="who">{[1, 0, 2].map((i) => <li key={i}><strong>{i === 1 ? t.table.yourPartner(cast[i].name) : cast[i].name}</strong><span>{t.skills[skills[i]].name}. {knows(dossier, cast[i].id, 'estilo') ? `${t.families[styleOf(cast[i]).family]}. ${t.styles[cast[i].id]}` : t.logros.unknownStyle}{knows(dossier, cast[i].id, 'gesto') && ` ${t.tells[styleOf(cast[i]).tell]}${knows(dossier, cast[i].id, 'significado') ? `: ${t.logros.means[styleOf(cast[i]).shows].toLowerCase()}` : ''}.`}{knows(dossier, cast[i].id, 'frase') && ` ${sayingOf(t, cast[i].id)}`}</span></li>)}</ul>
         <Reference embedded />
       </Sheet>}
     </div>

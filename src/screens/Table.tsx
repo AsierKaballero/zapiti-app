@@ -46,10 +46,11 @@ function Game({ saved }: { saved: SavedGame }) {
 
   // Guarda tras cada jugada y anota el resultado una sola vez.
   const recorded = useRef(false)
+  const helped = useRef(!!saved.helped)
   const progress = `${view.handNumber}|${view.phase}|${view.turn}|${view.bet}|${view.cardCounts.join()}`
   useEffect(() => {
     if (recorded.current) return
-    if (view.phase !== 'fin-partida') { storage.set('game', { ...saved, state: table.save(), log: table.log() }); return }
+    if (view.phase !== 'fin-partida') { storage.set('game', { ...saved, state: table.save(), log: table.log(), ...(helped.current && { helped: true }) }); return }
     recorded.current = true
     const before = storage.get('ranking')
     const result = { at: new Date().toISOString(), skills: saved.skills, won: view.chicas[0] > view.chicas[1], chicas: view.chicas }
@@ -58,7 +59,7 @@ function Game({ saved }: { saved: SavedGame }) {
     if (table.log().length) setReviewId(gameId(result))
     storage.set('ranking', next)
     const league = ({ rating, best }: typeof next) => tierOf({ rating, tier: best }).league
-    storage.set('dossier', recordGame(storage.get('dossier'), [cast[0].id, cast[2].id].filter((id) => isUnlocked(id, league(before))), result.won))
+    storage.set('dossier', recordGame(storage.get('dossier'), [cast[0].id, cast[2].id].filter((id) => isUnlocked(id, league(before))), result.won, helped.current))
     const progress = progressFrom((key) => storage.get(key)), { feats } = progress
     // Una partida reanudada con un registro incompleto no da logros, pero acaba bien.
     try {
@@ -75,6 +76,7 @@ function Game({ saved }: { saved: SavedGame }) {
     <TableView
       table={table} skills={saved.skills} cast={cast} place={place}
       note={handLimit === null ? null : (view.handNumber > handLimit ? t.table.tieBreak : t.table.dealOf(view.handNumber, handLimit))}
+      onAdvice={() => { helped.current = true }}
       end={(info) => <HandEnd info={info} outcome={outcome} reviewId={reviewId} onNext={() => table.send({ type: 'deal' })} />}
     />
   )

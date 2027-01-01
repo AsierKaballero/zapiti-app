@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { SAYINGS } from '../../content/sayings'
+import { LOCALES } from '..'
 import { es } from '../locales/es'
 import { GLOSSARY } from './glossary'
 import { lagarteiru } from './lagarteiru'
@@ -28,4 +30,12 @@ describe.each([['M', manegu], ['V', valverdeiru], ['L', lagarteiru]] as const)('
     expect(t.skills.maestro.name).toBe('Maestru')
     expect(t.bets).toHaveLength(es.bets.length)
   })
+})
+
+it('las frases que delatan a los personajes solo usan palabras documentadas en su habla', () => {
+  for (const { text, speech } of Object.values(SAYINGS)) {
+    expect(LOCALES[speech].tag).toBe('fax')
+    const variety = { lagarteiru: 'L', manegu: 'M', valverdeiru: 'V' }[speech]
+    expect(text.toLowerCase().match(/\p{L}+/gu)!.filter((w) => !GLOSSARY[w]?.[1].includes(variety)), text).toEqual([])
+  }
 })
