@@ -42,7 +42,9 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Cada vecino deja un recuerdo en la alacena.** Se gana con la primera victoria, que ya está en `dossier`. La pieza se modela en `scripts/modelos/recuerdos.py` y se fotografía con `npm run recuerdos`; una prueba avisa si falta la de algún personaje.
 
-**Dominar un escenario pide ganar en todas sus variantes.** `variantsOf` (`src/content/places.ts`) dice si un sitio se juega de día y al atardecer; las victorias se guardan por variante en `places` y el logro cuenta la que menos lleva. Un escenario nuevo, como el Ayuntamiento, necesita su sitio en `PLACE_IDS`, su montaje en `src/escena/lugares`, su fila `lugar-…` en `FEATS` y sus textos.
+**La pareja se elige con la ficha completa.** `isComplete` (`src/achievements/dossier.ts`) abre la opción en Inicio, `settings.partner` la recuerda y `seatCast` la sienta enfrente sin repetirla como rival. Solo cambia el carácter del compañero: su nivel lo sigue poniendo la liga.
+
+**Dominar un escenario pide ganar en todas sus variantes.** `variantsOf` (`src/content/places.ts`) da las tres variantes de cada sitio; las victorias se guardan por variante en `places` y el logro cuenta la que menos lleva. Un escenario nuevo necesita su fila en `PLACES`, su montaje en `src/escena/lugares`, su fila `lugar-…` en `FEATS` y sus textos.
 
 **El Cuaderno de la Sierra tiene una página por liga.** `src/content/notebook.ts` lleva la fuente de cada una, los catálogos de `src/i18n` su texto y `npm run cuaderno` su foto, sacada del propio escenario. Una página sin fuente no compila.
 
@@ -84,7 +86,9 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Cada jugador está sentado en su silla.** `src/escena/silla.ts` hace la silla y `src/escena/brazo.ts` dobla hombro y codo para que la mano llegue adonde toca: a las cartas, a la mesa o a la seña. Al echar una carta, la mano la sigue hasta soltarla.
 
-**Un escenario es una función** en `src/escena/lugares`, que devuelve objetos, luz y movimiento. Añadir uno pide su `PlaceId`, su nombre en cada idioma y su sitio en `src/content/places.ts`, que dice dónde se juega en cada liga.
+**Un escenario es una función** en `src/escena/lugares`, que recibe la variante y devuelve objetos, luz y movimiento. Añadir uno pide su fila en `src/content/places.ts`, que dice también dónde se juega en cada liga, y sus nombres en cada idioma.
+
+**Cada escenario tiene tres variantes, y en cada una cambian el entorno y la gente.** La variante se guarda en la partida (`olivar-vareo`): no se renombra. Las piezas de fiesta, de trabajo y de cada estación (farolillos, hogueras, nieve, puestos, mantos) están en `src/escena/adornos.ts`, que también cambia la hora (`aOtraHora`). Lo que la gente se pone o lleva en las manos está en `src/escena/prendas.ts` y se cuelga de un hueso; lo que hace, en los gestos de `src/escena/vecino.ts`. Lo que no se mueve se coloca con `mueble`: al cerrar el escenario se une por materiales y se dibuja de una vez.
 
 **La escena se adapta al teléfono.** Si no llega a unas 40 imágenes por segundo, baja la resolución y después quita las sombras. Se detiene en pausa y en segundo plano, y respeta la preferencia de menos movimiento.
 

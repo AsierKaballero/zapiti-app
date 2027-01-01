@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { sameSkill, SKILL_ORDER, topRival, type SkillId, type TableSkills } from '../ai'
+import { isComplete } from '../achievements/dossier'
 import { go, href } from '../app/router'
 import { hasMet } from '../clans/clans'
 import { castOf, CHARACTERS } from '../content/characters'
@@ -27,7 +28,7 @@ export function Home({ invited }: { invited?: string }) {
   const [game, setGame] = useStored('game')
   const [games, setGames] = useStored('games')
   const [ranking, setRanking] = useStored('ranking')
-  const [settings] = useStored('settings')
+  const [settings, setSettings] = useStored('settings')
   const [lessons] = useStored('lessons')
   const [feats] = useStored('feats')
   const pinned = isPursued(settings.pinned, feats) ? settings.pinned : null
@@ -35,6 +36,8 @@ export function Home({ invited }: { invited?: string }) {
   const [dossier] = useStored('dossier')
   const tier = tierOf(ranking), best = tierOf({ rating: ranking.rating, tier: ranking.best }).league
   const guest = CHARACTERS.find((c) => c.id === invited && isUnlocked(c.id, best))
+  const mates = CHARACTERS.filter((c) => isComplete(dossier, c.id) && isUnlocked(c.id, best) && c.id !== guest?.id)
+  const partner = mates.find((c) => c.id === settings.partner)
   /** Sin elegir nada, la mesa la pone la liga. */
   const skills = chosen ?? skillsFor(tier)
   const [format, setFormat] = useState<FormatId>('chica')
@@ -45,7 +48,7 @@ export function Home({ invited }: { invited?: string }) {
     const seed = randomSeed()
     const rules = { ...FORMATS[format], alVerStake: settings.alVerStake, allTied: settings.allTied }
     // Con el nivel elegido a mano, los rivales salen de todos los que ya se han desbloqueado.
-    const cast = seatCast(chosen ? null : tier.league, best, createRandom(seed), { guest: guest?.id, isNew: (id) => !hasMet(dossier, id) })
+    const cast = seatCast(chosen ? null : tier.league, best, createRandom(seed), { guest: guest?.id, partner: partner?.id, isNew: (id) => !hasMet(dossier, id) })
     setGame({ skills, seed, cast, state: createGame({ seed, rules }), ...(format === 'rapida' && place ? { place } : {}) })
     go('mesa')
   }
@@ -104,6 +107,13 @@ export function Home({ invited }: { invited?: string }) {
                 <option value="">{t.home.whereLeague(t.places[placeFor(tier.league)])}</option>
                 {PLACE_IDS.map((id) => <optgroup key={id} label={t.placeNames[id]}>{variantsOf(id).map((v) => <option key={v} value={v}>{t.places[v]}</option>)}</optgroup>)}
               </select>
+            </label>}
+            {mates.length > 0 && <label className="where">{t.home.partner}
+              <select value={partner?.id ?? ''} onChange={(e) => setSettings({ ...settings, partner: mates.find((c) => c.id === e.target.value)?.id ?? null })}>
+                <option value="">{t.home.anyPartner}</option>
+                {mates.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              {partner && <small>{t.styles[partner.id]}</small>}
             </label>}
             <button className="btn primary" onClick={start}>{t.home.sit}</button>
           </section>

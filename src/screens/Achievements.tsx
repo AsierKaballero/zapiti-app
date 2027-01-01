@@ -1,4 +1,4 @@
-import { dossierOf, FACTS, factsOf, GRADES, TELLS_TO_READ, type Fact } from '../achievements/dossier'
+import { dossierOf, FACTS, factsOf, GRADES, isComplete, TELLS_TO_READ, type Fact } from '../achievements/dossier'
 import { FEAT_GROUPS, FEAT_IDS, featOf, levelOf } from '../achievements/feats'
 import { isReached, MILESTONE_IDS, MILESTONES } from '../achievements/milestones'
 import { href } from '../app/router'
@@ -124,6 +124,7 @@ function File({ who }: { who: CharacterSpec }) {
     <details className="file">
       <summary><Retrato who={who} label="" /><span><strong>{who.name}</strong><small>{grades.length ? upper(list(grades.map((g) => t.logros.grades[g]))) : t.logros.notMet}</small></span><Pips n={known.length} of={FACTS.length} /><Icon name="adelante" /></summary>
       <dl>{FACTS.map((fact) => <div key={fact} className={known.includes(fact) ? 'known' : ''}><dt>{t.logros.facts[fact]}</dt><dd>{known.includes(fact) ? text[fact] : `${how(fact)}.`}</dd></div>)}</dl>
+      {isComplete(dossier, who.id) && <p className="mate"><a href={href()}>{t.logros.canPartner}</a></p>}
     </details>
   )
 }

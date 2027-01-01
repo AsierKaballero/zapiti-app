@@ -31,13 +31,14 @@ export const newcomers = (from: LeagueId, to: LeagueId): CharacterId[] => CHARAC
 
 /**
  * Quién se sienta: rival de la derecha, compañero y rival de la izquierda. Los rivales son los de `league` o,
- * sin liga, cualquiera de los desbloqueados. El compañero puede ser cualquier conocido. A la derecha se sienta
+ * sin liga, cualquiera de los desbloqueados. El compañero es el elegido (`partner`) o cualquier conocido. A la derecha se sienta
  * el invitado (`guest`) o, si no lo hay, alguien a quien aún no te hayas enfrentado mientras quede.
  */
-export function seatCast(league: LeagueId | null, best: LeagueId, random: Random, { guest, isNew = () => false }: { guest?: CharacterId; isNew?: (id: CharacterId) => boolean } = {}): [CharacterId, CharacterId, CharacterId] {
+export function seatCast(league: LeagueId | null, best: LeagueId, random: Random, { guest, partner, isNew = () => false }: { guest?: CharacterId; partner?: CharacterId; isNew?: (id: CharacterId) => boolean } = {}): [CharacterId, CharacterId, CharacterId] {
   const known = CHARACTERS.flatMap(({ id }) => (isUnlocked(id, best) ? [id] : []))
-  const pool = shuffle(league ? RIVALS[league] : known, random)
+  // Quien viene invitado como rival no puede ser también la pareja.
+  const mate = partner && partner !== guest && known.includes(partner) ? partner : undefined
+  const pool = shuffle(league ? RIVALS[league] : known, random).filter((id) => id !== mate)
   const right = guest && known.includes(guest) ? guest : pool.find(isNew) ?? pool[0], left = pool.find((id) => id !== right)!
-  const [partner] = shuffle(known.filter((id) => id !== right && id !== left), random)
-  return [right, partner, left]
+  return [right, mate ?? shuffle(known.filter((id) => id !== right && id !== left), random)[0], left]
 }
