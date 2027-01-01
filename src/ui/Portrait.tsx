@@ -67,10 +67,12 @@ function Hand({ skin, finger }: { skin: string; finger: 'pulgar' | 'indice' | 'm
 /** Dónde se lleva la mano cada gesto delator y cómo la mueve. */
 const TELLS: Record<TellId, [x: number, y: number, move: 'roza' | 'golpea']> = {
   panuelo: [84, 26, 'roza'], bigote: [70, 72, 'roza'], frente: [70, 34, 'roza'], ala: [90, 30, 'roza'], barba: [70, 86, 'roza'], gafas: [82, 52, 'roza'],
-  dedos: [80, 110, 'golpea'], mono: [66, 2, 'roza'], cartas: [40, 106, 'roza'], nuca: [92, 62, 'roza'], abeja: [96, 40, 'golpea'], trenza: [84, 92, 'roza'], nudillos: [84, 112, 'golpea'],
+  dedos: [80, 110, 'golpea'], mono: [66, 2, 'roza'], cartas: [40, 106, 'roza'], nuca: [92, 62, 'roza'], abeja: [96, 40, 'golpea'], trenza: [84, 92, 'roza'], cuenta: [88, 72, 'golpea'], tierra: [66, 98, 'roza'], cabeza: [96, 16, 'golpea'], nudillos: [84, 112, 'golpea'],
 }
 function Tell({ skin, tell }: { skin: string; tell: TellId }) {
   const [x, y, move] = TELLS[tell]
+  // No usa las manos: dos rayas junto a la cabeza dicen hacia dónde la mueve.
+  if (tell === 'cabeza') return <g transform={`translate(${x} ${y})`}><path className={`tell ${move}`} d="M0 0q10 6 11 18M9 -7q14 9 15 25" fill="none" stroke="#5a3320" strokeWidth="3" strokeLinecap="round" /></g>
   return (
     <g transform={`translate(${x} ${y})`}><g className={`tell ${move}`}>
       {tell === 'cartas' && <g fill="#fbf6e6" stroke="#5a3320" strokeWidth="1.400"><rect x="-14" y="-16" width="16" height="24" rx="2" transform="rotate(-14)" /><rect x="0" y="-16" width="16" height="24" rx="2" transform="rotate(8)" /></g>}

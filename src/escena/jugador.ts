@@ -27,6 +27,9 @@ const DELATA: Record<TellId, Postura & { va: Trio; ritmo: number }> = {
   bigote: { en: [.74, -1.22, 1.18], punta: [-.75, .8, -.1], palma: [-.4, .1, -1], codo: [1, -.8, .1], agarre: 'plana', va: [.09, .02, 0], ritmo: 5 },
   barba: { en: [.66, -1.62, 1.10], punta: [-.55, 1, -.1], palma: [-.3, .3, -1], codo: [1, -.8, .1], agarre: 'plana', va: [.03, .07, 0], ritmo: 9 },
   trenza: { en: [.98, -1.86, 1.12], punta: [-.5, 1, -.1], palma: [-.8, .1, -.6], codo: [1, -.8, 0], agarre: 'plana', va: [0, .16, 0], ritmo: 4 },
+  cuenta: { en: [.92, -1.62, 1.22], punta: [-.25, 1, .15], palma: [-.5, 0, -1], codo: [.9, -1, .1], agarre: 'plana', va: [.03, .11, .04], ritmo: 9 },
+  tierra: { en: [.64, -1.92, 1.34], punta: [-.8, .5, .35], palma: [0, -.3, -1], codo: [1, -.7, 0], agarre: 'plana', va: [.17, .07, 0], ritmo: 14 },
+  cabeza: { ...MESA, va: [0, 0, 0], ritmo: 1 },
   abeja: { en: [1.22, -.95, .95], punta: [-.1, 1, .2], palma: [-1, 0, -.2], codo: [1, -.8, 0], agarre: 'plana', va: [.24, .05, 0], ritmo: 11 },
   dedos: { ...MESA, va: [0, .07, 0], ritmo: 24 },
   nudillos: { ...MESA, punta: [-.4, -.5, 1], agarre: 'puno', va: [0, .22, 0], ritmo: 13 },
@@ -176,7 +179,8 @@ export class Jugador {
     const calm = g ? .15 : 1, gx = this.gaze.x + this.sac.x * calm, gy = this.gaze.y + this.sac.y * calm
     this.nod = Math.max(0, this.nod - dt * .9); this.gana = Math.max(0, this.gana - dt); this.pierde = Math.max(0, this.pierde - dt)
     const mira = this.tell === 'cartas' && !g ? .5 : 0, niega = this.pierde > 0 ? Math.sin(t * 9) * .16 : 0
-    const tilt = g === 'guino' ? -.13 : g === 'beso' ? .07 : 0, up = g === 'cejas' ? -.07 : g === 'lengua' ? .06 : g === 'ojos' ? .10 : 0
+    const ladea = this.tell === 'cabeza' && !g ? Math.sign(Math.sin(t * 3.4)) * .26 : 0
+    const tilt = ladea ? ladea : g === 'guino' ? -.13 : g === 'beso' ? .07 : 0, up = g === 'cejas' ? -.07 : g === 'lengua' ? .06 : g === 'ojos' ? .10 : 0
     const r = this.head.rotation
     r.y = ease(r.y, gx * .45 + Math.sin(t * .6 + id) * .03 + niega, this.pierde > 0 ? 12 : 5, dt); r.x = ease(r.x, gy * .3 - this.alza + up + mira * .5 - (this.gana > 0 ? .06 : 0) + Math.sin(t * .9) * .015 + Math.sin(this.nod * 18) * .10 * this.nod, 7, dt); r.z = ease(r.z, tilt + Math.sin(t * .47 + id) * .02, 6, dt)
     this.head.position.z = ease(this.head.position.z, g === 'beso' ? .02 : -.1, 8, dt)

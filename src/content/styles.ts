@@ -6,7 +6,7 @@ import type { CharacterId } from './characters'
 export type FamilyId = 'prudente' | 'equilibrado' | 'lanzado' | 'farolero' | 'cazador'
 
 /** Gestos que delatan. No se parecen a ninguna seña: en las señas solo se mueven la cara y un dedo. */
-export type TellId = 'panuelo' | 'bigote' | 'frente' | 'ala' | 'barba' | 'gafas' | 'dedos' | 'mono' | 'cartas' | 'nuca' | 'abeja' | 'trenza' | 'nudillos'
+export type TellId = 'panuelo' | 'bigote' | 'frente' | 'ala' | 'barba' | 'gafas' | 'dedos' | 'mono' | 'cartas' | 'nuca' | 'abeja' | 'trenza' | 'cuenta' | 'cabeza' | 'tierra' | 'nudillos'
 
 export interface CharacterStyle extends TableStyle { family: FamilyId; tell: TellId }
 
@@ -69,6 +69,24 @@ export const STYLES: Record<CharacterId, CharacterStyle> = {
   silvestre: style('cazador', 'bigote', 'juego', { eye: 0.3, nerve: 0.05, talk: 0.6 }),
   vera: style('cazador', 'trenza', 'farol', { tricks: 3.5, bluff: 1.4 }),
   martin: style('cazador', 'bigote', 'farol', { tricks: 3, bluff: 1.2, pace: 1.15 }),
+  // Familia de la Botica: cuentan con los dedos.
+  hipolito: style('prudente', 'cuenta', 'farol', { nerve: 0.02, tricks: 1.3, pace: 1.35 }),
+  aurelia: style('prudente', 'cuenta', 'farol', { bluff: 0.25, talk: 0.9 }),
+  celso: style('prudente', 'cuenta', 'juego', { bold: 0.8, pace: 0.95 }),
+  blanca: style('prudente', 'cuenta', 'juego', { betAt: 0.02, eye: 0.08 }),
+  simon: style('prudente', 'cuenta', 'farol', { bluff: 0.6, talk: 1.3 }),
+  // Familia del Corral: ladean la cabeza de golpe.
+  petra: style('lanzado', 'cabeza', 'juego', { raise: 1.6, talk: 1.9, nerve: 0.08 }),
+  gervasio: style('lanzado', 'cabeza', 'juego', { bold: 1.8, pace: 0.7 }),
+  pilar: style('lanzado', 'cabeza', 'farol', { betAt: -0.05, nerve: 0.02 }),
+  quica: style('lanzado', 'cabeza', 'farol', { bluff: 1.5, talk: 1.6 }),
+  ramiro: style('lanzado', 'cabeza', 'juego', { raise: 1.7, bluff: 1.6, talk: 1.7 }),
+  // Familia del Camposanto: se sacuden la tierra de las manos.
+  severo: style('cazador', 'tierra', 'juego', { eye: 0.35, tricks: 2.5, pace: 1.35 }),
+  engracia: style('cazador', 'tierra', 'juego', { bluff: 0.6, talk: 1.3 }),
+  librado: style('cazador', 'tierra', 'farol', { bold: 1.1, talk: 0.4, nerve: 0.05 }),
+  telmo: style('cazador', 'tierra', 'farol', { tricks: 3.5, bluff: 1.5, pace: 0.85 }),
+  agueda: style('cazador', 'tierra', 'juego', { eye: 0.3, tricks: 3 }),
   tome: style('prudente', 'cartas', 'farol', { bold: 0.8, raise: 1.1, pace: 0.9 }),
 }
 
