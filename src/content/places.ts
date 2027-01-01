@@ -1,40 +1,48 @@
 import type { LeagueId } from '../ranking/leagues'
 
-/** Escenarios de la mesa. Se guardan en la partida: se pueden añadir, no renombrar. */
-export const PLACE_IDS = ['bar', 'olivar', 'boiga', 'campo', 'campanario', 'ermita'] as const
-export type PlaceId = (typeof PLACE_IDS)[number]
+/**
+ * Escenarios de la mesa y sus tres variantes: en cada una cambian el entorno y la gente. La primera es la de siempre y
+ * se llama como el sitio. Se guardan en la partida y en la cuenta de victorias: se pueden añadir, no renombrar.
+ */
+const PLACES = {
+  bar: ['bar', 'bar-fiestas', 'bar-quintos'],
+  olivar: ['olivar', 'olivar-flor', 'olivar-vareo'],
+  boiga: ['boiga', 'boiga-vendimia', 'boiga-pitarra'],
+  campo: ['campo', 'campo-primavera', 'campo-siega'],
+  campanario: ['campanario', 'campanario-nieve', 'campanario-sanjuan'],
+  ermita: ['ermita', 'ermita-romeria', 'ermita-calbotes'],
+  ayuntamiento: ['ayuntamiento', 'ayuntamiento-boda', 'ayuntamiento-navidad'],
+} as const
 
-export interface Place {
-  id: PlaceId
-  /** Al atardecer cambia la luz: así un mismo sitio sirve a dos ligas. */
-  dusk?: boolean
-}
-
-/** Sitios al aire libre, que tienen dos variantes: de día y al atardecer. */
-const DUSK = ['olivar', 'campo', 'campanario', 'ermita'] as const satisfies readonly PlaceId[]
-/** Un escenario con su luz, como se guarda en la partida y en la cuenta de victorias. */
-export type Variant = PlaceId | `${(typeof DUSK)[number]}-tarde`
-const placeOfVariant = (v: Variant): Place => (v.endsWith('-tarde') ? { id: v.slice(0, -6) as PlaceId, dusk: true } : { id: v as PlaceId })
-export const variantsOf = (id: PlaceId): Variant[] => { const dusk = DUSK.find((d) => d === id); return dusk ? [id, `${dusk}-tarde`] : [id] }
-export const variantOf = ({ id, dusk }: Place): Variant => variantsOf(id)[dusk ? 1 : 0] ?? id
+export type PlaceId = keyof typeof PLACES
+export type Variant = (typeof PLACES)[PlaceId][number]
+export const PLACE_IDS = Object.keys(PLACES) as readonly PlaceId[]
+export const variantsOf = (id: PlaceId): readonly Variant[] => PLACES[id]
 export const VARIANTS: readonly Variant[] = PLACE_IDS.flatMap(variantsOf)
+export const placeOf = (variant: Variant): PlaceId => variant.split('-')[0] as PlaceId
+
 /** Victorias en cada variante. */
 export type PlaceWins = Partial<Record<Variant, number>>
 
+/** Hasta enero de 2027 cuatro sitios tenían una variante al atardecer. Lo jugado en ella pasa a la que más se le parece. */
+const LEGACY: Readonly<Record<string, Variant>> = { 'olivar-tarde': 'olivar-vareo', 'campo-tarde': 'campo-siega', 'campanario-tarde': 'campanario-sanjuan', 'ermita-tarde': 'ermita-romeria' }
+const known = (id: string | undefined): Variant | undefined => VARIANTS.find((v) => v === id) ?? (id ? LEGACY[id] : undefined)
+export const completeWins = (saved: Readonly<Record<string, number>>): PlaceWins =>
+  Object.entries(saved).reduce<PlaceWins>((wins, [id, n]) => { const v = known(id); return v ? { ...wins, [v]: (wins[v] ?? 0) + n } : wins }, {})
+
 /** Dónde se juega en cada liga: cada ascenso de liga estrena escenario. */
-const LEAGUE_PLACES: Record<LeagueId, Place> = {
-  bronce: { id: 'bar' },
-  plata: { id: 'olivar' },
-  oro: { id: 'boiga' },
-  diamante: { id: 'campanario' },
-  bellota: { id: 'campo' },
-  olivo: { id: 'olivar', dusk: true },
-  castano: { id: 'ermita' },
-  jalama: { id: 'ermita', dusk: true },
+const LEAGUE_PLACES: Record<LeagueId, Variant> = {
+  bronce: 'bar',
+  plata: 'olivar',
+  oro: 'boiga',
+  diamante: 'campanario',
+  bellota: 'campo',
+  olivo: 'olivar-vareo',
+  castano: 'ermita-calbotes',
+  jalama: 'ayuntamiento',
 }
 
-export const placeFor = (league: LeagueId): Place => LEAGUE_PLACES[league]
+export const placeFor = (league: LeagueId): Variant => LEAGUE_PLACES[league]
 
 /** El elegido al empezar o, si no hay, el de la liga. Un escenario desconocido no impide seguir la partida. */
-export const resolvePlace = (chosen: string | undefined, league: LeagueId): Place =>
-  VARIANTS.some((v) => v === chosen) ? placeOfVariant(chosen as Variant) : placeFor(league)
+export const resolvePlace = (chosen: string | undefined, league: LeagueId): Variant => known(chosen) ?? placeFor(league)

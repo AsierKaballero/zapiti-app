@@ -161,8 +161,8 @@ describe('logros fuera de la mesa', () => {
 })
 
 it('dominar un escenario pide ganar en todas sus variantes', () => {
-  expect(placeFeats({}, { bar: 5, olivar: 9 })).toMatchObject({ 'lugar-bar': 5, 'lugar-olivar': 0 })
-  const after = placeFeats({ farol: 2 }, { olivar: 9, 'olivar-tarde': 1 })
+  expect(placeFeats({}, { bar: 5, 'bar-fiestas': 6, 'bar-quintos': 7, olivar: 9 })).toMatchObject({ 'lugar-bar': 5, 'lugar-olivar': 0 })
+  const after = placeFeats({ farol: 2 }, { olivar: 9, 'olivar-flor': 2, 'olivar-vareo': 1 })
   expect(after).toMatchObject({ farol: 2, 'lugar-olivar': 1 })
   expect(placeFeats({ 'lugar-olivar': 5 }, { olivar: 9 }), 'estrenar una variante no quita niveles').toMatchObject({ 'lugar-olivar': 5 })
   expect(levelUps({}, { 'lugar-olivar': 1 })).toEqual([{ id: 'lugar-olivar', level: 1 }])

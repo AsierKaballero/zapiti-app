@@ -4,7 +4,7 @@ import { CHALLENGE_KINDS, CHALLENGE_SKILLS, challengesFor, dayOf, MAX_STARS, see
 import { addStars, dailyPoints, FULL_DAY, isDone, liveStreak, openDay, sum, type DailyState } from '../challenge/progress'
 import { characterOf } from '../content/characters'
 import { seatCast } from '../content/neighbours'
-import { PLACE_IDS } from '../content/places'
+import { VARIANTS } from '../content/places'
 import { progressFrom } from '../achievements/progress'
 import { newPrizes, type Won } from '../content/prizes'
 import { createRandom } from '../engine'
@@ -81,7 +81,7 @@ function TrialTable({ day, index, table, intro, end }: { day: string; index: num
   const senas = log.events.flatMap((e) => (e.type === 'sena' ? [`${cast[e.seat - 1].name}, ${t.senas[e.sena].toLowerCase()}`] : []))
   return (
     <TableView
-      table={table} skills={CHALLENGE_SKILLS} cast={cast} place={{ id: PLACE_IDS[seed % PLACE_IDS.length] }}
+      table={table} skills={CHALLENGE_SKILLS} cast={cast} place={VARIANTS[seed % VARIANTS.length]}
       note={t.daily.handOf(index + 1, CHALLENGE_KINDS.length)}
       brief={`${intro ? `${intro} ` : ''}${t.daily.kinds[kind].goal} ${t.daily.youSaw(senas.join('; '))}`}
       end={end}

@@ -42,7 +42,8 @@ export const en: Messages = {
     quiero: 'I would accept.', 'no-quiero': 'I would decline.', subir: 'I would raise.', play: (c) => `I would play ${c}.`,
     chance: (n) => `From what you have seen, you win this hand about ${n} times out of 10.`,
   },
-  places: { bar: 'The bar on the square', olivar: 'Olive grove', boiga: 'Wine cellar', campo: 'Countryside', campanario: 'Bell tower', ermita: 'Hermitage', 'olivar-tarde': 'Olive grove at dusk', 'campo-tarde': 'Countryside at dusk', 'campanario-tarde': 'Bell tower at dusk', 'ermita-tarde': 'Hermitage at dusk' },
+  placeNames: { bar: 'The square', olivar: 'The olive grove', boiga: 'The wine cellar', campo: 'The countryside', campanario: 'The bell tower', ermita: 'The hermitage', ayuntamiento: 'The town hall' },
+  places: { bar: 'The bar on the square', 'bar-fiestas': 'The square during the fiestas', 'bar-quintos': 'The quintos’ party', olivar: 'Olive grove in season', 'olivar-flor': 'Olive grove in bloom', 'olivar-vareo': 'Olive harvest', boiga: 'Wine cellar', 'boiga-vendimia': 'Wine cellar at grape harvest', 'boiga-pitarra': 'Wine cellar, tasting the pitarra', campo: 'Countryside at acorn time', 'campo-primavera': 'Countryside in spring', 'campo-siega': 'Countryside at reaping time', campanario: 'Bell tower', 'campanario-nieve': 'Bell tower in the snow', 'campanario-sanjuan': 'Bell tower on St John’s Eve', ermita: 'Hermitage', 'ermita-romeria': 'Hermitage on pilgrimage day', 'ermita-calbotes': 'Hermitage, roasting chestnuts', ayuntamiento: 'Town hall', 'ayuntamiento-boda': 'Wedding at the town hall', 'ayuntamiento-navidad': 'Town hall at Christmas' },
   home: {
     anyPartner: 'Anyone', where: 'Setting', whereLeague: (place) => `By league: ${place}`,
     byLeague: 'Match my league',
@@ -256,6 +257,7 @@ export const en: Messages = {
       'lugar-campo': { name: 'Head herder', how: 'Win in the countryside, in every version.' },
       'lugar-campanario': { name: 'Up on high', how: 'Win at the bell tower, in every version.' },
       'lugar-ermita': { name: 'Pilgrim’s prize', how: 'Win at the hermitage, in every version.' },
+      'lugar-ayuntamiento': { name: 'Mayor of Zápiti', how: 'Win at the town hall, in every version.' },
       'ahorrisi-de-farol': { name: 'Bluffed ahorrisi', how: 'Call ahorrisi with no cards and win the hand.' },
       'vuelta-al-marcador': { name: 'Turning it around', how: 'Win a chica you were losing 20 to 28 or worse.' },
       'ganar-al-ver': { name: 'Winning al ver', how: 'Play a hand al ver and win it.' },
@@ -280,9 +282,9 @@ export const en: Messages = {
   },
   clans: {
     title: 'Families', lead: 'Play against each relative to complete the tree. Every one of them tells you a piece of their story.',
-    met: (n, total) => `You know ${n} of ${total}`, notPlayed: 'You haven’t played against them yet', file: (n, total) => `File: ${n} of ${total}`,
+    met: (n, total) => `You know ${n} of ${total}`, file: (n, total) => `File: ${n} of ${total}`,
     invite: 'Invite', invited: (name) => `${name} will sit down as your rival.`, uninvite: 'Cancel the invitation',
-    hint: 'Tap someone to see their file or invite them.', wear: 'Put them on', rival: 'See their file',
+    hint: 'Tap someone to see their file or invite them.', wear: 'Put them on', previous: 'Previous', next: 'Next',
     story: 'Their story', untold: (n) => (n === 1 ? 'One piece is still to be told.' : `${n} pieces are still to be told.`), told: (name, clan) => `${name} told you something: ${clan}`,
     gifts: 'Gifts', gift: (name) => `Gift! ${name}`, putAway: 'Put away', takeOut: 'Take out', together: (names, clan) => `${clan}: ${names} are related.`,
     goals: { mitad: 'Play against half the family', todos: 'Play against the whole family', fichas: 'Complete everyone’s file' },
@@ -306,7 +308,7 @@ export const en: Messages = {
     },
     names: {
       olivar: {
-        name: 'The Olive Grove family', place: 'Robledillo de Gata',
+        name: 'The Olive Grove family', short: 'Olive Grove', place: 'Robledillo de Gata',
         story: {
           vitoria: 'Vitoria and Bernabé met as Zápiti partners. They won, and never changed partners again.',
           bernabe: 'Bernabé says he has only bluffed once. He staked the donkey and walked home.',
@@ -317,7 +319,7 @@ export const en: Messages = {
         },
       },
       queseria: {
-        name: 'The Cheese Dairy family', place: 'Hoyos',
+        name: 'The Cheese Dairy family', short: 'Cheese Dairy', place: 'Hoyos',
         story: {
           justa: 'Justa carried bread and messages from house to house. She knows who stopped speaking to whom over a game.',
           remedios: 'Remedios writes every chino in the same notebook as the cheeses. Both sums always add up.',
@@ -328,7 +330,7 @@ export const en: Messages = {
         },
       },
       fragua: {
-        name: 'The Forge family', place: 'Torre de Don Miguel',
+        name: 'The Forge family', short: 'Forge', place: 'Torre de Don Miguel',
         story: {
           fulgencio: 'Fulgencio forged the chinos for a game nobody tells the same way. He says one was missing.',
           zacarias: 'Zacarías learned to call truco over the sound of the hammer. That’s why he can’t call it quietly.',
@@ -339,7 +341,7 @@ export const en: Messages = {
         },
       },
       dehesa: {
-        name: 'The Dehesa family', place: 'San Martín de Trevejo',
+        name: 'The Dehesa family', short: 'Dehesa', place: 'San Martín de Trevejo',
         story: {
           leonor: 'Leonor won her first pig with a bluff. She was holding a four of cups and a lot of nerve.',
           evaristo: 'Evaristo says he made the fortune all by himself. He says it when his mother isn’t around.',
@@ -349,7 +351,7 @@ export const en: Messages = {
         },
       },
       colmenar: {
-        name: 'The Apiary family', place: 'Valverde del Fresno',
+        name: 'The Apiary family', short: 'Apiary', place: 'Valverde del Fresno',
         story: {
           meliton: 'Melitón swears that in that game he gave a signal and nobody was looking at him. He has told it the same way for years.',
           casilda: 'Casilda half believes him. She says the bees didn’t see anything either.',
@@ -393,7 +395,7 @@ export const en: Messages = {
       felt: { verde: 'Green', granate: 'Maroon', azul: 'Blue', miel: 'Honey', pizarra: 'Slate', olivar: 'Olive grove', noche: 'Night', cuero: 'Tooled leather' },
       back: { rombos: 'Diamonds', olivo: 'Olive', bellota: 'Acorn', luna: 'Moon', lumbre: 'Fireside' },
       chinos: { laton: 'Brass', plata: 'Silver', barro: 'Clay', castana: 'Chestnut', canto: 'River pebble', hierro: 'Wrought iron' },
-      title: { farol: 'Grand bluffer', ahorrisi: 'Ahorrisi royalty', 'mano-cara': 'Golden hand', matamatas: 'Scourge of the matas', 'con-lo-puesto': 'Skill over cards', remontada: 'The last laugh', cazasenas: 'Lynx eye', 'sena-a-salvo': 'Secret signal', 'buena-retirada': 'Cool head', 'partida-limpia': 'Steady hand', 'lugar-bar': 'King of the square', 'lugar-olivar': 'Master of the olive grove', 'lugar-boiga': 'Lord of the cellar', 'lugar-campo': 'Head herder of the dehesa', 'lugar-campanario': 'Chief bell-ringer', 'lugar-ermita': 'The Zápiti hermit' },
+      title: { farol: 'Grand bluffer', ahorrisi: 'Ahorrisi royalty', 'mano-cara': 'Golden hand', matamatas: 'Scourge of the matas', 'con-lo-puesto': 'Skill over cards', remontada: 'The last laugh', cazasenas: 'Lynx eye', 'sena-a-salvo': 'Secret signal', 'buena-retirada': 'Cool head', 'partida-limpia': 'Steady hand', 'lugar-bar': 'King of the square', 'lugar-olivar': 'Master of the olive grove', 'lugar-boiga': 'Lord of the cellar', 'lugar-campo': 'Head herder of the dehesa', 'lugar-campanario': 'Chief bell-ringer', 'lugar-ermita': 'The Zápiti hermit', 'lugar-ayuntamiento': 'Mayor of Zápiti' },
     },
   },
   daily: {

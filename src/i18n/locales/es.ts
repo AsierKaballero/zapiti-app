@@ -4,7 +4,7 @@ import type { FeatGroup, FeatId } from '../../achievements/feats'
 import type { SkillId } from '../../ai'
 import type { CharacterId } from '../../content/characters'
 import type { ClanId, GiftId, Kin, Milestone } from '../../clans/clans'
-import type { Variant } from '../../content/places'
+import type { PlaceId, Variant } from '../../content/places'
 import type { PrizeIds } from '../../content/prizes'
 import type { FamilyId, TellId } from '../../content/styles'
 import type { Reason } from '../../history/moment'
@@ -80,7 +80,8 @@ export const es = {
     play: (withArticle: string) => `Yo tiraría ${withArticle}.`,
     chance: (outOfTen: number) => `Con lo que se ha visto, ganáis esta mano unas ${outOfTen} de cada 10 veces.`,
   },
-  places: { bar: 'Bar de la plaza', olivar: 'Olivar', boiga: 'Boiga', campo: 'Campo', campanario: 'Campanario', ermita: 'Ermita', 'olivar-tarde': 'Olivar al atardecer', 'campo-tarde': 'Campo al atardecer', 'campanario-tarde': 'Campanario al atardecer', 'ermita-tarde': 'Ermita al atardecer' } as Record<Variant, string>,
+  placeNames: { bar: 'La plaza', olivar: 'El olivar', boiga: 'La boiga', campo: 'El campo', campanario: 'El campanario', ermita: 'La ermita', ayuntamiento: 'El Ayuntamiento' } as Record<PlaceId, string>,
+  places: { bar: 'Bar de la plaza', 'bar-fiestas': 'La plaza en fiestas', 'bar-quintos': 'La fiesta de los quintos', olivar: 'Olivar en época', 'olivar-flor': 'Olivar en flor', 'olivar-vareo': 'Olivar de vareo', boiga: 'Boiga', 'boiga-vendimia': 'Boiga en vendimia', 'boiga-pitarra': 'Boiga, a probar la pitarra', campo: 'Campo en montanera', 'campo-primavera': 'Campo en primavera', 'campo-siega': 'Campo en la siega', campanario: 'Campanario', 'campanario-nieve': 'Campanario nevado', 'campanario-sanjuan': 'Campanario en San Juan', ermita: 'Ermita', 'ermita-romeria': 'Ermita de romería', 'ermita-calbotes': 'Ermita, asando castañas', ayuntamiento: 'Ayuntamiento', 'ayuntamiento-boda': 'Ayuntamiento de boda', 'ayuntamiento-navidad': 'Ayuntamiento en Navidad' } as Record<Variant, string>,
   home: {
     anyPartner: 'Quien toque', where: 'Escenario', whereLeague: (place: string) => `Según tu liga: ${place}`,
     byLeague: 'Según tu liga',
@@ -327,6 +328,7 @@ export const es = {
       'lugar-campo': { name: 'Mayoral del campo', how: 'Gana en el campo, en todas sus variantes.' },
       'lugar-campanario': { name: 'En todo lo alto', how: 'Gana en el campanario, en todas sus variantes.' },
       'lugar-ermita': { name: 'Romería ganada', how: 'Gana en la ermita, en todas sus variantes.' },
+      'lugar-ayuntamiento': { name: 'El alcalde del Zápiti', how: 'Gana en el Ayuntamiento, en todas sus variantes.' },
       'ahorrisi-de-farol': { name: 'Ahorrisi de farol', how: 'Canta el ahorrisi sin cartas y gana la mano.' },
       'vuelta-al-marcador': { name: 'Vuelta al marcador', how: 'Gana una chica que ibas perdiendo por 20 a 28 o peor.' },
       'ganar-al-ver': { name: 'Ganar al ver', how: 'Juega una mano al ver y gánala.' },
@@ -352,9 +354,9 @@ export const es = {
   /** Familias de sangre de los personajes: árbol, historia y regalos. */
   clans: {
     title: 'Familias', lead: 'Juega contra cada pariente para completar el árbol. Todos te cuentan un trozo de su historia.',
-    met: (n: number, total: number) => `Conoces a ${n} de ${total}`, notPlayed: 'Aún no has jugado en su contra', file: (n: number, total: number) => `Ficha: ${n} de ${total}`,
+    met: (n: number, total: number) => `Conoces a ${n} de ${total}`, file: (n: number, total: number) => `Ficha: ${n} de ${total}`,
     invite: 'Invitar', invited: (name: string) => `${name} se sentará enfrente, como rival.`, uninvite: 'Quitar la invitación',
-    hint: 'Toca a alguien para ver su ficha o invitarle.', wear: 'Ponértelos', rival: 'Ver su ficha',
+    hint: 'Toca a alguien para ver su ficha o invitarle.', wear: 'Ponértelos', previous: 'Anterior', next: 'Siguiente',
     story: 'Su historia', untold: (n: number) => (n === 1 ? 'Falta un trozo por oír.' : `Faltan ${n} trozos por oír.`), told: (name: string, clan: string) => `${name} te ha contado algo: ${clan}`,
     gifts: 'Regalos', gift: (name: string) => `¡Regalo! ${name}`, putAway: 'Guardar', takeOut: 'Sacar', together: (names: string, clan: string) => `${clan}: ${names} son parientes.`,
     goals: { mitad: 'Juega contra la mitad de la familia', todos: 'Juega contra toda la familia', fichas: 'Completa las fichas de todos' } as Record<Milestone, string>,
@@ -378,7 +380,7 @@ export const es = {
     } as Record<GiftId, { name: string; what: string }>,
     names: {
       olivar: {
-        name: 'La familia del Olivar', place: 'Robledillo de Gata',
+        name: 'La familia del Olivar', short: 'Olivar', place: 'Robledillo de Gata',
         story: {
           vitoria: 'Vitoria y Bernabé se conocieron jugando al Zápiti de compañeros. Ganaron, y ya no cambiaron de pareja.',
           bernabe: 'Bernabé cuenta que solo ha ido de farol una vez. Se jugó el burro y volvió a casa andando.',
@@ -389,7 +391,7 @@ export const es = {
         },
       },
       queseria: {
-        name: 'La familia de la Quesería', place: 'Hoyos',
+        name: 'La familia de la Quesería', short: 'Quesería', place: 'Hoyos',
         story: {
           justa: 'Justa llevaba el pan y los recados de casa en casa. Sabe quién dejó de hablarse con quién por una partida.',
           remedios: 'Remedios apunta cada chino en la misma libreta que los quesos. Las dos cuentas le cuadran siempre.',
@@ -400,7 +402,7 @@ export const es = {
         },
       },
       fragua: {
-        name: 'La familia de la Fragua', place: 'Torre de Don Miguel',
+        name: 'La familia de la Fragua', short: 'Fragua', place: 'Torre de Don Miguel',
         story: {
           fulgencio: 'Fulgencio forjó los chinos de una partida que nadie cuenta igual. Él dice que faltaba uno.',
           zacarias: 'Zacarías aprendió a cantar truco por encima del martillo. Por eso no sabe cantarlo bajito.',
@@ -411,7 +413,7 @@ export const es = {
         },
       },
       dehesa: {
-        name: 'La familia de la Dehesa', place: 'San Martín de Trevejo',
+        name: 'La familia de la Dehesa', short: 'Dehesa', place: 'San Martín de Trevejo',
         story: {
           leonor: 'Leonor ganó su primer cerdo de farol. Llevaba un cuatro de copas y mucha cara.',
           evaristo: 'Evaristo cuenta que la fortuna la hizo él solo. Lo cuenta cuando no está su madre.',
@@ -421,7 +423,7 @@ export const es = {
         },
       },
       colmenar: {
-        name: 'La familia del Colmenar', place: 'Valverde del Fresno',
+        name: 'La familia del Colmenar', short: 'Colmenar', place: 'Valverde del Fresno',
         story: {
           meliton: 'Melitón jura que en aquella partida avisó con una seña y que nadie le miraba. Lleva años contándolo igual.',
           casilda: 'Casilda le cree a medias. Dice que las abejas tampoco vieron nada.',
@@ -430,7 +432,7 @@ export const es = {
           hugo: 'Hugo va de feria en feria con la miel de la familia. Aprendió a farolear vendiendo tres veces el último tarro.',
         },
       },
-    } as Record<ClanId, { name: string; place: string; story: Partial<Record<CharacterId, string>> }>,
+    } as Record<ClanId, { name: string; /** Para la barra de familias. */ short: string; place: string; story: Partial<Record<CharacterId, string>> }>,
   },
   /** Lo que da cada vecino la primera vez que le ganas. */
   souvenirs: {
@@ -466,7 +468,7 @@ export const es = {
       felt: { verde: 'Verde', granate: 'Granate', azul: 'Azul', miel: 'Miel', pizarra: 'Pizarra', olivar: 'Olivar', noche: 'Noche', cuero: 'Cuero repujado' } as Record<PrizeIds['felt'], string>,
       back: { rombos: 'Rombos', olivo: 'Olivo', bellota: 'Bellota', luna: 'Luna', lumbre: 'Lumbre' } as Record<PrizeIds['back'], string>,
       chinos: { laton: 'Latón', plata: 'Plata', barro: 'Barro', castana: 'Castaña', canto: 'Canto de río', hierro: 'Hierro forjado' } as Record<PrizeIds['chinos'], string>,
-      title: { farol: 'Farolero mayor', ahorrisi: 'Rey del ahorrisi', 'mano-cara': 'Mano de oro', matamatas: 'Azote de las matas', 'con-lo-puesto': 'Maña sin cartas', remontada: 'Quien ríe al final', cazasenas: 'Ojo de lince', 'sena-a-salvo': 'Seña secreta', 'buena-retirada': 'Cabeza fría', 'partida-limpia': 'Pulso firme', 'lugar-bar': 'El rey de la plaza', 'lugar-olivar': 'El amo del olivar', 'lugar-boiga': 'El señor de la boiga', 'lugar-campo': 'El mayoral de la dehesa', 'lugar-campanario': 'El campanero mayor', 'lugar-ermita': 'El ermitaño del Zápiti' } as Partial<Record<PrizeIds['title'], string>>,
+      title: { farol: 'Farolero mayor', ahorrisi: 'Rey del ahorrisi', 'mano-cara': 'Mano de oro', matamatas: 'Azote de las matas', 'con-lo-puesto': 'Maña sin cartas', remontada: 'Quien ríe al final', cazasenas: 'Ojo de lince', 'sena-a-salvo': 'Seña secreta', 'buena-retirada': 'Cabeza fría', 'partida-limpia': 'Pulso firme', 'lugar-bar': 'El rey de la plaza', 'lugar-olivar': 'El amo del olivar', 'lugar-boiga': 'El señor de la boiga', 'lugar-campo': 'El mayoral de la dehesa', 'lugar-campanario': 'El campanero mayor', 'lugar-ermita': 'El ermitaño del Zápiti', 'lugar-ayuntamiento': 'El alcalde del Zápiti' } as Partial<Record<PrizeIds['title'], string>>,
     },
   },
   daily: {

@@ -41,20 +41,20 @@ export function App() {
   if (path === 'repaso') return <Review key={param} id={param} />
   return (
     <div className="shell">
-      <main>{screen(path, param)}</main>
+      <main>{screen(path, param, extra)}</main>
       <nav aria-label={t.nav.label}>{NAV.map((n) => <a key={n.path} href={href(n.path)} aria-current={n.path === path ? 'page' : undefined}><Icon name={n.icon} />{t.nav[n.label]}</a>)}</nav>
     </div>
   )
 }
 
-function screen(path: string, param: string) {
+function screen(path: string, param: string, extra: string) {
   switch (path) {
     case 'reto': return <Daily />
     case 'aprender': return <Learn />
     case 'logros': return <Achievements tab={param} />
     case 'cuaderno': return <Notebook />
     case 'alacena': return <Cupboard />
-    case 'familias': return <Families />
+    case 'familias': return <Families clan={param} person={extra} />
     case 'invitar': return <Home invited={param} />
     case 'ranking': return <Ranking />
     case 'anotador': return <Scorebook />

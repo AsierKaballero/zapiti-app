@@ -1,4 +1,4 @@
-import { dossierOf, FACTS, factsOf, GRADES, isComplete, TELLS_TO_READ, type Fact } from '../achievements/dossier'
+import { FACTS, factsOf, GRADES } from '../achievements/dossier'
 import { FEAT_GROUPS, FEAT_IDS, featOf, levelOf } from '../achievements/feats'
 import { isReached, MILESTONE_IDS, MILESTONES } from '../achievements/milestones'
 import { href } from '../app/router'
@@ -12,8 +12,8 @@ import { LEAGUES, tierOf } from '../ranking/leagues'
 import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
 import { Icon, Page } from '../ui/bits'
+import { Facts } from '../ui/Facts'
 import { Retrato } from '../ui/Retrato'
-import { sayingOf } from './table/voice'
 import { Prizes } from './Prizes'
 
 const Pips = ({ n, of }: { n: number; of: number }) => <span className="pips" aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} className={i < n ? 'won' : ''} />)}</span>
@@ -67,7 +67,7 @@ function Feats() {
             <span className="medal" aria-label={steps ? t.logros.level(level) : level ? t.logros.got : t.logros.missing} role="img">{level && steps ? 'I'.repeat(level) : <Icon name={level ? 'hecho' : 'estrella'} />}</span>
             <span className="what">
               <strong>{secret ? t.logros.secret : name}</strong><span>{secret ? t.logros.secretHint : how}</span>
-              {place && variantsOf(place).length > 1 && <small>{variantsOf(place).map((v) => `${t.places[v]}: ${wins[v] ?? 0}`).join('. ')}</small>}
+              {place && <small>{variantsOf(place).map((v) => `${t.places[v]}: ${wins[v] ?? 0}`).join('. ')}</small>}
               {steps && !done && <progress value={times / levels[level]} aria-label={name} />}
               {steps && <small>{done ? t.logros.top(times) : t.logros.toNext(times, levels[level], level + 1)}</small>}
             </span>
@@ -116,15 +116,12 @@ function File({ who }: { who: CharacterSpec }) {
   if (!isUnlocked(who.id, tierOf({ rating, tier: best }).league)) {
     return <div className="file locked"><Retrato who={who} label="" /><span><strong>{who.name}</strong><small>{t.logros.locked(t.leagues[JOINS[who.id]].name)}</small></span></div>
   }
-  const known = factsOf(dossier, who.id), { games, won, tells, said } = dossierOf(dossier, who.id), { tell, shows } = styleOf(who)
+  const known = factsOf(dossier, who.id)
   const grades = GRADES.filter((g) => known.includes(g))
-  const text: Record<Fact, string> = { estilo: t.styles[who.id], gesto: `${t.tells[tell]}.`, frase: sayingOf(t, who.id), significado: `${t.logros.means[shows]}.`, victoria: `${t.logros.record(won, games)}.`, solo: t.logros.got }
-  const how = (fact: Fact) => (fact === 'significado' ? t.logros.seeAgain(TELLS_TO_READ - tells - said) : t.logros.howTo[fact])
   return (
     <details className="file">
       <summary><Retrato who={who} label="" /><span><strong>{who.name}</strong><small>{grades.length ? upper(list(grades.map((g) => t.logros.grades[g]))) : t.logros.notMet}</small></span><Pips n={known.length} of={FACTS.length} /><Icon name="adelante" /></summary>
-      <dl>{FACTS.map((fact) => <div key={fact} className={known.includes(fact) ? 'known' : ''}><dt>{t.logros.facts[fact]}</dt><dd>{known.includes(fact) ? text[fact] : `${how(fact)}.`}</dd></div>)}</dl>
-      {isComplete(dossier, who.id) && <p className="mate"><a href={href()}>{t.logros.canPartner}</a></p>}
+      <Facts who={who} />
     </details>
   )
 }

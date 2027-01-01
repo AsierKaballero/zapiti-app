@@ -81,6 +81,10 @@ export const membersOf = ({ tree }: Pick<Clan, 'tree'>): CharacterId[] => {
   for (let row: readonly Branch[] = [tree]; row.length; row = row.flatMap((b) => b.children ?? [])) all.push(...row.flatMap((b) => (b.with ? [b.id, b.with.id] : [b.id])))
   return all
 }
+export const kinOf = ({ tree }: Pick<Clan, 'tree'>, id: CharacterId): Kin => {
+  const find = (b: Branch): Kin | undefined => (b.id === id ? b.kin : b.with?.id === id ? b.with.kin : b.children?.reduce<Kin | undefined>((kin, c) => kin ?? find(c), undefined))
+  return find(tree)!
+}
 export const clanOf = (id: CharacterId): Clan | undefined => CLANS.find((c) => membersOf(c).includes(id))
 /** Ya se ha acabado una partida en su contra. */
 export const hasMet = (dossier: DossierState, id: CharacterId): boolean => knows(dossier, id, 'estilo')

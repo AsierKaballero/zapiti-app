@@ -1,8 +1,11 @@
 import * as T from 'three'
+import type { Variant } from '../../content/places'
+import { adornos, aOtraHora } from '../adornos'
 import { F, lienzo, piedras, TINTA, trazo, type Copia, type Taller } from '../taller'
 
-/** La boiga: bodega de piedra con toneles, tinajas y luz de lámpara. */
-export function boiga({ mat, many, lathe, jarra, barro, plano, suelo, vecino, motas, lampara, mueble, cada, inkM, ambiente, rincon, cierra }: Taller) {
+/** La boiga: bodega de piedra con toneles, tinajas y luz de lámpara. En septiembre se pisa la uva; en noviembre se prueba el vino nuevo. */
+export function boiga(t: Taller, v: Variant) {
+  const { N, group, halo, rayo, mat, many, lathe, jarra, barro, plano, suelo, vecino, motas, lampara, mueble, cada, inkM, ambiente, rincon, cierra } = t, a = adornos(t)
   const q = { piedra: ['#b09a80', '#a38c72', '#bda68b', '#967f66'], junta: '#7a6550' }, muro = (w: number, h: number, arcos: number[]) => lienzo(w * 50, h * 50, (x, R) => { const W = w * 50, H = h * 50; x.fillStyle = q.junta; x.fillRect(0, 0, W, H); piedras(x, R, q, -20, 0, W + 60, H + 40, () => true, 1.25); for (const c of arcos) { const r = 150, y = 300, arco = (k: number) => { x.beginPath(); x.moveTo(c - k, H); x.lineTo(c - k, y); x.arc(c, y, k, Math.PI, 0); x.lineTo(c + k, H); x.closePath() }; arco(r + 42); x.fillStyle = '#d2bb9b'; x.fill(); trazo(x, 4); x.strokeStyle = TINTA; x.lineWidth = 3; for (let i = 0; i <= 10; i++) { const a = Math.PI + i * Math.PI / 10; x.beginPath(); x.moveTo(c + Math.cos(a) * r, y + Math.sin(a) * r); x.lineTo(c + Math.cos(a) * (r + 42), y + Math.sin(a) * (r + 42)); x.stroke() } arco(r); const g = x.createLinearGradient(0, 150, 0, H); g.addColorStop(0, '#4f3526'); g.addColorStop(1, '#8a6446'); x.fillStyle = g; x.fill(); trazo(x, 4) } const s = x.createLinearGradient(0, 0, 0, H); s.addColorStop(0, 'rgba(50,25,10,.45)'); s.addColorStop(.5, 'rgba(50,25,10,0)'); x.fillStyle = s; x.fillRect(0, 0, W, H) })
   suelo(lienzo(256, 256, (x, R) => { x.fillStyle = '#8d7358'; x.fillRect(0, 0, 256, 256); piedras(x, R, { ...q, piedra: ['#a88c6e', '#9b8063', '#b3987a', '#8f7559'], junta: '#86705a' }, -20, 0, 300, 260, () => true, .82) }), [9, 9]); plano(muro(32, 13, [440, 800, 1160]), 32, 13, 0, F + 6.5, -14); plano(muro(36, 13, []), 36, 13, -16, F + 6.5, 4, Math.PI / 2); plano(muro(36, 13, []), 36, 13, 16, F + 6.5, 4, -Math.PI / 2)
   const viga = mat(0x6b4226, 'wood'); for (const z of [-12.5, -8]) mueble(new T.BoxGeometry(32, .6, .6), viga, [0, 7.4, z])
@@ -12,12 +15,41 @@ export function boiga({ mat, many, lathe, jarra, barro, plano, suelo, vecino, mo
   for (const [x, w] of [[-7.1, 8.4], [7.1, 8.4]]) mueble(new T.BoxGeometry(w, .45, 1.6), viga, [x, F + .25, -12.2])
   many(jarra, barro, [[[-2.2, F, -12.6], [0, 0, 0], [1.5, 1.7, 1.5]], [[2.1, F, -12.8], [0, 0, 0], [1.3, 1.5, 1.3]], [[-12.4, F, -10.6], [0, 0, 0], [1.5, 1.7, 1.5]], [[12.2, F, -10.4], [0, 0, 0], [1.4, 1.6, 1.4]]])
   const ls = [lampara(-3.3, -9.4, 3.9, 1.3), lampara(3.4, -9.4, 3.7, 1.3), lampara(-10.5, -5, 4, 1.2), lampara(10.5, -5, 4, 1.2)]; let tl = 0; cada.push((dt) => { tl += dt; ls.forEach((l, i) => { l.material.opacity = .62 + Math.sin(tl * 7 + i * 3) * .03 + Math.sin(tl * 2.3 + i) * .05 }) })
+  const luz = { cielo: '#ffe2c0', suelo: '#8a6248', h: 1.05, sol: '#ffd9a0', k: 2.4, pos: [-3.5, 7.5, 9] as [number, number, number], contra: '#ff9a4a', env: .5, fondo: '#a08263', niebla: '#a37d57' }, UVAS = ['#4a2350', '#5d2c5e', '#3a1c44', '#7a3a5c'], BLANCAS = ['#b9c25a', '#cdd07a', '#a8b04a']
+  rincon(32, 4, [0, F + .025, -12], [Math.PI / 2, 0, Math.PI], .6); rincon(32, 5, [0, F + 2.5, -13.95], [0, 0, 0], .5); for (const s of [-1, 1]) rincon(36, 5, [s * 15.95, F + 2.5, 4], [0, -s * Math.PI / 2, 0], .5)
+  motas(40, 0xffdf9c, .15, [22, 8, 9, -2, -8], .05)
+  if (v === 'boiga-vendimia') {
+    // el lagar: se pisa la uva y el mosto cae al barreño
+    const X = -3.5, ZL = -9.9, tabla = mat(0xa0632f, 'wood'); mueble(lathe([[.01, 0], [2.0, 0], [2.15, 1.05], [2.02, 1.05], [1.92, .5], [.01, .5]], 30), tabla, [X, F, ZL]); many(new T.TorusGeometry(1, .05, 6, 36).rotateX(Math.PI / 2), mat(0x3a3634), [[[X, F + .28, ZL], [0, 0, 0], [2.05, 1, 2.05]], [[X, F + .82, ZL], [0, 0, 0], [2.13, 1, 2.13]]], false)
+    many(new T.SphereGeometry(.14, 8, 6), mat(0xffffff), Array.from({ length: 170 }, (_, i): Copia => { const g = i * 2.4, q = Math.sqrt(i / 170) * 1.9; return [[X + Math.cos(g) * q, F + .78 + N(i, 1) * .10, ZL + Math.sin(g) * q], [0, 0, 0], [1, 1, 1], UVAS[(N(i, 2) * 4) | 0]] }), false)
+    mueble(new T.CylinderGeometry(.07, .09, .7, 8).rotateZ(1.2), mat(0xc99a5b), [X + 2.2, F + .55, ZL + .5]); const chorro = new T.Mesh(new T.CylinderGeometry(.045, .07, .5, 8), new T.MeshBasicMaterial({ color: 0x8c2f52 })); chorro.position.set(X + 2.5, F + .36, ZL + .5); group.add(chorro); mueble(lathe([[.01, 0], [.5, 0], [.62, .42], [.54, .42], [.01, .34]], 20), barro, [X + 2.55, F, ZL + .5]); let r = 0; cada.push((dt) => { r += dt; chorro.scale.x = chorro.scale.z = .8 + Math.sin(r * 11) * .2 })
+    vecino('melena', { a: '#e9e2cf', b: '#a8402c', en: [X - .75, ZL + .1], suelo: F + .55, mira: .5, gesto: 'pisa', lleva: ['panuelo'] }); vecino('calvo', { a: '#8fa3ad', b: '#5a3a28', en: [X + .8, ZL - .2], suelo: F + .55, mira: -.3, gesto: 'pisa' }); vecino('quinta', { a: '#d9a63a', chico: true, en: [X + .05, ZL + 1.0], suelo: F + .6, mira: .2, gesto: 'pisa' })
+    const cesto = new T.Group(); cesto.add(new T.Mesh(lathe([[.01, 0], [.42, 0], [.60, .62], [.54, .62], [.01, .5]], 18), mat(0xb98a4e, 'straw')), new T.Mesh(new T.IcosahedronGeometry(.52, 1).scale(1, .42, 1).translate(0, .56, 0), mat(0x5d2c5e))); cesto.position.set(0, 2.45, .95)
+    vecino('pelo', { b: '#7a3b2c', cosa: cesto, en: [10.4, -8.0], paso: .85, plan: [{ ir: [1.0, -8.6] }, { espera: 4, mira: -1.9 }, { ir: [10.4, -8.0] }, { espera: 4, mira: 2.6 }] }); vecino('pan', { a: '#6d5a78', b: '#c08a2c', en: [5.0, -10.4], mira: -.5, gesto: 'llena' }); vecino('boina', { a: '#6a5a48', en: [7.2, -9.8], mira: -.9, gesto: 'charla', lleva: ['puntero'] }); vecino('gato', { en: [-7.1, -11.4], suelo: F + 5.45, mira: .3 }); vecino('gorra', { a: '#5f7a52', b: '#4d4a44', en: [-8.2, -9.0], mira: 1.1, gesto: 'brinda' })
+    a.cestos([[3.3, -9.2, 1.1], [6.1, -8.9, 1.15], [-6.9, -8.2, 1.1], [9.2, -10.2, 1.2]], UVAS, .14); a.cestos([[4.6, -8.5, 1.05], [-8.9, -10.4, 1.15], [11.1, -9.0, 1.1]], BLANCAS, .14); a.cajas([[2.4, F, -11.2], [3.8, F, -11.3], [3.0, F + .56, -11.2]])
+    many(new T.SphereGeometry(.13, 8, 6), mat(0xffffff), Array.from({ length: 70 }, (_, i): Copia => [[2.0 + N(i, 1) * 2.2, F + .5 + (N(i, 3) > .6 ? .56 : 0), -11.5 + N(i, 2) * .55], [0, 0, 0], [1, 1, 1], UVAS[i % 4]]), false)
+    // la puerta deja entrar el sol de septiembre
+    for (const x of [-6, 2, 8]) rayo([x - 2, 6.8, -11.5], [x + 1.6, F, -6.2], 3.0, .17); ambiente([[-3.5, -8.6, 5.5], [5, -8.6, 5.5], [-10.5, -5, 5], [10.5, -5, 5]], { foco: '255,214,140', borde: .58 })
+    return cierra({ ...luz, cielo: '#fff0d8', suelo: '#9a7454', h: 1.2, sol: '#ffe6bc', k: 2.75, contra: '#ffb870', fondo: '#b3977a', niebla: '#b8966f' })
+  }
+  if (v === 'boiga-pitarra') {
+    // a probar el vino nuevo: mesa puesta, velas, castañas y música
+    a.mesaLarga(.2, -10.9, 7.0, '#e9dcc0', ['#7a1f2e', '#d9b765', '#b8693c', '#e9e2d0'], 1.5, 1.95); const ym = F + 2.02, llama = new T.MeshBasicMaterial({ color: 0xffd98a, fog: false })
+    mueble(lathe([[.01, 0], [.44, 0], [.46, .22], [.40, .28], [.01, .28]], 24), mat(0xf0d48a), [-2.4, ym, -10.7]); mueble(lathe([[.01, 0], [.36, 0], [.38, .20], [.32, .25], [.01, .25]], 24), mat(0xe6c06a), [2.7, ym, -10.8])
+    const velas: [number, number, number][] = [[-1.5, ym, -10.5], [1.3, ym, -10.5], [3.3, ym, -10.9], [-3.0, ym, -11.1], [-5.6, F + 2.8, -11.3], [5.8, F + 2.8, -11.3], [-9.8, F + 5.45, -12], [9.8, F + 5.45, -12]]
+    many(new T.CylinderGeometry(.08, .09, .42, 10), mat(0xfbf3df), velas.map(([x, y, z]): Copia => [[x, y + .21, z]])); const fl = many(lathe([[.01, 0], [.06, .07], [.01, .24]], 8), llama, velas.map(([x, y, z]): Copia => [[x, y + .44, z]]), false)[0], hs = velas.map(([x, y, z]) => { const h = halo(x, y + .58, z + .1, 1.9); group.add(h); return h }), o = new T.Object3D(); let r = 0
+    cada.push((dt) => { r += dt; velas.forEach(([x, y, z], i) => { o.position.set(x, y + .44, z); o.scale.set(1, 1 + Math.sin(r * 9 + i * 2) * .18, 1); o.updateMatrix(); fl.setMatrixAt(i, o.matrix); hs[i].material.opacity = .6 + Math.sin(r * 8 + i * 3) * .07 }); fl.instanceMatrix.needsUpdate = true })
+    vecino('boina', { a: '#6a5a48', en: [-2.6, -9.6], mira: .7, gesto: 'brinda' }); vecino('mono', { a: '#b9573c', b: '#46566b', en: [-4.3, -9.9], mira: .9, gesto: 'brinda' }); vecino('traje', { a: '#4a5a48', b: '#8c2f3a', en: [2.6, -9.6], mira: -.7, gesto: 'brinda' }); vecino('rizos', { a: '#6d5a78', b: '#54657a', en: [4.3, -10.0], mira: -.8, gesto: 'bebe' })
+    vecino('calvo', { a: '#8c9a7a', b: '#5a3a28', en: [7.0, -10.5], mira: 3.14, gesto: 'llena' }); vecino('pelo', { a: '#8c2f3a', b: '#4a3b2c', en: [-6.6, -9.2], mira: .9, gesto: 'toca', lleva: ['flauta', 'tamboril', 'baqueta'] }); vecino('pan', { a: '#4f6f7a', b: '#8c3a2c', en: [9.4, -8.8], mira: -1.0, gesto: 'remueve', lleva: ['puntero'] }); vecino('gato', { en: [-7.1, -11.4], suelo: F + 5.45, mira: .3 })
+    // brasero de castañas
+    mueble(lathe([[.01, 0], [.30, 0], [.22, .5], [.70, .62], [.80, .90], [.70, .90], [.01, .74]], 22), mat(0x4a4442), [8.1, F, -8.2]); a.hoguera(8.1, F + .72, -8.2, .36, false); many(new T.SphereGeometry(.13, 8, 6).scale(1, .8, 1), mat(0x6b3a20), Array.from({ length: 20 }, (_, i): Copia => [[8.1 + Math.sin(i * 2.4) * .52, F + .96, -8.2 + Math.cos(i * 2.4) * .52]]), false)
+    a.cestos([[10.3, -7.4, .9]], ['#6b3a20', '#7f4a2a', '#54301c'], .13); ambiente([[0, -9.4, 6], [8.1, -8, 4.5], [-6.6, -8.6, 4.5], [-10.5, -5, 4]], { foco: '255,170,76', borde: .8 })
+    return aOtraHora(cierra(luz), t, { cielo: '#ffffff', suelo: '#c99f86', h: .86, k: .88, mezcla: { sol: ['#ffc27a', .6], contra: ['#ff8a3a', .7], fondo: ['#6b4a38', .6], niebla: ['#704c38', .6] } })
+  }
   const cantaro = new T.Mesh(jarra, barro); cantaro.scale.setScalar(.62); cantaro.position.set(0, 2.55, 1.0); cantaro.add(new T.Mesh(jarra, inkM))
   vecino('pelo', { b: '#7a3b2c', cosa: cantaro, en: [-9, -8.2], paso: .85, plan: [{ ir: [3.2, -8.4] }, { espera: 4, mira: 3.1 }, { ir: [10.5, -8.2] }, { espera: 5, mira: 3 }, { ir: [-9, -8.2] }, { espera: 4, mira: 3.1 }] })
   vecino('calvo', { a: '#8c9a7a', b: '#5a3a28', en: [-4.4, -10.3], mira: 3.14, gesto: 'llena' }); vecino('mono', { a: '#b9573c', b: '#46566b', en: [6.2, -9.9], mira: -1.2, gesto: 'charla' }); vecino('pan', { a: '#6d5a78', b: '#c08a2c', en: [4.3, -9.8], mira: 1.1, gesto: 'charla' }); vecino('gato', { en: [-7.1, -11.4], suelo: F + 5.45, mira: .3 })
   vecino('boina', { a: '#6a5a48', en: [0, -13.2], paso: .7, plan: [{ espera: 8, gesto: 'bebe', mira: 0 }, { ir: [1.2, -11.2] }, { espera: 9, gesto: 'bebe', mira: .8 }, { ir: [0, -13.2] }] })
-  ambiente([[-3.3, -9, 5], [3.4, -9, 5], [-10.5, -5, 5], [10.5, -5, 5]], { foco: '255,176,84', borde: .72 }); rincon(32, 4, [0, F + .025, -12], [Math.PI / 2, 0, Math.PI], .6); rincon(32, 5, [0, F + 2.5, -13.95], [0, 0, 0], .5)
-  for (const s of [-1, 1]) rincon(36, 5, [s * 15.95, F + 2.5, 4], [0, -s * Math.PI / 2, 0], .5)
-  motas(40, 0xffdf9c, .15, [22, 8, 9, -2, -8], .05)
-  return cierra({ cielo: '#ffe2c0', suelo: '#8a6248', h: 1.05, sol: '#ffd9a0', k: 2.4, pos: [-3.5, 7.5, 9], contra: '#ff9a4a', env: .5, fondo: '#a08263', niebla: '#a37d57' })
+  ambiente([[-3.3, -9, 5], [3.4, -9, 5], [-10.5, -5, 5], [10.5, -5, 5]], { foco: '255,176,84', borde: .72 })
+  return cierra(luz)
 }

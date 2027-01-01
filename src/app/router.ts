@@ -12,4 +12,6 @@ export function useRoute(): string[] {
 }
 
 export const href = (...parts: string[]) => `#/${parts.join('/')}`
+/** Cambia de ruta sin sumar un paso al botón de atrás: para ir de una familia o una ficha a otra. */
+export const swap = (...parts: string[]) => { window.location.replace(href(...parts)) }
 export const go = (...parts: string[]) => { window.location.hash = href(...parts) }

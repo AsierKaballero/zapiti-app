@@ -4,10 +4,10 @@ import { FEATS, levelUps, placeFeats, recordFeats, type FeatId } from '../achiev
 import { progressFrom } from '../achievements/progress'
 import { recordMarks } from '../achievements/records'
 import { isComplete, knows, recordGame } from '../achievements/dossier'
-import { clanNews, clanOf, relatives, type GiftId } from '../clans/clans'
+import { CLANS, clanNews, clanOf, relatives, type GiftId } from '../clans/clans'
 import { castOf, characterOf, type CharacterId } from '../content/characters'
 import { isUnlocked, newcomers } from '../content/neighbours'
-import { resolvePlace, variantOf } from '../content/places'
+import { resolvePlace } from '../content/places'
 import { newPrizes, type Won } from '../content/prizes'
 import { teamOf } from '../engine'
 import { archiveGame, gameId } from '../history/archive'
@@ -69,7 +69,7 @@ function Game({ saved }: { saved: SavedGame }) {
       storage.set('records', recordMarks(storage.get('records'), view.rules, table.log(), 0))
     } catch { /* registro ilegible */ }
     if (result.won) {
-      const at = variantOf(place), wins = { ...storage.get('places'), [at]: (storage.get('places')[at] ?? 0) + 1 }
+      const wins = { ...storage.get('places'), [place]: (storage.get('places')[place] ?? 0) + 1 }
       storage.set('places', wins)
       storage.set('feats', placeFeats(storage.get('feats'), wins))
     }
@@ -113,8 +113,8 @@ function HandEnd({ info: { snap, lines, retry }, outcome, reviewId, onNext }: { 
           <NewPrizes prizes={outcome.prizes} />
           {outcome.souvenirs.map((id) => <p key={id} className="moment"><a href={href('alacena')}>{t.souvenirs.given(characterOf(id).name, t.souvenirs.items[id].name)}</a></p>)}
           {outcome.partners.map((id) => <p key={id} className="moment"><strong><a href={href()}>{t.logros.newPartner(characterOf(id).name)}</a></strong></p>)}
-          {outcome.met.map((id) => <p key={id} className="moment"><a href={href('familias')}>{t.clans.told(characterOf(id).name, t.clans.names[clanOf(id)!.id].name)}</a></p>)}
-          {outcome.gifts.map((id) => <p key={id} className="moment"><strong><a href={href('familias')}>{t.clans.gift(t.clans.giftNames[id].name)}</a></strong></p>)}
+          {outcome.met.map((id) => <p key={id} className="moment"><a href={href('familias', clanOf(id)!.id, id)}>{t.clans.told(characterOf(id).name, t.clans.names[clanOf(id)!.id].name)}</a></p>)}
+          {outcome.gifts.map((id) => <p key={id} className="moment"><strong><a href={href('familias', CLANS.find((c) => c.gifts.some((g) => g.id === id))!.id)}>{t.clans.gift(t.clans.giftNames[id].name)}</a></strong></p>)}
         </div>}
         {outcome && (outcome.streak > 1 || outcome.lostStreak > 1) && <p className={`streak-line ${outcome.streak ? 'on' : ''}`}><Icon name="racha" />{outcome.streak ? t.home.streak(outcome.streak) : t.table.streakLost(outcome.lostStreak)}</p>}
         <div className="controls"><a className="act gold" href={href()}>{t.table.home}</a>{reviewId && <a className="act" href={href('repaso', reviewId)}>{t.review.open}</a>}<a className="act" href={href('ranking')}>{t.table.seeRanking}</a></div>

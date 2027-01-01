@@ -1,10 +1,10 @@
 import * as T from 'three'
 import type { GiftId } from '../clans/clans'
-import type { PlaceId } from '../content/places'
+import { placeOf, type Variant } from '../content/places'
 import { F, lienzo, type Copia, type Taller } from './taller'
 
 /** Regalos de las familias que se ven en la mesa. Cada uno se monta con las herramientas del escenario, en el sitio que sea. */
-export const REGALOS: Partial<Record<GiftId, (t: Taller, lugar: PlaceId) => void>> = { tinajas, vareo, tabla, horno, jamones, miel, abejas }
+export const REGALOS: Partial<Record<GiftId, (t: Taller, lugar: Variant) => void>> = { tinajas, vareo, tabla, horno, jamones, miel, abejas }
 
 /** Tres tinajas de aceite, a la vista entre los jugadores. */
 function tinajas({ many, lathe, mat, barro }: Taller) {
@@ -17,10 +17,11 @@ function tinajas({ many, lathe, mat, barro }: Taller) {
 }
 
 /** Al ganar en el olivar, caen aceitunas sobre los mantos. */
-function vareo({ group, N, mat, alGanar, cada }: Taller, lugar: PlaceId) {
-  if (lugar !== 'olivar') return
+function vareo({ group, N, mat, alGanar, cada }: Taller, lugar: Variant) {
+  if (placeOf(lugar) !== 'olivar') return
   const manto = new T.MeshBasicMaterial({ color: 0x5d7a4c, transparent: true, opacity: .8 })
-  for (const s of [-1, 1]) { const m = new T.Mesh(new T.CircleGeometry(2.3, 28), manto); m.rotation.x = -Math.PI / 2; m.position.set(s * 2.9, F + .035, -6.2); group.add(m) }
+  // En el vareo los mantos ya están puestos.
+  if (lugar !== 'olivar-vareo') for (const s of [-1, 1]) { const m = new T.Mesh(new T.CircleGeometry(2.3, 28), manto); m.rotation.x = -Math.PI / 2; m.position.set(s * 2.9, F + .035, -6.2); group.add(m) }
   const n = 120, aceitunas = new T.InstancedMesh(new T.SphereGeometry(.11, 8, 6).scale(1, 1.35, 1), mat(0xffffff), n), o = new T.Object3D(), color = new T.Color()
   for (let i = 0; i < n; i++) aceitunas.setColorAt(i, color.set(['#5b6b2a', '#3a2a3e', '#7d8f3a'][i % 3]))
   aceitunas.frustumCulled = false; aceitunas.visible = false; group.add(aceitunas)
@@ -51,7 +52,7 @@ function tabla({ put, many, lathe, mat, madera }: Taller) {
 }
 
 /** El horno de la Quesería, encendido al fondo del bar. */
-function horno({ put, group, mat, cada, halo }: Taller, lugar: PlaceId) {
+function horno({ put, group, mat, cada, halo }: Taller, lugar: Variant) {
   if (lugar !== 'bar') return
   const x = 2.1, z = -13.45, y = F
   const ladrillo = lienzo(256, 256, (c, R) => { c.fillStyle = '#d9b48c'; c.fillRect(0, 0, 256, 256); for (let j = 0; j < 10; j++) for (let i = -1; i < 6; i++) { c.fillStyle = ['#b5583a', '#a64c32', '#c26a47'][(R() * 3) | 0]; c.fillRect(i * 51 + (j % 2) * 25 + 2, j * 25.6 + 2, 47, 21.5) } })
@@ -68,8 +69,8 @@ function horno({ put, group, mat, cada, halo }: Taller, lugar: PlaceId) {
 }
 
 /** Jamones que cuelgan de las vigas de la boiga. */
-function jamones({ many, lathe, mat }: Taller, lugar: PlaceId) {
-  if (lugar !== 'boiga') return
+function jamones({ many, lathe, mat }: Taller, lugar: Variant) {
+  if (placeOf(lugar) !== 'boiga') return
   const pieza = lathe([[.01, 0], [.34, .06], [.56, .38], [.56, .78], [.36, 1.25], [.16, 1.62], [.12, 1.95], [.16, 2.06], [.12, 2.22], [.01, 2.26]], 22).scale(1, 1, .62)
   const sitios = [[-2.9, -9.6, 1], [-1.75, -9.9, .9], [1.75, -9.9, .92], [2.9, -9.6, 1.04], [-4.1, -9.5, .9], [4.15, -9.5, .9]], alto = (i: number) => 2.05 + (i % 2) * .35
   many(pieza, mat(0x96492a, 'skin'), sitios.map(([x, z, s], i): Copia => [[x, alto(i), z], [0, i * 1.3, .05 * (i % 3 - 1)], [s, s, s]]))
@@ -91,9 +92,9 @@ function miel({ put, many, lathe, mat, madera, halo, group, cada }: Taller) {
 }
 
 /** En el campo, corros de flores junto a la mesa y abejas que van de una a otra. */
-function abejas({ N, many, mat, cada }: Taller, lugar: PlaceId) {
-  if (lugar !== 'campo') return
-  const flores = Array.from({ length: 46 }, (_, i): [number, number, number, number] => { const lado = i % 2 ? 1 : -1; return [lado * (1.7 + N(i, 1) * 3.6), F + .5 + N(i, 2) * .75, -5.4 - N(i, 3) * 4, .8 + N(i, 4) * .5] })
+function abejas({ N, many, mat, cada }: Taller, lugar: Variant) {
+  if (placeOf(lugar) !== 'campo') return
+  const flores = Array.from({ length: 46 }, (_, i): [number, number, number, number] => { const lado = i % 2 ? 1 : -1; const z = -7.5 - N(i, 3) * 4.5; return [lado * (3.1 + N(i, 1) * (1.5 - z * .25)), F + .8 + N(i, 2) * 1.1, z, 1.5 + N(i, 4) * .7] })
   many(new T.CylinderGeometry(.025, .035, 1, 5), mat(0x5f8a3c), flores.map(([x, y, z]): Copia => [[x, (F + y) / 2, z], [0, 0, 0], [1, y - F, 1]]), false)
   const tonos = ['#f6f0e0', '#e8a0b8', '#a98ad0', '#f2c738', '#e0603a']
   many(new T.SphereGeometry(.13, 8, 6).scale(1, .35, .6), mat(0xffffff), flores.flatMap(([x, y, z, s], i) => Array.from({ length: 6 }, (_, k): Copia => { const a = (k / 6) * 6.283; return [[x + Math.cos(a) * .15 * s, y + Math.sin(a) * .15 * s * .8, z + Math.sin(a) * .06], [.5, 0, a], [s, s, s], tonos[i % 5]] })), false)
@@ -106,7 +107,7 @@ function abejas({ N, many, mat, cada }: Taller, lugar: PlaceId) {
     for (let i = 0; i < n; i++) {
       const en = (k: number) => flores[(i * 7 + k * 5) % flores.length], paso = t / (2.6 + N(i, 5)) + i, k = Math.floor(paso), u = Math.min(1, (paso - k) * 1.7), e = u * u * (3 - 2 * u), a = en(k), b = en(k + 1)
       o.position.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + .26 + Math.sin(e * Math.PI) * 1.1 + Math.sin(t * 9 + i) * .04, a[2] + (b[2] - a[2]) * e + .12)
-      o.rotation.set(0, b[0] < a[0] ? Math.PI : 0, Math.sin(t * 5 + i) * .15); o.updateMatrix(); for (const p of partes) p.setMatrixAt(i, o.matrix)
+      o.rotation.set(0, b[0] < a[0] ? Math.PI : 0, Math.sin(t * 5 + i) * .15); o.scale.setScalar(1.7); o.updateMatrix(); for (const p of partes) p.setMatrixAt(i, o.matrix)
     }
     for (const p of partes) p.instanceMatrix.needsUpdate = true
   })

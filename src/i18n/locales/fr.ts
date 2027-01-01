@@ -42,7 +42,8 @@ export const fr: Messages = {
     quiero: 'Moi, je suivrais.', 'no-quiero': 'Moi, je passerais.', subir: 'Moi, je relancerais.', play: (c) => `Moi, je jouerais ${c}.`,
     chance: (n) => `D’après ce qu’on a vu, vous gagnez cette donne environ ${n} fois sur 10.`,
   },
-  places: { bar: 'Le bar de la place', olivar: 'Oliveraie', boiga: 'Cave à vin', campo: 'Campagne', campanario: 'Clocher', ermita: 'Ermitage', 'olivar-tarde': 'Oliveraie au crépuscule', 'campo-tarde': 'Campagne au crépuscule', 'campanario-tarde': 'Clocher au crépuscule', 'ermita-tarde': 'Ermitage au crépuscule' },
+  placeNames: { bar: 'La place', olivar: 'L’oliveraie', boiga: 'La cave à vin', campo: 'La campagne', campanario: 'Le clocher', ermita: 'L’ermitage', ayuntamiento: 'La mairie' },
+  places: { bar: 'Le bar de la place', 'bar-fiestas': 'La place en fête', 'bar-quintos': 'La fête des quintos', olivar: 'Oliveraie en saison', 'olivar-flor': 'Oliveraie en fleurs', 'olivar-vareo': 'Récolte des olives', boiga: 'Cave à vin', 'boiga-vendimia': 'Cave pendant les vendanges', 'boiga-pitarra': 'Cave, dégustation de la pitarra', campo: 'Campagne au temps des glands', 'campo-primavera': 'Campagne au printemps', 'campo-siega': 'Campagne à la moisson', campanario: 'Clocher', 'campanario-nieve': 'Clocher sous la neige', 'campanario-sanjuan': 'Clocher à la Saint-Jean', ermita: 'Ermitage', 'ermita-romeria': 'Ermitage en pèlerinage', 'ermita-calbotes': 'Ermitage, châtaignes grillées', ayuntamiento: 'Mairie', 'ayuntamiento-boda': 'Mariage à la mairie', 'ayuntamiento-navidad': 'Mairie à Noël' },
   home: {
     anyPartner: 'Au hasard', where: 'Décor', whereLeague: (place) => `Selon ta ligue: ${place}`,
     byLeague: 'Selon ta ligue',
@@ -255,6 +256,7 @@ export const fr: Messages = {
       'lugar-campo': { name: 'Maître berger', how: 'Gagne à la campagne, dans toutes ses variantes.' },
       'lugar-campanario': { name: 'Tout là-haut', how: 'Gagne au clocher, dans toutes ses variantes.' },
       'lugar-ermita': { name: 'Pèlerinage gagné', how: 'Gagne à l’ermitage, dans toutes ses variantes.' },
+      'lugar-ayuntamiento': { name: 'Le maire du Zápiti', how: 'Gagne à la mairie, dans toutes ses variantes.' },
       'ahorrisi-de-farol': { name: 'Ahorrisi au bluff', how: 'Annonce l’ahorrisi sans cartes et gagne la donne.' },
       'vuelta-al-marcador': { name: 'Score renversé', how: 'Gagne une chica que tu perdais 20 à 28 ou pire.' },
       'ganar-al-ver': { name: 'Gagner al ver', how: 'Joue une donne al ver et gagne-la.' },
@@ -279,9 +281,9 @@ export const fr: Messages = {
   },
   clans: {
     title: 'Familles', lead: 'Joue contre chaque parent pour compléter l’arbre. Chacun te raconte un bout de leur histoire.',
-    met: (n, total) => `Tu en connais ${n} sur ${total}`, notPlayed: 'Tu n’as pas encore joué contre cette personne', file: (n, total) => `Fiche : ${n} sur ${total}`,
+    met: (n, total) => `Tu en connais ${n} sur ${total}`, file: (n, total) => `Fiche : ${n} sur ${total}`,
     invite: 'Inviter', invited: (name) => `${name} s’assiéra en face, comme rival.`, uninvite: 'Annuler l’invitation',
-    hint: 'Touche quelqu’un pour voir sa fiche ou l’inviter.', wear: 'Les mettre', rival: 'Voir sa fiche',
+    hint: 'Touche quelqu’un pour voir sa fiche ou l’inviter.', wear: 'Les mettre', previous: 'Précédent', next: 'Suivant',
     story: 'Leur histoire', untold: (n) => (n === 1 ? 'Il reste un bout à entendre.' : `Il reste ${n} bouts à entendre.`), told: (name, clan) => `${name} t’a raconté quelque chose : ${clan}`,
     gifts: 'Cadeaux', gift: (name) => `Cadeau ! ${name}`, putAway: 'Ranger', takeOut: 'Sortir', together: (names, clan) => `${clan} : ${names} sont parents.`,
     goals: { mitad: 'Joue contre la moitié de la famille', todos: 'Joue contre toute la famille', fichas: 'Complète la fiche de chacun' },
@@ -305,7 +307,7 @@ export const fr: Messages = {
     },
     names: {
       olivar: {
-        name: 'La famille de l’Oliveraie', place: 'Robledillo de Gata',
+        name: 'La famille de l’Oliveraie', short: 'Oliveraie', place: 'Robledillo de Gata',
         story: {
           vitoria: 'Vitoria et Bernabé se sont connus partenaires de Zápiti. Ils ont gagné et n’ont plus jamais changé de partenaire.',
           bernabe: 'Bernabé raconte qu’il n’a bluffé qu’une fois. Il a misé l’âne et il est rentré à pied.',
@@ -316,7 +318,7 @@ export const fr: Messages = {
         },
       },
       queseria: {
-        name: 'La famille de la Fromagerie', place: 'Hoyos',
+        name: 'La famille de la Fromagerie', short: 'Fromagerie', place: 'Hoyos',
         story: {
           justa: 'Justa portait le pain et les messages de maison en maison. Elle sait qui ne parle plus à qui à cause d’une partie.',
           remedios: 'Remedios note chaque chino dans le même carnet que les fromages. Les deux comptes tombent toujours juste.',
@@ -327,7 +329,7 @@ export const fr: Messages = {
         },
       },
       fragua: {
-        name: 'La famille de la Forge', place: 'Torre de Don Miguel',
+        name: 'La famille de la Forge', short: 'Forge', place: 'Torre de Don Miguel',
         story: {
           fulgencio: 'Fulgencio a forgé les chinos d’une partie que personne ne raconte pareil. Il dit qu’il en manquait un.',
           zacarias: 'Zacarías a appris à crier truco par-dessus le marteau. Voilà pourquoi il ne sait pas le dire tout bas.',
@@ -338,7 +340,7 @@ export const fr: Messages = {
         },
       },
       dehesa: {
-        name: 'La famille de la Dehesa', place: 'San Martín de Trevejo',
+        name: 'La famille de la Dehesa', short: 'Dehesa', place: 'San Martín de Trevejo',
         story: {
           leonor: 'Leonor a gagné son premier cochon au bluff. Elle avait un quatre de coupes et beaucoup d’aplomb.',
           evaristo: 'Evaristo raconte qu’il a fait fortune tout seul. Il le raconte quand sa mère n’est pas là.',
@@ -348,7 +350,7 @@ export const fr: Messages = {
         },
       },
       colmenar: {
-        name: 'La famille du Rucher', place: 'Valverde del Fresno',
+        name: 'La famille du Rucher', short: 'Rucher', place: 'Valverde del Fresno',
         story: {
           meliton: 'Melitón jure que, dans cette fameuse partie, il a fait un signe et que personne ne le regardait. Il le raconte pareil depuis des années.',
           casilda: 'Casilda le croit à moitié. Elle dit que les abeilles n’ont rien vu non plus.',
@@ -392,7 +394,7 @@ export const fr: Messages = {
       felt: { verde: 'Vert', granate: 'Grenat', azul: 'Bleu', miel: 'Miel', pizarra: 'Ardoise', olivar: 'Oliveraie', noche: 'Nuit', cuero: 'Cuir repoussé' },
       back: { rombos: 'Losanges', olivo: 'Olivier', bellota: 'Gland', luna: 'Lune', lumbre: 'Braise' },
       chinos: { laton: 'Laiton', plata: 'Argent', barro: 'Argile', castana: 'Châtaigne', canto: 'Galet', hierro: 'Fer forgé' },
-      title: { farol: 'As du bluff', ahorrisi: 'Royauté de l’ahorrisi', 'mano-cara': 'Main d’or', matamatas: 'Terreur des matas', 'con-lo-puesto': 'L’art sans les cartes', remontada: 'Rira bien qui rira', cazasenas: 'Œil de lynx', 'sena-a-salvo': 'Signe secret', 'buena-retirada': 'Tête froide', 'partida-limpia': 'Main sûre', 'lugar-bar': 'Le roi de la place', 'lugar-olivar': 'Le maître de l’oliveraie', 'lugar-boiga': 'Le seigneur de la cave', 'lugar-campo': 'Le maître berger', 'lugar-campanario': 'Le grand sonneur', 'lugar-ermita': 'L’ermite du Zápiti' },
+      title: { farol: 'As du bluff', ahorrisi: 'Royauté de l’ahorrisi', 'mano-cara': 'Main d’or', matamatas: 'Terreur des matas', 'con-lo-puesto': 'L’art sans les cartes', remontada: 'Rira bien qui rira', cazasenas: 'Œil de lynx', 'sena-a-salvo': 'Signe secret', 'buena-retirada': 'Tête froide', 'partida-limpia': 'Main sûre', 'lugar-bar': 'Le roi de la place', 'lugar-olivar': 'Le maître de l’oliveraie', 'lugar-boiga': 'Le seigneur de la cave', 'lugar-campo': 'Le maître berger', 'lugar-campanario': 'Le grand sonneur', 'lugar-ermita': 'L’ermite du Zápiti', 'lugar-ayuntamiento': 'Le maire du Zápiti' },
     },
   },
   daily: {

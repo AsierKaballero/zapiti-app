@@ -88,6 +88,7 @@ export const FEATS = {
   'lugar-campo': masterOf('campo'),
   'lugar-campanario': masterOf('campanario'),
   'lugar-ermita': masterOf('ermita'),
+  'lugar-ayuntamiento': masterOf('ayuntamiento'),
   'ahorrisi-de-farol': { group: 'hazanas', levels: [1], done: inWonHand((steps, me) => betsOf(steps).some((s) => s.event!.seat === me && s.after.hand.pending?.level === MAX_BET && wasBluff(s, me))) },
   'vuelta-al-marcador': {
     group: 'hazanas', levels: [1],

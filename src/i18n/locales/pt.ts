@@ -41,7 +41,8 @@ export const pt: Messages = {
     quiero: 'Eu queria.', 'no-quiero': 'Eu não queria.', subir: 'Eu subia.', play: (c) => `Eu jogava ${c}.`,
     chance: (n) => `Pelo que se viu, ganham esta mão cerca de ${n} em cada 10 vezes.`,
   },
-  places: { bar: 'Bar da praça', olivar: 'Olival', boiga: 'Adega', campo: 'Campo', campanario: 'Campanário', ermita: 'Ermida', 'olivar-tarde': 'Olival ao entardecer', 'campo-tarde': 'Campo ao entardecer', 'campanario-tarde': 'Campanário ao entardecer', 'ermita-tarde': 'Ermida ao entardecer' },
+  placeNames: { bar: 'A praça', olivar: 'O olival', boiga: 'A adega', campo: 'O campo', campanario: 'O campanário', ermita: 'A ermida', ayuntamiento: 'A câmara municipal' },
+  places: { bar: 'Bar da praça', 'bar-fiestas': 'A praça em festa', 'bar-quintos': 'A festa dos quintos', olivar: 'Olival na época', 'olivar-flor': 'Olival em flor', 'olivar-vareo': 'Olival no varejo', boiga: 'Adega', 'boiga-vendimia': 'Adega na vindima', 'boiga-pitarra': 'Adega, a provar a pitarra', campo: 'Campo na montanheira', 'campo-primavera': 'Campo na primavera', 'campo-siega': 'Campo na ceifa', campanario: 'Campanário', 'campanario-nieve': 'Campanário com neve', 'campanario-sanjuan': 'Campanário no São João', ermita: 'Ermida', 'ermita-romeria': 'Ermida em romaria', 'ermita-calbotes': 'Ermida, a assar castanhas', ayuntamiento: 'Câmara municipal', 'ayuntamiento-boda': 'Casamento na câmara', 'ayuntamiento-navidad': 'Câmara no Natal' },
   home: {
     anyPartner: 'Quem calhar', where: 'Cenário', whereLeague: (place) => `Segundo a tua liga: ${place}`,
     byLeague: 'Conforme a tua liga',
@@ -254,6 +255,7 @@ export const pt: Messages = {
       'lugar-campo': { name: 'Maioral do campo', how: 'Ganha no campo, em todas as variantes.' },
       'lugar-campanario': { name: 'Lá no alto', how: 'Ganha no campanário, em todas as variantes.' },
       'lugar-ermita': { name: 'Romaria ganha', how: 'Ganha na ermida, em todas as variantes.' },
+      'lugar-ayuntamiento': { name: 'O presidente da câmara do Zápiti', how: 'Ganha na câmara municipal, em todas as variantes.' },
       'ahorrisi-de-farol': { name: 'Ahorrisi de bluff', how: 'Canta o ahorrisi sem cartas e ganha a mão.' },
       'vuelta-al-marcador': { name: 'Volta ao marcador', how: 'Ganha uma chica que estavas a perder por 20 a 28 ou pior.' },
       'ganar-al-ver': { name: 'Ganhar al ver', how: 'Joga uma mão al ver e ganha-a.' },
@@ -278,9 +280,9 @@ export const pt: Messages = {
   },
   clans: {
     title: 'Famílias', lead: 'Joga contra cada parente para completar a árvore. Todos te contam um pedaço da sua história.',
-    met: (n, total) => `Conheces ${n} de ${total}`, notPlayed: 'Ainda não jogaste contra esta pessoa', file: (n, total) => `Ficha: ${n} de ${total}`,
+    met: (n, total) => `Conheces ${n} de ${total}`, file: (n, total) => `Ficha: ${n} de ${total}`,
     invite: 'Convidar', invited: (name) => `${name} vai sentar-se como rival.`, uninvite: 'Retirar o convite',
-    hint: 'Toca em alguém para ver a sua ficha ou convidar.', wear: 'Usá-los', rival: 'Ver a ficha',
+    hint: 'Toca em alguém para ver a sua ficha ou convidar.', wear: 'Usá-los', previous: 'Anterior', next: 'Seguinte',
     story: 'A sua história', untold: (n) => (n === 1 ? 'Falta ouvir um pedaço.' : `Falta ouvir ${n} pedaços.`), told: (name, clan) => `${name} contou-te algo: ${clan}`,
     gifts: 'Presentes', gift: (name) => `Presente! ${name}`, putAway: 'Guardar', takeOut: 'Tirar', together: (names, clan) => `${clan}: ${names} são parentes.`,
     goals: { mitad: 'Joga contra metade da família', todos: 'Joga contra toda a família', fichas: 'Completa as fichas de todos' },
@@ -304,7 +306,7 @@ export const pt: Messages = {
     },
     names: {
       olivar: {
-        name: 'A família do Olival', place: 'Robledillo de Gata',
+        name: 'A família do Olival', short: 'Olival', place: 'Robledillo de Gata',
         story: {
           vitoria: 'A Vitoria e o Bernabé conheceram-se como parceiros de Zápiti. Ganharam, e nunca mais trocaram de par.',
           bernabe: 'O Bernabé conta que só fez bluff uma vez. Apostou o burro e voltou para casa a pé.',
@@ -315,7 +317,7 @@ export const pt: Messages = {
         },
       },
       queseria: {
-        name: 'A família da Queijaria', place: 'Hoyos',
+        name: 'A família da Queijaria', short: 'Queijaria', place: 'Hoyos',
         story: {
           justa: 'A Justa levava o pão e os recados de casa em casa. Sabe quem deixou de falar com quem por causa de uma partida.',
           remedios: 'A Remedios aponta cada chino no mesmo caderno que os queijos. As duas contas batem sempre certo.',
@@ -326,7 +328,7 @@ export const pt: Messages = {
         },
       },
       fragua: {
-        name: 'A família da Forja', place: 'Torre de Don Miguel',
+        name: 'A família da Forja', short: 'Forja', place: 'Torre de Don Miguel',
         story: {
           fulgencio: 'O Fulgencio forjou os chinos de uma partida que ninguém conta da mesma maneira. Ele diz que faltava um.',
           zacarias: 'O Zacarías aprendeu a cantar truco por cima do martelo. Por isso não o sabe cantar baixinho.',
@@ -337,7 +339,7 @@ export const pt: Messages = {
         },
       },
       dehesa: {
-        name: 'A família da Dehesa', place: 'San Martín de Trevejo',
+        name: 'A família da Dehesa', short: 'Dehesa', place: 'San Martín de Trevejo',
         story: {
           leonor: 'A Leonor ganhou o seu primeiro porco com um bluff. Tinha um quatro de copas e muita lata.',
           evaristo: 'O Evaristo conta que fez a fortuna sozinho. Conta-o quando a mãe não está.',
@@ -347,7 +349,7 @@ export const pt: Messages = {
         },
       },
       colmenar: {
-        name: 'A família do Colmeal', place: 'Valverde del Fresno',
+        name: 'A família do Colmeal', short: 'Colmeal', place: 'Valverde del Fresno',
         story: {
           meliton: 'O Melitón jura que naquela partida avisou com um sinal e que ninguém olhava para ele. Há anos que o conta da mesma maneira.',
           casilda: 'A Casilda acredita nele só a meias. Diz que as abelhas também não viram nada.',
@@ -391,7 +393,7 @@ export const pt: Messages = {
       felt: { verde: 'Verde', granate: 'Grená', azul: 'Azul', miel: 'Mel', pizarra: 'Ardósia', olivar: 'Olival', noche: 'Noite', cuero: 'Couro lavrado' },
       back: { rombos: 'Losangos', olivo: 'Oliveira', bellota: 'Bolota', luna: 'Lua', lumbre: 'Lume' },
       chinos: { laton: 'Latão', plata: 'Prata', barro: 'Barro', castana: 'Castanha', canto: 'Seixo do rio', hierro: 'Ferro forjado' },
-      title: { farol: 'Mestre do bluff', ahorrisi: 'Realeza do ahorrisi', 'mano-cara': 'Mão de ouro', matamatas: 'Terror das matas', 'con-lo-puesto': 'Manha sem cartas', remontada: 'Quem ri no fim', cazasenas: 'Olho de lince', 'sena-a-salvo': 'Sinal secreto', 'buena-retirada': 'Cabeça fria', 'partida-limpia': 'Pulso firme', 'lugar-bar': 'O rei da praça', 'lugar-olivar': 'O dono do olival', 'lugar-boiga': 'O senhor da adega', 'lugar-campo': 'O maioral do montado', 'lugar-campanario': 'O sineiro-mor', 'lugar-ermita': 'O ermitão do Zápiti' },
+      title: { farol: 'Mestre do bluff', ahorrisi: 'Realeza do ahorrisi', 'mano-cara': 'Mão de ouro', matamatas: 'Terror das matas', 'con-lo-puesto': 'Manha sem cartas', remontada: 'Quem ri no fim', cazasenas: 'Olho de lince', 'sena-a-salvo': 'Sinal secreto', 'buena-retirada': 'Cabeça fria', 'partida-limpia': 'Pulso firme', 'lugar-bar': 'O rei da praça', 'lugar-olivar': 'O dono do olival', 'lugar-boiga': 'O senhor da adega', 'lugar-campo': 'O maioral do montado', 'lugar-campanario': 'O sineiro-mor', 'lugar-ermita': 'O ermitão do Zápiti', 'lugar-ayuntamiento': 'O presidente da câmara do Zápiti' },
     },
   },
   daily: {
