@@ -280,6 +280,15 @@ export const pt: Messages = {
       },
     },
   },
+  souvenirs: {
+    title: 'Armário', lead: 'Na primeira vez que ganhas a alguém, essa pessoa dá-te algo seu.', count: (n, total) => `${n} de ${total} recordações`, locked: (name) => `Ganha a ${name}`, given: (name, what) => `${name} dá-te uma recordação: ${what}`,
+    items: {
+      vitoria: { name: 'Cesta de azeitonas', note: 'Da última apanha, verdes e roxas.' }, eusebio: { name: 'Boina', note: 'Já viu mais partidas do que ninguém.' }, ovidio: { name: 'Pão caseiro', note: 'Ainda morno.' }, candela: { name: 'Abóbora', note: 'A maior da sua horta.' },
+      fermin: { name: 'Chocalho', note: 'De uma cabra que nunca se perde.' }, remedios: { name: 'Queijo', note: 'Falta-lhe uma fatia: era para provar.' }, evaristo: { name: 'Presunto', note: 'Diz que não é o bom. É o bom.' }, saturnina: { name: 'Jarro de pitarra', note: 'Oferta da casa.' },
+      bernabe: { name: 'Cajado', note: 'Talhou-o enquanto esperava pelas ovelhas.' }, nico: { name: 'Tamboril', note: 'Com as baquetas de reserva.' }, casilda: { name: 'Frasco de mel', note: 'A abelha do rótulo é a dela.' }, zacarias: { name: 'Ferradura', note: 'Dá sorte, mas não às cartas.' },
+      amparo: { name: 'Almotolia', note: 'Com ela se enchem todos os galheteiros da casa.' }, julian: { name: 'Ramo de oliveira', note: 'Caiu sem que a vara lhe tocasse.' }, ines: { name: 'Copo de prova', note: 'É azul para que a cor do azeite não engane.' }, tome: { name: 'Chave do trator', note: 'A de reserva. A outra não a larga.' },
+    },
+  },
   notebook: {
     title: 'Caderno da Serra', lead: 'Cada liga nova abre uma página sobre o sítio onde se joga.',
     league: (name) => `Liga ${name}`, locked: (name) => `Abre quando chegares à liga ${name}.`, source: (name) => `Fonte: ${name}`, opened: (title) => `Página nova no teu caderno: ${title}`,

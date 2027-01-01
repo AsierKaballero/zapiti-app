@@ -281,6 +281,15 @@ export const fr: Messages = {
       },
     },
   },
+  souvenirs: {
+    title: 'Placard', lead: 'La première fois que tu bats quelqu’un, il te donne un objet à lui.', count: (n, total) => `${n} souvenirs sur ${total}`, locked: (name) => `Bats ${name}`, given: (name, what) => `${name} te donne un souvenir : ${what}`,
+    items: {
+      vitoria: { name: 'Panier d’olives', note: 'De la dernière cueillette, vertes et violettes.' }, eusebio: { name: 'Béret', note: 'Il a vu plus de parties que personne.' }, ovidio: { name: 'Miche de pain', note: 'Encore tiède.' }, candela: { name: 'Citrouille', note: 'La plus grosse de son potager.' },
+      fermin: { name: 'Clarine', note: 'D’une chèvre qui ne se perd jamais.' }, remedios: { name: 'Fromage', note: 'Il manque une part : c’était pour goûter.' }, evaristo: { name: 'Jambon', note: 'Il dit que ce n’est pas le bon. C’est le bon.' }, saturnina: { name: 'Pichet de pitarra', note: 'C’est la maison qui offre.' },
+      bernabe: { name: 'Houlette', note: 'Il l’a taillée en gardant les brebis.' }, nico: { name: 'Tambourin', note: 'Avec les baguettes de rechange.' }, casilda: { name: 'Pot de miel', note: 'L’abeille de l’étiquette est la sienne.' }, zacarias: { name: 'Fer à cheval', note: 'Il porte chance, mais pas aux cartes.' },
+      amparo: { name: 'Burette d’huile', note: 'Elle remplit tous les huiliers de la maison.' }, julian: { name: 'Rameau d’olivier', note: 'Il est tombé sans un coup de gaule.' }, ines: { name: 'Verre de dégustation', note: 'Bleu, pour que la couleur de l’huile ne trompe pas.' }, tome: { name: 'Clé du tracteur', note: 'Celle de rechange. L’autre, il ne la lâche pas.' },
+    },
+  },
   notebook: {
     title: 'Carnet de la Sierra', lead: 'Chaque nouvelle ligue ouvre une page sur l’endroit où l’on joue.',
     league: (name) => `Ligue ${name}`, locked: (name) => `S’ouvre quand tu atteins la ligue ${name}.`, source: (name) => `Source : ${name}`, opened: (title) => `Nouvelle page dans ton carnet : ${title}`,

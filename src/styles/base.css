@@ -185,5 +185,10 @@ select { min-width: 0; width: 100%; font: inherit; color: inherit; min-height: 4
 .tree ul li { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 8px 12px; text-align: center; line-height: 1.3; background: var(--papel); border-radius: var(--r); } .tree .portrait { width: min(100%, 118px); height: auto; } .tree li span, .tree li small { color: var(--pizarra); }
 .tree .unmet { background: none; box-shadow: inset 0 0 0 1.5px var(--linea); } .tree .unmet .portrait { filter: brightness(0); opacity: .28; }
 .tree .chip { margin-top: auto; } .clan .chip, .feats .chip { min-height: 44px; padding-inline: 16px; border-radius: 22px; text-decoration: none; } .clan .feats .chip[aria-pressed='false'] { background: none; box-shadow: inset 0 0 0 1.5px var(--linea); color: inherit; }
-.story { display: grid; gap: 10px; background: var(--papel); border-radius: var(--r); padding: 16px 18px; line-height: 1.5; } .story p { margin: 0; text-align: left; }
+.tale { display: grid; gap: 10px; background: var(--papel); border-radius: var(--r); padding: 16px 18px; line-height: 1.5; } .tale p { margin: 0; text-align: left; }
 .guest { display: flex; align-items: center; gap: 12px; margin: 0; } .guest .portrait { width: 52px; height: auto; flex: none; } .guest span { flex: 1; }
+.collections { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .collections .btn:last-child { grid-column: 1 / -1; } .collections .btn { padding-inline: 12px; line-height: 1.2; }
+/* Alacena: cada recuerdo, en su balda. */
+.cupboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 20px 12px; } .cupboard li { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; line-height: 1.3; } .cupboard p { margin: 2px 0 0; font-size: .9rem; line-height: 1.35; } .cupboard small { color: var(--pizarra); }
+.shelf { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 132px; padding: 10px 8px 0; margin-bottom: 8px; border-bottom: 9px solid #8a5a35; background: linear-gradient(#e9dcc2, #f7f0df); border-radius: 10px 10px 4px 4px; } .shelf img { max-width: 84%; max-height: 116px; }
+.cupboard li:not(.won) img { filter: brightness(0); opacity: .16; }

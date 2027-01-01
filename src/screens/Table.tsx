@@ -3,7 +3,7 @@ import { go, href } from '../app/router'
 import { FEATS, levelUps, recordFeats, type FeatId } from '../achievements/feats'
 import { progressFrom } from '../achievements/progress'
 import { recordMarks } from '../achievements/records'
-import { recordGame } from '../achievements/dossier'
+import { knows, recordGame } from '../achievements/dossier'
 import { clanNews, clanOf, relatives, type GiftId } from '../clans/clans'
 import { castOf, characterOf, type CharacterId } from '../content/characters'
 import { isUnlocked, newcomers } from '../content/neighbours'
@@ -31,7 +31,7 @@ export function Table() {
 
 type SavedGame = NonNullable<Schema['game']>
 /** Lo que cambia en el ranking al acabar. `move`: sube (> 0), baja (< 0) o sigue en su liga. */
-type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; page: LeagueId | null; feats: { id: FeatId; level: number }[]; prizes: Won[]; met: CharacterId[]; gifts: GiftId[] }
+type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; page: LeagueId | null; feats: { id: FeatId; level: number }[]; prizes: Won[]; souvenirs: CharacterId[]; met: CharacterId[]; gifts: GiftId[] }
 
 /** Una partida contra bots: se guarda tras cada jugada y al acabar cuenta en el ranking. */
 function Game({ saved }: { saved: SavedGame }) {
@@ -70,7 +70,7 @@ function Game({ saved }: { saved: SavedGame }) {
     } catch { /* registro ilegible */ }
     storage.set('game', null)
     const tier = tierOf(next)
-    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), page: league(next) === league(before) ? null : league(next), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, { ...progress, feats: storage.get('feats') }), ...clanNews(known, storage.get('dossier')) })
+    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), page: league(next) === league(before) ? null : league(next), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, { ...progress, feats: storage.get('feats') }), souvenirs: [cast[0].id, cast[2].id].filter((id) => knows(storage.get('dossier'), id, 'victoria') && !knows(known, id, 'victoria')), ...clanNews(known, storage.get('dossier')) })
   }, [progress, saved, cast, known, table, view.phase, view.chicas, view.scores, view.rules])
 
   const { handLimit } = view.rules
@@ -101,12 +101,15 @@ function HandEnd({ info: { snap, lines, retry }, outcome, reviewId, onNext }: { 
         <p>{view.rules.handLimit && `${view.scores[0]}–${view.scores[1]}. `}{outcome && t.table.delta(`${outcome.delta > 0 ? '+' : ''}${outcome.delta}`)}</p>
         {lines}
         {outcome && <p className={`league-move ${outcome.move > 0 ? 'rise' : ''}`}><LeagueBadge tier={outcome.tier} /><strong>{(outcome.move > 0 ? t.table.leagueUp : outcome.move < 0 ? t.table.leagueDown : t.table.leagueSame)(tierName(t, outcome.tier))}</strong></p>}
-        {!!outcome?.joined.length && <p className="moment"><strong>{t.logros.joined(list(outcome.joined.map((id) => characterOf(id).name)))}</strong></p>}
-        {outcome?.page && <p className="moment"><strong><a href={href('cuaderno')}>{t.notebook.opened(t.notebook.pages[outcome.page].title)}</a></strong></p>}
-        {outcome?.feats.map(({ id, level }) => <p key={id} className="moment"><strong>{t.logros.levelUp(t.logros.feats[id].name, FEATS[id].levels.length > 1 ? level : 0)}</strong></p>)}
-        {outcome && <NewPrizes prizes={outcome.prizes} />}
-        {outcome?.met.map((id) => <p key={id} className="moment"><a href={href('familias')}>{t.clans.told(characterOf(id).name, t.clans.names[clanOf(id)!.id].name)}</a></p>)}
-        {outcome?.gifts.map((id) => <p key={id} className="moment"><strong><a href={href('familias')}>{t.clans.gift(t.clans.giftNames[id].name)}</a></strong></p>)}
+        {outcome && <div className="news">
+          {!!outcome.joined.length && <p className="moment"><strong>{t.logros.joined(list(outcome.joined.map((id) => characterOf(id).name)))}</strong></p>}
+          {outcome.page && <p className="moment"><strong><a href={href('cuaderno')}>{t.notebook.opened(t.notebook.pages[outcome.page].title)}</a></strong></p>}
+          {outcome.feats.map(({ id, level }) => <p key={id} className="moment"><strong>{t.logros.levelUp(t.logros.feats[id].name, FEATS[id].levels.length > 1 ? level : 0)}</strong></p>)}
+          <NewPrizes prizes={outcome.prizes} />
+          {outcome.souvenirs.map((id) => <p key={id} className="moment"><a href={href('alacena')}>{t.souvenirs.given(characterOf(id).name, t.souvenirs.items[id].name)}</a></p>)}
+          {outcome.met.map((id) => <p key={id} className="moment"><a href={href('familias')}>{t.clans.told(characterOf(id).name, t.clans.names[clanOf(id)!.id].name)}</a></p>)}
+          {outcome.gifts.map((id) => <p key={id} className="moment"><strong><a href={href('familias')}>{t.clans.gift(t.clans.giftNames[id].name)}</a></strong></p>)}
+        </div>}
         {outcome && (outcome.streak > 1 || outcome.lostStreak > 1) && <p className={`streak-line ${outcome.streak ? 'on' : ''}`}><Icon name="racha" />{outcome.streak ? t.home.streak(outcome.streak) : t.table.streakLost(outcome.lostStreak)}</p>}
         <div className="controls"><a className="act gold" href={href()}>{t.table.home}</a>{reviewId && <a className="act" href={href('repaso', reviewId)}>{t.review.open}</a>}<a className="act" href={href('ranking')}>{t.table.seeRanking}</a></div>
       </div>

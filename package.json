@@ -14,7 +14,8 @@
     "icons": "node scripts/icons.mjs",
     "retratos": "node scripts/retratos.mjs",
     "baraja": "node scripts/baraja.mjs",
-    "cuaderno": "node scripts/cuaderno.mjs"
+    "cuaderno": "node scripts/cuaderno.mjs",
+    "recuerdos": "node scripts/recuerdos.mjs"
   },
   "engines": {
     "node": ">=22"

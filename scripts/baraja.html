@@ -52,7 +52,7 @@ window.foto = async (que, alto) => {
   let f; const [tipo, palo] = que.split(':')
   if (palo) f = await figura(tipo, palo)
   else if (que === 'as-oros') { const g = new T.Group(), o = await pieza('oro', .02), v = await pieza('rama', .02); o.rotation.set(.10, -.28, 0); o.scale.setScalar(1.02); v.position.z = -.2; g.add(o, v); f = { g, w: 3.6, h: 3.6, cx: 0, cy: 0 } }
-  else { const o = await pieza(que, que === 'oro' ? .045 : .045); o.rotation.set(...GIRO[que]); f = { g: o, w: 4.4, h: 4.4, cx: 0, cy: 0 } }
+  else { const o = await pieza(que, que === 'oro' ? .045 : .045); o.rotation.set(...(GIRO[que] ?? [.34, -.32, 0])); f = { g: o, w: 4.4, h: 4.4, cx: 0, cy: 0 } }
   s.add(f.g); const m = Math.max(f.w, f.h) / 2; Object.assign(cam, { left: -m, right: m, top: m, bottom: -m, near: .1, far: 60 }); cam.updateProjectionMatrix(); cam.position.set(f.cx, f.cy + (palo ? 3.2 : 0), 24); cam.lookAt(f.cx, f.cy, 0)
   r.render(s, cam)
   // Se recorta a lo dibujado.
