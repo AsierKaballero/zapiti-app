@@ -33,7 +33,7 @@ export default function Figura({ id, atuendo, label, onFail }: { id: string; atu
       if (!vivo || estudio.current !== e) return
       const viejo = jugador.current; if (viejo) { e.escena.remove(viejo.root); viejo.suelta() }
       j.sinPiernas(); j.posa(); j.parpadea(); j.root.rotation.y = giro.current; e.escena.add(j.root); jugador.current = j
-      if (viejo) j.celebra(.4)
+      if (viejo) j.reacciona('puno', .5)
       hueco.current!.dataset.lista = `${id} ${atuendo ?? ''}`.trim()
     }, () => { if (vivo) falla.current() })
     return () => { vivo = false }

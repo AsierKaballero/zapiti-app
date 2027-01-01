@@ -442,6 +442,9 @@ export const valverdeiru: PartialMessages = {
     'ayuntamiento-navidad': 'Ayuntamentu en navidai',
   },
   profile: {
+    wardrobe: 'A túa roipa',
+    turn: 'Arrastra pa giralu.',
+    figure: (name) => `${name}, en 3D`,
     title: 'A túa ficha',
     edit: 'Cambial nomi i personaji',
     editShort: 'Cambial',
@@ -670,12 +673,14 @@ export const valverdeiru: PartialMessages = {
     wear: 'Gañau. Toca pa levalu',
     titleHint: (n) => (n ? 'Se ve debaju du tei nomi na clasificación. Toca otra ve pa quitalu.' : 'Se verá debaju du tei nomi na clasificación.'),
     hints: {
+      outfit: 'A leva u tei personaji. Ca unha se gaña con un logru.',
       deck: 'A da Serra cambia solu as cartas que te deran as familias.',
       celebration: 'Se ve na mesa en 3D cuandu a vosa parella gaña algu grandi.',
       phrase: 'U dicis cuandu a vosa parella gaña algu grandi. As da Fala son palabras que apuntastis en u cuadernu.',
     },
-    slots: { felt: 'Tapetis', deck: 'Baralla', chinos: 'Chinos', celebration: 'Celebracións', phrase: 'U que dicis a u gañal', title: 'Títulus' },
+    slots: { outfit: 'Roipa', felt: 'Tapetis', deck: 'Baralla', chinos: 'Chinos', celebration: 'Celebracións', phrase: 'U que dicis a u gañal', title: 'Títulus' },
     earned: {
+      outfit: (name) => `¡Roipa nova! ${name}`,
       deck: (name) => `¡Premiu! ${name}`,
       felt: (name) => `¡Premiu! Tapeti «${name}»`,
       chinos: (name) => `¡Premiu! Chinos: ${name.toLowerCase()}`,
@@ -694,6 +699,7 @@ export const valverdeiru: PartialMessages = {
       gift: (clan) => `Regalu: ${clan}`,
     },
     names: {
+      outfit: { propio: 'A súa roipa', vareador: 'Vareadol', fiesta: 'Día de festa', vendimia: 'Vendimia', pastor: 'Pastol', alcalde: 'Alcaldi' },
       felt: { verde: 'Verdi', azul: 'Azul', miel: 'Mel', pizarra: 'Pizarra', olivar: 'Olival', noche: 'Noiti' },
       deck: { comun: 'Baralla normal', sierra: 'Baralla da Serra' },
       back: { bellota: 'Bellota', luna: 'Luna', lumbre: 'Lumi' },

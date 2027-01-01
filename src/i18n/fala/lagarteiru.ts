@@ -441,6 +441,9 @@ export const lagarteiru: PartialMessages = {
     'ayuntamiento-navidad': 'Aixhuntamentu in navidai',
   },
   profile: {
+    wardrobe: 'A tu roipa',
+    turn: 'Arrastra pa giralu.',
+    figure: (name) => `${name}, in 3D`,
     title: 'A tu ficha',
     edit: 'Cambial nomi i personaji',
     editShort: 'Cambial',
@@ -669,12 +672,14 @@ export const lagarteiru: PartialMessages = {
     wear: 'Gañau. Toca pa levalu',
     titleHint: (n) => (n ? 'Se ve debaixu du tei nomi na clasificación. Toca otra ve pa quitalu.' : 'Se verá debaixu du tei nomi na clasificación.'),
     hints: {
+      outfit: 'A leva u tei personaji. Ca unha se gaña cun un logru.',
       deck: 'A da Serra cambia solu as cartas que te deran as familias.',
       celebration: 'Se ve na mesha in 3D cuandu a vosa parella gaña algu grandi.',
       phrase: 'U didis cuandu a vosa parella gaña algu grandi. As da Fala son palabras que apuntastis in u cuadernu.',
     },
-    slots: { felt: 'Tapetis', deck: 'Baralla', chinos: 'Chinos', celebration: 'Celebraciós', phrase: 'U que didis a u gañal', title: 'Títulus' },
+    slots: { outfit: 'Roipa', felt: 'Tapetis', deck: 'Baralla', chinos: 'Chinos', celebration: 'Celebraciós', phrase: 'U que didis a u gañal', title: 'Títulus' },
     earned: {
+      outfit: (name) => `¡Roipa nova! ${name}`,
       deck: (name) => `¡Premiu! ${name}`,
       felt: (name) => `¡Premiu! Tapeti «${name}»`,
       chinos: (name) => `¡Premiu! Chinos: ${name.toLowerCase()}`,
@@ -693,6 +698,7 @@ export const lagarteiru: PartialMessages = {
       gift: (clan) => `Regalu: ${clan}`,
     },
     names: {
+      outfit: { propio: 'A súa roipa', vareador: 'Variol', fiesta: 'Día de festa', vendimia: 'Vindima', pastor: 'Pastol', alcalde: 'Alcaldi' },
       felt: { verde: 'Verdi', azul: 'Azul', miel: 'Mel', pizarra: 'Pizarra', olivar: 'Ulival', noche: 'Noiti' },
       deck: { comun: 'Baralla normal', sierra: 'Baralla da Serra' },
       back: { bellota: 'Bellota', luna: 'Luna', lumbre: 'Lumi' },
