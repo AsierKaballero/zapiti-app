@@ -717,7 +717,7 @@ async function achievements(label, viewport) {
   const prize = (name) => page.locator('.prizes li', { has: page.locator('strong').getByText(name, { exact: true }) })
   check((await prize('Plata').locator('button').count()) === 0 && (await prize('Plata').textContent()).includes('Mano cara, nivel II'), `${label}: un premio sin ganar dice cómo se consigue`)
   for (const name of ['Noche', 'Bellota', 'Canto de río', 'Farolero mayor']) await prize(name).getByRole('button').click()
-  check((await page.locator('.prizes [aria-pressed=true]').count()) === 7, `${label}: se lleva uno de cada`)
+  check((await page.locator('.prizes [aria-pressed=true]').count()) === 8, `${label}: se lleva uno de cada`)
   check(!(await overflow(page)), `${label}: los premios no desbordan`)
   await shot(page, `logros-${label}-premios`)
   await page.goto(`${url}#/`)
