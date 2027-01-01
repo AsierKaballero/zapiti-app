@@ -6,8 +6,8 @@ import { useI18n } from '../i18n/useI18n'
 import { compareTiers, LEAGUES, nextTier, TIERS, tierAt, tierOf, tierProgress } from '../ranking/leagues'
 import { ladder, START_RATING } from '../ranking/ranking'
 import { worn } from '../content/prizes'
-import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
+import { useUnlocked } from '../storage/useUnlocked'
 import { Icon, Page } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
 import { StreakPanel } from './DailyStreak'
@@ -19,7 +19,7 @@ export function Ranking() {
   const [ranking] = useStored('ranking')
   const [games] = useStored('games')
   const [settings] = useStored('settings')
-  const title = worn('title', settings.title, useProgress())
+  const title = worn('title', settings.title, useUnlocked())
   const rows = ladder(settings.name || t.common.you, ranking.rating)
   const place = rows.findIndex((r) => r.you) + 1
   const won = ranking.matches.filter((m) => m.won).length

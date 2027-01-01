@@ -3,8 +3,8 @@ import { BOASTS } from '../content/sayings'
 import { earned, idsOf, isMet, prizeOf, SLOTS, worn, type Back, type Chinos, type Felt, type Goal, type PrizeIds, type Slot, type Won } from '../content/prizes'
 import type { Messages } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
-import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
+import { useUnlocked } from '../storage/useUnlocked'
 import { Chino } from '../ui/Coins'
 import { CardBack } from '../ui/PlayingCard'
 import { tapeteUrl } from '../ui/labrado/tapetes'
@@ -41,7 +41,7 @@ export function Prizes() {
 function Shelf<S extends Slot>({ slot }: { slot: S }) {
   const { t } = useI18n()
   const [settings, set] = useStored('settings')
-  const progress = useProgress()
+  const progress = useUnlocked()
   const hint = (t.prizes.hints as Partial<Record<Slot, string>>)[slot]
   const on = worn(slot, settings[slot], progress)
   return (

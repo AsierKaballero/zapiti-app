@@ -11,6 +11,7 @@ import { useI18n } from '../i18n/useI18n'
 import { LEAGUES, tierOf } from '../ranking/leagues'
 import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
+import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
 import { Icon, Page } from '../ui/bits'
 import { Facts } from '../ui/Facts'
 import { Retrato } from '../ui/Retrato'
@@ -19,8 +20,8 @@ import { Prizes } from './Prizes'
 const Pips = ({ n, of }: { n: number; of: number }) => <span className="pips" aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} className={i < n ? 'won' : ''} />)}</span>
 const upper = (s: string) => s[0].toUpperCase() + s.slice(1)
 /** De la familia más fácil a la más difícil y, dentro de cada una, por la liga en que aparecen. */
-const league = (who: CharacterSpec) => LEAGUES.findIndex((l) => l.id === JOINS[who.id])
-const GROUPS = FAMILY_ORDER.map((family) => ({ family, members: CHARACTERS.filter((c) => styleOf(c).family === family).sort((a, b) => league(a) - league(b)) }))
+const joins = (who: CharacterSpec) => LEAGUES.findIndex((l) => l.id === JOINS[who.id])
+const GROUPS = FAMILY_ORDER.map((family) => ({ family, members: CHARACTERS.filter((c) => styleOf(c).family === family).sort((a, b) => joins(a) - joins(b)) }))
 
 const TABS = ['jugadas', 'rivales', 'premios'] as const
 type Tab = (typeof TABS)[number]
@@ -111,9 +112,8 @@ function Marks() {
 /** Ficha de un personaje: se abre para ver lo que sabes y cómo averiguar el resto. */
 function File({ who }: { who: CharacterSpec }) {
   const { t, list } = useI18n()
-  const [dossier] = useStored('dossier')
-  const [{ rating, best }] = useStored('ranking')
-  if (!isUnlocked(who.id, tierOf({ rating, tier: best }).league)) {
+  const { dossier } = useUnlocked(), league = useOpenLeague()
+  if (!isUnlocked(who.id, league)) {
     return <div className="file locked"><Retrato who={who} label="" /><span><strong>{who.name}</strong><small>{t.logros.locked(t.leagues[JOINS[who.id]].name)}</small></span></div>
   }
   const known = factsOf(dossier, who.id)

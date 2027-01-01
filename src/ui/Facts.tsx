@@ -4,12 +4,12 @@ import type { CharacterSpec } from '../content/characters'
 import { styleOf } from '../content/styles'
 import { useI18n } from '../i18n/useI18n'
 import { sayingOf } from '../screens/table/voice'
-import { useStored } from '../storage/useStored'
+import { useUnlocked } from '../storage/useUnlocked'
 
 /** Lo que has averiguado de un personaje y cómo averiguar el resto. */
 export function Facts({ who }: { who: CharacterSpec }) {
   const { t } = useI18n()
-  const [dossier] = useStored('dossier')
+  const { dossier } = useUnlocked()
   const known = factsOf(dossier, who.id), { games, won, tells, said } = dossierOf(dossier, who.id), { tell, shows } = styleOf(who)
   const text: Record<Fact, string> = { estilo: t.styles[who.id], gesto: `${t.tells[tell]}.`, frase: sayingOf(t, who.id), significado: `${t.logros.means[shows]}.`, victoria: `${t.logros.record(won, games)}.`, solo: t.logros.got }
   const how = (fact: Fact) => (fact === 'significado' ? t.logros.seeAgain(TELLS_TO_READ - tells - said) : t.logros.howTo[fact])
