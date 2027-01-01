@@ -1,4 +1,4 @@
-import type { Back, Felt } from '../content/prizes'
+import type { Back, Felt, PrizeIds } from '../content/prizes'
 import { useEffect, useRef } from 'react'
 import type { Gift } from '../clans/clans'
 import type { Variant } from '../content/places'
@@ -21,7 +21,7 @@ function estado({ view, watched, gaze, shownRound, bubbles }: TableSnapshot, cas
 }
 
 /** La mesa en 3D. Se descarga aparte: el resto de la app no carga three.js. */
-export default function Escena({ snap, cast, place, felt, back, gifts, paused, onHit, onReady, onFail }: { snap: TableSnapshot; cast: Reparto; place: Variant; felt: Felt; back: Back; gifts: readonly Gift[]; paused: boolean; onHit: (power: number, seat: Seat) => void; onReady: () => void; onFail: () => void }) {
+export default function Escena({ snap, cast, place, felt, back, gifts, celebration, paused, onHit, onReady, onFail }: { snap: TableSnapshot; cast: Reparto; place: Variant; felt: Felt; back: Back; gifts: readonly Gift[]; celebration: PrizeIds['celebration']; paused: boolean; onHit: (power: number, seat: Seat) => void; onReady: () => void; onFail: () => void }) {
   const ancla = useRef<HTMLSpanElement>(null)
   const mesa = useRef<Mesa | null>(null)
   const ultimo = useRef({ snap, cast })
@@ -42,7 +42,7 @@ export default function Escena({ snap, cast, place, felt, back, gifts, paused, o
     try {
       m = new Mesa(host, c)
       const nueva = m
-      nueva.carga(ids.split(','), place, felt, back, gifts).then(() => {
+      nueva.carga(ids.split(','), place, felt, back, gifts, celebration).then(() => {
         if (!vivo) return
         mesa.current = nueva
         nueva.alGolpear = (fuerza, seat) => avisa.current.onHit(fuerza, seat)
@@ -51,6 +51,6 @@ export default function Escena({ snap, cast, place, felt, back, gifts, paused, o
       }).catch(falla)
     } catch (e) { falla(e) }
     return () => { vivo = false; mesa.current = null; m?.destruye(); c.remove() }
-  }, [ids, place, felt, back, gifts])
+  }, [ids, place, felt, back, gifts, celebration])
   return <span ref={ancla} hidden />
 }

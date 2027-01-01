@@ -1,4 +1,7 @@
 import { LESSONS } from '../content/lessons'
+import { stampsOf } from '../content/villages'
+import { CLANS } from '../clans/clans'
+import { WORD_IDS } from '../content/words'
 import { tally, type Match } from '../scorebook/scorebook'
 import type { Progress } from './progress'
 
@@ -25,6 +28,8 @@ export const MILESTONES = {
   torneo: { need: 3, have: (p) => p.deeds.tournament },
   compartir: { need: 1, have: (p) => p.deeds.shared },
   maestro: { need: 1, have: (p) => p.deeds.taught },
+  sellos: { need: CLANS.length, have: (p) => stampsOf(p.dossier).length },
+  palabras: { need: WORD_IDS.length, have: (p) => p.words.length },
 } satisfies Record<string, Milestone>
 export type MilestoneId = keyof typeof MILESTONES
 export const MILESTONE_IDS = Object.keys(MILESTONES) as MilestoneId[]

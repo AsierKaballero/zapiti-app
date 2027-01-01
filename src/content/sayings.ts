@@ -1,9 +1,12 @@
 import type { CharacterId } from './characters'
 
+/** Hablas de A Fala: son también claves de `LOCALES`. */
+export type Variety = 'manegu' | 'valverdeiru' | 'lagarteiru'
+
 export interface Saying {
   text: string
-  /** Habla en la que lo dice: clave de `LOCALES`. */
-  speech: 'manegu' | 'valverdeiru' | 'lagarteiru'
+  /** Habla en la que lo dice. */
+  speech: Variety
 }
 
 /**
@@ -17,3 +20,10 @@ export const SAYINGS: Partial<Record<CharacterId, Saying>> = {
   silvestre: { text: 'Istu é de verdai', speech: 'lagarteiru' },
   casilda: { text: 'Istu é mel', speech: 'valverdeiru' },
 }
+
+/** Lo que dices tú al ganar, si lo eliges en Premios. Lo que quiere decir está en `prizes.names.phrase` de cada idioma. */
+export const BOASTS = {
+  manegu: { text: 'Hoixhi gañamus nos', speech: 'manegu' },
+  valverdeiru: { text: 'A vitoria é nosa', speech: 'valverdeiru' },
+  lagarteiru: { text: 'Sempris gaña u millol', speech: 'lagarteiru' },
+} as const satisfies Record<string, Saying>

@@ -2,9 +2,12 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { go, href } from '../app/router'
 import { FEATS, levelUps, placeFeats, recordFeats, type FeatId } from '../achievements/feats'
 import { progressFrom } from '../achievements/progress'
+import { stampsOf } from '../content/villages'
+import { isVariety, learnWord, missing, WORDS, type WordId } from '../content/words'
+import { isLegend } from '../content/notebook'
 import { recordMarks } from '../achievements/records'
 import { isComplete, knows, recordGame } from '../achievements/dossier'
-import { CLANS, clanNews, clanOf, relatives, type GiftId } from '../clans/clans'
+import { CLANS, clanNews, clanOf, relatives, type ClanId, type GiftId } from '../clans/clans'
 import { castOf, characterOf, type CharacterId } from '../content/characters'
 import { isUnlocked, newcomers } from '../content/neighbours'
 import { resolvePlace } from '../content/places'
@@ -31,7 +34,7 @@ export function Table() {
 
 type SavedGame = NonNullable<Schema['game']>
 /** Lo que cambia en el ranking al acabar. `move`: sube (> 0), baja (< 0) o sigue en su liga. */
-type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; page: LeagueId | null; feats: { id: FeatId; level: number }[]; prizes: Won[]; souvenirs: CharacterId[]; partners: CharacterId[]; met: CharacterId[]; gifts: GiftId[] }
+type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; page: LeagueId | null; feats: { id: FeatId; level: number }[]; prizes: Won[]; souvenirs: CharacterId[]; partners: CharacterId[]; met: CharacterId[]; gifts: GiftId[]; stamps: ClanId[]; word: WordId | null }
 
 /** Una partida contra bots: se guarda tras cada jugada y al acabar cuenta en el ranking. */
 function Game({ saved }: { saved: SavedGame }) {
@@ -62,7 +65,7 @@ function Game({ saved }: { saved: SavedGame }) {
     storage.set('ranking', next)
     const league = ({ rating, best }: typeof next) => tierOf({ rating, tier: best }).league
     storage.set('dossier', recordGame(storage.get('dossier'), [cast[0].id, cast[2].id].filter((id) => isUnlocked(id, league(before))), result.won, helped.current))
-    const progress = progressFrom((key) => storage.get(key)), { feats } = progress
+    const progress = { ...progressFrom((key) => storage.get(key)), dossier: known }, { feats } = progress
     // Una partida reanudada con un registro incompleto no da logros, pero acaba bien.
     try {
       storage.set('feats', recordFeats(feats, view.rules, table.log(), 0, result.won))
@@ -73,10 +76,14 @@ function Game({ saved }: { saved: SavedGame }) {
       storage.set('places', wins)
       storage.set('feats', placeFeats(storage.get('feats'), wins))
     }
+    // Jugar con la app en A Fala apunta una palabra por partida.
+    const word = isVariety(settings.language) ? missing(storage.get('words'))[0] ?? null : null
+    if (word) storage.set('words', learnWord(storage.get('words'), word))
     storage.set('game', null)
+    const stamps = stampsOf(known)
     const tier = tierOf(next)
-    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), page: league(next) === league(before) ? null : league(next), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, { ...progress, feats: storage.get('feats') }), souvenirs: [cast[0].id, cast[2].id].filter((id) => knows(storage.get('dossier'), id, 'victoria') && !knows(known, id, 'victoria')), partners: [cast[0].id, cast[2].id].filter((id) => isComplete(storage.get('dossier'), id) && !isComplete(known, id)), ...clanNews(known, storage.get('dossier')) })
-  }, [progress, saved, cast, known, place, table, view.phase, view.chicas, view.scores, view.rules])
+    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), page: league(next) === league(before) ? null : league(next), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, progressFrom((key) => storage.get(key))), word, stamps: stampsOf(storage.get('dossier')).filter((id) => !stamps.includes(id)), souvenirs: [cast[0].id, cast[2].id].filter((id) => knows(storage.get('dossier'), id, 'victoria') && !knows(known, id, 'victoria')), partners: [cast[0].id, cast[2].id].filter((id) => isComplete(storage.get('dossier'), id) && !isComplete(known, id)), ...clanNews(known, storage.get('dossier')) })
+  }, [progress, saved, cast, known, place, table, settings.language, view.phase, view.chicas, view.scores, view.rules])
 
   const { handLimit } = view.rules
   const kin = view.handNumber === 1 ? relatives(cast.map((c) => c.id)) : null
@@ -93,6 +100,7 @@ function Game({ saved }: { saved: SavedGame }) {
 
 function HandEnd({ info: { snap, lines, retry }, outcome, reviewId, onNext }: { info: HandEndInfo; outcome: Outcome | null; reviewId: string | null; onNext: () => void }) {
   const { t, list } = useI18n()
+  const [settings] = useStored('settings')
   const { view } = snap
   const { winner, points, reason } = view.result!
   const us = winner === teamOf(view.seat)
@@ -109,6 +117,9 @@ function HandEnd({ info: { snap, lines, retry }, outcome, reviewId, onNext }: { 
         {outcome && <div className="news">
           {!!outcome.joined.length && <p className="moment"><strong>{t.logros.joined(list(outcome.joined.map((id) => characterOf(id).name)))}</strong></p>}
           {outcome.page && <p className="moment"><strong><a href={href('cuaderno')}>{t.notebook.opened(t.notebook.pages[outcome.page].title)}</a></strong></p>}
+          {outcome.page && isLegend(outcome.page) && <p className="moment"><strong><a href={href('cuaderno', 'leyendas')}>{t.notebook.newLegend(t.notebook.legends[outcome.page].title)}</a></strong></p>}
+          {outcome.stamps.map((id) => <p key={id} className="moment"><strong><a href={href('cuaderno', 'pueblos')}>{t.notebook.newStamp(t.clans.names[id].place)}</a></strong></p>)}
+          {outcome.word && isVariety(settings.language) && <p className="moment"><a href={href('cuaderno', 'palabras')}>{t.notebook.newWord(WORDS[outcome.word][settings.language], t.notebook.words.means[outcome.word])}</a></p>}
           {outcome.feats.map(({ id, level }) => <p key={id} className="moment"><strong>{t.logros.levelUp(t.logros.feats[id].name, FEATS[id].levels.length > 1 ? level : 0)}</strong></p>)}
           <NewPrizes prizes={outcome.prizes} />
           {outcome.souvenirs.map((id) => <p key={id} className="moment"><a href={href('alacena')}>{t.souvenirs.given(characterOf(id).name, t.souvenirs.items[id].name)}</a></p>)}

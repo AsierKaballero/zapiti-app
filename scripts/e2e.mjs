@@ -633,7 +633,24 @@ async function achievements(label, viewport) {
   check((await page.locator('.notebook li:not(.locked)').count()) === 3 && (await page.textContent('.notebook')).includes('La boiga'), `${label}: el cuaderno abre una página por liga alcanzada`)
   check(!(await overflow(page)), `${label}: el cuaderno no desborda`)
   await shot(page, `logros-${label}-cuaderno`)
-  await page.goBack()
+  // Los sellos salen de las victorias; las palabras se aciertan; las leyendas esperan a Diamante.
+  await page.locator('.tabs a', { hasText: 'Pueblos' }).click()
+  await page.waitForSelector('.village-map')
+  check((await page.locator('.stamps li').count()) === 10 && (await page.locator('.stamps li.won').count()) === 1 && (await page.textContent('.stamps .won')).includes('Hoyos'), `${label}: haber ganado a Ovidio pone el sello de Hoyos`)
+  check(!(await overflow(page)), `${label}: el mapa no desborda`)
+  await shot(page, `logros-${label}-pueblos`)
+  await page.locator('.tabs a', { hasText: 'Palabras' }).click()
+  await page.locator('.quiz .options button', { hasText: 'Juego' }).click()
+  check((await page.locator('.words li').count()) === 1 && (await page.textContent('.quiz')).includes('Apuntada'), `${label}: acertar una palabra la apunta en el cuaderno`)
+  await page.locator('.quiz .btn').click()
+  await page.locator('.quiz .options button', { hasNotText: 'Lumbre' }).first().click()
+  check((await page.locator('.words li').count()) === 1 && (await page.textContent('.quiz')).includes('Volverá'), `${label}: fallar no la apunta ni da la respuesta`)
+  check(!(await overflow(page)), `${label}: las palabras no desbordan`)
+  await shot(page, `logros-${label}-palabras`)
+  await page.locator('.tabs a', { hasText: 'Leyendas' }).click()
+  await page.waitForSelector('.legends')
+  check((await page.locator('.legends li.locked').count()) === 5 && !(await overflow(page)), `${label}: las leyendas dicen en qué liga se cuentan`)
+  await page.goto(`${url}#/logros`)
   await page.click('a[href="#/alacena"]')
   await page.waitForSelector('.cupboard')
   check((await page.locator('.cupboard .won').count()) >= 1 && (await page.locator('.cupboard li').count()) === 53, `${label}: la alacena guarda algo de cada vecino vencido`)
@@ -675,7 +692,7 @@ async function achievements(label, viewport) {
   const prize = (name) => page.locator('.prizes li', { hasText: name })
   check((await prize('Plata').locator('button').count()) === 0 && (await prize('Plata').textContent()).includes('Mano cara, nivel II'), `${label}: un premio sin ganar dice cómo se consigue`)
   for (const name of ['Noche', 'Bellota', 'Canto de río', 'Farolero mayor']) await prize(name).getByRole('button').click()
-  check((await page.locator('.prizes [aria-pressed=true]').count()) === 4, `${label}: se lleva uno de cada`)
+  check((await page.locator('.prizes [aria-pressed=true]').count()) === 6, `${label}: se lleva uno de cada`)
   check(!(await overflow(page)), `${label}: los premios no desbordan`)
   await shot(page, `logros-${label}-premios`)
   await page.goto(`${url}#/`)
@@ -683,6 +700,31 @@ async function achievements(label, viewport) {
   await page.goto(`${url}#/ranking`)
   check((await page.textContent('.ladder .you')).includes('Farolero mayor'), `${label}: el título sale bajo el nombre`)
   check((await page.textContent('.leagues')).includes('Don Evaristo'), `${label}: el Ranking dice quién aparece en cada liga`)
+  await page.context().close()
+}
+
+/** El final de una partida ganada con la app en A Fala: la frase elegida, el sello, la palabra y el premio. */
+async function victory() {
+  const page = await open(sizes.movil, 'victoria')
+  const put = (key, value) => page.evaluate(([k, v]) => localStorage.setItem(`zapiti.v1.${k}`, JSON.stringify(v)), [key, value])
+  const win = { games: 1, won: 1, tells: 0 }
+  await put('dossier', { vitoria: win, nico: win })
+  await put('words', ['juego', 'lumbre', 'suerte', 'abuelo', 'golondrina', 'vino', 'queso', 'todavia'])
+  await put('settings', { language: 'manegu', phrase: 'manegu', pace: 0.65, table3d: false })
+  await page.goto(`${url}#/invitar/remedios`); await page.reload()
+  await page.locator('.btn.primary').first().click()
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('zapiti.v1.game') ?? 'null')?.state)
+  // A un chino de ganar la chica.
+  await page.evaluate(() => { const g = JSON.parse(localStorage.getItem('zapiti.v1.game')); g.state.scores = [29, 0]; localStorage.setItem('zapiti.v1.game', JSON.stringify(g)) })
+  await page.reload()
+  for (const end = Date.now() + 90000; Date.now() < end && !(await page.locator('.news').count()); await page.waitForTimeout(120)) {
+    for (const q of ['.status-row .chip', '.controls button.act.gold', '.mine > .hand button:enabled']) await page.locator(q).first().click({ timeout: 200 }).catch(() => {})
+  }
+  const news = await page.textContent('.news').catch(() => '')
+  check(news.includes('Hoyos') && news.includes('mintira') && news.includes('hojas de olivo'), 'victoria: se avisa del sello, de la palabra y de la celebración ganada')
+  check((await page.textContent('.bubble.own').catch(() => '')) === 'Hoixhi gañamus nos', 'victoria: dices la frase elegida')
+  check(!(await overflow(page)), 'victoria: el final no desborda')
+  await shot(page, 'victoria')
   await page.context().close()
 }
 
@@ -739,7 +781,7 @@ const suites = {
   'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
   'aviso-movil': () => telling('movil', sizes.movil), 'aviso-pequeno': () => telling('pequeno', sizes.pequeno),
   'logros-movil': () => achievements('movil', sizes.movil), 'logros-pequeno': () => achievements('pequeno', sizes.pequeno),
-  gestos: gestures, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
+  gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }
 // `npm run e2e -- idiomas repaso` recorre solo las partes que empiezan así.

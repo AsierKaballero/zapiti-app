@@ -36,7 +36,7 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Los logros son tablas.** `FEATS` (`src/achievements/feats.ts`) describe cada jugada con su apartado, sus niveles y una función que la reconoce en el registro de la partida. `MILESTONES` (`milestones.ts`) son los de fuera de la mesa: lecciones y anotador. Añadir uno pide una fila y su texto en cada idioma; la pantalla, el aviso al terminar y el guardado salen solos. Las jugadas solo cuentan si se gana la mano, para no premiar que se fastidie al compañero. Al publicar un logro nuevo, `catchUp.ts` lo busca una vez en las partidas archivadas.
 
-**Los premios salen de un catálogo.** `PRIZES` (`src/content/prizes.ts`) agrupa tapetes, reversos, chinos y títulos por el sitio donde se llevan, y cada uno dice su meta (`Goal`): reto diario, nivel de una jugada o logro de fuera de la mesa. Lo ganado no se guarda: se deduce de `Progress`. Un premio nuevo es una fila y su nombre; un sitio nuevo pide además su muestra en `Prizes.tsx`. Ninguno cambia cartas, señas ni puntos.
+**Los premios salen de un catálogo.** `PRIZES` (`src/content/prizes.ts`) agrupa tapetes, reversos, chinos, celebraciones, frases y títulos por el sitio donde se llevan, y cada uno dice su meta (`Goal`): reto diario, nivel de una jugada, logro de fuera de la mesa, sellos o palabras del cuaderno. Las celebraciones se montan en `src/escena/celebraciones.ts`, con las mismas herramientas que los regalos. Lo ganado no se guarda: se deduce de `Progress`. Un premio nuevo es una fila y su nombre; un sitio nuevo pide además su muestra en `Prizes.tsx`. Ninguno cambia cartas, señas ni puntos.
 
 **Las familias son datos.** `src/clans/clans.ts` lleva el árbol y los regalos de cada una. El árbol se escribe por ramas (pareja e hijos); `src/clans/tree.ts` calcula posiciones y enlaces sin dibujar nada, y `olive.ts`, el olivo que los sostiene, y `Families.tsx` solo los pinta, de una en una (`#/familias/<familia>/<pariente>`), así que cambiar su aspecto no toca los datos. Además, quién conoces y qué has ganado se calcula de `dossier`, sin guardar nada más. Para añadir una: sus personajes, una entrada en `CLANS`, sus textos en `clans.names` y, si un regalo se ve en la mesa, una función en `src/escena/regalos.ts`. Los regalos no dan ventaja y se pueden guardar. `seatCast` sienta a la derecha al invitado o a alguien a quien aún no te hayas enfrentado.
 
@@ -50,7 +50,7 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Dominar un escenario pide ganar en todas sus variantes.** `variantsOf` (`src/content/places.ts`) da las tres variantes de cada sitio; las victorias se guardan por variante en `places` y el logro cuenta la que menos lleva. Un escenario nuevo necesita su fila en `PLACES`, su montaje en `src/escena/lugares`, su fila `lugar-…` en `FEATS` y sus textos.
 
-**El Cuaderno de la Sierra tiene una página por liga.** `src/content/notebook.ts` lleva la fuente de cada una, los catálogos de `src/i18n` su texto y `npm run cuaderno` su foto, sacada del propio escenario. Una página sin fuente no compila.
+**El Cuaderno de la Sierra se abre jugando.** Tiene cuatro apartados: páginas y leyendas (por liga), pueblos (un sello por familia, al ganar a cualquiera de ella) y palabras de A Fala. Los sellos no se guardan: los deduce `stampsOf` (`src/content/villages.ts`) de las fichas. De las palabras (`src/content/words.ts`) se guarda solo su clave. Las fuentes están juntas en `src/content/sources.ts`. De las páginas, `src/content/notebook.ts` lleva la fuente de cada una, los catálogos de `src/i18n` su texto y `npm run cuaderno` su foto, sacada del propio escenario. Una página sin fuente no compila.
 
 **Cada mano se reconstruye y se valora una vez.** `replayHand` y `judgeHand` recuerdan lo ya calculado de cada registro, porque lo miran el momento clave, los logros y el repaso.
 
@@ -108,6 +108,7 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 - **Repaso online**: el servidor guarda el mismo `HandLog` y lo entrega al acabar la partida, nunca antes, porque lleva las cartas de todos.
 - **Perfil de usuario**: ranking, historial, fichas, logros y avance del reto son apartados de `src/storage`, JSON con identificadores estables y sin textos. Una cuenta podrá subirlos tal cual y enseñar los logros y personajes que elija el jugador; nivel y desbloqueos se calculan de ahí.
 - **Más logros y premios**: una fila en `FEATS`, `MILESTONES` o `PRIZES`.
+- **Más pueblos, palabras o leyendas**: un pueblo va con su familia (`VILLAGES`); una palabra, en `WORDS`; una leyenda, en `TALES`. Siempre con fuente, y con su texto en cada idioma.
 - **Variantes de pueblo**: `RuleSet` para reglas, `SenaSet` para gestos y `CANTOS` para textos, sin mezclar.
 - **Play Store y App Store**: la compilación usa rutas relativas y es instalable; se puede envolver con Capacitor.
 

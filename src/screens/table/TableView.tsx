@@ -5,7 +5,7 @@ import { href } from '../../app/router'
 import { betTexts } from '../../content/cantos'
 import type { CharacterSpec } from '../../content/characters'
 import type { Variant } from '../../content/places'
-import { lookOf } from '../../content/prizes'
+import { lookOf, worn } from '../../content/prizes'
 import { styleOf } from '../../content/styles'
 import type { HandLog } from '../../history/log'
 import { cardWithArticle } from '../../i18n'
@@ -13,7 +13,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { useGifts } from '../../storage/useGifts'
 import { useProgress } from '../../storage/useProgress'
 import { useStored } from '../../storage/useStored'
-import { LocalTable, type TableSnapshot, type TableStyles } from '../../table'
+import { finale, LocalTable, type TableSnapshot, type TableStyles } from '../../table'
 import { Icon, Sheet } from '../../ui/bits'
 import { Coins } from '../../ui/Coins'
 import { Reference } from '../Reference'
@@ -24,7 +24,7 @@ import { StoryLines } from './StoryLines'
 import { useDossier } from './useDossier'
 import { useStory, type Story } from './useStory'
 import { useTableSound } from './useTableSound'
-import { sayingOf, tellOf } from './voice'
+import { boastOf, sayingOf, tellOf } from './voice'
 
 const Escena = lazy(() => import('../../escena/Escena'))
 /** Si la mesa en 3D no se puede descargar o falla, se juega en la plana. */
@@ -73,6 +73,8 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
   const { view } = snap
   const [scene, setScene] = useState<'cargando' | 'lista' | 'no'>(settings.table3d ? 'cargando' : 'no')
   const felt = lookOf('felt', settings.felt, progress), back = lookOf('back', settings.back, progress)
+  /** Como los regalos: no cambia en mitad de la partida. */
+  const [celebration] = useState(() => worn('celebration', settings.celebration, progress)!)
   /** Los que había al sentarse: un regalo nuevo no vuelve a montar la mesa. */
   const earned = useGifts(), [gifts] = useState(earned)
   const hit = useTableSound(snap, scene === 'no', gifts)
@@ -106,6 +108,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
 
   const over = view.phase.startsWith('fin')
   const finished: HandLog | null = over ? active.log().at(-1) ?? null : null
+  const final = over ? finale(view) : null, proud = final?.winner === 0 && final.force >= 0.6
   const story = useStory(view.rules, finished)
   const repeat = (from: Story) => {
     const at = from.retryAt!
@@ -118,7 +121,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
 
   return (
     <div className={`table ${scene === 'no' ? '' : `en3d ${scene}`}`} style={{ '--felt': felt.color, '--felt-2': felt.dark } as React.CSSProperties}>
-      {scene !== 'no' && <SinEscena onFail={() => setScene('no')}><Suspense fallback={null}><Escena snap={snap} cast={ids} place={place} felt={felt} back={back} gifts={gifts} paused={paused} onHit={(power, seat) => onHit.current(power, seat === 0)} onReady={() => setScene('lista')} onFail={() => setScene('no')} /></Suspense></SinEscena>}
+      {scene !== 'no' && <SinEscena onFail={() => setScene('no')}><Suspense fallback={null}><Escena snap={snap} cast={ids} place={place} felt={felt} back={back} gifts={gifts} celebration={celebration} paused={paused} onHit={(power, seat) => onHit.current(power, seat === 0)} onReady={() => setScene('lista')} onFail={() => setScene('no')} /></Suspense></SinEscena>}
       {scene === 'cargando' && <p className="preparando" role="status">{t.places[place]}</p>}
       <header className="score">
         <button className="icon-btn" onClick={() => setPaused(true)} aria-label={t.table.pause}><Icon name="reglas" /></button>
@@ -133,6 +136,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
         {cry && 'bet' in cry && <p key={cry.id} className="cry"><small>{cry.seat === 0 ? t.table.youCall : names[cry.seat]}</small>{bets[cry.bet].call}</p>}
         <Trick snap={snap} names={names} />
         {snap.bubbles.map((b) => b.seat === 0 && !('bet' in b) && <p key={b.id} className="bubble own">{'about' in b ? tellOf(t, b.about, names) : t.speech[b.speech]}</p>)}
+        {proud && <p className="bubble own">{boastOf(t, worn('phrase', settings.phrase, progress)!)}</p>}
       </main>
 
       <section className="mine">

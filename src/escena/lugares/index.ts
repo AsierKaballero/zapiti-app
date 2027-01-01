@@ -1,6 +1,8 @@
 import type { GiftId } from '../../clans/clans'
+import type { PrizeIds } from '../../content/prizes'
 import { placeOf, type PlaceId, type Variant } from '../../content/places'
 import { aOtraHora, HORAS, type Hora } from '../adornos'
+import { CELEBRACIONES } from '../celebraciones'
 import { REGALOS } from '../regalos'
 import { taller, type Escenario, type Taller } from '../taller'
 import { ayuntamiento } from './ayuntamiento'
@@ -21,9 +23,10 @@ const LUGARES: Record<PlaceId, (t: Taller, v: Variant) => Escenario> = {
 /** Regalos que, además de sus objetos, cambian la hora de una variante. */
 const HORA_DE: Partial<Record<GiftId, { en: Variant; hora: Hora }>> = { luna: { en: 'ermita', hora: HORAS.noche } }
 
-export function montaLugar(place: Variant, regalos: readonly GiftId[] = []): Escenario {
+export function montaLugar(place: Variant, regalos: readonly GiftId[] = [], celebracion: PrizeIds['celebration'] = 'aplauso'): Escenario {
   const t = taller(), e = LUGARES[placeOf(place)](t, place)
   for (const r of regalos) REGALOS[r]?.(t, place)
+  CELEBRACIONES[celebracion]?.(t)
   const cambio = regalos.map((r) => HORA_DE[r]).find((h) => h?.en === place)
   return cambio ? aOtraHora(e, t, cambio.hora) : e
 }

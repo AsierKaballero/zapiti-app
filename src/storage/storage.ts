@@ -9,6 +9,7 @@ import type { CantosId } from '../content/cantos'
 import type { CharacterId } from '../content/characters'
 import { completeWins, type PlaceWins, type Variant } from '../content/places'
 import type { PrizeIds } from '../content/prizes'
+import type { WordId } from '../content/words'
 import type { GameState } from '../engine'
 import type { ArchivedGame } from '../history/archive'
 import type { HandLog } from '../history/log'
@@ -41,6 +42,8 @@ export interface Settings {
   back: PrizeIds['back']
   chinos: PrizeIds['chinos']
   title: PrizeIds['title'] | null
+  celebration: PrizeIds['celebration']
+  phrase: PrizeIds['phrase']
   /** Regalos de las familias que se han guardado para no verlos. */
   putAway: GiftId[]
   /** Con quién se juega de pareja; `null`: quien toque. */
@@ -65,6 +68,8 @@ export interface Schema {
   /** Lo averiguado de cada personaje y los logros por jugadas. */
   dossier: DossierState
   feats: FeatState
+  /** Palabras de A Fala apuntadas en el cuaderno. */
+  words: WordId[]
   /** Partidas ganadas en cada variante de cada escenario. */
   places: PlaceWins
   /** Lo hecho fuera de la mesa y las marcas personales. */
@@ -75,7 +80,7 @@ export interface Schema {
 }
 
 export const DEFAULTS: Schema = {
-  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, felt: 'verde', back: 'rombos', chinos: 'laton', title: null, putAway: [], partner: null, pinned: null },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, felt: 'verde', back: 'rombos', chinos: 'laton', title: null, celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null },
   ranking: INITIAL_RANKING,
   lessons: [],
   quiz: [],
@@ -84,6 +89,7 @@ export const DEFAULTS: Schema = {
   daily: NO_DAILY,
   dossier: {},
   feats: {},
+  words: [],
   places: {},
   deeds: NO_DEEDS,
   records: NO_RECORDS,
