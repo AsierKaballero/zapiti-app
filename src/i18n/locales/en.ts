@@ -46,6 +46,9 @@ export const en: Messages = {
   places: { bar: 'The bar on the square', 'bar-fiestas': 'The square during the fiestas', 'bar-quintos': 'The quintos’ party', olivar: 'Olive grove in season', 'olivar-flor': 'Olive grove in bloom', 'olivar-vareo': 'Olive harvest', boiga: 'Wine cellar', 'boiga-vendimia': 'Wine cellar at grape harvest', 'boiga-pitarra': 'Wine cellar, tasting the pitarra', campo: 'Countryside at acorn time', 'campo-primavera': 'Countryside in spring', 'campo-siega': 'Countryside at reaping time', campanario: 'Bell tower', 'campanario-nieve': 'Bell tower in the snow', 'campanario-sanjuan': 'Bell tower on St John’s Eve', ermita: 'Hermitage', 'ermita-romeria': 'Hermitage on pilgrimage day', 'ermita-calbotes': 'Hermitage, roasting chestnuts', ayuntamiento: 'Town hall', 'ayuntamiento-boda': 'Wedding at the town hall', 'ayuntamiento-navidad': 'Town hall at Christmas' },
   home: {
     anyPartner: 'Anyone', where: 'Setting', whereLeague: (place) => `By league: ${place}`,
+    wherePick: 'Choose the setting', whereOpen: (open, all) => `${open} of ${all} versions`,
+    whereWins: (n) => n === 1 ? '1 more win in this setting' : `${n} more wins in this setting`,
+    whereNew: (names) => `Now available in quick games: ${names}`,
     byLeague: 'Match my league',
     byLeagueHint: (tier) => `${tier}. Opponents get better as you climb`,
     streak: (n) => `${n} wins in a row`,
@@ -118,6 +121,7 @@ export const en: Messages = {
     table: 'Table', in3d: '3D', flat: 'Flat',
     title: 'Settings', language: 'Language', deviceLanguage: 'Same as device', name: 'Your name', pace: 'Table pace', calm: 'Relaxed', normal: 'Normal', fast: 'Fast',
     labels: 'Explain the signals you see', tips: 'Advice button', beginner: 'With Apprentice', always: 'Always', never: 'Never', cantos: 'Calls at the table', cantosComun: 'Common', cantosAcebo: 'From Acebo',
+    testing: 'Test mode', testingHint: 'You can choose everything that is unlocked by playing, even if you have not won it. Achievements still count as usual.',
     house: 'House rules', houseHint: 'They vary from place to place. They apply to new games.', alVer: 'Playing al ver is worth', chinos: (n) => `${n} ${n === 1 ? 'chino' : 'chinos'}`,
     allTied: 'If all three rounds tie', manoWins: 'Lead pair wins', nobody: 'Nobody scores',
   },

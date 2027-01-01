@@ -15,6 +15,7 @@
     "retratos": "node scripts/retratos.mjs",
     "baraja": "node scripts/baraja.mjs",
     "cuaderno": "node scripts/cuaderno.mjs",
+    "escenarios": "node scripts/escenarios.mjs",
     "recuerdos": "node scripts/recuerdos.mjs"
   },
   "engines": {

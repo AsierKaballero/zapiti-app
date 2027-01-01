@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { sameSkill, SKILL_ORDER, topRival, type SkillId, type TableSkills } from '../ai'
 import { isComplete } from '../achievements/dossier'
 import { go, href } from '../app/router'
+import { isTesting } from '../app/testing'
 import { hasMet } from '../clans/clans'
 import { castOf, CHARACTERS } from '../content/characters'
 import { isUnlocked, seatCast } from '../content/neighbours'
-import { PLACE_IDS, placeFor, variantsOf, type Variant } from '../content/places'
+import { placeFor, type Variant } from '../content/places'
 import { createGame, createRandom, FORMATS, randomSeed, type FormatId } from '../engine'
 import { archiveGame } from '../history/archive'
 import { tierName } from '../i18n'
@@ -19,6 +20,7 @@ import { PlayingCard } from '../ui/PlayingCard'
 import { Retrato } from '../ui/Retrato'
 import { isPursued, pinnedLine } from './pinned'
 import { DailyCard } from './DailyStreak'
+import { PlacePicker } from './PlacePicker'
 
 const SEATS = [[1, 'partner'], [0, 'right'], [2, 'left']] as const
 
@@ -34,6 +36,7 @@ export function Home({ invited }: { invited?: string }) {
   const pinned = isPursued(settings.pinned, feats) ? settings.pinned : null
   const [chosen, setChosen] = useState<TableSkills | null>(null)
   const [dossier] = useStored('dossier')
+  const [wins] = useStored('places')
   const tier = tierOf(ranking), best = tierOf({ rating: ranking.rating, tier: ranking.best }).league
   const guest = CHARACTERS.find((c) => c.id === invited && isUnlocked(c.id, best))
   const mates = CHARACTERS.filter((c) => isComplete(dossier, c.id) && isUnlocked(c.id, best) && c.id !== guest?.id)
@@ -102,12 +105,7 @@ export function Home({ invited }: { invited?: string }) {
             </details>
             <Segmented label={t.home.length} value={format} onChange={setFormat} options={[{ value: 'rapida', label: t.home.quick }, { value: 'chica', label: t.home.oneChica }, { value: 'dos', label: t.home.twoChicas }]} />
             <p className="hint" role="status">{t.home.formatHints[format]}</p>
-            {format === 'rapida' && settings.table3d && <label className="where">{t.home.where}
-              <select value={place ?? ''} onChange={(e) => setPlace((e.target.value || null) as Variant | null)}>
-                <option value="">{t.home.whereLeague(t.places[placeFor(tier.league)])}</option>
-                {PLACE_IDS.map((id) => <optgroup key={id} label={t.placeNames[id]}>{variantsOf(id).map((v) => <option key={v} value={v}>{t.places[v]}</option>)}</optgroup>)}
-              </select>
-            </label>}
+            {format === 'rapida' && settings.table3d && <PlacePicker value={place} onChange={setPlace} byLeague={placeFor(tier.league)} access={{ best, wins, testing: isTesting(settings) }} />}
             {mates.length > 0 && <label className="where">{t.home.partner}
               <select value={partner?.id ?? ''} onChange={(e) => setSettings({ ...settings, partner: mates.find((c) => c.id === e.target.value)?.id ?? null })}>
                 <option value="">{t.home.anyPartner}</option>

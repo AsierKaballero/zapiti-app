@@ -10,7 +10,8 @@ import { isComplete, knows, recordGame } from '../achievements/dossier'
 import { CLANS, clanNews, clanOf, relatives, type ClanId, type GiftId } from '../clans/clans'
 import { castOf, characterOf, type CharacterId } from '../content/characters'
 import { isUnlocked, newcomers } from '../content/neighbours'
-import { resolvePlace } from '../content/places'
+import { isTesting } from '../app/testing'
+import { openVariants, resolvePlace, type PlaceWins, type Variant } from '../content/places'
 import { newPrizes, type Won } from '../content/prizes'
 import { teamOf } from '../engine'
 import { archiveGame, gameId } from '../history/archive'
@@ -34,7 +35,7 @@ export function Table() {
 
 type SavedGame = NonNullable<Schema['game']>
 /** Lo que cambia en el ranking al acabar. `move`: sube (> 0), baja (< 0) o sigue en su liga. */
-type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; page: LeagueId | null; feats: { id: FeatId; level: number }[]; prizes: Won[]; souvenirs: CharacterId[]; partners: CharacterId[]; met: CharacterId[]; gifts: GiftId[]; stamps: ClanId[]; word: WordId | null }
+type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; page: LeagueId | null; feats: { id: FeatId; level: number }[]; prizes: Won[]; souvenirs: CharacterId[]; partners: CharacterId[]; opened: Variant[]; met: CharacterId[]; gifts: GiftId[]; stamps: ClanId[]; word: WordId | null }
 
 /** Una partida contra bots: se guarda tras cada jugada y al acabar cuenta en el ranking. */
 function Game({ saved }: { saved: SavedGame }) {
@@ -71,8 +72,9 @@ function Game({ saved }: { saved: SavedGame }) {
       storage.set('feats', recordFeats(feats, view.rules, table.log(), 0, result.won))
       storage.set('records', recordMarks(storage.get('records'), view.rules, table.log(), 0))
     } catch { /* registro ilegible */ }
+    const wonBefore = storage.get('places')
     if (result.won) {
-      const wins = { ...storage.get('places'), [place]: (storage.get('places')[place] ?? 0) + 1 }
+      const wins = { ...wonBefore, [place]: (wonBefore[place] ?? 0) + 1 }
       storage.set('places', wins)
       storage.set('feats', placeFeats(storage.get('feats'), wins))
     }
@@ -82,7 +84,8 @@ function Game({ saved }: { saved: SavedGame }) {
     storage.set('game', null)
     const stamps = stampsOf(known)
     const tier = tierOf(next)
-    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), page: league(next) === league(before) ? null : league(next), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, progressFrom((key) => storage.get(key))), word, stamps: stampsOf(storage.get('dossier')).filter((id) => !stamps.includes(id)), souvenirs: [cast[0].id, cast[2].id].filter((id) => knows(storage.get('dossier'), id, 'victoria') && !knows(known, id, 'victoria')), partners: [cast[0].id, cast[2].id].filter((id) => isComplete(storage.get('dossier'), id) && !isComplete(known, id)), ...clanNews(known, storage.get('dossier')) })
+    const choices = (r: typeof next, wins: PlaceWins) => openVariants({ best: league(r), wins, testing: isTesting(storage.get('settings')) }), had = choices(before, wonBefore)
+    setOutcome({ opened: choices(next, storage.get('places')).filter((v) => !had.includes(v)), delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), page: league(next) === league(before) ? null : league(next), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, progressFrom((key) => storage.get(key))), word, stamps: stampsOf(storage.get('dossier')).filter((id) => !stamps.includes(id)), souvenirs: [cast[0].id, cast[2].id].filter((id) => knows(storage.get('dossier'), id, 'victoria') && !knows(known, id, 'victoria')), partners: [cast[0].id, cast[2].id].filter((id) => isComplete(storage.get('dossier'), id) && !isComplete(known, id)), ...clanNews(known, storage.get('dossier')) })
   }, [progress, saved, cast, known, place, table, settings.language, view.phase, view.chicas, view.scores, view.rules])
 
   const { handLimit } = view.rules
@@ -124,6 +127,7 @@ function HandEnd({ info: { snap, lines, retry }, outcome, reviewId, onNext }: { 
           <NewPrizes prizes={outcome.prizes} />
           {outcome.souvenirs.map((id) => <p key={id} className="moment"><a href={href('alacena')}>{t.souvenirs.given(characterOf(id).name, t.souvenirs.items[id].name)}</a></p>)}
           {outcome.partners.map((id) => <p key={id} className="moment"><strong><a href={href()}>{t.logros.newPartner(characterOf(id).name)}</a></strong></p>)}
+          {!!outcome.opened.length && settings.table3d && <p className="moment"><strong><a href={href()}>{t.home.whereNew(list(outcome.opened.map((v) => t.places[v])))}</a></strong></p>}
           {outcome.met.map((id) => <p key={id} className="moment"><a href={href('familias', clanOf(id)!.id, id)}>{t.clans.told(characterOf(id).name, t.clans.names[clanOf(id)!.id].name)}</a></p>)}
           {outcome.gifts.map((id) => <p key={id} className="moment"><strong><a href={href('familias', CLANS.find((c) => c.gifts.some((g) => g.id === id))!.id)}>{t.clans.gift(t.clans.giftNames[id].name)}</a></strong></p>)}
         </div>}

@@ -1,4 +1,5 @@
 import { href } from '../app/router'
+import { IN_DEVELOPMENT } from '../app/testing'
 import { CANTOS, type CantosId } from '../content/cantos'
 import { LOCALE_IDS, LOCALES, type LocaleId } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
@@ -38,6 +39,7 @@ export function SettingsScreen() {
         <p>{t.settings.houseHint}</p>
         <Segmented label={t.settings.alVer} value={s.alVerStake} onChange={(alVerStake) => set({ ...s, alVerStake })} options={[{ value: 2, label: t.settings.chinos(2) }, { value: 1, label: t.settings.chinos(1) }]} />
         <Segmented label={t.settings.allTied} value={s.allTied} onChange={(allTied) => set({ ...s, allTied })} options={[{ value: 'mano', label: t.settings.manoWins }, { value: 'nadie', label: t.settings.nobody }]} />
+        {IN_DEVELOPMENT && <div><Segmented label={t.settings.testing} value={s.testing ? 'si' : 'no'} onChange={(v) => set({ ...s, testing: v === 'si' })} options={yesNo} /><p className="hint">{t.settings.testingHint}</p></div>}
         <p className="hint">Zápiti · {new Date(__BUILT_AT__).toLocaleString(tag, { dateStyle: 'medium', timeStyle: 'short' })}</p>
       </div>
     </Page>

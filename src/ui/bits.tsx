@@ -28,14 +28,14 @@ export function Segmented<T extends string | number>({ label, value, options, on
 }
 
 /** Panel inferior accesible sobre `<dialog>`. */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, onClose, onBack, children }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) {
   const { t } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
   return (
     <dialog ref={ref} className="sheet" onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose() }} aria-label={title}>
       <div className="sheet-body">
-        <div className="sheet-head"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label={t.common.close}><Icon name="cerrar" /></button></div>
+        <div className="sheet-head">{onBack && <button className="icon-btn" onClick={onBack} aria-label={t.common.back}><Icon name="atras" /></button>}<h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label={t.common.close}><Icon name="cerrar" /></button></div>
         {children}
       </div>
     </dialog>
@@ -64,6 +64,7 @@ const PATHS = {
   estrella: 'M12 3l2.700 5.700 6.300 .8-4.600 4.300 1.200 6.200-5.600-3.100-5.600 3.100 1.200-6.200L3 9.500l6.300-.8z',
   chincheta: 'M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6',
   hecho: 'M5 12l5 5 9-10',
+  candado: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3M12 14.500v2',
 } as const
 export type IconName = keyof typeof PATHS
 export const Icon = ({ name }: { name: IconName }) => <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[name]} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>

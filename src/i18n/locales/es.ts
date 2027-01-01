@@ -86,6 +86,9 @@ export const es = {
   places: { bar: 'Bar de la plaza', 'bar-fiestas': 'La plaza en fiestas', 'bar-quintos': 'La fiesta de los quintos', olivar: 'Olivar en época', 'olivar-flor': 'Olivar en flor', 'olivar-vareo': 'Olivar de vareo', boiga: 'Boiga', 'boiga-vendimia': 'Boiga en vendimia', 'boiga-pitarra': 'Boiga, a probar la pitarra', campo: 'Campo en montanera', 'campo-primavera': 'Campo en primavera', 'campo-siega': 'Campo en la siega', campanario: 'Campanario', 'campanario-nieve': 'Campanario nevado', 'campanario-sanjuan': 'Campanario en San Juan', ermita: 'Ermita', 'ermita-romeria': 'Ermita de romería', 'ermita-calbotes': 'Ermita, asando castañas', ayuntamiento: 'Ayuntamiento', 'ayuntamiento-boda': 'Ayuntamiento de boda', 'ayuntamiento-navidad': 'Ayuntamiento en Navidad' } as Record<Variant, string>,
   home: {
     anyPartner: 'Quien toque', where: 'Escenario', whereLeague: (place: string) => `Según tu liga: ${place}`,
+    wherePick: 'Elige el escenario', whereOpen: (open: number, all: number) => `${open} de ${all} variantes`,
+    whereWins: (n: number) => n === 1 ? 'Te falta 1 victoria en este escenario' : `Te faltan ${n} victorias en este escenario`,
+    whereNew: (names: string) => `Ya puedes elegir en la rápida: ${names}`,
     byLeague: 'Según tu liga',
     byLeagueHint: (tier: string) => `${tier}. Los rivales mejoran cuando subes`,
     streak: (n: number) => `Llevas ${n} victorias seguidas`,
@@ -178,6 +181,7 @@ export const es = {
     pace: 'Ritmo de la mesa', calm: 'Tranquilo', normal: 'Normal', fast: 'Rápido',
     labels: 'Explicar las señas que ves', tips: 'Botón de consejo', beginner: 'Con Aprendiz', always: 'Siempre', never: 'Nunca',
     cantos: 'Cantos en la mesa', cantosComun: 'Comunes', cantosAcebo: 'De Acebo',
+    testing: 'Modo de prueba', testingHint: 'Puedes elegir todo lo que se desbloquea, aunque no lo hayas ganado. Los logros siguen contando igual.',
     house: 'Reglas de la casa', houseHint: 'Cambian de un sitio a otro. Se aplican a las partidas nuevas.',
     alVer: 'Jugar al ver vale', chinos: (n: number) => `${n} ${n === 1 ? 'chino' : 'chinos'}`,
     allTied: 'Si empatan las tres rondas', manoWins: 'Gana la mano', nobody: 'No suma nadie',
