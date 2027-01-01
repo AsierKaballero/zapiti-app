@@ -1,5 +1,6 @@
 import type { CharacterId } from '../../content/characters'
-import { SAYINGS } from '../../content/sayings'
+import type { PrizeIds } from '../../content/prizes'
+import { BOASTS, SAYINGS, type Saying } from '../../content/sayings'
 import { LOCALES, type Messages } from '../../i18n'
 import type { SeenSena } from '../../ai'
 import type { Speech } from '../../table'
@@ -16,3 +17,6 @@ export const sayingOf = (t: Messages, who: CharacterId): string => {
   const own = SAYINGS[who], meaning = t.voices[who].delata
   return own ? `«${own.text}». ${t.logros.inSpeech(LOCALES[own.speech].label, meaning)}` : `«${meaning}».`
 }
+
+/** Lo que dices tú al ganar: una frase del idioma de la app o una de A Fala, que no se traduce. */
+export const boastOf = (t: Messages, id: PrizeIds['phrase']): string => (BOASTS as Partial<Record<PrizeIds['phrase'], Saying>>)[id]?.text ?? t.prizes.names.phrase[id]

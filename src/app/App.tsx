@@ -52,7 +52,7 @@ function screen(path: string, param: string, extra: string) {
     case 'reto': return <Daily />
     case 'aprender': return <Learn />
     case 'logros': return <Achievements tab={param} />
-    case 'cuaderno': return <Notebook />
+    case 'cuaderno': return <Notebook tab={param} />
     case 'alacena': return <Cupboard />
     case 'familias': return <Families clan={param} person={extra} />
     case 'invitar': return <Home invited={param} />

@@ -1,5 +1,6 @@
 import { FEAT_IDS, featOf, levelOf, type FeatId } from '../achievements/feats'
 import { isReached, type MilestoneId } from '../achievements/milestones'
+import { stampsOf } from './villages'
 import { giftsOf, type GiftId } from '../clans/clans'
 import type { Progress } from '../achievements/progress'
 
@@ -9,6 +10,8 @@ export type Goal =
   | { kind: 'streak' | 'perfect' | 'total'; need: number }
   | { kind: 'feat'; feat: FeatId; level: number }
   | { kind: 'milestone'; id: MilestoneId }
+  /** Sellos de pueblos o palabras de A Fala en el cuaderno. */
+  | { kind: 'stamps' | 'words'; need: number }
   /** Regalo de una familia. */
   | { kind: 'gift'; id: GiftId }
 /** Sin `goal`, está disponible desde el principio. */
@@ -50,18 +53,38 @@ const CHINOS = {
   hierro: { color: '#5d666e', edge: '#1f2429', goal: { kind: 'gift', id: 'chinos-de-hierro' } },
 } satisfies Record<string, Chinos>
 
+/** Lo que pasa en la mesa en 3D cuando ganáis algo grande. Se monta en `escena/celebraciones.ts`. */
+const CELEBRATIONS = {
+  aplauso: {},
+  chinos: { goal: feat('farol', 1) },
+  castanas: { goal: feat('remontada', 1) },
+  hojas: { goal: { kind: 'stamps', need: 3 } },
+  azahar: { goal: { kind: 'stamps', need: 6 } },
+  pavesas: { goal: { kind: 'stamps', need: 10 } },
+} satisfies Record<string, Prize>
+
+/** Lo que dices tú al ganar algo grande. Las de A Fala están en `sayings.ts`. */
+const PHRASES = {
+  nuestra: {},
+  otra: { goal: feat('partida-limpia', 1) },
+  ronda: { goal: feat('mano-cara', 1) },
+  manegu: { goal: { kind: 'words', need: 8 } },
+  valverdeiru: { goal: { kind: 'words', need: 16 } },
+  lagarteiru: { goal: { kind: 'words', need: 24 } },
+} satisfies Record<string, Prize>
+
 /** El título que va bajo tu nombre lo da el último nivel de cada logro con niveles. Se llama como él. */
 const TITLES = Object.fromEntries(FEAT_IDS.filter((id) => featOf(id).levels.length > 1).map((id) => [id, { goal: feat(id, featOf(id).levels.length) }])) as Partial<Record<FeatId, { goal: Goal }>>
 
-export interface PrizeIds { felt: keyof typeof FELTS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; title: FeatId }
+export interface PrizeIds { felt: keyof typeof FELTS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; celebration: keyof typeof CELEBRATIONS; phrase: keyof typeof PHRASES; title: FeatId }
 export type Slot = keyof PrizeIds
-interface Looks { felt: Felt; back: Back; chinos: Chinos; title: Prize }
+interface Looks { felt: Felt; back: Back; chinos: Chinos; celebration: Prize; phrase: Prize; title: Prize }
 
 /**
  * Todos los premios, por el sitio donde se llevan puestos. Se guardan por su nombre: se pueden añadir, no renombrar.
  * La pantalla de premios, los ajustes y los avisos salen de aquí.
  */
-export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { felt: FELTS, back: BACKS, chinos: CHINOS, title: TITLES }
+export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { felt: FELTS, back: BACKS, chinos: CHINOS, celebration: CELEBRATIONS, phrase: PHRASES, title: TITLES }
 export const SLOTS = Object.keys(PRIZES) as Slot[]
 export const idsOf = <S extends Slot>(slot: S): PrizeIds[S][] => Object.keys(PRIZES[slot]) as PrizeIds[S][]
 export const prizeOf = <S extends Slot>(slot: S, id: PrizeIds[S]): Looks[S] => PRIZES[slot][id]!
@@ -73,6 +96,8 @@ export function isMet(goal: Goal | undefined, { daily, feats, ...rest }: Progres
     case 'perfect': case 'total': return daily[goal.kind] >= goal.need
     case 'feat': return levelOf(goal.feat, feats[goal.feat]) >= goal.level
     case 'milestone': return isReached(goal.id, { daily, feats, ...rest })
+    case 'stamps': return stampsOf(rest.dossier).length >= goal.need
+    case 'words': return rest.words.length >= goal.need
     case 'gift': return giftsOf(rest.dossier).some((g) => g.id === goal.id)
   }
 }
@@ -82,7 +107,7 @@ export const earned = <S extends Slot>(slot: S, p: Progress): PrizeIds[S][] => i
 export const worn = <S extends Slot>(slot: S, chosen: string | null, p: Progress): PrizeIds[S] | null =>
   earned(slot, p).find((id) => id === chosen) ?? idsOf(slot).find((id) => !prizeOf(slot, id).goal) ?? null
 /** Aspecto del tapete, el reverso o los chinos que se llevan puestos. */
-export const lookOf = <S extends Exclude<Slot, 'title'>>(slot: S, chosen: string, p: Progress): Looks[S] => prizeOf(slot, worn(slot, chosen, p)!)
+export const lookOf = <S extends 'felt' | 'back' | 'chinos'>(slot: S, chosen: string, p: Progress): Looks[S] => prizeOf(slot, worn(slot, chosen, p)!)
 
 export interface Won { slot: Slot; id: PrizeIds[Slot] }
 /** Los premios ganados entre dos momentos. De los regalos ya avisa la familia que los da. */

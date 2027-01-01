@@ -45,7 +45,7 @@ def rayas3(P):
     K=[hexc(x) for x in ('#9c5a30','#7a3f22','#c98a4a')]; i=(np.floor(P[:,1]*4.5)%3).astype(int); return np.stack(K)[i]
 def gervasio_tocado(c):
     def f(P):   # una pluma tras la oreja
-        x=c.sx[0]*c.w+.14; d=tube(P,[(x,.02,.16),(x+.10,.46,.04),(x+.06,.92,-.10)],.085,.05,True)+.014*np.sin(P[:,1]*34); return [(d,hexc('#f4ead6'),700),(cap(P,(x-.01,-.14,.20),(x+.08,.5,.03),.022),hexc('#8a4a2c'),250)]
+        x=c.sx[0]*c.w+.14; d=tube(P,[(x,.02,.16),(x+.10,.46,.04),(x+.06,.92,-.10)],.13,.05,True)+.014*np.sin(P[:,1]*34); return [(d,hexc('#c8452f'),700),(cap(P,(x-.01,-.14,.20),(x+.08,.5,.03),.022),hexc('#8a4a2c'),250)]
     return f,((.6,-.4,-.5),(1.6,1.3,.6))
 
 # ---- Pilar, huevera: puntas cortas con una cinta amarilla, blusa azul y mandil con huevos

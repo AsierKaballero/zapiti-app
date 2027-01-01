@@ -5,7 +5,9 @@ import type { SkillId } from '../../ai'
 import type { CharacterId } from '../../content/characters'
 import type { ClanId, GiftId, Kin, Milestone } from '../../clans/clans'
 import type { PlaceId, Variant } from '../../content/places'
+import type { LegendId } from '../../content/notebook'
 import type { PrizeIds } from '../../content/prizes'
+import type { WordId } from '../../content/words'
 import type { FamilyId, TellId } from '../../content/styles'
 import type { Reason } from '../../history/moment'
 import type { ChallengeKind } from '../../challenge/daily'
@@ -169,7 +171,7 @@ export const es = {
     share: 'Compartir', remove: 'Borrar', keep: 'Guardar en mi registro',
   },
   settings: {
-    prizes: 'Tapete, baraja, chinos y título',
+    prizes: 'Tapete, baraja, celebración y frases',
     sound: 'Sonido', vibration: 'Vibración', on: 'Sí', off: 'No',
     table: 'Mesa', in3d: 'En 3D', flat: 'Plana',
     title: 'Ajustes', language: 'Idioma', deviceLanguage: 'El del dispositivo', name: 'Tu nombre',
@@ -368,6 +370,8 @@ export const es = {
       torneo: { name: 'De torneo', how: 'Apunta tres partidas del mismo torneo.' },
       compartir: { name: 'Que se sepa', how: 'Comparte una partida del anotador.' },
       maestro: { name: 'Quien enseña', how: 'Apunta una partida con alguien que esté aprendiendo.' },
+      sellos: { name: 'Las diez del mapa', how: 'Consigue el sello de los diez pueblos.' },
+      palabras: { name: 'Falal A Fala', how: 'Apunta en el cuaderno todas las palabras de A Fala.' },
     } as Record<MilestoneId, { name: string; how: string }>,
     toNext: (n: number, need: number, level: number) => `${n} de ${need} ${need === 1 ? 'partida' : 'partidas'} para el nivel ${'I'.repeat(level)}`, top: (n: number) => `Nivel máximo. Lo has hecho en ${n} partidas`, level: (n: number) => `Nivel ${n}`, levelUp: (name: string, level: number) => `¡Logro! ${name}${level ? ` ${'I'.repeat(level)}` : ''}`,
     facts: { estilo: 'Estilo', gesto: 'Gesto', frase: 'Frase', significado: 'Qué significa', victoria: 'Victoria', solo: 'Sin consejos' } as Record<Fact, string>,
@@ -540,8 +544,41 @@ export const es = {
     } as Record<CharacterId, { name: string; note: string }>,
   },
   notebook: {
-    title: 'Cuaderno de la Sierra', lead: 'Cada liga nueva abre una página sobre el sitio donde se juega.',
+    title: 'Cuaderno de la Sierra',
     league: (name: string) => `Liga ${name}`, locked: (name: string) => `Se abre al llegar a la liga ${name}.`, source: (name: string) => `Fuente: ${name}`, opened: (title: string) => `Página nueva en tu cuaderno: ${title}`,
+    tabs: { paginas: 'Páginas', pueblos: 'Pueblos', palabras: 'Palabras', leyendas: 'Leyendas' },
+    leads: {
+      paginas: 'Cada liga nueva abre una página sobre el sitio donde se juega.',
+      pueblos: 'Gana a alguien de una familia y su pueblo te pone el sello.',
+      palabras: 'Palabras de A Fala, la lengua de San Martín de Trevejo, Eljas y Valverde del Fresno. Acierta qué quieren decir o juega con la app en A Fala.',
+      leyendas: 'Historias que se cuentan en la Sierra. Las abren las ligas más altas.',
+    },
+    stamps: (n: number, total: number) => `Tienes ${n} de ${total} sellos`, map: 'Mapa de la Sierra de Gata con los diez pueblos', stampLocked: (clan: string) => `Gana a alguien de ${clan.toLowerCase()}.`, seeFamily: 'Ver la familia', newStamp: (village: string) => `Sello nuevo: ${village}`, newLegend: (title: string) => `Leyenda nueva: ${title}`, newWord: (word: string, meaning: string) => `Palabra nueva: «${word}», ${meaning.toLowerCase()}`, legendLocked: (league: string) => `Se cuenta al llegar a la liga ${league}.`,
+    villages: {
+      olivar: { title: 'El Molino del Medio', body: 'Es una almazara de origen medieval que molió aceituna hasta 1973. Hoy es un museo.' },
+      queseria: { title: 'La casa del aceite', body: 'Aquí tiene su sede el Consejo Regulador del aceite Gata-Hurdes.' },
+      fragua: { title: 'El Capazo', body: 'El primer sábado después de Semana Santa se queman las capacetas de moler la aceituna, con cantos, bailes y comida.' },
+      dehesa: { title: 'San Martiño dos Viños', body: 'Así se llamaba antes el pueblo. La fiesta del vino es de todos los vecinos desde 1981.' },
+      colmenar: { title: 'Salvaleón', body: 'En su término hubo un poblado medieval, junto a Portugal. Aún se recorren tramos de su muralla, de unos tres metros de ancho.' },
+      huerta: { title: 'La fiesta de la naranja', body: 'A principios de junio, Acebo celebra sus naranjos con talleres, mercado y tapas que llevan naranja.' },
+      monte: { title: 'As Borrallás', body: 'Es la fiesta de la castaña. Empezó en 1993 y a Eljas le toca un año sí y otro no.' },
+      botica: { title: 'La Almenara', body: 'Esta torre del siglo XIV se levantó sobre los restos de una construcción árabe.' },
+      corral: { title: 'La Casa Grande', body: 'Es del siglo XIX. En el pueblo cuentan que tiene tantas puertas y ventanas como días el año.' },
+      camposanto: { title: 'El castillo que guarda a sus muertos', body: 'El castillo tiene origen árabe, del siglo IX. Su patio de armas es hoy el cementerio del pueblo.' },
+    } as Record<ClanId, { title: string; body: string }>,
+    legends: {
+      diamante: { title: 'La condesa Teudosinda', body: 'Cuentan en Santibáñez el Alto que Teudosinda, viuda del conde Grimaldo, llegó huyendo de Carlos Martel. Buscó una montaña difícil de subir y quiso levantar en lo alto un convento donde descansara su marido.' },
+      bellota: { title: 'La Giganta', body: 'Las Torres de Hernán Centeno son unas peñas que parecen una fortaleza en ruinas. Dicen que dentro vive una mora encantada, enorme y peluda, que solo sale tres noches al año, en Semana Santa.' },
+      olivo: { title: 'El templario y la sierpe', body: 'Del castillo de Trevejo cuentan que tenía tres túneles y que uno llegaba hasta una ermita. Allí, un templario preso se hizo amigo de una serpiente gigante, que un día le salvó la vida.' },
+      castano: { title: 'El tesoro del ermitaño', body: 'En la ermita de San Casiano, en el Jálama, vivía Martín, que había dejado una vida rica para hacer penitencia. Unos bandidos subieron a robarle el tesoro y un rayo acabó con ellos. El tesoro era un libro.' },
+      jalama: { title: 'El oro del Jálama', body: 'Dicen que ningún monte de Extremadura esconde tantos tesoros. Hay figuras de reyes hechas de oro «donde la lluvia derrama su cántaro». Quien las encuentre, que tenga cuidado: están encantadas.' },
+    } as Record<LegendId, { title: string; body: string }>,
+    words: {
+      count: (n: number, total: number) => `Tienes ${n} de ${total} palabras`, ask: (variety: string) => `¿Qué quiere decir en ${variety.toLowerCase()}?`, right: '¡Eso es! Apuntada.', wrong: 'No es eso. Volverá a salir.', same: 'en las tres hablas', done: 'Las tienes todas.',
+      means: {
+        juego: 'Juego', lumbre: 'Lumbre', suerte: 'Suerte', abuelo: 'Abuelo', golondrina: 'Golondrina', vino: 'Vino', queso: 'Queso', todavia: 'Todavía', mentira: 'Mentira', nino: 'Niño', aceite: 'Aceite', brasas: 'Muchas brasas', vecino: 'Vecino', oveja: 'Oveja', llave: 'Llave', dehesa: 'Dehesa', nadie: 'Nadie', vendimia: 'Vendimia', hoguera: 'Hoguera', olivo: 'Olivo', alacena: 'Alacena', estrella: 'Estrella', hoja: 'Hoja', pueblo: 'Pueblo',
+      } as Record<WordId, string>,
+    },
     pages: {
       bronce: { title: 'De viva voz', body: 'El Zápiti es un juego de la Sierra de Gata, al noroeste de Cáceres. Durante generaciones se aprendió mirando y jugando, de abuelos a nietos.' },
       plata: { title: 'Olivos en la ladera', body: 'Las laderas de la sierra se cultivan en bancales, sobre todo con olivos y viñas. De ahí salen su aceite y su vino de pitarra.' },
@@ -555,12 +592,15 @@ export const es = {
   },
   prizes: {
     title: 'Premios', wearing: 'Puesto', wear: 'Ganado. Toca para ponerlo', titleHint: (n: number): string => (n ? 'Sale bajo tu nombre en el Ranking. Tócalo otra vez para quitarlo.' : 'Saldrá bajo tu nombre en el Ranking.'),
-    slots: { felt: 'Tapetes', back: 'Reversos de la baraja', chinos: 'Chinos', title: 'Títulos' }, earned: { felt: (name: string) => `¡Premio! Tapete ${name.toLowerCase()}`, back: (name: string) => `¡Premio! Reverso «${name}»`, chinos: (name: string) => `¡Premio! Chinos: ${name.toLowerCase()}`, title: (name: string) => `¡Título! ${name}` },
-    goals: { streak: (n: number) => `${n} días seguidos de reto`, perfect: (n: number) => (n === 1 ? 'Un día de reto con todas las estrellas' : `${n} días de reto con todas las estrellas`), total: (n: number) => `${n} estrellas en total`, feat: (name: string, level: number) => `${name}, nivel ${'I'.repeat(level)}`, milestone: (name: string) => name, gift: (clan: string) => `Regalo: ${clan}` },
+    hints: { celebration: 'Se ve en la mesa en 3D cuando vuestra pareja gana algo grande.', phrase: 'Lo dices cuando vuestra pareja gana algo grande. Las de A Fala son palabras que has apuntado en el cuaderno.' },
+    slots: { felt: 'Tapetes', back: 'Reversos de la baraja', chinos: 'Chinos', celebration: 'Celebraciones', phrase: 'Lo que dices al ganar', title: 'Títulos' }, earned: { felt: (name: string) => `¡Premio! Tapete ${name.toLowerCase()}`, back: (name: string) => `¡Premio! Reverso «${name}»`, chinos: (name: string) => `¡Premio! Chinos: ${name.toLowerCase()}`, celebration: (name: string) => `¡Premio! Celebración: ${name.toLowerCase()}`, phrase: (name: string) => `¡Premio! Frase: ${name}`, title: (name: string) => `¡Título! ${name}` },
+    goals: { streak: (n: number) => `${n} días seguidos de reto`, perfect: (n: number) => (n === 1 ? 'Un día de reto con todas las estrellas' : `${n} días de reto con todas las estrellas`), total: (n: number) => `${n} estrellas en total`, feat: (name: string, level: number) => `${name}, nivel ${'I'.repeat(level)}`, milestone: (name: string) => name, stamps: (n: number) => `${n} sellos del mapa`, words: (n: number) => `${n} palabras de A Fala`, gift: (clan: string) => `Regalo: ${clan}` },
     names: {
       felt: { verde: 'Verde', granate: 'Granate', azul: 'Azul', miel: 'Miel', pizarra: 'Pizarra', olivar: 'Olivar', noche: 'Noche', cuero: 'Cuero repujado', botica: 'Verde botica' } as Record<PrizeIds['felt'], string>,
       back: { rombos: 'Rombos', olivo: 'Olivo', bellota: 'Bellota', luna: 'Luna', lumbre: 'Lumbre' } as Record<PrizeIds['back'], string>,
       chinos: { laton: 'Latón', plata: 'Plata', barro: 'Barro', castana: 'Castaña', canto: 'Canto de río', hierro: 'Hierro forjado' } as Record<PrizeIds['chinos'], string>,
+      celebration: { aplauso: 'Aplauso', chinos: 'Lluvia de chinos', castanas: 'Castañas', hojas: 'Hojas de olivo', azahar: 'Flor de azahar', pavesas: 'Pavesas' } as Record<PrizeIds['celebration'], string>,
+      phrase: { nuestra: '¡Esta es nuestra!', otra: '¿Echamos otra?', ronda: 'A esta ronda invito yo', manegu: 'Hoy ganamos nosotros', valverdeiru: 'La victoria es nuestra', lagarteiru: 'Siempre gana el mejor' } as Record<PrizeIds['phrase'], string>,
       title: { farol: 'Farolero mayor', ahorrisi: 'Rey del ahorrisi', 'mano-cara': 'Mano de oro', matamatas: 'Azote de las matas', 'con-lo-puesto': 'Maña sin cartas', remontada: 'Quien ríe al final', cazasenas: 'Ojo de lince', 'sena-a-salvo': 'Seña secreta', 'buena-retirada': 'Cabeza fría', 'partida-limpia': 'Pulso firme', 'lugar-bar': 'El rey de la plaza', 'lugar-olivar': 'El amo del olivar', 'lugar-boiga': 'El señor de la boiga', 'lugar-campo': 'El mayoral de la dehesa', 'lugar-campanario': 'El campanero mayor', 'lugar-ermita': 'El ermitaño del Zápiti', 'lugar-ayuntamiento': 'El alcalde del Zápiti' } as Partial<Record<PrizeIds['title'], string>>,
     },
   },

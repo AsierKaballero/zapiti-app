@@ -94,7 +94,7 @@
 .brief { font-size: .9rem; line-height: 1.35; text-align: center; background: #2a180fcc; border-radius: 11px; padding: 6px 12px; }
 .story { grid-column: 1 / -1; display: grid; gap: 3px; } .hand-end .story p { font-size: .92rem; line-height: 1.35; } .hand-end .moment { color: #fff; }
 /* Lo nuevo al acabar la partida: si es mucho, se desplaza y los botones siguen a la vista. */
-.news { grid-column: 1 / -1; display: grid; gap: 4px; max-height: 15vh; overflow-y: auto; overscroll-behavior: contain; } .news:empty { display: none; }
+.news { grid-column: 1 / -1; display: grid; gap: 4px; max-height: 15vh; overflow-y: auto; overscroll-behavior: contain; } .news:empty { display: none; } .news a { color: #ffd479; }
 .en3d .hand-end { background: #2a180fd9; border-radius: 16px; padding: 10px 12px; }
 .who { display: grid; gap: 8px; } .who li { display: grid; line-height: 1.35; } .who span { font-size: .93rem; color: var(--pizarra); }
 .caption em { font-style: normal; font-weight: 700; color: #6b4a12; } .caption .nods { color: var(--bien); }

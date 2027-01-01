@@ -3,7 +3,7 @@ import type { Gift, GiftId } from '../clans/clans'
 import type { Variant } from '../content/places'
 import type { TellId } from '../content/styles'
 import { strength, type CardId, type GestureId, type Seat, type Team } from '../engine'
-import type { Back, Felt } from '../content/prizes'
+import type { Back, Felt, PrizeIds } from '../content/prizes'
 import { Baraja, rectangulo } from './carta'
 import { sinAmontonar } from './regalos'
 import { Jugador } from './jugador'
@@ -116,12 +116,12 @@ export class Mesa {
   }
 
   /** Descarga y monta todo. Si algo falla, quien la usa vuelve a la mesa plana. */
-  async carga(reparto: readonly string[], place: Variant, tapete: Felt, reverso: Back, regalos: readonly Gift[]) {
+  async carga(reparto: readonly string[], place: Variant, tapete: Felt, reverso: Back, regalos: readonly Gift[], celebracion: PrizeIds['celebration']) {
     const mats = materiales()
     const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(reverso, regalos.flatMap((g) => g.cards ?? [])), cargaVecinos()])
     // El turno sale de quién se sienta: no cambia si la mesa se vuelve a montar a mitad de partida.
     const turno = reparto.join('').split('').reduce((n, l) => n + l.charCodeAt(0), 0)
-    this.entorno(); this.luces(place, sinAmontonar(regalos.map((g) => g.id), turno)); this.tablero(tapete)
+    this.entorno(); this.luces(place, sinAmontonar(regalos.map((g) => g.id), turno), celebracion); this.tablero(tapete)
     RIVALES.forEach((s, i) => {
       const ch = this.jugadores[s] = gente[i], p = SITIO[s]
       ch.alza = .17
@@ -139,8 +139,8 @@ export class Mesa {
     add('#6e5a48', .55, [20, 20, 20], [0, 0, 0]); add('#fff1d8', 7, [5, .1, 4], [-3, 8, 3]); add('#ffdfae', 5, [4, 4, .1], [0, 3, -9]); add('#bcd4ff', 2.5, [.1, 5, 5], [9, 3, 2])
     this.scene.environment = pm.fromScene(env, .04).texture; pm.dispose()
   }
-  private luces(place: Variant, regalos: readonly GiftId[]) {
-    this.lugar = montaLugar(place, regalos); this.scene.add(this.lugar.group)
+  private luces(place: Variant, regalos: readonly GiftId[], celebracion: PrizeIds['celebration']) {
+    this.lugar = montaLugar(place, regalos, celebracion); this.scene.add(this.lugar.group)
     const L = this.lugar.luz, hemi = new T.HemisphereLight(L.cielo, L.suelo, L.h * 2.15), rim = new T.DirectionalLight(L.contra, .3), key = this.key
     key.color.set(L.sol); key.intensity = L.k * .74; key.position.set(...L.pos); key.castShadow = true; key.shadow.mapSize.set(1280, 1280)
     Object.assign(key.shadow.camera, { left: -7.5, right: 7.5, top: 7.5, bottom: -8, near: 1, far: 32 }); key.shadow.bias = -.0008; key.shadow.normalBias = .035; key.shadow.radius = 3
