@@ -1,4 +1,4 @@
-import type { Modelo, Pieza } from './malla'
+import { mueve, type Modelo, type Pieza } from './malla'
 import CUERPOS from './modelos/cuerpos.json'
 
 /** Lo que dice un atuendo de sí mismo. Lo escribe `scripts/modelos/atuendos.py`. */
@@ -16,17 +16,6 @@ export const cuerpoDe = (id: string): Cuerpo => (CUERPOS as Record<string, Cuerp
 /** Centro del cráneo y del cuello del maniquí. */
 const CRANEO = .18, FONDO = -.03
 const paso = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k) }
-
-/** La misma pieza con cada punto movido. */
-function mueve(p: Pieza, f: (v: [number, number, number]) => void): Pieza {
-  const v = new Float32Array(p.n * 3), x: [number, number, number] = [0, 0, 0]
-  let q = 1e-6
-  for (let i = 0; i < p.n; i++) {
-    for (let e = 0; e < 3; e++) x[e] = (p.P[i * 3 + e] / 4095) * p.q
-    f(x); v.set(x, i * 3); q = Math.max(q, Math.abs(x[0]), Math.abs(x[1]), Math.abs(x[2]))
-  }
-  return { ...p, q, P: Int16Array.from(v, (n) => Math.round((n / q) * 4095)) }
-}
 
 function tinta(p: Pieza, color: string): Pieza {
   const c = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)), C = p.C.slice(), base = [C[0], C[1], C[2]]

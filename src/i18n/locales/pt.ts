@@ -96,11 +96,22 @@ export const pt: Messages = {
     castano: { name: 'Castanheiro', about: 'Os soutos de San Martín de Trevejo, no sopé do Jálama.' },
     jalama: { name: 'Jálama', about: 'Um dos cumes mais altos da serra: Xálima em A Fala.' },
   },
+  traits: {
+    title: 'Aspeto', tabs: { clothes: 'Roupa', features: 'Traços' }, own: (name) => `Como ${name}`,
+    kinds: { skin: 'Pele', hair: 'Penteado', color: 'Cor do cabelo', beard: 'Barba e bigode', glasses: 'Óculos' },
+    names: {
+      skin: { porcelana: 'Porcelana', clara: 'Clara', dorada: 'Dourada', tostada: 'Bronzeada', morena: 'Morena', oscura: 'Escura' },
+      hair: { corto: 'Curto', flequillo: 'Com franja', punta: 'Espetado', rizado: 'Encaracolado', melena: 'Solto', ondas: 'Ondulado', recto: 'Liso', largo: 'Muito comprido', trenza: 'Trança', coleta: 'Rabo de cavalo', mono: 'Carrapito', calvo: 'Careca' },
+      color: { negro: 'Preto', castano: 'Castanho', miel: 'Mel', rubio: 'Louro', pelirrojo: 'Ruivo', gris: 'Cinzento', blanco: 'Branco' },
+      beard: { ninguna: 'Sem barba', bigote: 'Bigode', fino: 'Bigode fino', barba: 'Barba', larga: 'Barba comprida' },
+      glasses: { ninguna: 'Sem óculos', redondas: 'Redondos', rojas: 'Vermelhos', finas: 'Finos' },
+    },
+  },
   profile: {
     title: 'O teu perfil', edit: 'Mudar nome e personagem', editShort: 'Editar', character: 'A tua personagem', characterHint: 'Quanto mais alta for a tua liga, mais personagens podes escolher.', noCharacter: 'Escolhe a tua personagem',
     record: 'As tuas partidas', winRate: 'de vitórias', won: 'Ganhas', lost: 'Perdidas', abandoned: 'Abandonadas', abandonedNote: 'Abandonar conta como derrota na percentagem.', score: 'Pontuação',
     framed: 'Conquistas emolduradas', frame: 'Emoldurar uma conquista', change: (name) => `Mudar ${name}`, unframe: 'Tirar da moldura', nothing: 'Ainda não tens conquistas para emoldurar. Consegue uma à mesa e volta.',
-    wearing: 'O que estás a usar', changePrizes: 'Mudar prémios', collection: 'A tua coleção', wardrobe: 'Guarda-roupa', turn: 'Arrasta para rodar.', figure: (name) => `${name}, em 3D`,
+    wearing: 'O que estás a usar', changePrizes: 'Mudar prémios', collection: 'A tua coleção', turn: 'Arrasta para rodar.', figure: (name) => `${name}, em 3D`,
   },
   ranking: {
     toward: (tier) => `Caminho para ${tier}`,

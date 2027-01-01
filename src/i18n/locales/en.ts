@@ -97,11 +97,22 @@ export const en: Messages = {
     castano: { name: 'Chestnut', about: 'The chestnut woods of San Martín de Trevejo, at the foot of Jálama.' },
     jalama: { name: 'Jálama', about: 'One of the highest peaks in the sierra: Xálima in A Fala.' },
   },
+  traits: {
+    title: 'Look', tabs: { clothes: 'Clothes', features: 'Features' }, own: (name) => `Like ${name}`,
+    kinds: { skin: 'Skin', hair: 'Hairstyle', color: 'Hair colour', beard: 'Beard and moustache', glasses: 'Glasses' },
+    names: {
+      skin: { porcelana: 'Porcelain', clara: 'Fair', dorada: 'Golden', tostada: 'Tan', morena: 'Brown', oscura: 'Dark' },
+      hair: { corto: 'Short', flequillo: 'With a fringe', punta: 'Spiky', rizado: 'Curly', melena: 'Loose', ondas: 'Wavy', recto: 'Bob', largo: 'Very long', trenza: 'Plait', coleta: 'Ponytail', mono: 'Bun', calvo: 'Bald' },
+      color: { negro: 'Black', castano: 'Brown', miel: 'Honey', rubio: 'Blond', pelirrojo: 'Ginger', gris: 'Grey', blanco: 'White' },
+      beard: { ninguna: 'No beard', bigote: 'Moustache', fino: 'Thin moustache', barba: 'Beard', larga: 'Long beard' },
+      glasses: { ninguna: 'No glasses', redondas: 'Round', rojas: 'Red', finas: 'Thin' },
+    },
+  },
   profile: {
     title: 'Your profile', edit: 'Change name and character', editShort: 'Edit', character: 'Your character', characterHint: 'The higher your league, the more characters you can choose from.', noCharacter: 'Choose your character',
     record: 'Your games', winRate: 'win rate', won: 'Won', lost: 'Lost', abandoned: 'Abandoned', abandonedNote: 'Abandoned games count as losses in the win rate.', score: 'Score',
     framed: 'Framed achievements', frame: 'Frame an achievement', change: (name) => `Change ${name}`, unframe: 'Take out of the frame', nothing: 'You have no achievements to frame yet. Earn one at the table and come back.',
-    wearing: 'What you are using', changePrizes: 'Change prizes', collection: 'Your collection', wardrobe: 'Wardrobe', turn: 'Drag to turn.', figure: (name) => `${name}, in 3D`,
+    wearing: 'What you are using', changePrizes: 'Change prizes', collection: 'Your collection', turn: 'Drag to turn.', figure: (name) => `${name}, in 3D`,
   },
   ranking: {
     toward: (tier) => `Progress to ${tier}`,

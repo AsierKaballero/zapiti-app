@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { GestureId } from '../engine'
+import type { Traits } from '../profile/traits'
 import { Jugador } from './jugador'
 import { materiales } from './materiales'
 
@@ -38,10 +39,10 @@ export class Estudio {
 }
 
 /** Foto de un personaje, con el mismo encuadre que las de `src/ui/retratos`. */
-export async function retrata(id: string, atuendo: string | null = null, gesto: GestureId | null = null): Promise<string> {
+export async function retrata(id: string, atuendo: string | null = null, gesto: GestureId | null = null, rasgos: Traits | null = null): Promise<string> {
   const e = new Estudio(320, 352)
   try {
-    const j = await Jugador.crea(id, e.mats, { atuendo })
+    const j = await Jugador.crea(id, e.mats, { atuendo, rasgos })
     e.escena.add(j.root); j.gaze = { x: .03, y: .02 }; j.gesto(gesto); j.posa(); return e.foto(320, 352)
   } finally { e.cierra() }
 }

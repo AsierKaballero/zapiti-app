@@ -441,8 +441,18 @@ export const valverdeiru: PartialMessages = {
     'ayuntamiento-boda': 'Ayuntamentu de boda',
     'ayuntamiento-navidad': 'Ayuntamentu en navidai',
   },
+  traits: {
+    title: 'Aspectu', tabs: { clothes: 'Roipa' }, own: (name) => `Comu ${name}`,
+    kinds: { skin: 'Piel', hair: 'Pelu', color: 'Colol du pelu', beard: 'Barba i bigoti' },
+    names: {
+      skin: { clara: 'Clara' },
+      hair: { corto: 'Cortu', flequillo: 'Con flequillu', rizado: 'Rizau', melena: 'Melena', largo: 'Mui largu', trenza: 'Trenza', mono: 'Moñu', calvo: 'Calvu' },
+      color: { negro: 'Negru', castano: 'Castañu', miel: 'Mel', rubio: 'Rubiu', pelirrojo: 'Pilirroju', gris: 'Gris', blanco: 'Blancu' },
+      beard: { ninguna: 'Sin barba', bigote: 'Bigoti', fino: 'Bigoti finu', barba: 'Barba', larga: 'Barba larga' },
+      glasses: { redondas: 'Redondas' },
+    },
+  },
   profile: {
-    wardrobe: 'A túa roipa',
     turn: 'Arrastra pa giralu.',
     figure: (name) => `${name}, en 3D`,
     title: 'A túa ficha',

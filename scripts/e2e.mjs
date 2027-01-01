@@ -791,12 +791,18 @@ async function profile(label, viewport) {
   // Un atuendo: se prueba en 3D, se queda puesto y la foto se guarda.
   const settings = async (change) => { await page.evaluate((c) => { const k = 'zapiti.v1.settings'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), ...c })) }, change); await page.reload() }
   await page.goto(`${url}#/perfil`); await settings({ table3d: true, testing: true })
-  await page.getByRole('button', { name: 'Vestuario' }).click(); await page.waitForSelector('.figura[data-lista="ovidio"]', { timeout: 30000 })
+  await page.getByRole('button', { name: 'Aspecto' }).click(); await page.waitForSelector('.figura[data-lista="ovidio"]', { timeout: 30000 })
   const plain = await page.locator('.me-card > .frame .portrait').getAttribute('src')
   await page.locator('dialog .prizes button', { hasText: 'Pastor' }).click(); await page.waitForSelector('.figura[data-lista="ovidio pastor"]', { timeout: 30000 })
   await page.waitForFunction((src) => document.querySelector('.me-card > .frame .portrait').getAttribute('src') !== src, plain, { timeout: 30000 })
   check((await page.locator('dialog .prizes li').count()) === 9, `${label}: el vestuario enseña los ocho atuendos y su ropa`)
   check(!(await overflow(page)), `${label}: el vestuario cabe`); await shot(page, `perfil-${label}-vestuario`)
+  // Sus rasgos: se ven encima del atuendo y se recuerdan.
+  await page.getByRole('tab', { name: 'Rasgos' }).click()
+  for (const name of ['Morena', 'Rizado', 'Pelirrojo', 'Barba', 'Redondas']) await page.locator('.traits').getByRole('button', { name, exact: true }).click()
+  await page.waitForSelector('.figura[data-lista="ovidio pastor morena rizado pelirrojo barba redondas"]', { timeout: 30000 })
+  await page.waitForFunction(() => (localStorage.getItem('zapiti.v1.portrait') ?? '').includes('redondas'), null, { timeout: 30000 })
+  check(!(await overflow(page)), `${label}: los rasgos caben`); await shot(page, `perfil-${label}-rasgos`)
   await page.getByRole('button', { name: 'Cerrar' }).click()
   await page.goto(`${url}#/`); await page.reload(); await page.waitForSelector('.hero .me .portrait')
   check((await page.locator('.hero .me .portrait').getAttribute('src')).startsWith('data:') && !(await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /retrato-|jugador-/.test(r.name) && r.name.endsWith('.js')))), `${label}: Inicio lo enseña con su atuendo, sin cargar la escena`)

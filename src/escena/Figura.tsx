@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
+import type { Traits } from '../profile/traits'
 import { Jugador } from './jugador'
 import { Estudio } from './retrato'
 
 /** El personaje en 3D y de cintura para arriba: respira, parpadea y se gira con el dedo. Se descarga aparte, como la mesa. */
-export default function Figura({ id, atuendo, label, onFail }: { id: string; atuendo: string | null; label: string; onFail: () => void }) {
+export default function Figura({ id, atuendo, rasgos, label, onFail }: { id: string; atuendo: string | null; rasgos: Traits | null; label: string; onFail: () => void }) {
   const hueco = useRef<HTMLDivElement>(null), estudio = useRef<Estudio | null>(null), jugador = useRef<Jugador | null>(null), giro = useRef(0), falla = useRef(onFail)
   useEffect(() => { falla.current = onFail }, [onFail])
 
@@ -29,15 +30,15 @@ export default function Figura({ id, atuendo, label, onFail }: { id: string; atu
     const e = estudio.current
     if (!e) return
     let vivo = true
-    Jugador.crea(id, e.mats, { atuendo }).then((j) => {
+    Jugador.crea(id, e.mats, { atuendo, rasgos }).then((j) => {
       if (!vivo || estudio.current !== e) return
       const viejo = jugador.current; if (viejo) { e.escena.remove(viejo.root); viejo.suelta() }
       j.sinPiernas(); j.posa(); j.parpadea(); j.root.rotation.y = giro.current; e.escena.add(j.root); jugador.current = j
       if (viejo) j.reacciona('puno', .5)
-      hueco.current!.dataset.lista = `${id} ${atuendo ?? ''}`.trim()
+      hueco.current!.dataset.lista = `${[id, atuendo, ...Object.values(rasgos ?? {})].filter(Boolean).join(' ')}`
     }, () => { if (vivo) falla.current() })
     return () => { vivo = false }
-  }, [id, atuendo])
+  }, [id, atuendo, rasgos])
 
   const arrastra = (ev: React.PointerEvent) => { if (ev.buttons) giro.current = Math.max(-1.3, Math.min(1.3, giro.current + ev.movementX * .012)) }
   return <div className="figura" ref={hueco} role="img" aria-label={label} onPointerDown={(ev) => ev.currentTarget.setPointerCapture(ev.pointerId)} onPointerMove={arrastra} />

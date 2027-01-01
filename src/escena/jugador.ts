@@ -3,8 +3,10 @@ import type { TellId } from '../content/styles'
 import type { GestureId } from '../engine'
 import { cuerpoDe, viste, type MetaAtuendo } from './atuendo'
 import { Brazo, type Agarre, type Postura, type Trio } from './brazo'
+import type { Traits } from '../profile/traits'
 import { cargaModelo, geometria, junta } from './malla'
 import { softRamp, textura, type Materiales } from './materiales'
+import { retoca } from './rasgos'
 import { MOVIMIENTO, type Movimiento, type Reaccion } from './reacciones'
 
 interface Meta { eye: [number, number, number, number]; mouth: [number, number, number]; skin: string; iris: [string, string]; tocado: 'straw' | 'scarf' | null; hombro: [number, number, number] }
@@ -105,9 +107,10 @@ export class Jugador {
   private mueve: Movimiento | null = null
   private queda = 0
 
-  /** `atuendo`: lo que se pone encima de su cuerpo; sin él, su propia ropa. */
-  static async crea(id: string, mats: Materiales, { url, atuendo = null }: { url?: string; atuendo?: string | null } = {}) {
-    const [cuerpo, ropa] = await Promise.all([cargaModelo<Meta>(`jugador-${id}`, url), atuendo ? cargaModelo<MetaAtuendo>(`atuendo-${atuendo}`) : null])
+  /** `atuendo`: lo que se pone encima de su cuerpo; sin él, su propia ropa. `rasgos`: lo que se le cambia a la persona. */
+  static async crea(id: string, mats: Materiales, { url, atuendo = null, rasgos = null }: { url?: string; atuendo?: string | null; rasgos?: Traits | null } = {}) {
+    const [suyo, ropa] = await Promise.all([cargaModelo<Meta>(`jugador-${id}`, url), atuendo ? cargaModelo<MetaAtuendo>(`atuendo-${atuendo}`) : null])
+    const cuerpo = rasgos ? await retoca(id, suyo, rasgos) : suyo
     return new Jugador(id, ropa ? viste(cuerpo, ropa, cuerpoDe(id)) : cuerpo, mats)
   }
 

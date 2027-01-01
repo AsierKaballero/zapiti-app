@@ -1,16 +1,16 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { knows } from '../achievements/dossier'
 import { featOf, levelOf } from '../achievements/feats'
 import { achieved } from '../achievements/tally'
 import { href } from '../app/router'
 import { hasMet } from '../clans/clans'
-import { CHARACTERS, type CharacterSpec } from '../content/characters'
+import { CHARACTERS } from '../content/characters'
 import { isUnlocked } from '../content/neighbours'
 import { earned, idsOf, SLOTS, worn, type PrizeIds, type Slot } from '../content/prizes'
 import { useI18n } from '../i18n/useI18n'
 import { frameable, framedIn, FRAMES, isFeat, putInFrame, type FrameId } from '../profile/profile'
 import { playedIn, winRate } from '../ranking/ranking'
-import { useAvatar, useOutfit } from '../storage/useAvatar'
+import { useAvatar } from '../storage/useAvatar'
 import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
 import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
@@ -18,7 +18,8 @@ import { Icon, Page, Sheet } from '../ui/bits'
 import { MyPortrait } from '../ui/MyPortrait'
 import { Retrato } from '../ui/Retrato'
 import { Marks } from './Achievements'
-import { Choices, nameOf, SAMPLE } from './Prizes'
+import { Look } from './Look'
+import { nameOf, SAMPLE } from './Prizes'
 import { Standing } from './Standing'
 
 /** La ficha del jugador: quién es, cómo le va y lo que quiere enseñar. */
@@ -48,9 +49,9 @@ function Me() {
       <div>
         <h2>{settings.name || t.common.you}</h2>
         {title && <p>{t.prizes.names.title[title]}</p>}
-        <div className="row"><button className="btn small" onClick={() => setEditing(true)}><Icon name="lapiz" />{me ? t.profile.editShort : t.profile.noCharacter}</button>{me && <button className="btn small" onClick={() => setDressing(true)}>{t.profile.wardrobe}</button>}</div>
+        <div className="row"><button className="btn small" onClick={() => setEditing(true)}><Icon name="lapiz" />{me ? t.profile.editShort : t.profile.noCharacter}</button>{me && <button className="btn small" onClick={() => setDressing(true)}>{t.traits.title}</button>}</div>
       </div>
-      {dressing && me && <Wardrobe me={me} onClose={() => setDressing(false)} />}
+      {dressing && me && <Look me={me} onClose={() => setDressing(false)} />}
       {editing && (
         <Sheet title={t.profile.edit} onClose={() => setEditing(false)}>
           <div className="form"><label>{t.settings.name}<input value={settings.name} maxLength={16} placeholder={t.common.you} onChange={(e) => set({ ...settings, name: e.target.value })} onBlur={() => set({ ...settings, name: settings.name.trim() })} /></label></div>
@@ -62,23 +63,6 @@ function Me() {
         </Sheet>
       )}
     </section>
-  )
-}
-
-/** La escena pesa: solo se descarga al abrir el vestuario. */
-const Figura = lazy(() => import('../escena/Figura'))
-
-function Wardrobe({ me, onClose }: { me: CharacterSpec; onClose: () => void }) {
-  const { t } = useI18n()
-  const [{ table3d }] = useStored('settings'), outfit = useOutfit()
-  const [flat, setFlat] = useState(!table3d)
-  const photo = <div className="figura flat"><MyPortrait who={me} /></div>
-  return (
-    <Sheet title={t.profile.wardrobe} onClose={onClose}>
-      <div className="mirror">{flat ? photo : <><Suspense fallback={photo}><Figura id={me.id} atuendo={outfit} label={t.profile.figure(me.name)} onFail={() => setFlat(true)} /></Suspense><small>{t.profile.turn}</small></>}</div>
-      <p className="note">{t.prizes.hints.outfit}</p>
-      <Choices slot="outfit" />
-    </Sheet>
   )
 }
 

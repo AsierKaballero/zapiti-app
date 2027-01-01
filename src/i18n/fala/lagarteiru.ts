@@ -440,8 +440,18 @@ export const lagarteiru: PartialMessages = {
     'ayuntamiento-boda': 'Aixhuntamentu de boda',
     'ayuntamiento-navidad': 'Aixhuntamentu in navidai',
   },
+  traits: {
+    title: 'Aspectu', tabs: { clothes: 'Roipa' }, own: (name) => `Comu ${name}`,
+    kinds: { skin: 'Piel', hair: 'Pelu', color: 'Colol du pelu', beard: 'Balba i bigoti' },
+    names: {
+      skin: { clara: 'Clara' },
+      hair: { corto: 'Cortu', flequillo: 'Cun friquillu', rizado: 'Rizau', melena: 'Melena', largo: 'Mui lalgu', trenza: 'Trenza', mono: 'Moñu', calvo: 'Calvu' },
+      color: { negro: 'Negru', castano: 'Castañu', miel: 'Mel', rubio: 'Rubiu', pelirrojo: 'Pilirroju', gris: 'Gris', blanco: 'Blancu' },
+      beard: { ninguna: 'Sin balba', bigote: 'Bigoti', fino: 'Bigoti finu', barba: 'Balba', larga: 'Balba lalga' },
+      glasses: { redondas: 'Riondas' },
+    },
+  },
   profile: {
-    wardrobe: 'A tu roipa',
     turn: 'Arrastra pa giralu.',
     figure: (name) => `${name}, in 3D`,
     title: 'A tu ficha',

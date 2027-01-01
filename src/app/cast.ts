@@ -1,6 +1,7 @@
 import { CHARACTERS, type CharacterId } from '../content/characters'
 import { isUnlocked } from '../content/neighbours'
 import { LEAGUES, tierOf, type LeagueId } from '../ranking/leagues'
+import type { Traits } from '../profile/traits'
 import { storage } from '../storage/storage'
 
 /** Atuendos del personaje del perfil. Se descargan al ponérselos. */
@@ -15,8 +16,9 @@ export function nearby(best: LeagueId): CharacterId[] {
 /** Modelo y retratos de un personaje. */
 export const filesOf = (id: CharacterId): string[] => Object.entries(FILES).flatMap(([path, url]) => (path.endsWith(`/jugador-${id}.bin`) || path.includes(`/${id}-`) ? [url] : []))
 
-/** Distingue a un personaje con su atuendo. Cambia también si se rehacen sus modelos, porque sus ficheros llevan la huella del contenido. */
-export const lookKey = (id: CharacterId, outfit: string): string => `${FILES[`../escena/modelos/jugador-${id}.bin`]} ${OUTFITS[`../escena/modelos/atuendo-${outfit}.bin`]}`
+/** Distingue a un personaje con su atuendo y sus rasgos. Cambia también si se rehacen sus modelos, porque sus ficheros llevan la huella del contenido. */
+export const lookKey = (id: CharacterId, outfit: string | null, traits: Traits | null): string =>
+  [FILES[`../escena/modelos/jugador-${id}.bin`], outfit && OUTFITS[`../escena/modelos/atuendo-${outfit}.bin`], traits && JSON.stringify(traits)].filter(Boolean).join(' ')
 
 /**
  * Guarda para jugar sin conexión a los personajes que están cerca, en vez de

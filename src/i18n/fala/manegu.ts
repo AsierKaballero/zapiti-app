@@ -441,8 +441,18 @@ export const manegu: PartialMessages = {
     'ayuntamiento-boda': 'Axhuntamentu de boa',
     'ayuntamiento-navidad': 'Axhuntamentu en naviai',
   },
+  traits: {
+    title: 'Aspectu', tabs: { clothes: 'Roipa' }, own: (name) => `Comu ${name}`,
+    kinds: { skin: 'Piel', hair: 'Pelu', color: 'Colol do pelu', beard: 'Barba i bigoti' },
+    names: {
+      skin: { clara: 'Clara' },
+      hair: { corto: 'Cortu', flequillo: 'Con friquillu', rizado: 'Rizau', melena: 'Melena', largo: 'Mui largu', trenza: 'Trenza', mono: 'Moñu', calvo: 'Calvu' },
+      color: { negro: 'Negru', castano: 'Castañu', miel: 'Mel', rubio: 'Rubiu', pelirrojo: 'Pilirroju', gris: 'Gris', blanco: 'Blancu' },
+      beard: { ninguna: 'Sin barba', bigote: 'Bigoti', fino: 'Bigoti finu', barba: 'Barba', larga: 'Barba larga' },
+      glasses: { redondas: 'Reondas' },
+    },
+  },
   profile: {
-    wardrobe: 'A túa roipa',
     turn: 'Arrastra pa giralu.',
     figure: (name) => `${name}, en 3D`,
     title: 'A túa ficha',

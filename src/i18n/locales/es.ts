@@ -12,6 +12,7 @@ import type { FamilyId, TellId } from '../../content/styles'
 import type { Reason } from '../../history/moment'
 import type { ChallengeKind } from '../../challenge/daily'
 import type { DayStatus } from '../../challenge/progress'
+import type { TraitId, TraitKind } from '../../profile/traits'
 import type { LeagueId } from '../../ranking/leagues'
 import type { FormatId, GestureId, Rank, SenaId, Suit } from '../../engine'
 import type { ExpressionId, ExpressionKind, Speech } from '../../table'
@@ -148,11 +149,22 @@ export const es = {
     castano: { name: 'Castaño', about: 'Los castañares de San Martín de Trevejo, a los pies del Jálama.' },
     jalama: { name: 'Jálama', about: 'Una de las cumbres más altas de la sierra: Xálima en A Fala.' },
   } as Record<LeagueId, { name: string; about: string }>,
+  traits: {
+    title: 'Aspecto', tabs: { clothes: 'Ropa', features: 'Rasgos' }, own: (name: string) => `Como ${name}`,
+    kinds: { skin: 'Piel', hair: 'Peinado', color: 'Color del pelo', beard: 'Barba y bigote', glasses: 'Gafas' } as Record<TraitKind, string>,
+    names: {
+      skin: { porcelana: 'Porcelana', clara: 'Clara', dorada: 'Dorada', tostada: 'Tostada', morena: 'Morena', oscura: 'Oscura' } as Record<TraitId<'skin'>, string>,
+      hair: { corto: 'Corto', flequillo: 'Con flequillo', punta: 'De punta', rizado: 'Rizado', melena: 'Melena', ondas: 'Ondas', recto: 'Recto', largo: 'Muy largo', trenza: 'Trenza', coleta: 'Coleta', mono: 'Moño', calvo: 'Calvo' } as Record<TraitId<'hair'>, string>,
+      color: { negro: 'Negro', castano: 'Castaño', miel: 'Miel', rubio: 'Rubio', pelirrojo: 'Pelirrojo', gris: 'Gris', blanco: 'Blanco' } as Record<TraitId<'color'>, string>,
+      beard: { ninguna: 'Sin barba', bigote: 'Bigote', fino: 'Bigote fino', barba: 'Barba', larga: 'Barba larga' } as Record<TraitId<'beard'>, string>,
+      glasses: { ninguna: 'Sin gafas', redondas: 'Redondas', rojas: 'Rojas', finas: 'Finas' } as Record<TraitId<'glasses'>, string>,
+    },
+  },
   profile: {
     title: 'Tu perfil', edit: 'Cambiar nombre y personaje', editShort: 'Editar', character: 'Tu personaje', characterHint: 'Cuanto más alta sea tu liga, más personajes tendrás para elegir.', noCharacter: 'Elige tu personaje',
     record: 'Tus partidas', winRate: 'de victorias', won: 'Ganadas', lost: 'Perdidas', abandoned: 'Abandonadas', abandonedNote: 'Abandonar cuenta como derrota en el porcentaje.', score: 'Puntuación',
     framed: 'Logros enmarcados', frame: 'Enmarcar un logro', change: (name: string) => `Cambiar ${name}`, unframe: 'Quitar del marco', nothing: 'Aún no tienes logros para enmarcar. Consigue uno en la mesa y vuelve.',
-    wearing: 'Lo que llevas puesto', changePrizes: 'Cambiar premios', collection: 'Tu colección', wardrobe: 'Vestuario', turn: 'Arrastra para girarlo.', figure: (name: string) => `${name}, en 3D`,
+    wearing: 'Lo que llevas puesto', changePrizes: 'Cambiar premios', collection: 'Tu colección', turn: 'Arrastra para girarlo.', figure: (name: string) => `${name}, en 3D`,
   },
   ranking: {
     toward: (tier: string) => `Camino hacia ${tier}`,

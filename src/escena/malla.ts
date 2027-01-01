@@ -72,3 +72,14 @@ export function junta(gs: T.BufferGeometry[]): T.BufferGeometry {
   out.computeBoundingSphere()
   return out
 }
+
+/** La misma pieza con cada punto movido. */
+export function mueve(p: Pieza, f: (v: [number, number, number]) => void): Pieza {
+  const v = new Float32Array(p.n * 3), x: [number, number, number] = [0, 0, 0]
+  let q = 1e-6
+  for (let i = 0; i < p.n; i++) {
+    for (let e = 0; e < 3; e++) x[e] = (p.P[i * 3 + e] / 4095) * p.q
+    f(x); v.set(x, i * 3); q = Math.max(q, Math.abs(x[0]), Math.abs(x[1]), Math.abs(x[2]))
+  }
+  return { ...p, q, P: Int16Array.from(v, (n) => Math.round((n / q) * 4095)) }
+}

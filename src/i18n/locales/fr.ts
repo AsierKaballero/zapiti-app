@@ -97,11 +97,22 @@ export const fr: Messages = {
     castano: { name: 'Châtaignier', about: 'Les châtaigneraies de San Martín de Trevejo, au pied du Jálama.' },
     jalama: { name: 'Jálama', about: 'L’un des plus hauts sommets de la sierra : Xálima en A Fala.' },
   },
+  traits: {
+    title: 'Apparence', tabs: { clothes: 'Tenue', features: 'Traits' }, own: (name) => `Comme ${name}`,
+    kinds: { skin: 'Peau', hair: 'Coiffure', color: 'Couleur des cheveux', beard: 'Barbe et moustache', glasses: 'Lunettes' },
+    names: {
+      skin: { porcelana: 'Porcelaine', clara: 'Claire', dorada: 'Dorée', tostada: 'Hâlée', morena: 'Brune', oscura: 'Foncée' },
+      hair: { corto: 'Courts', flequillo: 'Avec frange', punta: 'En pointes', rizado: 'Bouclés', melena: 'Détachés', ondas: 'Ondulés', recto: 'Au carré', largo: 'Très longs', trenza: 'Tresse', coleta: 'Queue-de-cheval', mono: 'Chignon', calvo: 'Chauve' },
+      color: { negro: 'Noir', castano: 'Châtain', miel: 'Miel', rubio: 'Blond', pelirrojo: 'Roux', gris: 'Gris', blanco: 'Blanc' },
+      beard: { ninguna: 'Sans barbe', bigote: 'Moustache', fino: 'Moustache fine', barba: 'Barbe', larga: 'Barbe longue' },
+      glasses: { ninguna: 'Sans lunettes', redondas: 'Rondes', rojas: 'Rouges', finas: 'Fines' },
+    },
+  },
   profile: {
     title: 'Ton profil', edit: 'Changer de nom et de personnage', editShort: 'Modifier', character: 'Ton personnage', characterHint: 'Plus ta ligue est élevée, plus tu as de personnages au choix.', noCharacter: 'Choisis ton personnage',
     record: 'Tes parties', winRate: 'de victoires', won: 'Gagnées', lost: 'Perdues', abandoned: 'Abandonnées', abandonedNote: 'Un abandon compte comme une défaite dans le pourcentage.', score: 'Score',
     framed: 'Succès encadrés', frame: 'Encadrer un succès', change: (name) => `Changer ${name}`, unframe: 'Retirer du cadre', nothing: 'Tu n’as pas encore de succès à encadrer. Gagnes-en un à la table et reviens.',
-    wearing: 'Ce que tu utilises', changePrizes: 'Changer les prix', collection: 'Ta collection', wardrobe: 'Garde-robe', turn: 'Glisse pour tourner.', figure: (name) => `${name}, en 3D`,
+    wearing: 'Ce que tu utilises', changePrizes: 'Changer les prix', collection: 'Ta collection', turn: 'Glisse pour tourner.', figure: (name) => `${name}, en 3D`,
   },
   ranking: {
     toward: (tier) => `Progression vers ${tier}`,

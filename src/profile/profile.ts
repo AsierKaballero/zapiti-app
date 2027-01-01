@@ -2,6 +2,7 @@ import { FEATS, levelOf, type FeatId } from '../achievements/feats'
 import { isReached, MILESTONE_IDS, type MilestoneId } from '../achievements/milestones'
 import type { Progress } from '../achievements/progress'
 import type { CharacterId } from '../content/characters'
+import type { Traits } from './traits'
 
 /** Un logro que se puede enmarcar: una jugada o algo hecho fuera de la mesa. */
 export type FrameId = FeatId | MilestoneId
@@ -10,10 +11,12 @@ export type FrameId = FeatId | MilestoneId
 export interface Profile {
   /** Personaje que le representa; `null`: sin elegir. */
   avatar: CharacterId | null
+  /** Lo que se le ha cambiado a cada personaje. */
+  looks: Partial<Record<CharacterId, Traits>>
   /** Logros enmarcados, en orden. */
   framed: readonly FrameId[]
 }
-export const NO_PROFILE: Profile = { avatar: null, framed: [] }
+export const NO_PROFILE: Profile = { avatar: null, looks: {}, framed: [] }
 export const FRAMES = 3
 
 export const isFeat = (id: FrameId): id is FeatId => Object.hasOwn(FEATS, id)
