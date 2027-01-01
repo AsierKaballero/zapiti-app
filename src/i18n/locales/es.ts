@@ -4,7 +4,7 @@ import type { FeatGroup, FeatId } from '../../achievements/feats'
 import type { SkillId } from '../../ai'
 import type { CharacterId } from '../../content/characters'
 import type { ClanId, GiftId, Kin, Milestone } from '../../clans/clans'
-import type { Variant } from '../../content/places'
+import type { PlaceId, Variant } from '../../content/places'
 import type { PrizeIds } from '../../content/prizes'
 import type { FamilyId, TellId } from '../../content/styles'
 import type { Reason } from '../../history/moment'
@@ -80,7 +80,8 @@ export const es = {
     play: (withArticle: string) => `Yo tiraría ${withArticle}.`,
     chance: (outOfTen: number) => `Con lo que se ha visto, ganáis esta mano unas ${outOfTen} de cada 10 veces.`,
   },
-  places: { bar: 'Bar de la plaza', olivar: 'Olivar', boiga: 'Boiga', campo: 'Campo', campanario: 'Campanario', ermita: 'Ermita', 'olivar-tarde': 'Olivar al atardecer', 'campo-tarde': 'Campo al atardecer', 'campanario-tarde': 'Campanario al atardecer', 'ermita-tarde': 'Ermita al atardecer' } as Record<Variant, string>,
+  placeNames: { bar: 'La plaza', olivar: 'El olivar', boiga: 'La boiga', campo: 'El campo', campanario: 'El campanario', ermita: 'La ermita', ayuntamiento: 'El Ayuntamiento' } as Record<PlaceId, string>,
+  places: { bar: 'Bar de la plaza', 'bar-fiestas': 'La plaza en fiestas', 'bar-quintos': 'La fiesta de los quintos', olivar: 'Olivar en época', 'olivar-flor': 'Olivar en flor', 'olivar-vareo': 'Olivar de vareo', boiga: 'Boiga', 'boiga-vendimia': 'Boiga en vendimia', 'boiga-pitarra': 'Boiga, a probar la pitarra', campo: 'Campo en montanera', 'campo-primavera': 'Campo en primavera', 'campo-siega': 'Campo en la siega', campanario: 'Campanario', 'campanario-nieve': 'Campanario nevado', 'campanario-sanjuan': 'Campanario en San Juan', ermita: 'Ermita', 'ermita-romeria': 'Ermita de romería', 'ermita-calbotes': 'Ermita, asando castañas', ayuntamiento: 'Ayuntamiento', 'ayuntamiento-boda': 'Ayuntamiento de boda', 'ayuntamiento-navidad': 'Ayuntamiento en Navidad' } as Record<Variant, string>,
   home: {
     where: 'Escenario', whereLeague: (place: string) => `Según tu liga: ${place}`,
     byLeague: 'Según tu liga',
@@ -304,12 +305,13 @@ export const es = {
       'sena-a-salvo': { name: 'Seña a salvo', how: 'Que tu compañero vea tu seña, ningún rival la cace y ganéis la mano.' },
       'buena-retirada': { name: 'Retirada a tiempo', how: 'No quieras una apuesta que iba en serio y que habrías perdido.' },
       'partida-limpia': { name: 'Partida limpia', how: 'Acaba una partida de cuatro manos o más sin fallos en el repaso.' },
-      'lugar-bar': { name: 'La plaza es tuya', how: 'Gana partidas en el bar de la plaza.' },
-      'lugar-olivar': { name: 'Amo del olivar', how: 'Gana en el olivar de día y al atardecer.' },
-      'lugar-boiga': { name: 'Dueño de la boiga', how: 'Gana partidas en la boiga.' },
-      'lugar-campo': { name: 'Mayoral del campo', how: 'Gana en el campo de día y al atardecer.' },
-      'lugar-campanario': { name: 'En todo lo alto', how: 'Gana en el campanario de día y al atardecer.' },
-      'lugar-ermita': { name: 'Romería ganada', how: 'Gana en la ermita de día y al atardecer.' },
+      'lugar-bar': { name: 'La plaza es tuya', how: 'Gana en la plaza en sus tres variantes.' },
+      'lugar-olivar': { name: 'Amo del olivar', how: 'Gana en el olivar en sus tres variantes.' },
+      'lugar-boiga': { name: 'Dueño de la boiga', how: 'Gana en la boiga en sus tres variantes.' },
+      'lugar-campo': { name: 'Mayoral del campo', how: 'Gana en el campo en sus tres variantes.' },
+      'lugar-campanario': { name: 'En todo lo alto', how: 'Gana en el campanario en sus tres variantes.' },
+      'lugar-ermita': { name: 'Romería ganada', how: 'Gana en la ermita en sus tres variantes.' },
+      'lugar-ayuntamiento': { name: 'El alcalde del Zápiti', how: 'Gana en el Ayuntamiento en sus tres variantes.' },
       'ahorrisi-de-farol': { name: 'Ahorrisi de farol', how: 'Canta el ahorrisi sin cartas y gana la mano.' },
       'vuelta-al-marcador': { name: 'Vuelta al marcador', how: 'Gana una chica que ibas perdiendo por 20 a 28 o peor.' },
       'ganar-al-ver': { name: 'Ganar al ver', how: 'Juega una mano al ver y gánala.' },
@@ -392,7 +394,7 @@ export const es = {
       felt: { verde: 'Verde', granate: 'Granate', azul: 'Azul', miel: 'Miel', pizarra: 'Pizarra', olivar: 'Olivar', noche: 'Noche' } as Record<PrizeIds['felt'], string>,
       back: { rombos: 'Rombos', olivo: 'Olivo', bellota: 'Bellota', luna: 'Luna', lumbre: 'Lumbre' } as Record<PrizeIds['back'], string>,
       chinos: { laton: 'Latón', plata: 'Plata', barro: 'Barro', castana: 'Castaña', canto: 'Canto de río' } as Record<PrizeIds['chinos'], string>,
-      title: { farol: 'Farolero mayor', ahorrisi: 'Rey del ahorrisi', 'mano-cara': 'Mano de oro', matamatas: 'Azote de las matas', 'con-lo-puesto': 'Maña sin cartas', remontada: 'Quien ríe al final', cazasenas: 'Ojo de lince', 'sena-a-salvo': 'Seña secreta', 'buena-retirada': 'Cabeza fría', 'partida-limpia': 'Pulso firme', 'lugar-bar': 'El rey de la plaza', 'lugar-olivar': 'El amo del olivar', 'lugar-boiga': 'El señor de la boiga', 'lugar-campo': 'El mayoral de la dehesa', 'lugar-campanario': 'El campanero mayor', 'lugar-ermita': 'El ermitaño del Zápiti' } as Partial<Record<PrizeIds['title'], string>>,
+      title: { farol: 'Farolero mayor', ahorrisi: 'Rey del ahorrisi', 'mano-cara': 'Mano de oro', matamatas: 'Azote de las matas', 'con-lo-puesto': 'Maña sin cartas', remontada: 'Quien ríe al final', cazasenas: 'Ojo de lince', 'sena-a-salvo': 'Seña secreta', 'buena-retirada': 'Cabeza fría', 'partida-limpia': 'Pulso firme', 'lugar-bar': 'El rey de la plaza', 'lugar-olivar': 'El amo del olivar', 'lugar-boiga': 'El señor de la boiga', 'lugar-campo': 'El mayoral de la dehesa', 'lugar-campanario': 'El campanero mayor', 'lugar-ermita': 'El ermitaño del Zápiti', 'lugar-ayuntamiento': 'El alcalde del Zápiti' } as Partial<Record<PrizeIds['title'], string>>,
     },
   },
   daily: {

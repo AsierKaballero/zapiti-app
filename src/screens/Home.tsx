@@ -4,7 +4,7 @@ import { go, href } from '../app/router'
 import { hasMet } from '../clans/clans'
 import { castOf, CHARACTERS } from '../content/characters'
 import { isUnlocked, seatCast } from '../content/neighbours'
-import { placeFor, variantOf, VARIANTS, type Variant } from '../content/places'
+import { PLACE_IDS, placeFor, variantsOf, type Variant } from '../content/places'
 import { createGame, createRandom, FORMATS, randomSeed, type FormatId } from '../engine'
 import { archiveGame } from '../history/archive'
 import { tierName } from '../i18n'
@@ -101,8 +101,8 @@ export function Home({ invited }: { invited?: string }) {
             <p className="hint" role="status">{t.home.formatHints[format]}</p>
             {format === 'rapida' && settings.table3d && <label className="where">{t.home.where}
               <select value={place ?? ''} onChange={(e) => setPlace((e.target.value || null) as Variant | null)}>
-                <option value="">{t.home.whereLeague(t.places[variantOf(placeFor(tier.league))])}</option>
-                {VARIANTS.map((id) => <option key={id} value={id}>{t.places[id]}</option>)}
+                <option value="">{t.home.whereLeague(t.places[placeFor(tier.league)])}</option>
+                {PLACE_IDS.map((id) => <optgroup key={id} label={t.placeNames[id]}>{variantsOf(id).map((v) => <option key={v} value={v}>{t.places[v]}</option>)}</optgroup>)}
               </select>
             </label>}
             <button className="btn primary" onClick={start}>{t.home.sit}</button>

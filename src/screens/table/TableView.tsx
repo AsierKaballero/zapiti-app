@@ -4,7 +4,7 @@ import { knows } from '../../achievements/dossier'
 import { href } from '../../app/router'
 import { betTexts } from '../../content/cantos'
 import type { CharacterSpec } from '../../content/characters'
-import { variantOf, type Place } from '../../content/places'
+import type { Variant } from '../../content/places'
 import { lookOf } from '../../content/prizes'
 import { styleOf } from '../../content/styles'
 import type { HandLog } from '../../history/log'
@@ -43,7 +43,7 @@ interface Props {
   table: LocalTable
   skills: TableSkills
   cast: readonly CharacterSpec[]
-  place: Place
+  place: Variant
   /** Bajo lo que vale la mano: reparto, número de reto… */
   note?: string | null
   /** Aviso sobre las cartas mientras se juega. */
@@ -119,7 +119,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
   return (
     <div className={`table ${scene === 'no' ? '' : `en3d ${scene}`}`} style={{ '--felt': felt.color, '--felt-2': felt.dark } as React.CSSProperties}>
       {scene !== 'no' && <SinEscena onFail={() => setScene('no')}><Suspense fallback={null}><Escena snap={snap} cast={ids} place={place} felt={felt.color} back={back} gifts={gifts} paused={paused} onHit={(power, seat) => onHit.current(power, seat === 0)} onReady={() => setScene('lista')} onFail={() => setScene('no')} /></Suspense></SinEscena>}
-      {scene === 'cargando' && <p className="preparando" role="status">{t.places[variantOf(place)]}</p>}
+      {scene === 'cargando' && <p className="preparando" role="status">{t.places[place]}</p>}
       <header className="score">
         <button className="icon-btn" onClick={() => setPaused(true)} aria-label={t.table.pause}><Icon name="reglas" /></button>
         <Score label={t.common.us} points={view.scores[0]} chicas={view.chicas[0]} needed={view.rules.chicasToWin} />

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Gift, GiftId } from '../clans/clans'
-import type { Place } from '../content/places'
+import type { Variant } from '../content/places'
 import type { TellId } from '../content/styles'
 import { strength, type CardId, type GestureId, type Seat, type Team } from '../engine'
 import type { Back } from '../content/prizes'
@@ -114,7 +114,7 @@ export class Mesa {
   }
 
   /** Descarga y monta todo. Si algo falla, quien la usa vuelve a la mesa plana. */
-  async carga(reparto: readonly string[], place: Place, tapete: T.ColorRepresentation, reverso: Back, regalos: readonly Gift[]) {
+  async carga(reparto: readonly string[], place: Variant, tapete: T.ColorRepresentation, reverso: Back, regalos: readonly Gift[]) {
     const mats = materiales()
     const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(reverso, regalos.flatMap((g) => g.card ?? [])), cargaVecinos()])
     this.entorno(); this.luces(place, regalos.map((g) => g.id)); this.tablero(tapete)
@@ -135,7 +135,7 @@ export class Mesa {
     add('#6e5a48', .55, [20, 20, 20], [0, 0, 0]); add('#fff1d8', 7, [5, .1, 4], [-3, 8, 3]); add('#ffdfae', 5, [4, 4, .1], [0, 3, -9]); add('#bcd4ff', 2.5, [.1, 5, 5], [9, 3, 2])
     this.scene.environment = pm.fromScene(env, .04).texture; pm.dispose()
   }
-  private luces(place: Place, regalos: readonly GiftId[]) {
+  private luces(place: Variant, regalos: readonly GiftId[]) {
     this.lugar = montaLugar(place, regalos); this.scene.add(this.lugar.group)
     const L = this.lugar.luz, hemi = new T.HemisphereLight(L.cielo, L.suelo, L.h * 2.15), rim = new T.DirectionalLight(L.contra, .3), key = this.key
     key.color.set(L.sol); key.intensity = L.k * .74; key.position.set(...L.pos); key.castShadow = true; key.shadow.mapSize.set(1280, 1280)

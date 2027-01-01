@@ -49,7 +49,7 @@ def casquete(c,r,abre,col,an=1,hacia=None,n=14):
     if hacia: u,w=hacia; N=np.stack([N[:,0]*np.cos(u)+N[:,2]*np.sin(u),N[:,1],N[:,2]*np.cos(u)-N[:,0]*np.sin(u)],1); N=np.stack([N[:,0],N[:,1]*np.cos(w)+N[:,2]*np.sin(w),N[:,2]*np.cos(w)-N[:,1]*np.sin(w)],1)
     N=N.astype(np.float32); return dict(v=N*r+V(*c),N=N,C=np.repeat(np.append(col,1.)[None],len(N),0),t=np.array(t))
 def persona(k):
-    d,ps=build('v'+k); fem=k in('pan','mono','melena','rizos'); m=Malla(); ex,ey,ez,er=d['ojo']; sh,ca,sk,pe=d['hombro'],d['cadera'],d['piel'],d['pelo']
+    d,ps=build('v'+k); fem=k in('pan','mono','melena','rizos','novia'); m=Malla(); ex,ey,ez,er=d['ojo']; sh,ca,sk,pe=d['hombro'],d['cadera'],d['piel'],d['pelo']
     cuello=lambda v:(5,0,suave(-1.75,-1.25,v[:,1]))
     for nm,p in ps.items():
         if nm=='skin': m.mas(p,PIEL,cuello,sk)
@@ -58,7 +58,7 @@ def persona(k):
         elif nm in('hair','must','beard') or nm.startswith('brow'): m.mas(p,PELO,fijo(5),pe)
         elif nm!='mano': m.mas(p,LISO,fijo(5))
     # ---- ojos: globo, iris, pupila y brillo, que giran juntos; párpados aparte
-    iris=hexc(dict(boina='#5f7a86',gorra='#6b4a26',calvo='#55703f',pelo='#5a3a1e',pan='#4f6f7c',mono='#6f4a24',melena='#3f2818',rizos='#5d7a4a')[k])
+    iris=hexc(dict(boina='#5f7a86',gorra='#6b4a26',calvo='#55703f',pelo='#5a3a1e',pan='#4f6f7c',mono='#6f4a24',melena='#3f2818',rizos='#5d7a4a',quinto='#6a4a2a',quinta='#4f7a5a',novia='#5a3a22',traje='#4a5a66')[k])
     for s,g in ((1,0),(-1,1)):
         c=V(s*ex,ey,ez)
         for R,ab,col,an,ej in ((1,1.9,hexc('#fbf6ee'),4,None),(1.02,.645,iris*.45,1,None),(1.03,.55,iris*1.25,1,None),(1.04,.30,hexc('#120b08'),1,None),(1.055,.13,V(1,1,1),1,(.24,.30))):
@@ -69,7 +69,7 @@ def persona(k):
         an=np.linspace(0,np.pi,9); arco=[(c[0]+np.cos(a)*er*1.08,c[1],c[2]+np.sin(a)*er*1.08) for a in an]; m.mas(pieza(lambda P:(tube(P,arco,er*.085),np.repeat(hexc('#24140d')[None],len(P),0)),c-er*1.3,c+er*1.3,er/14,90),LISO,fijo(12+g))
     # ---- mangas y manos, con los brazos caídos
     H,O,W_=V(sh,-2.10,-.09),V(sh+.13,-3.20,-.13),V(sh+.17,-4.20,.0)
-    manga={'boina':A,'pelo':hexc('#efe8d8'),'rizos':A}.get(k,A); corta=k in('calvo','melena'); fin=-3.62 if corta else -9
+    manga={'boina':A,'pelo':hexc('#efe8d8'),'rizos':A}.get(k,A); corta=k in('calvo','melena','quinto','quinta'); fin=-3.62 if corta else -9
     arr=lambda P:.016*np.sin(P[:,1]*13+np.sin(P[:,0]*9+P[:,2]*7)*1.4)
     def brazo(P,g=0): return smin(smin(cap(P,H,O,.325+g,.27+g),cap(P,O,W_,.265+g,.215+g),.06),ell(P,H+V(-.06,.02,0),(.34+g,.32+g,.33+g)),.10)
     def tela(P): d_=brazo(P)+arr(P); return smax(d_,fin-P[:,1],.03)
@@ -88,24 +88,24 @@ def persona(k):
     # ---- piernas
     muslo=lambda g:(lambda v:(1+g,6+g,suave(RODILLA-.25,RODILLA+.25,v[:,1])))
     if fem:
-        largo={'pan':-7.15,'mono':-6.75,'melena':-6.35,'rizos':-6.6}[k]; fald={'pan':hexc('#4a4038'),'melena':A}.get(k,B); nt={'pan':15,'mono':11,'melena':9,'rizos':18}[k]; vu={'pan':.20,'mono':.17,'melena':.21,'rizos':.10}[k]
+        largo={'pan':-7.15,'mono':-6.75,'melena':-6.35,'rizos':-6.6,'novia':-7.85}[k]; fald={'pan':hexc('#4a4038'),'melena':A,'novia':A}.get(k,B); nt={'pan':15,'mono':11,'melena':9,'rizos':18,'novia':13}[k]; vu={'pan':.20,'mono':.17,'melena':.21,'rizos':.10,'novia':.21}[k]
         def falda(P,g=0):
             y=np.clip(-3.45-P[:,1],0,5); an=np.arctan2(P[:,0],P[:,2]); r_=np.hypot(P[:,0]/ca,P[:,2]/.70)*.80; R=.84+vu*y-.10*np.clip(y-1.2,0,9)*(vu>.15)*.4+(.016+.020*y)*np.sin(an*nt+np.sin(y*1.3)*.5)
             d_=(r_-R)*.82-g; return smax(smax(d_,P[:,1]+3.36,.10),largo-P[:,1],.05)
         fw=lambda v:(np.where(v[:,1]>-4.9,0,14),np.where(v[:,1]>-4.9,14,15),np.where(v[:,1]>-4.9,suave(-4.3,-3.5,v[:,1]),suave(RODILLA-.45,RODILLA+.45,v[:,1])))
-        m.mas(pieza(una(falda,fald),(-2.1,-7.4,-1.9),(2.1,-3.2,1.9),.05,1200,lambda P:falda(P)),TELA,fw)
-        m.mas(pieza(una(lambda P:smax(np.abs(falda(P,.02))-.03,np.abs(P[:,1]-largo-.14)-.07,.03),fald*.78),(-2.1,-7.4,-1.9),(2.1,-5.9,1.9),.045,440),TELA,fw)
+        m.mas(pieza(una(falda,fald),(-2.3,-8.0,-2.0),(2.3,-3.2,2.0),.05,1200,lambda P:falda(P)),TELA,fw)
+        m.mas(pieza(una(lambda P:smax(np.abs(falda(P,.02))-.03,np.abs(P[:,1]-largo-.14)-.07,.03),fald*.78),(-2.3,-8.0,-2.0),(2.3,-5.9,2.0),.045,440),TELA,fw)
         if k in('pan','rizos'):        # delantal
             de=una(lambda P:smax(smax(np.abs(falda(P,.06))-.03,-P[:,2]+.25,.05),smax(np.abs(P[:,0])-.62-.06*(-3.4-P[:,1]),smax(P[:,1]+3.42,largo+.55-P[:,1],.03),.05),.04),hexc('#e9e2d0')); m.mas(pieza(de,(-1.5,-7.2,0),(1.5,-3.2,2),.045,420),TELA,fw)
-        media=hexc('#3d3438') if k in('pan','rizos') else None; zap=hexc({'pan':'#2b201c','mono':'#6b3a26','melena':'#8c2f2a','rizos':'#4a3550'}[k])
+        media=hexc('#3d3438') if k in('pan','rizos') else hexc('#f4efe6') if k=='novia' else None; zap=hexc({'novia':'#efe8da','pan':'#2b201c','mono':'#6b3a26','melena':'#8c2f2a','rizos':'#4a3550'}[k])
     else:
-        pa=hexc({'boina':'#4b4038','gorra':'#4a5260','calvo':'#6a5a44','pelo':'#33343d'}[k])
+        pa=hexc({'boina':'#4b4038','gorra':'#4a5260','calvo':'#6a5a44','pelo':'#33343d','quinto':'#3f5878','quinta':'#4a6a8e','traje':'#2b2e38'}[k])
         pant=lambda P:smin(smin(cap(M(P),(.40,-3.95,-.05),(.44,RODILLA,.02),.42,.335),cap(M(P),(.44,RODILLA,.02),(.44,-7.45,-.04),.33,.285),.08),smax(ell(P,(0,-3.72,-.06),(ca+.02,.62,.64)),P[:,1]+3.45,.05),.14)+.018*np.sin(P[:,1]*9+np.sin(P[:,0]*8)*1.2)*np.clip(-5-P[:,1],0,1)
         pan2=lambda P:smax(pant(P),-7.62-P[:,1],.03)
         def pw(v):
             g=(v[:,0]<0).astype(int); alto=v[:,1]>-4.9; return np.where(alto,0,1+g),np.where(alto,1+g,6+g),np.where(alto,suave(-4.25,-3.65,v[:,1]),suave(RODILLA-.28,RODILLA+.28,v[:,1]))
         m.mas(pieza(una(pan2,pa),(-1.5,-7.8,-1),(1.5,-3.2,1),.045,1100,pan2),TELA,pw)
-        m.mas(pieza(una(lambda P:smax(np.abs(smax(cap(M(P),(.44,RODILLA,.02),(.44,-7.45,-.04),.345,.30),-9-P[:,1],.01))-.03,np.abs(P[:,1]+7.52)-.07,.03),pa*.8),(-1,-7.8,-.6),(1,-7.3,.6),.03,240),TELA,pw); media=None; zap=hexc({'boina':'#3a2a20','gorra':'#5a3a24','calvo':'#3f2c22','pelo':'#1f1a1c'}[k])
+        m.mas(pieza(una(lambda P:smax(np.abs(smax(cap(M(P),(.44,RODILLA,.02),(.44,-7.45,-.04),.345,.30),-9-P[:,1],.01))-.03,np.abs(P[:,1]+7.52)-.07,.03),pa*.8),(-1,-7.8,-.6),(1,-7.3,.6),.03,240),TELA,pw); media=None; zap=hexc({'boina':'#3a2a20','gorra':'#5a3a24','calvo':'#3f2c22','pelo':'#1f1a1c','quinto':'#e8e4da','quinta':'#d8503f','traje':'#1c1718'}[k])
     for s,g in ((1,0),(-1,1)):
         if fem: m.mas(pieza(una(lambda P:smin(cap(P,(s*.34,-5.0,0),(s*.36,RODILLA-.35,-.02),.24,.225),cap(P,(s*.36,RODILLA-.35,-.02),(s*.36,-7.75,-.06),.225,.135),.06),sk if media is None else media),(s*.36-.4,-8,-.5),(s*.36+.4,-4.6,.5),.035,180),PIEL if media is None else TELA,muslo(g),sk if media is None else None)
         x=s*(.36 if fem else .44); an=.19 if fem else .235
@@ -147,7 +147,7 @@ def gato():
        (1,lambda P:tube(P,[(0,.12,-.40),(.25,.10,-.68),(.55,.16,-.66),(.70,.34,-.52)],.075),c,240)]
     L+=[(0,lambda P:cap(M(P),(.13,.55,.22),(.13,.06,.30),.085,.08),c,240)]
     return L,[[0,.4,0],[0,.12,-.4],[0,0,0],[0,0,0],[0,0,0],[0,1.0,.1]],((-.8,-.1,-1.0),(1.0,1.8,.7))
-PERSONAS=('boina','gorra','calvo','pelo','pan','mono','melena','rizos')
+PERSONAS=('boina','gorra','calvo','pelo','pan','mono','melena','rizos','quinto','quinta','novia','traje')
 def hacer(k):
     if k in PERSONAS: return k,*persona(k)
     L,piv,(lo,hi)=gato() if k=='gato' else cerdo() if k=='cerdo' else ciguena() if k=='ciguena' else cuadrupedo(k); m=Malla()

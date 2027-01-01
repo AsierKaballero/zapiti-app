@@ -101,7 +101,9 @@ export function taller() {
     const h = halo(0, -alto - .6, .2, 3.4 * s); g.add(c, pant, b, h); group.add(g)
     const f = N(x, z) * 6; let t = 0; cada.push((dt) => { t += dt; g.rotation.z = Math.sin(t * .8 + f) * (.03 + alegria * .06) }); return h
   }
-  const mueble = (g: T.BufferGeometry, m: T.Material, o: Trio) => put(g, m, ...o)
+  /** Cosas que no se mueven nunca: al cerrar el escenario se unen las del mismo material y se dibujan de una vez. */
+  const quietas = new Map<T.Material, T.BufferGeometry[]>()
+  const mueble = (g: T.BufferGeometry, m: T.Material, [x, y, z]: Trio, ry = 0) => { const q = (g.index ? g.toNonIndexed() : g.clone()).rotateY(ry).translate(x, y, z), l = quietas.get(m); if (l) l.push(q); else quietas.set(m, [q]) }
 
   /** Cielo y sierra que rodean la vista. `delante` pinta lo que haya a lo lejos. */
   const cielo = (arriba: string, abajo: string, delante: (x: Lienzo, R: Azar) => void = () => {}, jalama = false, y = .4) => {
@@ -136,13 +138,15 @@ export function taller() {
     m.customProgramCacheKey = () => k + 'viento'; return m
   }
   /** Árboles: x, z y tamaño. Los últimos, más lejanos, llevan menos hojas. */
-  const arboles = (sitios: Trio[], { hojas: tonos, corteza, copa = [2.2, 1], alto = 5, cerca = sitios.length }: { hojas: string[]; corteza: number; copa?: [number, number]; alto?: number; cerca?: number }) => {
-    const tronco = mat(corteza, 'wood'), hojas: Copia[] = []
+  const arboles = (sitios: Trio[], { hojas: tonos, corteza, copa = [2.2, 1], alto = 5, cerca = sitios.length, fruto }: { hojas: string[]; corteza: number; copa?: [number, number]; alto?: number; cerca?: number; /** Lo que cuelga de las ramas: aceitunas, flores… */ fruto?: { tonos: string[]; r: number; n: number } }) => {
+    const tronco = mat(corteza, 'wood'), hojas: Copia[] = [], frutos: Copia[] = []
     sitios.forEach(([tx, tz, s], n) => {
       const rama = (pts: Trio[], r: number) => put(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(q[0] * s, q[1] * s, q[2] * s))), 12, r * s, 8), tronco, tx, F, tz, 1, n < cerca)
       const y = alto - 5; rama([[0, 0, 0], [.3, 1.3, .1], [-.15, 2.5 + y * .5, 0], [.1, 3.7 + y, 0]], .44); rama([[0, 2.2 + y * .5, 0], [-.7, 3.2 + y, .2], [-1.3, 4.6 + y, .1]], .25); if (n < cerca) rama([[0, 2.3 + y * .5, 0], [.9, 3.4 + y, .1], [1.3, 4.7 + y, 0]], .23)
       for (let i = 0; i < (n < cerca ? 46 : 26); i++) { const a = N(i, tx) * 6.28, r = Math.sqrt(N(i, tz)) * copa[0], h = alto + (N(i, tx + 3) - .4) * 2.3 * copa[1] * (1 - r / (copa[0] * 1.55)); hojas.push([[tx + Math.cos(a) * r * s, F + h * s, tz + Math.sin(a) * r * s * .7], [N(i, 5), a, N(i, 6)], [(.42 + N(i, 7) * .3) * s * (copa[0] / 2.2), (.27 + N(i, 8) * .2) * s * (copa[0] / 2.2), (.42 + N(i, 9) * .22) * s], tonos[(N(i, 11) * tonos.length) | 0]]) }
+      if (fruto && n < cerca) for (let i = 0; i < fruto.n; i++) { const a = N(i, tx + 20) * 6.28, r = (.5 + N(i, tz + 21) * .52) * copa[0], h = alto + (N(i, tx + 22) - .62) * 2.1 * copa[1] * (1.25 - r / (copa[0] * 1.5)); frutos.push([[tx + Math.cos(a) * r * s, F + h * s, tz + (Math.abs(Math.sin(a)) * r * .8 + .25) * s], [0, a, 0], [1, 1.25, 1], fruto.tonos[(N(i, 23) * fruto.tonos.length) | 0]]) }
     })
+    if (fruto) many(new T.OctahedronGeometry(fruto.r, 1), sopla(mat(0xffffff)), frutos, false)
     const hoja = new T.SphereGeometry(1, 8, 6), pos = hoja.attributes.position
     for (let i = 0; i < pos.count; i++) { const [a, b, c] = [pos.getX(i), pos.getY(i), pos.getZ(i)], n = 1 + .22 * Math.sin(a * 5 + b * 4) * Math.sin(c * 5 + a * 3); pos.setXYZ(i, a * n, b * n, c * n) }
     hoja.computeVertexNormals(); many(hoja, sopla(mat(0xffffff)), hojas, sopla(outline(.03)))
@@ -167,6 +171,8 @@ export function taller() {
       const g = x.createRadialGradient(256, h * .56, 90, 256, h * .56, 300); g.addColorStop(0, `rgba(${oscuro},0)`); g.addColorStop(1, `rgba(${oscuro},${borde})`); x.fillStyle = g; x.fillRect(0, 0, 512, h)
       const [mx, mz] = en(0, 1), m = x.createRadialGradient(mx, mz, 10, mx, mz, 74); m.addColorStop(0, `rgba(${oscuro},.62)`); m.addColorStop(.55, `rgba(${oscuro},.40)`); m.addColorStop(1, `rgba(${oscuro},0)`); x.fillStyle = m; x.fillRect(0, 0, 512, h)
       for (const [a, b, q] of focos) { const [u, v] = en(a, b), l = x.createRadialGradient(u, v, 0, u, v, q * px); l.addColorStop(0, `rgba(${foco},.42)`); l.addColorStop(1, `rgba(${foco},0)`); x.fillStyle = l; x.fillRect(0, 0, 512, h) }
+      // Se desvanece antes de acabar, para que al aire libre no se vea el borde.
+      const f = (borde < .5 ? 8 : 2.5) * px; x.globalCompositeOperation = 'destination-out'; for (const [a, b, c, d] of [[0, 0, f, 0], [512, 0, 512 - f, 0], [0, 0, 0, f], [0, h, 0, h - f]]) { const l = x.createLinearGradient(a, b, c, d); l.addColorStop(0, 'rgba(0,0,0,1)'); l.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = l; x.fillRect(0, 0, 512, h) }
     })
     const m = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, F + .012, C); m.renderOrder = 1; group.add(m)
   }
@@ -204,11 +210,11 @@ export function taller() {
     const m = new T.Mesh(new T.PlaneGeometry(60, 34), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: .55 })); m.rotation.x = -Math.PI / 2; m.position.set(0, F + .02, -4); m.renderOrder = 1; group.add(m); cada.push((dt) => { map.offset.x -= dt * .006 })
   }
 
-  const cierra = (luz: Luz): Escenario => ({
+  const cierra = (luz: Luz): Escenario => { for (const [m, gs] of quietas) put(mergeGeometries(gs), m, 0, 0, 0); return {
     group, luz, gana: () => alGanar.forEach((f) => f()), update: (dt) => { alegria = Math.max(0, alegria - dt * .35); for (const v of vivos) v.update(dt); for (const f of cada) f(dt) },
     atiende: (tension) => vivos.forEach((v, i) => { v.atento = i % 3 < tension }),
     // Con poca cosa aplauden unos pocos; con mucha, todos.
     celebra: (fuerza) => { alegria = Math.max(alegria, fuerza); vivos.forEach((v, i) => { if (i % 3 < fuerza * 3) v.fiesta = 1 + fuerza * 1.6 + (i % 4) * .15 }) },
-  })
+  } }
   return { group, cada, alGanar, cielos, N, mat, put, many, lathe, jarra, barro, madera, plano, suelo, vecino, motas, halo, lampara, mueble, cielo, nubes, aves, arboles, tapia, pasta, prado, ambiente, rincon, rayo, maleza, ladera, sombrasDeNube, inkM, cierra }
 }

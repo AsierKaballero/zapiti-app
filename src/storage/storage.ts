@@ -7,7 +7,7 @@ import { NO_RECORDS, type Records } from '../achievements/records'
 import { NO_DAILY, type DailyState } from '../challenge/progress'
 import type { CantosId } from '../content/cantos'
 import type { CharacterId } from '../content/characters'
-import type { PlaceWins, Variant } from '../content/places'
+import { completeWins, type PlaceWins, type Variant } from '../content/places'
 import type { PrizeIds } from '../content/prizes'
 import type { GameState } from '../engine'
 import type { ArchivedGame } from '../history/archive'
@@ -63,7 +63,7 @@ export interface Schema {
   /** Lo averiguado de cada personaje y los logros por jugadas. */
   dossier: DossierState
   feats: FeatState
-  /** Partidas ganadas en cada escenario, con su luz. */
+  /** Partidas ganadas en cada variante de cada escenario. */
   places: PlaceWins
   /** Lo hecho fuera de la mesa y las marcas personales. */
   deeds: Deeds
@@ -147,6 +147,8 @@ function migrate(key: keyof Schema, value: unknown): unknown {
   if (key === 'settings' && (value as Settings | null)?.name === 'Tú') return { ...(value as Settings), name: '' }
   // Rankings de antes de las ligas y las rachas.
   if (key === 'ranking' && value) return completeRanking(value as RankingState)
+  // Victorias de cuando había variantes al atardecer.
+  if (key === 'places' && value) return completeWins(value as Record<string, number>)
   // Partidas de cuando toda la mesa tenía el mismo nivel.
   if (key !== 'game' || !value) return value
   const { skill, ...game } = value as { skill?: SkillId }

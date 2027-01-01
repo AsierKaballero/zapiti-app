@@ -7,7 +7,7 @@ import { knows, recordGame } from '../achievements/dossier'
 import { clanNews, clanOf, relatives, type GiftId } from '../clans/clans'
 import { castOf, characterOf, type CharacterId } from '../content/characters'
 import { isUnlocked, newcomers } from '../content/neighbours'
-import { resolvePlace, variantOf } from '../content/places'
+import { resolvePlace } from '../content/places'
 import { newPrizes, type Won } from '../content/prizes'
 import { teamOf } from '../engine'
 import { archiveGame, gameId } from '../history/archive'
@@ -69,7 +69,7 @@ function Game({ saved }: { saved: SavedGame }) {
       storage.set('records', recordMarks(storage.get('records'), view.rules, table.log(), 0))
     } catch { /* registro ilegible */ }
     if (result.won) {
-      const at = variantOf(place), wins = { ...storage.get('places'), [at]: (storage.get('places')[at] ?? 0) + 1 }
+      const wins = { ...storage.get('places'), [place]: (storage.get('places')[place] ?? 0) + 1 }
       storage.set('places', wins)
       storage.set('feats', placeFeats(storage.get('feats'), wins))
     }

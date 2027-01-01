@@ -1,10 +1,10 @@
 import * as T from 'three'
 import type { GiftId } from '../clans/clans'
-import type { PlaceId } from '../content/places'
+import { placeOf, type Variant } from '../content/places'
 import { F, type Copia, type Taller } from './taller'
 
 /** Regalos de las familias que se ven en la mesa. Cada uno se monta con las herramientas del escenario, en el sitio que sea. */
-export const REGALOS: Partial<Record<GiftId, (t: Taller, lugar: PlaceId) => void>> = { tinajas, vareo }
+export const REGALOS: Partial<Record<GiftId, (t: Taller, lugar: Variant) => void>> = { tinajas, vareo }
 
 /** Tres tinajas de aceite, a la vista entre los jugadores. */
 function tinajas({ many, lathe, mat, barro }: Taller) {
@@ -17,10 +17,11 @@ function tinajas({ many, lathe, mat, barro }: Taller) {
 }
 
 /** Al ganar en el olivar, caen aceitunas sobre los mantos. */
-function vareo({ group, N, mat, alGanar, cada }: Taller, lugar: PlaceId) {
-  if (lugar !== 'olivar') return
+function vareo({ group, N, mat, alGanar, cada }: Taller, lugar: Variant) {
+  if (placeOf(lugar) !== 'olivar') return
   const manto = new T.MeshBasicMaterial({ color: 0x5d7a4c, transparent: true, opacity: .8 })
-  for (const s of [-1, 1]) { const m = new T.Mesh(new T.CircleGeometry(2.3, 28), manto); m.rotation.x = -Math.PI / 2; m.position.set(s * 2.9, F + .035, -6.2); group.add(m) }
+  // En el vareo los mantos ya están puestos.
+  if (lugar !== 'olivar-vareo') for (const s of [-1, 1]) { const m = new T.Mesh(new T.CircleGeometry(2.3, 28), manto); m.rotation.x = -Math.PI / 2; m.position.set(s * 2.9, F + .035, -6.2); group.add(m) }
   const n = 120, aceitunas = new T.InstancedMesh(new T.SphereGeometry(.11, 8, 6).scale(1, 1.35, 1), mat(0xffffff), n), o = new T.Object3D(), color = new T.Color()
   for (let i = 0; i < n; i++) aceitunas.setColorAt(i, color.set(['#5b6b2a', '#3a2a3e', '#7d8f3a'][i % 3]))
   aceitunas.frustumCulled = false; aceitunas.visible = false; group.add(aceitunas)

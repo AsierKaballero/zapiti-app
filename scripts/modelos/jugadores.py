@@ -31,6 +31,10 @@ for k,o in dict(
  vpan=dict(skin='#dda27b',hair='#d8d2c6',age=1,fem=1,wide=1.03,forma=dict(nose=1.22,cheek=.33)),
  vmono=dict(skin='#dca07a',hair='#4a2c1c',age=0,fem=1,wide=.97,forma=dict(nose=.98,sh=1.0)),
  vmelena=dict(skin='#c98f6a',hair='#241814',age=0,fem=1,wide=.95,forma=dict(nose=1.04,jaw=(.55,.62,.59),sh=.98)),
+ vquinto=dict(skin='#d29a72',hair='#2f2019',age=0,fem=0,wide=.96,forma=dict(nose=.94,jaw=(.57,.60,.59),cheek=.31,sh=1.04)),
+ vquinta=dict(skin='#dda57f',hair='#6a3d22',age=0,fem=1,wide=.95,forma=dict(nose=.90,jaw=(.55,.60,.59),sh=.97)),
+ vnovia=dict(skin='#e2b08d',hair='#3a2317',age=0,fem=1,wide=.95,forma=dict(nose=.95,jaw=(.55,.61,.59),sh=.97)),
+ vtraje=dict(skin='#d39b77',hair='#5a5048',age=0,fem=0,wide=1.07,forma=dict(nose=1.14,jaw=(.64,.60,.62),cheek=.32,sh=1.1)),
  vrizos=dict(skin='#e3ae8c',hair='#b9b2a8',age=1,fem=1,wide=1.06,forma=dict(nose=1.06,cheek=.35))).items():
     o['forma']['tri']=L; WHO[k]=dict(o,lejos=1)
 # Color de los ojos (borde y centro) y material del tocado, si no es tela.
@@ -173,6 +177,16 @@ def build(who):
                 d=sc(P,.055)+locks(P,34,.014); d=smax(d,P[:,2]-.34,.08); d=smax(d,-(P[:,1]+.46),.10); return smin(d,ell(Q,(sx[0]*w*.96,-.10,.30),(.075,.30,.11)),.06),veta(34,.18)
             if who=='vcalvo':                  # solo a los lados y en la nuca
                 d=sc(P,.085)+locks(P,26,.022); d=smax(d,P[:,1]-.34-.10*P[:,2],.09); d=smax(d,P[:,2]-.26,.08); return smax(d,-(P[:,1]+.50),.10),veta(30)
+            if who=='vquinto':                 # rapado a los lados y flequillo hacia arriba
+                lado=sc(P,.035)+locks(P,40,.006); lado=smax(lado,P[:,2]-.26,.07); lado=smax(lado,-(P[:,1]+.36),.08)
+                ar=ell(P,(0,.72,.06),(.70*w,.56,.86))+locks(P,18,.03)+.03*np.sin(P[:,0]*15+P[:,2]*6); ar=smax(ar,-(P[:,1]-.58-.10*np.cos(P[:,0]*9)),.06); tu=tube(P,[(-.42,1.02,.62),(0,1.24,.72),(.42,1.06,.60)],.17)+locks(P,18,.03); return smin(lado,smin(ar,tu,.16),.06),veta(30)
+            if who=='vquinta':                 # cola alta
+                d=sc(P,.085)+locks(P,34,.014); line=P[:,1]-(.70-.34*np.clip(np.abs(P[:,0])-.10,0,1)); d=smax(d,-np.maximum(line,.12-P[:,2]),.07); d=smax(d,-(P[:,1]+.40+.5*np.clip(P[:,2],0,1)),.1)
+                co=tube(P,[(0,1.02,-.66),(.04,1.22,-1.12),(.10,.72,-1.48),(.06,-.05,-1.52),(-.04,-.72,-1.34)],.25,.1,True)+locks(P,12,.03); return smin(d,co,.10),veta(30,.2)
+            if who=='vnovia':                  # recogido bajo
+                d=sc(P,.09)+locks(P,26,.018); line=P[:,1]-(.72-.5*np.clip(np.abs(P[:,0]+.2)-.02,0,1)); d=smax(d,-np.maximum(line,.12-P[:,2]),.07); d=smax(d,-(P[:,1]+.48+.5*np.clip(P[:,2],0,1)),.1); return smin(d,sph(P,(0,.10,-.98),.32)+.03*np.sin(np.hypot(P[:,0],P[:,1]-.1)*16),.1),veta(28,.2)
+            if who=='vtraje':                  # peinado con raya
+                d=sc(P,.085)+.014*np.sin(P[:,0]*24+P[:,1]*8); line=P[:,1]-(.60+.14*np.clip(P[:,0]+.35,0,.6)-.22*np.clip(np.abs(P[:,0])-.42,0,1)); d=smax(d,-np.maximum(line,.14-P[:,2]),.07); d=smax(d,-tube(P,[(.40,.98,.60),(.46,1.10,.10),(.40,.95,-.4)],.03),.05); d=smax(d,-(P[:,1]+.44),.08); return smin(d,ell(Q,(sx[0]*w*.96,-.06,.30),(.065,.24,.09)),.05),veta(36,.2)
             if who=='vpelo':                   # ondulado, con tupé a un lado
                 d=sc(P,.13)+locks(P,13,.038)+.03*np.sin(P[:,0]*12+P[:,2]*9+1); line=P[:,1]-(.58+.10*P[:,0]-.16*np.clip(np.abs(P[:,0])-.40,0,1)); d=smax(d,-np.maximum(line,.16-P[:,2]),.09); d=smax(d,-(P[:,1]+.42),.10)
                 tu=tube(P,[(.52,.86,.60),(.18,1.10,.66),(-.28,1.08,.58),(-.60,.80,.44)],.19)+locks(P,15,.03); return smin(d,tu,.14),veta(28)
@@ -352,6 +366,15 @@ def build(who):
                 cu=smax(np.abs(neck(P,.15)+.10*(P[:,1]+1.5))-.045,np.abs(P[:,1]+1.60+.10*P[:,2])-.10,.04); return [(t,A,3800),(cu,cr,900),(ci,B*.8,800),(*uni(btn(P,(-1.95,-2.3,-2.65,-3.0),'#f3e6cc')),300)]
             if who=='vmelena': # vestido con escote y pañuelo al cuello
                 pa=smax(np.abs(neck(P,.11)+.03*np.sin(np.arctan2(P[:,0],P[:,2])*8))-.06,np.abs(P[:,1]+1.54+.14*P[:,2])-.13,.06); pi=smin(ell(P,(.22,-1.74,.52),(.13,.11,.11)),smax(cap(P,(.26,-1.80,.55),(.42,-2.20,.64),.05,.12),np.abs(P[:,2]-.60)-.07,.04),.06); return [(t,A,3800),(smin(pa,pi,.05),B,1300),(ci,hexc('#5a3422'),800)]
+            if who in('vquinto','vquinta'):  # camiseta de la quinta, con una franja en el pecho, y pañuelo al cuello
+                su=smax(torso(P,.07)+fold(P)*1.2,-neck(P,.04),.05); su=smax(su,-(P[:,1]+3.95),.04); fr=smax(np.abs(torso(P,.10)+fold(P)*1.2)-.05,np.abs(P[:,1]+2.62)-.17,.02)
+                an=np.arctan2(P[:,0],P[:,2]); pa=smax(np.abs(neck(P,.13)+.03*np.sin(an*9))-.06,np.abs(P[:,1]+1.56+.12*P[:,2])-.11,.05); pi=smax(np.abs(torso(P,.13))-.035,smax(Q[:,0]+(-1.62-P[:,1])*.8-.52,P[:,1]+1.60,.03),.03); pi=smax(pi,-P[:,2],.03)
+                return [(su,A,3600),(fr,cr,1100),(smin(pa,pi,.05),B,1700)]
+            if who=='vnovia':  # vestido con encaje en el cuello
+                en=smax(np.abs(torso(P,.08)+.012*np.sin(P[:,0]*36)*np.sin(P[:,1]*36))-.03,-(P[:,1]+2.35-.35*np.cos(P[:,0]*3)),.04); en=smax(smax(en,P[:,1]+1.60,.04),-neck(P,.05),.04); return [(t,A,3800),(en,A*.93,1700),(ci,A*.86,800)]
+            if who=='vtraje':  # americana, camisa y corbata
+                sol=smax(np.abs(torso(P,.15))-.035,np.abs(Q[:,0]-(.14+(P[:,1]+3.0)*.34))-.10,.03); sol=smax(smax(sol,np.abs(P[:,1]+2.25)-.66,.03),-P[:,2],.03)
+                co=smin(ell(P,(0,-1.72,zt(-1.72,.03)+.05),(.10,.09,.07)),smax(smax(np.abs(torso(P,.075))-.035,np.abs(P[:,0])-.07-.05*np.clip(-1.8-P[:,1],0,1),.02),smax(P[:,1]+1.72,-P[:,2],.02),.02),.04); return [(smax(torso(P,.03),-neck(P,.03),.05),cr*1.03,1400),(smax(abre(.13,-3.0,.34),-(P[:,1]+4.15),.05),A,3600),(sol,A*.80,1200),(*collar(P,cr*1.04),800),(co,B,700)]
             return [(smax(torso(P,.03),-neck(P,.03),.05),cr,1400),(smax(abre(.11,-3.9,.16)+.012*np.sin(P[:,0]*40),-(P[:,1]+3.78),.05),A,3600),(*collar(P,cr),800),(*uni(btn(P,(-2.3,-2.7,-3.1),'#d9c9a6',.03)),300)]   # rebeca de punto
     elif who in('sota','caballero','rey'):
         A,B,G=hexc(W['ropa']),hexc(W['capa']),hexc('#f0c24a')
@@ -427,7 +450,12 @@ def build(who):
             q=rot(P,(0,.75,0),.10,0); d=ell(q,(0,.84,.10),(1.08*w,.40,1.20)); d=smax(d,-ell(q,(0,.40,-.02),(sx[0]*w+.02,.62,sx[2]+.02)),.05)+.012*np.sin(np.arctan2(q[:,0],q[:,2])*8); d=smin(d,tor(q,(0,.66,-.02),.90,.06,1,(w*sx[0]/.9,1,sx[2]/.9)),.05)
             r_=np.hypot(q[:,0]/w,q[:,2]-.10); vi=smax(smax(np.abs(q[:,1]-.66+.16*(r_-.9)+.10*q[:,0]**2)-.035,r_-1.34,.04),smax(.84-r_,.30-q[:,2],.05),.04); return [(smin(d,ell(q,(0,1.22,.08),(.08,.04,.08)),.03),V(0,1,1),2600),(vi,V(0,.8,.8),900)]
         hb=((-1.5,.2,-1.4),(1.5,1.6,1.7))
-    elif who in('fermin','remedios','vcalvo','vpelo','vmono','vrizos'): hat=None
+    elif who=='vnovia':
+        def hat(P):          # velo hasta la espalda y flores
+            y=P[:,1]; ve=np.abs(np.hypot(P[:,0]/(1.02*w+.16*np.clip(.6-y,0,3)),(P[:,2]+.12)/(1.24+.14*np.clip(.6-y,0,3)))-1+.045*np.sin(np.arctan2(P[:,0],P[:,2])*13)*np.clip(.7-y,0,1))*.9-.035; al=np.abs(sc(P,.24))-.04; ve=np.where(y>.20,al,smin(ve,al,.15)); ve=smax(ve,P[:,2]+.10+.25*np.clip(y-.2,0,1),.05); ve=smax(ve,-(y+3.1),.05)
+            fl=np.minimum.reduce([sph(P,(np.sin(a)*1.0*w,1.02-.10*abs(np.sin(a)),.20+np.cos(a)*.42),.13) for a in np.linspace(-1.3,1.3,7)]); return [(ve,V(.97,.965,.95),3400),(fl,hexc('#f6dfe0'),900)]
+        hb=((-1.9,-3.3,-1.9),(1.9,1.5,1.0))
+    elif who in('fermin','remedios','vcalvo','vpelo','vmono','vrizos','vquinto','vquinta','vtraje'): hat=None
     elif who=='vmelena':
         def hat(P): Q=M(P); return [(ell(Q,(sx[0]*w+.16,-.44,.06),(.05,.09,.05)),hexc('#f0c040'),500)]
         hb=((-1.4,-.8,-.4),(1.4,.1,.5))

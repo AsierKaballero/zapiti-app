@@ -67,7 +67,7 @@ function Feats() {
             <span className="medal" aria-label={steps ? t.logros.level(level) : level ? t.logros.got : t.logros.missing} role="img">{level && steps ? 'I'.repeat(level) : <Icon name={level ? 'hecho' : 'estrella'} />}</span>
             <span className="what">
               <strong>{secret ? t.logros.secret : name}</strong><span>{secret ? t.logros.secretHint : how}</span>
-              {place && variantsOf(place).length > 1 && <small>{variantsOf(place).map((v) => `${t.places[v]}: ${wins[v] ?? 0}`).join('. ')}</small>}
+              {place && <small>{variantsOf(place).map((v) => `${t.places[v]}: ${wins[v] ?? 0}`).join('. ')}</small>}
               {steps && !done && <progress value={times / levels[level]} aria-label={name} />}
               {steps && <small>{done ? t.logros.top(times) : t.logros.toNext(times, levels[level], level + 1)}</small>}
             </span>
