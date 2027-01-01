@@ -43,6 +43,16 @@ describe('personajes por ligas', () => {
     }
   })
 
+  it('sienta de pareja a quien se elige, sin repetirlo como rival', () => {
+    for (const { id } of LEAGUES) for (let seed = 0; seed < 40; seed++) for (const partner of RIVALS[id]) {
+      const cast = seatCast(id, id, createRandom(seed), { partner, isNew: () => true })
+      expect(cast[1]).toBe(partner); expect(new Set(cast).size).toBe(3)
+    }
+    const cast = seatCast('oro', 'oro', createRandom(1), { guest: 'nico', partner: 'nico' })
+    expect(cast[0]).toBe('nico'); expect(cast[1]).not.toBe('nico')
+    expect(seatCast('bronce', 'bronce', createRandom(1), { partner: 'eusebio' })).not.toContain('eusebio')
+  })
+
   it('al bajar de liga no se pierde a nadie', () => {
     expect(newcomers('bronce', 'plata')).toEqual(['nico', 'zacarias', 'ines', 'tome'].toSorted((a, b) => CHARACTERS.findIndex((c) => c.id === a) - CHARACTERS.findIndex((c) => c.id === b)))
     expect(newcomers('oro', 'bronce')).toEqual([])

@@ -82,7 +82,7 @@ export const es = {
   },
   places: { bar: 'Bar de la plaza', olivar: 'Olivar', boiga: 'Boiga', campo: 'Campo', campanario: 'Campanario', ermita: 'Ermita', 'olivar-tarde': 'Olivar al atardecer', 'campo-tarde': 'Campo al atardecer', 'campanario-tarde': 'Campanario al atardecer', 'ermita-tarde': 'Ermita al atardecer' } as Record<Variant, string>,
   home: {
-    where: 'Escenario', whereLeague: (place: string) => `Según tu liga: ${place}`,
+    anyPartner: 'Quien toque', where: 'Escenario', whereLeague: (place: string) => `Según tu liga: ${place}`,
     byLeague: 'Según tu liga',
     byLeagueHint: (tier: string) => `${tier}. Los rivales mejoran cuando subes`,
     streak: (n: number) => `Llevas ${n} victorias seguidas`,
@@ -289,9 +289,10 @@ export const es = {
   logros: {
     title: 'Logros', hint: 'Jugadas por conseguir y fichas de tus rivales', count: (n: number, total: number) => `${n} de ${total} logros`,
     tabs: { jugadas: 'Jugadas', rivales: 'Rivales', premios: 'Premios' },
-    leads: { jugadas: 'Intenta estas jugadas en la mesa. Cada una cuenta una vez por partida. Con la chincheta, su avance se ve en Inicio.', rivales: 'Cada partida completa un poco más la ficha de quien tienes enfrente.', premios: 'Son solo para lucir. Toca uno ganado para ponértelo.' },
+    leads: { jugadas: 'Intenta estas jugadas en la mesa. Cada una cuenta una vez por partida. Con la chincheta, su avance se ve en Inicio.', rivales: 'Cada partida completa un poco más la ficha de quien tienes enfrente. Si la completas, podrá ser tu pareja.', premios: 'Son solo para lucir. Toca uno ganado para ponértelo.' },
     groups: { jugadas: 'Jugadas', senas: 'Señas', juicio: 'Buen juego', lugares: 'Lugares', hazanas: 'Hazañas' } as Record<FeatGroup, string>,
     got: 'Conseguido', missing: 'Por conseguir', secret: 'Logro sorpresa', secretHint: 'Lo sabrás cuando te pase.', pin: (name: string) => `Perseguir ${name}`, of: (n: number, need: number) => `${n} de ${need}`, reached: (name: string) => `¡Logro! ${name}`, beyond: 'Fuera de la mesa',
+    canPartner: 'Ficha completa: ya puede ser tu pareja. Se elige en Inicio.', newPartner: (name: string) => `¡Ficha completa! ${name} ya puede ser tu pareja`,
     marks: { title: 'Marcas personales', hand: 'chinos en tu mano más cara', streak: 'victorias seguidas', daily: 'días de reto seguidos', league: 'tu mejor liga' },
     feats: {
       farol: { name: 'Farol ganador', how: 'Cuela un farol y gana la partida.' },
