@@ -306,6 +306,7 @@ async function reviewLanguages() {
     check(!(await overflow(page)), `${id}: el historial no desborda`)
     await shot(page, `historial-${id}`)
     await page.click('.games a')
+    await page.waitForSelector('.rv-foot')
     let fits = true
     let text = ''
     for (let i = 0; i < 10; i++) {
