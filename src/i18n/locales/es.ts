@@ -181,7 +181,7 @@ export const es = {
     pace: 'Ritmo de la mesa', calm: 'Tranquilo', normal: 'Normal', fast: 'Rápido',
     labels: 'Explicar las señas que ves', tips: 'Botón de consejo', beginner: 'Con Aprendiz', always: 'Siempre', never: 'Nunca',
     cantos: 'Cantos en la mesa', cantosComun: 'Comunes', cantosAcebo: 'De Acebo',
-    testing: 'Modo de prueba', testingHint: 'Puedes elegir todo lo que se desbloquea, aunque no lo hayas ganado. Los logros siguen contando igual.',
+    testing: 'Modo de prueba', testingHint: 'Ves y eliges todo lo que se desbloquea, también los personajes y sus fichas, aunque no lo hayas ganado. Los logros siguen contando igual.',
     house: 'Reglas de la casa', houseHint: 'Cambian de un sitio a otro. Se aplican a las partidas nuevas.',
     alVer: 'Jugar al ver vale', chinos: (n: number) => `${n} ${n === 1 ? 'chino' : 'chinos'}`,
     allTied: 'Si empatan las tres rondas', manoWins: 'Gana la mano', nobody: 'No suma nadie',

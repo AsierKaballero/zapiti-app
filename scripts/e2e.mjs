@@ -13,10 +13,12 @@ const browser = await launch()
 const errors = []
 const check = (ok, what) => { console.log(`${ok ? 'ok ' : 'MAL'} ${what}`); if (!ok) errors.push(what) }
 
+/** Antes de cada carga: mesa plana y, si no se dice otra cosa, lo que hay que ganar, cerrado, como en la versión final. */
+const CLOSED = () => { const k = 'zapiti.v1.settings'; localStorage.setItem(k, JSON.stringify({ table3d: false, testing: false, ...JSON.parse(localStorage.getItem(k) ?? '{}') })) }
 /** Las partidas van contra reloj, así que se prueban en la mesa plana; `escena` prueba la 3D. */
 async function open(viewport, name, locale = 'es-ES', { flat = true, offline = false } = {}) {
   const context = await browser.newContext({ viewport, locale, deviceScaleFactor: 1, serviceWorkers: offline ? 'allow' : 'block' })
-  if (flat) await context.addInitScript(() => { const k = 'zapiti.v1.settings'; if (!localStorage.getItem(k)) localStorage.setItem(k, '{"table3d":false}') })
+  if (flat) await context.addInitScript(CLOSED)
   const page = await context.newPage()
   page.setDefaultTimeout(10000)
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`))
@@ -412,7 +414,7 @@ async function updates() {
   }
   const site = await preview({ build: { outDir: dir }, preview: { port: 4299, strictPort: false }, logLevel: 'error' })
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES' })
-  await context.addInitScript(() => { const k = 'zapiti.v1.settings'; if (!localStorage.getItem(k)) localStorage.setItem(k, '{"table3d":false}') })
+  await context.addInitScript(CLOSED)
   const page = await context.newPage()
   page.on('pageerror', (e) => errors.push(`actualiza: ${e.message}`))
   const arrives = (version) => page.waitForFunction((v) => document.title === v, version, { timeout: 30000 }).then(() => true, () => false)
@@ -751,6 +753,29 @@ async function victory() {
 }
 
 /** Señas mantenidas, cartas arrastradas y respuesta del compañero. */
+/** El modo de prueba lo enseña todo y, al quitarlo, vuelve lo de verdad. */
+async function testing() {
+  const page = await open(sizes.pequeno, 'prueba')
+  const visit = async (hash) => { await page.evaluate((h) => { location.hash = h }, hash); await page.waitForTimeout(150) }
+  const turn = async (value) => { await visit('#/ajustes'); await page.getByRole('group', { name: 'Modo de prueba' }).getByRole('button', { name: value }).click() }
+  const look = async () => {
+    await visit('#/familias/camposanto'); await page.waitForSelector('.clan')
+    const unmet = await page.locator('.olive .unmet, .families .unmet').count()
+    await visit('#/logros/rivales'); const files = await page.locator('.file.locked').count()
+    await visit('#/logros/premios'); await page.waitForSelector('.prizes'); const prizes = await page.locator('.prizes li > div').count()
+    await visit('#/cuaderno/leyendas'); await page.waitForSelector('.notebook, .stamps, .page li'); const pages = await page.locator('.page li.locked').count()
+    await visit('#/'); return { unmet, files, prizes, pages, mates: await page.locator('.where select').count() }
+  }
+  await turn('Sí')
+  const all = await look()
+  check(!all.unmet && !all.files && !all.prizes && !all.pages && all.mates === 1, `prueba: se ve todo ${JSON.stringify(all)}`)
+  await visit('#/familias/camposanto'); check(!(await overflow(page)), 'prueba: el árbol abierto cabe'); await shot(page, 'prueba-familia')
+  await turn('No')
+  const real = await look()
+  check(real.unmet && real.files && real.prizes && real.pages && !real.mates, `prueba: sin él vuelve a estar cerrado ${JSON.stringify(real)}`)
+  await page.context().close()
+}
+
 async function gestures() {
   const page = await open(sizes.movil, 'gestos')
   // Todo sonido que empieza tiene que tener su final: nada se queda sonando de fondo.
@@ -803,7 +828,7 @@ const suites = {
   'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
   'aviso-movil': () => telling('movil', sizes.movil), 'aviso-pequeno': () => telling('pequeno', sizes.pequeno),
   'logros-movil': () => achievements('movil', sizes.movil), 'logros-pequeno': () => achievements('pequeno', sizes.pequeno),
-  gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
+  prueba: testing, gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }
 // `npm run e2e -- idiomas repaso` recorre solo las partes que empiezan así.

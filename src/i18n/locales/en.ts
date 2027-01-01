@@ -121,7 +121,7 @@ export const en: Messages = {
     table: 'Table', in3d: '3D', flat: 'Flat',
     title: 'Settings', language: 'Language', deviceLanguage: 'Same as device', name: 'Your name', pace: 'Table pace', calm: 'Relaxed', normal: 'Normal', fast: 'Fast',
     labels: 'Explain the signals you see', tips: 'Advice button', beginner: 'With Apprentice', always: 'Always', never: 'Never', cantos: 'Calls at the table', cantosComun: 'Common', cantosAcebo: 'From Acebo',
-    testing: 'Test mode', testingHint: 'You can choose everything that is unlocked by playing, even if you have not won it. Achievements still count as usual.',
+    testing: 'Test mode', testingHint: 'You see and choose everything that is unlocked by playing, characters and their files included, even if you have not won it. Achievements still count as usual.',
     house: 'House rules', houseHint: 'They vary from place to place. They apply to new games.', alVer: 'Playing al ver is worth', chinos: (n) => `${n} ${n === 1 ? 'chino' : 'chinos'}`,
     allTied: 'If all three rounds tie', manoWins: 'Lead pair wins', nobody: 'Nobody scores',
   },
