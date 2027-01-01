@@ -227,7 +227,7 @@ export const pt: Messages = {
       cazasenas: { name: 'Caça-sinais', how: 'Apanha o sinal de um rival e ganha a mão.' },
       'sena-a-salvo': { name: 'Sinal a salvo', how: 'O teu parceiro vê o teu sinal, nenhum rival o apanha e ganham a mão.' },
       'buena-retirada': { name: 'Desistir a tempo', how: 'Recusa uma aposta a sério que terias perdido.' },
-      'partida-limpia': { name: 'Partida limpa', how: 'Acaba uma partida de quatro mãos ou mais sem nenhum erro claro.' },
+      'partida-limpia': { name: 'Partida limpa', how: 'Acaba uma partida de quatro mãos ou mais sem erros na revisão.' },
       'ahorrisi-de-farol': { name: 'Ahorrisi de bluff', how: 'Canta o ahorrisi sem cartas e ganha a mão.' },
       'vuelta-al-marcador': { name: 'Volta ao marcador', how: 'Ganha uma chica que estavas a perder por 20 a 28 ou pior.' },
       'ganar-al-ver': { name: 'Ganhar al ver', how: 'Joga uma mão al ver e ganha-a.' },

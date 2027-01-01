@@ -299,7 +299,7 @@ export const es = {
       cazasenas: { name: 'Cazaseñas', how: 'Pilla la seña de un rival y gana la mano.' },
       'sena-a-salvo': { name: 'Seña a salvo', how: 'Que tu compañero vea tu seña, ningún rival la cace y ganéis la mano.' },
       'buena-retirada': { name: 'Retirada a tiempo', how: 'No quieras una apuesta que iba en serio y que habrías perdido.' },
-      'partida-limpia': { name: 'Partida limpia', how: 'Acaba una partida de cuatro manos o más sin ningún fallo claro.' },
+      'partida-limpia': { name: 'Partida limpia', how: 'Acaba una partida de cuatro manos o más sin fallos en el repaso.' },
       'ahorrisi-de-farol': { name: 'Ahorrisi de farol', how: 'Canta el ahorrisi sin cartas y gana la mano.' },
       'vuelta-al-marcador': { name: 'Vuelta al marcador', how: 'Gana una chica que ibas perdiendo por 20 a 28 o peor.' },
       'ganar-al-ver': { name: 'Ganar al ver', how: 'Juega una mano al ver y gánala.' },

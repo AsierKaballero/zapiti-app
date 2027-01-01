@@ -1,7 +1,7 @@
 import { isHonest, MAX_BET, partnerOf, strength, teamOf, type RuleSet, type Seat } from '../engine'
 import { replayHand, type HandLog, type LogEvent, type Step } from '../history/log'
 import { betsOf, wasBluff, wasTimelyFold } from '../history/moment'
-import { judgeStep } from '../history/review'
+import { isMistake, judgeHand } from '../history/review'
 
 /** Una partida terminada, mano a mano. */
 interface Played { hands: readonly (readonly Step[])[]; me: Seat; won: boolean }
@@ -70,8 +70,8 @@ export const FEATS = {
   },
   'buena-retirada': { group: 'juicio', levels: [1, 10, 30], done: ({ hands, me }) => hands.some((steps) => wasTimelyFold(steps, me)) },
   'partida-limpia': {
-    group: 'juicio', levels: [1, 5, 15],
-    done: ({ hands, me }) => hands.length >= ENOUGH_HANDS && !hands.some((steps) => steps.some((_, at) => judgeStep(steps, at, me)?.level === 'error')),
+    group: 'juicio', levels: [1, 10, 30],
+    done: ({ hands, me }) => hands.length >= ENOUGH_HANDS && !hands.some((steps) => judgeHand(steps, me).some(isMistake)),
   },
   'ahorrisi-de-farol': { group: 'hazanas', levels: [1], done: inWonHand((steps, me) => betsOf(steps).some((s) => s.event!.seat === me && s.after.hand.pending?.level === MAX_BET && wasBluff(s, me))) },
   'vuelta-al-marcador': {

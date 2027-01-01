@@ -229,7 +229,7 @@ export const en: Messages = {
       cazasenas: { name: 'Signal hunter', how: 'Catch a rival’s signal and win the hand.' },
       'sena-a-salvo': { name: 'Safe signal', how: 'Have your partner see your signal, no rival catch it, and win the hand.' },
       'buena-retirada': { name: 'Folding in time', how: 'Turn down a serious bet you would have lost.' },
-      'partida-limpia': { name: 'Clean match', how: 'Finish a match of four hands or more without a clear mistake.' },
+      'partida-limpia': { name: 'Clean match', how: 'Finish a match of four hands or more with no mistakes in the review.' },
       'ahorrisi-de-farol': { name: 'Bluffed ahorrisi', how: 'Call ahorrisi with no cards and win the hand.' },
       'vuelta-al-marcador': { name: 'Turning it around', how: 'Win a chica you were losing 20 to 28 or worse.' },
       'ganar-al-ver': { name: 'Winning al ver', how: 'Play a hand al ver and win it.' },

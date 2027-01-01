@@ -40,8 +40,13 @@ export function markSeen(hands: readonly HandLog[], at: number, by: Seat): reado
 /** Un paso del repaso. El primero es el reparto y no tiene suceso. */
 export interface Step { event: LogEvent | null; before: GameState; after: GameState }
 
+/** Manos ya reconstruidas: un registro no cambia, y el momento clave, los logros y el repaso miran los mismos. */
+const replayed = new WeakMap<HandLog, { rules: RuleSet; steps: readonly Step[] }>()
+
 /** Reconstruye la mano paso a paso con el motor. Lanza `IllegalAction` si el registro no cuadra con las reglas. */
-export function replayHand(rules: RuleSet, log: HandLog): Step[] {
+export function replayHand(rules: RuleSet, log: HandLog): readonly Step[] {
+  const known = replayed.get(log)
+  if (known?.rules === rules) return known.steps
   let state = openHand({ ...log, rules })
   const steps: Step[] = [{ event: null, before: state, after: state }]
   for (const event of log.events) {
@@ -49,5 +54,6 @@ export function replayHand(rules: RuleSet, log: HandLog): Step[] {
     if (isPlayed(event)) state = applyAction(state, event)
     steps.push({ event, before, after: state })
   }
+  replayed.set(log, { rules, steps })
   return steps
 }

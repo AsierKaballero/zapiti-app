@@ -31,7 +31,7 @@ export function Review({ id }: { id: string }) {
 }
 
 /** Valoraciones por mano. Se calculan de una en una para que la pantalla responda desde el principio. */
-function useJudgements(hands: readonly Step[][], first: number) {
+function useJudgements(hands: readonly (readonly Step[])[], first: number) {
   const [done, setDone] = useState<Record<number, (Judgement | null)[]>>(() => ({ [first]: judgeHand(hands[first], ME) }))
   const next = hands[first] && !done[first] ? first : hands.findIndex((_, i) => !done[i])
   useEffect(() => {
@@ -42,7 +42,7 @@ function useJudgements(hands: readonly Step[][], first: number) {
   return done
 }
 
-function Player({ game, hands }: { game: ArchivedGame; hands: Step[][] }) {
+function Player({ game, hands }: { game: ArchivedGame; hands: (readonly Step[])[] }) {
   const { t } = useI18n()
   const [settings] = useStored('settings')
   const bets = betTexts(settings.cantos, t)
@@ -114,7 +114,7 @@ function Player({ game, hands }: { game: ArchivedGame; hands: Step[][] }) {
 const firstChance = (steps: readonly Step[], judged: readonly (Judgement | null)[], at: number) =>
   judged.findIndex((j) => j?.couldBet) === at && !steps.some((s) => s.event?.type === 'bet' && s.event.seat === ME)
 
-function HandStrip({ hands, judged, current, onPick }: { hands: readonly Step[][]; judged: Record<number, (Judgement | null)[]>; current: number; onPick: (hand: number) => void }) {
+function HandStrip({ hands, judged, current, onPick }: { hands: readonly (readonly Step[])[]; judged: Record<number, (Judgement | null)[]>; current: number; onPick: (hand: number) => void }) {
   const { t } = useI18n()
   const active = useRef<HTMLButtonElement>(null)
   useEffect(() => { active.current?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [current])

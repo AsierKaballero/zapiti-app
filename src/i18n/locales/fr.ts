@@ -228,7 +228,7 @@ export const fr: Messages = {
       cazasenas: { name: 'Chasse aux signes', how: 'Surprends le signe d’un rival et gagne la donne.' },
       'sena-a-salvo': { name: 'Signe bien gardé', how: 'Ton partenaire voit ton signe, aucun rival ne le surprend et vous gagnez la donne.' },
       'buena-retirada': { name: 'Repli à temps', how: 'Refuse une mise sérieuse que tu aurais perdue.' },
-      'partida-limpia': { name: 'Partie propre', how: 'Termine une partie de quatre donnes ou plus sans erreur nette.' },
+      'partida-limpia': { name: 'Partie propre', how: 'Termine une partie de quatre donnes ou plus sans erreur dans la relecture.' },
       'ahorrisi-de-farol': { name: 'Ahorrisi au bluff', how: 'Annonce l’ahorrisi sans cartes et gagne la donne.' },
       'vuelta-al-marcador': { name: 'Score renversé', how: 'Gagne une chica que tu perdais 20 à 28 ou pire.' },
       'ganar-al-ver': { name: 'Gagner al ver', how: 'Joue une donne al ver et gagne-la.' },
