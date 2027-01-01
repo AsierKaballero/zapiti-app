@@ -306,6 +306,7 @@ async function reviewLanguages() {
     check(!(await overflow(page)), `${id}: el historial no desborda`)
     await shot(page, `historial-${id}`)
     await page.click('.games a')
+    await page.waitForSelector('.rv-foot')
     let fits = true
     let text = ''
     for (let i = 0; i < 10; i++) {
@@ -716,7 +717,7 @@ async function achievements(label, viewport) {
   const prize = (name) => page.locator('.prizes li', { has: page.locator('strong').getByText(name, { exact: true }) })
   check((await prize('Plata').locator('button').count()) === 0 && (await prize('Plata').textContent()).includes('Mano cara, nivel II'), `${label}: un premio sin ganar dice cómo se consigue`)
   for (const name of ['Noche', 'Bellota', 'Canto de río', 'Farolero mayor']) await prize(name).getByRole('button').click()
-  check((await page.locator('.prizes [aria-pressed=true]').count()) === 6, `${label}: se lleva uno de cada`)
+  check((await page.locator('.prizes [aria-pressed=true]').count()) === 7, `${label}: se lleva uno de cada`)
   check(!(await overflow(page)), `${label}: los premios no desbordan`)
   await shot(page, `logros-${label}-premios`)
   await page.goto(`${url}#/`)
@@ -802,6 +803,10 @@ async function testing() {
   await turn('Sí')
   const all = await look()
   check(!all.unmet && !all.files && !all.prizes && !all.pages && all.mates === 1, `prueba: se ve todo ${JSON.stringify(all)}`)
+  const sierra = async () => { await visit('#/'); return page.locator('.hero-cards image[href*="espada-s-"]').count() }
+  check(!(await sierra()), 'prueba: de serie se juega con la baraja normal')
+  await visit('#/logros/premios'); await page.getByRole('button', { name: /^Baraja de la Sierra/ }).click(); await shot(page, 'prueba-baraja')
+  check((await sierra()) === 1, 'prueba: la baraja de la Sierra se elige en Premios')
   await visit('#/familias/camposanto'); check(!(await overflow(page)), 'prueba: el árbol abierto cabe'); await shot(page, 'prueba-familia')
   await turn('No')
   const real = await look()

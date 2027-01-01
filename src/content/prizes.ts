@@ -14,6 +14,8 @@ export type Goal =
   | { kind: 'stamps' | 'words'; need: number }
   /** Regalo de una familia. */
   | { kind: 'gift'; id: GiftId }
+  /** Alguna carta de la baraja de la Sierra, que reparten las familias. */
+  | { kind: 'cards' }
 /** Sin `goal`, está disponible desde el principio. */
 interface Prize { goal?: Goal }
 
@@ -47,6 +49,9 @@ const BACKS = {
   encaje: { color: '#7c2a3c', line: '#f6e8d0', art: 'encaje', goal: { kind: 'stamps', need: 4 } },
   jara: { color: '#2f5748', line: '#eadfb8', art: 'jara', goal: { kind: 'words', need: 12 } },
 } satisfies Record<string, Back>
+
+/** Baraja con la que se juega. La de la Sierra se gana carta a carta: las que falten salen de la corriente. */
+const DECKS = { comun: {}, sierra: { goal: { kind: 'cards' } } } satisfies Record<string, Prize>
 
 /** Chinos con los que se arraya el marcador: metal, filo y el relieve que llevan acuñado (`ui/labrado/chinos.ts`). */
 export type CoinArt = 'uva' | 'olivo' | 'encina' | 'castana' | 'trucha' | 'herradura'
@@ -83,15 +88,15 @@ const PHRASES = {
 /** El título que va bajo tu nombre lo da el último nivel de cada logro con niveles. Se llama como él. */
 const TITLES = Object.fromEntries(FEAT_IDS.filter((id) => featOf(id).levels.length > 1).map((id) => [id, { goal: feat(id, featOf(id).levels.length) }])) as Partial<Record<FeatId, { goal: Goal }>>
 
-export interface PrizeIds { felt: keyof typeof FELTS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; celebration: keyof typeof CELEBRATIONS; phrase: keyof typeof PHRASES; title: FeatId }
+export interface PrizeIds { felt: keyof typeof FELTS; deck: keyof typeof DECKS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; celebration: keyof typeof CELEBRATIONS; phrase: keyof typeof PHRASES; title: FeatId }
 export type Slot = keyof PrizeIds
-interface Looks { felt: Felt; back: Back; chinos: Chinos; celebration: Prize; phrase: Prize; title: Prize }
+interface Looks { felt: Felt; deck: Prize; back: Back; chinos: Chinos; celebration: Prize; phrase: Prize; title: Prize }
 
 /**
  * Todos los premios, por el sitio donde se llevan puestos. Se guardan por su nombre: se pueden añadir, no renombrar.
  * La pantalla de premios, los ajustes y los avisos salen de aquí.
  */
-export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { felt: FELTS, back: BACKS, chinos: CHINOS, celebration: CELEBRATIONS, phrase: PHRASES, title: TITLES }
+export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { felt: FELTS, deck: DECKS, back: BACKS, chinos: CHINOS, celebration: CELEBRATIONS, phrase: PHRASES, title: TITLES }
 export const SLOTS = Object.keys(PRIZES) as Slot[]
 export const idsOf = <S extends Slot>(slot: S): PrizeIds[S][] => Object.keys(PRIZES[slot]) as PrizeIds[S][]
 export const prizeOf = <S extends Slot>(slot: S, id: PrizeIds[S]): Looks[S] => PRIZES[slot][id]!
@@ -106,6 +111,7 @@ export function isMet(goal: Goal | undefined, { daily, feats, ...rest }: Progres
     case 'stamps': return stampsOf(rest.dossier).length >= goal.need
     case 'words': return rest.words.length >= goal.need
     case 'gift': return giftsOf(rest.dossier).some((g) => g.id === goal.id)
+    case 'cards': return giftsOf(rest.dossier).some((g) => g.cards)
   }
 }
 
@@ -119,7 +125,7 @@ export const lookOf = <S extends 'felt' | 'back' | 'chinos'>(slot: S, chosen: st
 export interface Won { slot: Slot; id: PrizeIds[Slot] }
 /** Los premios ganados entre dos momentos. De los regalos ya avisa la familia que los da. */
 export const newPrizes = (before: Progress, after: Progress): Won[] =>
-  SLOTS.flatMap((slot) => { const old = earned(slot, before); return earned(slot, after).filter((id) => !old.includes(id) && prizeOf(slot, id).goal?.kind !== 'gift').map((id) => ({ slot, id })) })
+  SLOTS.flatMap((slot) => { const old = earned(slot, before); return earned(slot, after).filter((id) => !old.includes(id) && !['gift', 'cards'].includes(prizeOf(slot, id).goal?.kind ?? '')).map((id) => ({ slot, id })) })
 /** El próximo tapete que da la racha de retos, si queda alguno. */
 export function nextStreakFelt(p: Progress): { id: PrizeIds['felt']; need: number } | null {
   for (const id of idsOf('felt')) { const { goal } = prizeOf('felt', id); if (goal?.kind === 'streak' && !isMet(goal, p)) return { id, need: goal.need } }

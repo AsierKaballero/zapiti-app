@@ -10,6 +10,7 @@ import { styleOf } from '../../content/styles'
 import type { HandLog } from '../../history/log'
 import { cardWithArticle } from '../../i18n'
 import { useI18n } from '../../i18n/useI18n'
+import { useSierraCards } from '../../storage/useDeck'
 import { useGifts } from '../../storage/useGifts'
 import { useStored } from '../../storage/useStored'
 import { useUnlocked } from '../../storage/useUnlocked'
@@ -78,7 +79,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
   /** Como los regalos: no cambia en mitad de la partida. */
   const [celebration] = useState(() => worn('celebration', settings.celebration, progress)!)
   /** Los que había al sentarse: un regalo nuevo no vuelve a montar la mesa. */
-  const earned = useGifts(), [gifts] = useState(earned)
+  const earned = useGifts(), [gifts] = useState(earned), [sierra] = useState(useSierraCards())
   const hit = useTableSound(snap, scene === 'no', gifts)
   const onHit = useRef(hit)
   useEffect(() => { onHit.current = hit })
@@ -123,7 +124,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
 
   return (
     <div className={`table ${scene === 'no' ? '' : `en3d ${scene}`}`} style={{ '--felt': felt.color, '--felt-2': felt.dark } as React.CSSProperties}>
-      {scene !== 'no' && <SinEscena onFail={() => setScene('no')}><Suspense fallback={null}><Escena snap={snap} cast={ids} place={place} felt={felt} back={back} gifts={gifts} celebration={celebration} paused={paused} onHit={(power, seat) => onHit.current(power, seat === 0)} onReady={() => setScene('lista')} onFail={() => setScene('no')} /></Suspense></SinEscena>}
+      {scene !== 'no' && <SinEscena onFail={() => setScene('no')}><Suspense fallback={null}><Escena snap={snap} cast={ids} place={place} felt={felt} back={back} sierra={sierra} gifts={gifts} celebration={celebration} paused={paused} onHit={(power, seat) => onHit.current(power, seat === 0)} onReady={() => setScene('lista')} onFail={() => setScene('no')} /></Suspense></SinEscena>}
       {scene === 'cargando' && <p className="preparando" role="status">{t.places[place]}</p>}
       <header className="score">
         <button className="icon-btn" onClick={() => setPaused(true)} aria-label={t.table.pause}><Icon name="reglas" /></button>

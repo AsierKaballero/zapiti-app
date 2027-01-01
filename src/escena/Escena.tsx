@@ -2,7 +2,7 @@ import type { Back, Felt, PrizeIds } from '../content/prizes'
 import { useEffect, useRef } from 'react'
 import type { Gift } from '../clans/clans'
 import type { Variant } from '../content/places'
-import { senaById, strength, type Seat } from '../engine'
+import { senaById, strength, type CardId, type Seat } from '../engine'
 import type { TellId } from '../content/styles'
 import { brilliant, finale, tension, type TableSnapshot } from '../table'
 import { Mesa, type EstadoMesa } from './mesa'
@@ -21,7 +21,7 @@ function estado({ view, watched, gaze, shownRound, bubbles }: TableSnapshot, cas
 }
 
 /** La mesa en 3D. Se descarga aparte: el resto de la app no carga three.js. */
-export default function Escena({ snap, cast, place, felt, back, gifts, celebration, paused, onHit, onReady, onFail }: { snap: TableSnapshot; cast: Reparto; place: Variant; felt: Felt; back: Back; gifts: readonly Gift[]; celebration: PrizeIds['celebration']; paused: boolean; onHit: (power: number, seat: Seat) => void; onReady: () => void; onFail: () => void }) {
+export default function Escena({ snap, cast, place, felt, back, sierra, gifts, celebration, paused, onHit, onReady, onFail }: { snap: TableSnapshot; cast: Reparto; place: Variant; felt: Felt; back: Back; sierra: readonly CardId[]; gifts: readonly Gift[]; celebration: PrizeIds['celebration']; paused: boolean; onHit: (power: number, seat: Seat) => void; onReady: () => void; onFail: () => void }) {
   const ancla = useRef<HTMLSpanElement>(null)
   const mesa = useRef<Mesa | null>(null)
   const ultimo = useRef({ snap, cast })
@@ -42,7 +42,7 @@ export default function Escena({ snap, cast, place, felt, back, gifts, celebrati
     try {
       m = new Mesa(host, c)
       const nueva = m
-      nueva.carga(ids.split(','), place, felt, back, gifts, celebration).then(() => {
+      nueva.carga(ids.split(','), place, felt, back, sierra, gifts, celebration).then(() => {
         if (!vivo) return
         mesa.current = nueva
         nueva.alGolpear = (fuerza, seat) => avisa.current.onHit(fuerza, seat)
@@ -51,6 +51,6 @@ export default function Escena({ snap, cast, place, felt, back, gifts, celebrati
       }).catch(falla)
     } catch (e) { falla(e) }
     return () => { vivo = false; mesa.current = null; m?.destruye(); c.remove() }
-  }, [ids, place, felt, back, gifts, celebration])
+  }, [ids, place, felt, back, sierra, gifts, celebration])
   return <span ref={ancla} hidden />
 }
