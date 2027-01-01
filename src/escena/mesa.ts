@@ -5,6 +5,7 @@ import type { TellId } from '../content/styles'
 import { strength, type CardId, type GestureId, type Seat, type Team } from '../engine'
 import type { Back, Felt } from '../content/prizes'
 import { Baraja, rectangulo } from './carta'
+import { sinAmontonar } from './regalos'
 import { Jugador } from './jugador'
 import { montaLugar } from './lugares'
 import { detail, materiales, outline, softRamp } from './materiales'
@@ -118,7 +119,9 @@ export class Mesa {
   async carga(reparto: readonly string[], place: Variant, tapete: Felt, reverso: Back, regalos: readonly Gift[]) {
     const mats = materiales()
     const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(reverso, regalos.flatMap((g) => g.cards ?? [])), cargaVecinos()])
-    this.entorno(); this.luces(place, regalos.map((g) => g.id)); this.tablero(tapete)
+    // El turno sale de quién se sienta: no cambia si la mesa se vuelve a montar a mitad de partida.
+    const turno = reparto.join('').split('').reduce((n, l) => n + l.charCodeAt(0), 0)
+    this.entorno(); this.luces(place, sinAmontonar(regalos.map((g) => g.id), turno)); this.tablero(tapete)
     RIVALES.forEach((s, i) => {
       const ch = this.jugadores[s] = gente[i], p = SITIO[s]
       ch.alza = .17

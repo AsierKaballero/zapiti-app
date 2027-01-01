@@ -252,6 +252,7 @@ export const es = {
   /** Manera de jugar de cada personaje. */
   families: { prudente: 'Prudente', equilibrado: 'Equilibrado', lanzado: 'Lanzado', farolero: 'Farolero', cazador: 'Cazador de señas' } as Record<FamilyId, string>,
   styles: {
+    basilisa: 'Mira más de lo que habla, y lo ve todo.', lorenzo: 'Parece distraído, pero no se le escapa una seña.', elvira: 'Te da conversación mientras te mira las cejas.', bruno: 'Calla, espera y hace señas que no son.', ramona: 'Va de frente y no suelta la presa.', silvestre: 'Vigila la mesa como vigila el monte.', vera: 'Te enseña una seña y guarda otra.', martin: 'Mide dos veces y engaña una.',
     leonor: 'Vende humo con la cara muy seria.', adela: 'Deja reposar la mano y luego aprieta.', alvaro: 'Corta por lo sano: sube de golpe.', diego: 'Farolea con calma, sin que se le mueva un pelo.', meliton: 'Zumba mucho y a veces pica.', gabriel: 'Endulza cada farol.', jimena: 'Habla poco y esconde mucho.', hugo: 'Lo anuncia todo, lo lleve o no.',
     justa: 'Lo sabe todo de todos, y lo usa.', marina: 'Lo mide todo y de vez en cuando adorna.', mateo: 'Juega con prisa: le esperan en otra casa.', fulgencio: 'Golpea pocas veces, pero fuerte.', damian: 'Cuando resube, se entera el pueblo.', rocio: 'Lleva el ritmo y a veces lo finge.',
     amparo: 'Espera su momento y entonces aprieta.', julian: 'Mira cada carta dos veces antes de mover un chino.', ines: 'Fina: rara vez quiere una mano mala.', tome: 'Tranquilo, pero si arranca no frena.',
@@ -263,10 +264,18 @@ export const es = {
   } as Record<CharacterId, string>,
   tells: {
     panuelo: 'Se ajusta el pañuelo', bigote: 'Se atusa el bigote', frente: 'Se seca la frente', ala: 'Se toca el sombrero', barba: 'Se rasca la barba', gafas: 'Se ajusta las gafas',
-    dedos: 'Tamborilea con los dedos', mono: 'Se recoge el moño', cartas: 'Vuelve a mirar sus cartas', nuca: 'Se rasca la nuca', abeja: 'Espanta a su abeja', nudillos: 'Golpea la mesa con los nudillos',
+    dedos: 'Tamborilea con los dedos', mono: 'Se recoge el moño', cartas: 'Vuelve a mirar sus cartas', nuca: 'Se rasca la nuca', abeja: 'Espanta una abeja', trenza: 'Se pasa la mano por la trenza', nudillos: 'Golpea la mesa con los nudillos',
   } as Record<TellId, string>,
   /** Frases propias. Lo que no esté aquí sale de `speech`. */
   voices: {
+    basilisa: { gana: 'Lo vi desde la ventana', pierde: 'Hoy no veo ni con gafas', farol: 'Mirabas donde yo quería', delata: 'A mí no me hace falta mirar' },
+    lorenzo: { gana: 'Ya estaba madura', pierde: 'Se me ha helado la huerta', farol: 'Estaba verde, verde', delata: 'Esta la he regado yo' },
+    elvira: { gana: '¡Fruta fresca!', pierde: 'Me han dado calabazas', farol: 'Era de la semana pasada', delata: 'Toca, toca, que está en su punto' },
+    bruno: { gana: 'Sé dónde salen', pierde: 'Otro ha llegado antes', farol: 'Esa no se podía comer', delata: 'De mi sitio no digo nada' },
+    ramona: { gana: 'Al redil', pierde: 'Se me ha escapado la vaca', farol: 'Mucho cencerro y nada dentro', delata: 'Abrid la cancela, que paso' },
+    silvestre: { gana: 'Aquí no pasa nadie', pierde: 'Me he dormido en la guardia', farol: 'Era solo un ruido', delata: 'Esto es de verdad' },
+    vera: { gana: 'Calentitas', pierde: 'Se me han quemado', farol: 'Estaba vacía por dentro', delata: 'Quien la abra, se pincha' },
+    martin: { gana: 'Encaja perfecta', pierde: 'Me ha salido torcida', farol: 'Era contrachapado', delata: 'Esto es madera buena' },
     leonor: { gana: 'De casta le viene', pierde: 'Hoy no había bellota', farol: 'He vendido humo, y a buen precio', delata: 'Yo no vendo barato' },
     adela: { gana: 'Buena añada', pierde: 'Se ha picado el vino', farol: 'Era puro tanino', delata: 'Esto gana con los años' },
     alvaro: { gana: 'Corte limpio', pierde: 'He dado en hueso', farol: 'Solo quedaba el hueso', delata: 'Esta la corto fina' },
@@ -365,6 +374,12 @@ export const es = {
       tinajas: { name: 'Tinajas de aceite', what: 'Adornan el sitio donde juegas.' },
       vareo: { name: 'Vareo', what: 'Al ganar una mano en el olivar, caen aceitunas sobre los mantos.' },
       'cuatro-de-antes': { name: 'El 4 de bastos de antes', what: 'La primera carta de la baraja antigua de la Sierra. Sustituye a la tuya.' },
+      frutas: { name: 'Cesta de fruta', what: 'Sobre dos cajas, junto a la mesa.' },
+      huerto: { name: 'La huerta en flor', what: 'En el olivar, a los dos lados de la mesa.' },
+      'doses-de-antes': { name: 'Los cuatro doses de antes', what: 'Cuatro cartas más de la baraja antigua. Sustituyen a las tuyas.' },
+      manta: { name: 'Manta de pastor', what: 'En un banco, junto a la mesa.' },
+      amanecer: { name: 'Niebla y ciervos', what: 'En el campo, como al amanecer.' },
+      'caja-de-castano': { name: 'La caja de castaño', what: 'Dentro estaban los cuatro reyes y las cartas bajas de la baraja antigua. Sustituyen a las tuyas.' },
       jamones: { name: 'Jamones colgados', what: 'En las vigas de la boiga.' },
       'tapete-de-cuero': { name: 'Tapete de cuero repujado', what: 'Labrado a mano. Se elige en Premios.' },
       'siete-de-oros-de-antes': { name: 'El 7 de oros de antes', what: 'Otra carta de la baraja antigua. Sustituye a la tuya.' },
@@ -432,12 +447,33 @@ export const es = {
           hugo: 'Hugo va de feria en feria con la miel de la familia. Aprendió a farolear vendiendo tres veces el último tarro.',
         },
       },
+      huerta: {
+        name: 'La familia de la Huerta', short: 'Huerta', place: 'Acebo',
+        story: {
+          basilisa: 'Basilisa lo vio todo, pero solo lo cuenta a quien la gane.',
+          candela: 'Candela aprendió de su madre a mirar sin que se note. Aún no le ha sacado lo que vio.',
+          lorenzo: 'Lorenzo dice que su madre habla en sueños. Repite siempre lo mismo: «Esa carta no era suya».',
+          elvira: 'Elvira se entera de todo en el puesto. Cambia un kilo de cerezas por una buena historia.',
+          bruno: 'Bruno encontró una carta antigua buscando setas. No quiere decir dónde, ni de las setas ni de la carta.',
+        },
+      },
+      monte: {
+        name: 'La familia del Monte', short: 'Monte', place: 'Eljas',
+        story: {
+          eusebio: 'Eusebio guarda la caja de castaño de la baraja antigua. Está vacía, y dice que la encontró así.',
+          ramona: 'Ramona nunca le ha preguntado a su padre de dónde salió la caja. Se lo nota en el bigote.',
+          silvestre: 'Silvestre vigila el monte entero, pero no supo decir quién andaba por él aquella noche.',
+          vera: 'Vera quiere saber la verdad. Asa castañas junto a su abuelo y le pregunta cuando está a gusto.',
+          martin: 'Martín reconoció la madera: la caja la hizo un carpintero de Torre. Alguien tuvo que traerla.',
+        },
+      },
     } as Record<ClanId, { name: string; /** Para la barra de familias. */ short: string; place: string; story: Partial<Record<CharacterId, string>> }>,
   },
   /** Lo que da cada vecino la primera vez que le ganas. */
   souvenirs: {
     title: 'Alacena', lead: 'La primera vez que le ganas a alguien, te da algo suyo.', count: (n: number, total: number) => `${n} de ${total} recuerdos`, locked: (name: string) => `Gánale a ${name}`, given: (name: string, what: string) => `${name} te da un recuerdo: ${what}`,
     items: {
+      basilisa: { name: 'Regadera', note: 'Con ella en la mano, se pasea y mira.' }, lorenzo: { name: 'Manojo de zanahorias', note: 'Dice que son buenas para la vista. Se nota.' }, elvira: { name: 'Cerezas', note: 'Siempre a pares, como los buenos compañeros.' }, bruno: { name: 'Seta', note: 'De las buenas. Del sitio, ni una palabra.' }, ramona: { name: 'Esquila', note: 'La de la vaca que guía a las demás.' }, silvestre: { name: 'Prismáticos', note: 'Para el monte. En la mesa no los necesita.' }, vera: { name: 'Cucurucho de castañas', note: 'Recién asadas. Cuidado con los dedos.' }, martin: { name: 'Cepillo de carpintero', note: 'Deja la madera lisa, sin una señal.' },
       leonor: { name: 'Sombrero', note: 'El de los días de trato. Impone.' }, adela: { name: 'Botella de la boiga', note: 'La abrió el día que le ganaste. Ya es mérito.' }, alvaro: { name: 'Cuchillo jamonero', note: 'Largo y flexible, como sus faroles.' }, diego: { name: 'Veleta', note: 'Dice de dónde viene el aire. De las cartas, nada.' }, meliton: { name: 'Ahumador', note: 'Calma a las abejas. A los rivales, no.' }, gabriel: { name: 'Cuchara de miel', note: 'Nunca vuelve vacía al tarro.' }, jimena: { name: 'Vela de cera', note: 'Para alargar la partida.' }, hugo: { name: 'Molinillo de feria', note: 'Gira solo cuando ganas. O cuando hace viento.' },
       justa: { name: 'Rodillo', note: 'Con harina de la última hornada.' }, marina: { name: 'Magdalena con fresa', note: 'La hizo para celebrar que ganaba ella.' }, mateo: { name: 'Timbre de la bici', note: 'Suena antes de que llegue el pan.' }, fulgencio: { name: 'Yunque', note: 'De los pequeños. El grande no hay quien lo mueva.' }, damian: { name: 'Campana', note: 'Solo repica si has ganado.' }, rocio: { name: 'Castañuelas', note: 'Las lleva encima hasta para jugar.' },
       vitoria: { name: 'Cesta de aceitunas', note: 'De la última cogida, verdes y moradas.' }, eusebio: { name: 'Boina', note: 'Ha visto más partidas que nadie.' }, ovidio: { name: 'Hogaza', note: 'Todavía templada.' }, candela: { name: 'Calabaza', note: 'La más grande de su huerta.' },

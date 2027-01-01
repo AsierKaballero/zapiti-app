@@ -26,6 +26,7 @@ const DELATA: Record<TellId, Postura & { va: Trio; ritmo: number }> = {
   gafas: { en: [.95, -.86, .95], punta: [-.45, 1, -.05], palma: [-1, 0, -.5], codo: [1, -.8, .1], agarre: 'plana', va: [0, .06, 0], ritmo: 6 },
   bigote: { en: [.74, -1.22, 1.18], punta: [-.75, .8, -.1], palma: [-.4, .1, -1], codo: [1, -.8, .1], agarre: 'plana', va: [.09, .02, 0], ritmo: 5 },
   barba: { en: [.66, -1.62, 1.10], punta: [-.55, 1, -.1], palma: [-.3, .3, -1], codo: [1, -.8, .1], agarre: 'plana', va: [.03, .07, 0], ritmo: 9 },
+  trenza: { en: [.98, -1.86, 1.12], punta: [-.5, 1, -.1], palma: [-.8, .1, -.6], codo: [1, -.8, 0], agarre: 'plana', va: [0, .16, 0], ritmo: 4 },
   abeja: { en: [1.22, -.95, .95], punta: [-.1, 1, .2], palma: [-1, 0, -.2], codo: [1, -.8, 0], agarre: 'plana', va: [.24, .05, 0], ritmo: 11 },
   dedos: { ...MESA, va: [0, .07, 0], ritmo: 24 },
   nudillos: { ...MESA, punta: [-.4, -.5, 1], agarre: 'puno', va: [0, .22, 0], ritmo: 13 },

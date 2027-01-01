@@ -9,11 +9,11 @@ export const JOINS: Record<CharacterId, LeagueId> = {
   saturnina: 'oro', justa: 'oro', damian: 'oro', rocio: 'oro',
   evaristo: 'diamante', casilda: 'diamante', fulgencio: 'diamante', adela: 'diamante',
   candela: 'bellota', leonor: 'bellota', alvaro: 'bellota', gabriel: 'bellota', jimena: 'bellota',
-  eusebio: 'olivo', diego: 'olivo', hugo: 'olivo',
-  meliton: 'castano',
+  eusebio: 'olivo', diego: 'olivo', hugo: 'olivo', elvira: 'olivo',
+  meliton: 'castano', basilisa: 'castano', lorenzo: 'castano', bruno: 'castano', ramona: 'castano', silvestre: 'castano',
+  vera: 'jalama', martin: 'jalama',
 }
 
-const TOP: readonly CharacterId[] = ['leonor', 'jimena', 'diego', 'hugo', 'meliton', 'candela', 'eusebio']
 /** Contra quién se juega en cada liga: los más fáciles se quedan atrás al subir. */
 export const RIVALS: Record<LeagueId, readonly CharacterId[]> = {
   bronce: ['bernabe', 'vitoria', 'amparo', 'julian', 'ovidio', 'remedios', 'fermin'],
@@ -21,8 +21,9 @@ export const RIVALS: Record<LeagueId, readonly CharacterId[]> = {
   oro: ['justa', 'nico', 'zacarias', 'saturnina', 'damian', 'rocio'],
   diamante: ['zacarias', 'saturnina', 'fulgencio', 'evaristo', 'casilda', 'adela'],
   bellota: ['evaristo', 'casilda', 'adela', 'leonor', 'alvaro', 'gabriel', 'jimena', 'candela'],
-  olivo: ['leonor', 'alvaro', 'gabriel', 'jimena', 'diego', 'hugo', 'candela', 'eusebio'],
-  castano: TOP, jalama: TOP,
+  olivo: ['leonor', 'alvaro', 'gabriel', 'jimena', 'diego', 'hugo', 'candela', 'eusebio', 'elvira'],
+  castano: ['diego', 'hugo', 'meliton', 'candela', 'eusebio', 'elvira', 'basilisa', 'lorenzo', 'bruno', 'ramona', 'silvestre'],
+  jalama: ['meliton', 'eusebio', 'basilisa', 'lorenzo', 'bruno', 'ramona', 'silvestre', 'vera', 'martin'],
 }
 
 /** Si ya se ha llegado a la liga en la que aparece. `best` es la más alta alcanzada: lo desbloqueado no se pierde al bajar. */

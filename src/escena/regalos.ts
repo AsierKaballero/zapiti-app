@@ -4,7 +4,11 @@ import { placeOf, type Variant } from '../content/places'
 import { F, lienzo, type Copia, type Taller } from './taller'
 
 /** Regalos de las familias que se ven en la mesa. Cada uno se monta con las herramientas del escenario, en el sitio que sea. */
-export const REGALOS: Partial<Record<GiftId, (t: Taller, lugar: Variant) => void>> = { tinajas, vareo, tabla, horno, jamones, miel, abejas }
+export const REGALOS: Partial<Record<GiftId, (t: Taller, lugar: Variant) => void>> = { tinajas, vareo, tabla, horno, jamones, miel, abejas, frutas, huerto, manta, amanecer }
+/** Regalos que se ponen en el mismo sitio, a un lado y a otro de la mesa: se turnan de una partida a otra para no amontonarse. */
+const RINCONES: readonly (readonly GiftId[])[] = [['tabla', 'frutas'], ['miel', 'manta']]
+export const sinAmontonar = (regalos: readonly GiftId[], turno: number): GiftId[] =>
+  RINCONES.reduce<GiftId[]>((lista, rincon) => { const hay = rincon.filter((r) => lista.includes(r)); return lista.filter((r) => !hay.includes(r) || r === hay[turno % hay.length]) }, [...regalos])
 
 /** Tres tinajas de aceite, a la vista entre los jugadores. */
 function tinajas({ many, lathe, mat, barro }: Taller) {
@@ -110,5 +114,91 @@ function abejas({ N, many, mat, cada }: Taller, lugar: Variant) {
       o.rotation.set(0, b[0] < a[0] ? Math.PI : 0, Math.sin(t * 5 + i) * .15); o.scale.setScalar(1.7); o.updateMatrix(); for (const p of partes) p.setMatrixAt(i, o.matrix)
     }
     for (const p of partes) p.instanceMatrix.needsUpdate = true
+  })
+}
+
+/** Una cesta de fruta sobre dos cajas de la huerta. */
+function frutas({ put, many, mat, madera, N }: Taller) {
+  const x = -2.2, z = -7.9, alto = 1.15, y = F + alto * 2, caja = mat(0xc4935a, 'wood')
+  for (const k of [0, 1]) {
+    many(new T.BoxGeometry(1.9, .3, .07), caja, [.22, .56, .9].flatMap((h): Copia[] => [-1, 1].map((s): Copia => [[x + k * .06, F + k * alto + h, z + s * .62], [0, 0, 0]])))
+    many(new T.BoxGeometry(.07, .3, 1.24), caja, [.22, .56, .9].flatMap((h): Copia[] => [-1, 1].map((s): Copia => [[x + k * .06 + s * .93, F + k * alto + h, z]])), false)
+    many(new T.BoxGeometry(.12, alto, .12), madera, [-1, 1].flatMap((a) => [-1, 1].map((b): Copia => [[x + k * .06 + a * .86, F + (k + .5) * alto, z + b * .55]])), false)
+  }
+  put(new T.BoxGeometry(1.86, .08, 1.2), caja, x + .06, y - .02, z)
+  const mimbre = mat(0xb07a3e, 'wood')
+  put(new T.CylinderGeometry(.82, .58, .5, 24), mimbre, x + .06, y + .27, z); many(new T.TorusGeometry(.82, .07, 8, 30).rotateX(Math.PI / 2), mimbre, [[[x + .06, y + .52, z]], [[x + .06, y + .28, z], [0, 0, 0], [.9, 1, .9]]], false)
+  put(new T.TorusGeometry(.8, .05, 8, 30, Math.PI), mimbre, x + .06, y + .52, z)
+  const tonos = ['#d5342c', '#f0902a', '#e9c23a', '#8fae3c', '#c8244a']
+  many(new T.SphereGeometry(.2, 16, 12), mat(0xffffff, 'skin'), Array.from({ length: 17 }, (_, i): Copia => { const r = Math.sqrt(i / 17) * .62, a = i * 2.4; return [[x + .06 + Math.cos(a) * r, y + .84 - r * .42, z + Math.sin(a) * r], [0, 0, 0], [1, .94, 1], tonos[Math.floor(N(i, 2) * 5)]] }))
+  many(new T.SphereGeometry(.085, 10, 8), mat(0x6a3f7c), Array.from({ length: 12 }, (_, i): Copia => [[x + .58 + (i % 3) * .11 - Math.floor(i / 3) * .01, y + .62 - Math.floor(i / 3) * .12, z + .66 + (i % 2) * .07]]))
+}
+
+/** El olivar, con la huerta en flor a los dos lados: tomateras, girasoles y frutales. */
+function huerto({ N, many, mat, arboles }: Taller, lugar: Variant) {
+  if (placeOf(lugar) !== 'olivar') return
+  arboles([[-5.4, -12.5, .8], [5.6, -12.2, .8]], { hojas: ['#f6cfd8', '#f2b3c4', '#fbe6ea'], corteza: 0x6a4632, copa: [1.5, .8], alto: 3.6, cerca: 2 })
+  const filas = [-1, 1].flatMap((s) => [0, 1, 2].flatMap((f) => Array.from({ length: 5 }, (_, i): [number, number, number] => [s * (3 + f * 1.15 + i * .2), F, -7.4 - i * 1.15])))
+  many(new T.SphereGeometry(1, 10, 6).scale(.62, .16, .62), mat(0x7a5230), filas.map(([x, y, z]): Copia => [[x, y, z]]), false)
+  many(new T.CylinderGeometry(.03, .035, 1, 5), mat(0xb98a52, 'wood'), filas.map(([x, y, z], i): Copia => { const h = i % 5 === 4 ? 2.6 : 1.7; return [[x, y + h / 2, z], [0, 0, 0], [1, h, 1]] }), false)
+  many(new T.IcosahedronGeometry(.3, 1), mat(0xffffff), filas.flatMap(([x, y, z], i) => [0, 1, 2].map((k): Copia => [[x + (N(i, k) - .5) * .3, y + .42 + k * .44, z + (N(i, k + 4) - .5) * .3], [k, i, 0], [1 - k * .16, .9, 1 - k * .16], ['#5d8f3a', '#6fa043', '#4f7f36'][(i + k) % 3]])))
+  many(new T.SphereGeometry(.1, 10, 8), mat(0xffffff, 'skin'), filas.flatMap(([x, y, z], i) => [0, 1, 2, 3].map((k): Copia => { const a = N(i, k + 9) * 3.1; return [[x + Math.cos(a) * .3, y + .4 + k * .3, z + .1 + Math.sin(a) * .24], [0, 0, 0], [1, 1, 1], i % 2 ? '#dc3a2a' : '#f2c738'] })), false)
+  const soles = filas.filter((_, i) => i % 5 === 4)
+  many(new T.ConeGeometry(.1, .3, 5).translate(0, .32, 0), mat(0xf2b824), soles.flatMap(([x, y, z]) => Array.from({ length: 12 }, (_, k): Copia => [[x, y + 2.6, z + .1], [0, 0, (k / 12) * 6.283]])), false)
+  many(new T.SphereGeometry(.24, 14, 10).scale(1, 1, .4), mat(0x6a3f20), soles.map(([x, y, z]): Copia => [[x, y + 2.6, z + .14]]))
+}
+
+/** La manta de pastor, doblada sobre un banco con el cayado al lado. */
+function manta({ put, many, mat, madera }: Taller) {
+  const x = 2.15, z = -7.8, alto = 2.15
+  put(new T.BoxGeometry(2.3, .16, .9), madera, x, F + alto, z); many(new T.CylinderGeometry(.08, .1, alto, 8), madera, [-1, 1].flatMap((a) => [-1, 1].map((b): Copia => [[x + a * .95, F + alto / 2, z + b * .3], [b * .06, 0, -a * .06]])))
+  const tela = lienzo(256, 256, (c) => {
+    c.fillStyle = '#efe4cb'; c.fillRect(0, 0, 256, 256)
+    for (const [a, g, t] of [[0, 20, '#5b3a26'], [30, 8, '#5b3a26'], [110, 34, '#8a5a34'], [156, 8, '#5b3a26'], [220, 16, '#5b3a26']] as const) { c.fillStyle = t; c.globalAlpha = .78; c.fillRect(a, 0, g, 256); c.fillRect(0, a, 256, g) }
+    c.globalAlpha = .12; c.strokeStyle = '#2a1710'; for (let i = 0; i < 256; i += 4) { c.beginPath(); c.moveTo(0, i); c.lineTo(256, i); c.stroke() }
+  })
+  tela.wrapS = tela.wrapT = T.RepeatWrapping
+  const lana = mat(0xffffff, 'cloth'); lana.map = tela
+  // Cae por delante del banco y hace una onda suave.
+  const g = new T.PlaneGeometry(1.5, 2.6, 24, 30), p = g.attributes.position, v = new T.Vector3()
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); const u = 1.3 - v.y, cae = Math.max(0, u - 1), onda = Math.sin(v.x * 8) * .05 * Math.min(1, cae * 1.6)
+    p.setXYZ(i, v.x, cae ? .2 - cae : .2 + .02 * Math.sin(v.x * 5), cae ? .5 + onda + cae * .05 : -.5 + u)
+  }
+  g.computeVertexNormals(); lana.side = T.DoubleSide; put(g, lana, x - .1, F + alto, z, 1, false)
+  const doblada = new T.BoxGeometry(1.5, .2, .8, 1, 1, 1); put(doblada, lana, x - .1, F + alto + .26, z - .02); put(doblada, lana, x - .08, F + alto + .47, z - .04)
+  many(new T.CylinderGeometry(.022, .03, .2, 5), mat(0xefe4cb), Array.from({ length: 15 }, (_, i): Copia => [[x - .8 + i * .1, F + alto - 1.48, z + .59]]), false)
+  put(new T.TubeGeometry(new T.CatmullRomCurve3([[1.3, 0, .5], [1.22, 2.2, .1], [1.18, 3.3, 0], [1.34, 3.62, 0], [1.56, 3.46, 0], [1.52, 3.22, 0]].map(([a, b, c]) => new T.Vector3(a, b, c))), 30, .065, 8), mat(0x8a5a32, 'wood'), x, F, z)
+}
+
+/** El campo al amanecer: bancos de niebla y ciervos que levantan la cabeza. */
+function amanecer({ group, N, mat, cada, lathe, inkM }: Taller, lugar: Variant) {
+  if (placeOf(lugar) !== 'campo') return
+  const bruma = lienzo(256, 128, (c, R) => { for (let i = 0; i < 26; i++) { const x = 40 + R() * 176, y = 50 + R() * 34, r = 18 + R() * 30, g = c.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.26)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 128) } })
+  const bancos = Array.from({ length: 7 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: bruma, color: 0xfff4e6, transparent: true, depthWrite: false, opacity: .75, fog: false })); s.position.set((N(i, 1) - .5) * 16, F + 1 + N(i, 2) * 1.1, -10.5 - i * 1.5); s.scale.set(11, 3.2, 1); group.add(s); return s })
+  const pelo = mat(0xa9683a, 'skin'), claro = mat(0xf0dcc0), oscuro = mat(0x3a2418), cuerno = mat(0xd9c09a, 'wood')
+  const pata = lathe([[.01, 0], [.07, 0], [.065, .5], [.08, .9], [.14, 1.3], [.01, 1.34]], 10), esfera = new T.SphereGeometry(1, 18, 14)
+  const ciervo = (x: number, z: number, s: number, mira: number, astas: boolean, n: number) => {
+    const g = new T.Group(), cuello = new T.Group(); g.position.set(x, F, z); g.scale.set(s * mira, s, s)
+    const pon = (a: T.Object3D, geo: T.BufferGeometry, m: T.Material, en: [number, number, number], escala: [number, number, number], giro = 0) => { const o = new T.Mesh(geo, m); o.position.set(...en); o.scale.set(...escala); o.rotation.z = giro; if (m === pelo) o.add(new T.Mesh(geo, inkM)); a.add(o) }
+    for (const [a, b] of [[-.55, .17], [-.62, -.17], [.52, .17], [.45, -.17]]) { pon(g, pata, pelo, [a, 0, b], [1, 1, 1]); pon(g, esfera, oscuro, [a, .05, b], [.085, .07, .085]) }
+    pon(g, esfera, pelo, [0, 1.55, 0], [.86, .40, .33]); pon(g, esfera, pelo, [.48, 1.62, 0], [.42, .42, .32]); pon(g, esfera, claro, [-.84, 1.66, 0], [.12, .2, .16])
+    cuello.position.set(.72, 1.78, 0); g.add(cuello)
+    pon(cuello, new T.CylinderGeometry(.15, .25, .95, 14), pelo, [.18, .36, 0], [1, 1, .9], -.42); pon(cuello, esfera, pelo, [.44, .86, 0], [.24, .21, .18]); pon(cuello, esfera, pelo, [.64, .78, 0], [.22, .12, .12], -.2); pon(cuello, esfera, oscuro, [.84, .74, 0], [.05, .05, .07])
+    for (const l of [-1, 1]) {
+      pon(cuello, esfera, pelo, [.32, 1.02, l * .22], [.07, .09, .2]); pon(cuello, esfera, oscuro, [.52, .91, l * .155], [.04, .05, .03])
+      if (astas) for (const [de, a, r] of [[[.36, 1.02, .08], [.14, 1.62, .34], .035], [[.14, 1.62, .34], [.26, 2.14, .42], .028], [[.28, 1.24, .17], [.56, 1.5, .2], .024], [[.14, 1.62, .34], [-.12, 1.92, .4], .022]] as const) {
+        const p = new T.Vector3(de[0], de[1], de[2] * l), q = new T.Vector3(a[0], a[1], a[2] * l), o = new T.Mesh(new T.CylinderGeometry(r * .6, r, p.distanceTo(q) + .03, 7), cuerno); o.position.copy(p).lerp(q, .5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), q.clone().sub(p).normalize()); cuello.add(o)
+      }
+    }
+    group.add(g); return { cuello, n }
+  }
+  const manada = [ciervo(-1.75, -12, 1.3, -1, true, 0), ciervo(1.7, -12.2, 1.2, 1, false, 1), ciervo(3.3, -11.6, .8, -1, false, 2)]
+  let t = 0
+  cada.push((dt) => {
+    t += dt
+    bancos.forEach((s, i) => { s.position.x += dt * (.10 + N(i, 4) * .14) * (i % 2 ? 1 : -1); if (Math.abs(s.position.x) > 9) s.position.x *= -.99 })
+    // Pacen un rato y levantan la cabeza.
+    for (const { cuello, n } of manada) { const u = (t / 9 + .46 + n * .37) % 1, baja = u < .45 ? Math.min(1, u * 12) : Math.max(0, 1 - (u - .45) * 12); cuello.rotation.z = -1.75 * baja * baja * (3 - 2 * baja) + .03 * Math.sin(t * 2 + n) }
   })
 }

@@ -27,5 +27,5 @@ it('reconoce a los parientes que se sientan juntos', () => {
   expect(relatives(['vitoria', 'nico', 'tome'])).toEqual({ clan: 'olivar', ids: ['vitoria', 'tome'] })
   expect(relatives(['vitoria', 'nico', 'ovidio'])).toBeNull()
   expect(relatives(['vitoria', 'nico', 'rocio'])?.clan).toBe('fragua')
-  expect(clanOf('eusebio')).toBeUndefined()
+  expect(clanOf('eusebio')?.id).toBe('monte')
 })

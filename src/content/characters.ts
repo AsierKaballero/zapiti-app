@@ -1,4 +1,4 @@
-export type CharacterId = 'vitoria' | 'eusebio' | 'ovidio' | 'candela' | 'fermin' | 'remedios' | 'evaristo' | 'saturnina' | 'bernabe' | 'nico' | 'casilda' | 'zacarias' | 'amparo' | 'julian' | 'ines' | 'tome' | 'justa' | 'marina' | 'mateo' | 'fulgencio' | 'damian' | 'rocio' | 'leonor' | 'adela' | 'alvaro' | 'diego' | 'meliton' | 'gabriel' | 'jimena' | 'hugo'
+export type CharacterId = 'vitoria' | 'eusebio' | 'ovidio' | 'candela' | 'fermin' | 'remedios' | 'evaristo' | 'saturnina' | 'bernabe' | 'nico' | 'casilda' | 'zacarias' | 'amparo' | 'julian' | 'ines' | 'tome' | 'justa' | 'marina' | 'mateo' | 'fulgencio' | 'damian' | 'rocio' | 'leonor' | 'adela' | 'alvaro' | 'diego' | 'meliton' | 'gabriel' | 'jimena' | 'hugo' | 'basilisa' | 'lorenzo' | 'elvira' | 'bruno' | 'ramona' | 'silvestre' | 'vera' | 'martin'
 
 /** Aspecto de un personaje. Son datos: el futuro editor de personajes solo tendrá que producir uno de estos. */
 export interface CharacterSpec {
@@ -48,6 +48,14 @@ export const CHARACTERS: readonly CharacterSpec[] = [
   { id: 'gabriel', name: 'Gabriel', trade: 'Mielero', skin: '#e0a27b', hair: '#b4552a', hairStyle: 'moño', hat: 'ninguno', hatColor: '#000', top: 'delantal', topColor: '#e3b24a', shirt: '#4f7a4a', beard: 'barba' },
   { id: 'jimena', name: 'Jimena', trade: 'Cerera', skin: '#e6ad88', hair: '#bd5f2c', hairStyle: 'moño', hat: 'ninguno', hatColor: '#000', top: 'camisa', topColor: '#8d78b0', shirt: '#f3ead8' },
   { id: 'hugo', name: 'Hugo', trade: 'Feriante', skin: '#e4a982', hair: '#c2602b', hairStyle: 'corto', hat: 'sombrero', hatColor: '#ecd08a', top: 'chaleco', topColor: '#c8382c', shirt: '#f6efe0' },
+  { id: 'basilisa', name: 'Basilisa', trade: 'Hortelana', skin: '#b9784f', hair: '#e4dccd', hairStyle: 'moño', hat: 'sombrero', hatColor: '#e2bd6a', top: 'chaleco', topColor: '#d39a2d', shirt: '#f4ead2' },
+  { id: 'lorenzo', name: 'Lorenzo', trade: 'Hortelano', skin: '#b5734b', hair: '#3a261b', hairStyle: 'corto', hat: 'sombrero', hatColor: '#d3a955', top: 'delantal', topColor: '#4d7343', shirt: '#efe2c4', beard: 'bigote' },
+  { id: 'elvira', name: 'Elvira', trade: 'Frutera', skin: '#c58a5e', hair: '#4a2a1a', hairStyle: 'melena', hat: 'sombrero', hatColor: '#3f8a55', top: 'camisa', topColor: '#f6efdf', shirt: '#c5283a' },
+  { id: 'bruno', name: 'Bruno', trade: 'Setero', skin: '#bd7f55', hair: '#352219', hairStyle: 'corto', hat: 'sombrero', hatColor: '#a5693a', top: 'camisa', topColor: '#8a3a34', shirt: '#efe3c8' },
+  { id: 'ramona', name: 'Ramona', trade: 'Vaquera', skin: '#c98a63', hair: '#6f625a', hairStyle: 'melena', hat: 'sombrero', hatColor: '#5b6a4a', top: 'pelliza', topColor: '#7a5536', shirt: '#9c4a33' },
+  { id: 'silvestre', name: 'Silvestre', trade: 'Guarda del monte', skin: '#c4855d', hair: '#5b4536', hairStyle: 'corto', hat: 'sombrero', hatColor: '#48583a', top: 'camisa', topColor: '#5f6b45', shirt: '#d8b04e', beard: 'barba' },
+  { id: 'vera', name: 'Vera', trade: 'Castañera', skin: '#d09670', hair: '#33261f', hairStyle: 'melena', hat: 'gorro', hatColor: '#b8632c', top: 'delantal', topColor: '#e7d7b4', shirt: '#3f5f6b' },
+  { id: 'martin', name: 'Martín', trade: 'Carpintero', skin: '#cc9069', hair: '#4a382c', hairStyle: 'corto', hat: 'ninguno', hatColor: '#000', top: 'delantal', topColor: '#a9743c', shirt: '#7f8f6a', beard: 'bigote' },
 ]
 
 export const characterOf = (id: CharacterId): CharacterSpec => CHARACTERS.find((c) => c.id === id)!

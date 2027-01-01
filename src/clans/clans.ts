@@ -3,10 +3,11 @@ import type { CharacterId } from '../content/characters'
 import type { CardId } from '../engine'
 
 /** Familias de sangre, para distinguirlas de las maneras de jugar de `content/styles.ts`. */
-export type ClanId = 'olivar' | 'queseria' | 'fragua' | 'dehesa' | 'colmenar'
+export type ClanId = 'olivar' | 'queseria' | 'fragua' | 'dehesa' | 'colmenar' | 'huerta' | 'monte'
 export type Kin = 'abuela' | 'abuelo' | 'hija' | 'hijo' | 'nuera' | 'yerno' | 'nieta' | 'nieto'
 export type GiftId = 'tinajas' | 'vareo' | 'cuatro-de-antes' | 'tabla' | 'horno' | 'siete-de-antes' | 'chinos-de-hierro' | 'repique' | 'as-de-antes'
   | 'jamones' | 'tapete-de-cuero' | 'siete-de-oros-de-antes' | 'miel' | 'abejas' | 'treses-de-antes'
+  | 'frutas' | 'huerto' | 'doses-de-antes' | 'manta' | 'amanecer' | 'caja-de-castano'
 /** Lo que hay que saber de la familia: haber jugado contra la mitad o contra todos, o tener sus fichas completas. */
 export type Milestone = 'mitad' | 'todos' | 'fichas'
 
@@ -72,6 +73,32 @@ export const CLANS: readonly Clan[] = [
       ],
     },
     gifts: [{ id: 'miel', at: 'mitad' }, { id: 'abejas', at: 'todos' }, { id: 'treses-de-antes', at: 'fichas', cards: ['3-oros', '3-copas', '3-espadas', '3-bastos'] }],
+  },
+  {
+    id: 'huerta',
+    tree: {
+      id: 'basilisa', kin: 'abuela', children: [
+        { id: 'candela', kin: 'hija', children: [{ id: 'elvira', kin: 'nieta' }] },
+        { id: 'lorenzo', kin: 'hijo', children: [{ id: 'bruno', kin: 'nieto' }] },
+      ],
+    },
+    gifts: [{ id: 'frutas', at: 'mitad' }, { id: 'huerto', at: 'todos' }, { id: 'doses-de-antes', at: 'fichas', cards: ['2-oros', '2-copas', '2-espadas', '2-bastos'] }],
+  },
+  {
+    id: 'monte',
+    tree: {
+      id: 'eusebio', kin: 'abuelo', children: [
+        { id: 'ramona', kin: 'hija', children: [{ id: 'vera', kin: 'nieta' }] },
+        { id: 'silvestre', kin: 'hijo', children: [{ id: 'martin', kin: 'nieto' }] },
+      ],
+    },
+    // La caja trae, además de los reyes, las cartas bajas que nadie más guardó.
+    gifts: [{ id: 'manta', at: 'mitad' }, { id: 'amanecer', at: 'todos' }, {
+      id: 'caja-de-castano', at: 'fichas', cards: [
+        '12-oros', '12-copas', '12-espadas', '12-bastos', '4-oros', '4-copas', '4-espadas', '5-oros', '5-copas', '5-espadas', '5-bastos',
+        '6-oros', '6-copas', '6-espadas', '6-bastos', '7-espadas', '7-bastos',
+      ],
+    }],
   },
 ]
 

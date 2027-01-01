@@ -67,7 +67,7 @@ function Hand({ skin, finger }: { skin: string; finger: 'pulgar' | 'indice' | 'm
 /** Dónde se lleva la mano cada gesto delator y cómo la mueve. */
 const TELLS: Record<TellId, [x: number, y: number, move: 'roza' | 'golpea']> = {
   panuelo: [84, 26, 'roza'], bigote: [70, 72, 'roza'], frente: [70, 34, 'roza'], ala: [90, 30, 'roza'], barba: [70, 86, 'roza'], gafas: [82, 52, 'roza'],
-  dedos: [80, 110, 'golpea'], mono: [66, 2, 'roza'], cartas: [40, 106, 'roza'], nuca: [92, 62, 'roza'], abeja: [96, 40, 'golpea'], nudillos: [84, 112, 'golpea'],
+  dedos: [80, 110, 'golpea'], mono: [66, 2, 'roza'], cartas: [40, 106, 'roza'], nuca: [92, 62, 'roza'], abeja: [96, 40, 'golpea'], trenza: [84, 92, 'roza'], nudillos: [84, 112, 'golpea'],
 }
 function Tell({ skin, tell }: { skin: string; tell: TellId }) {
   const [x, y, move] = TELLS[tell]

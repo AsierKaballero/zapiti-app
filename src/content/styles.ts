@@ -6,7 +6,7 @@ import type { CharacterId } from './characters'
 export type FamilyId = 'prudente' | 'equilibrado' | 'lanzado' | 'farolero' | 'cazador'
 
 /** Gestos que delatan. No se parecen a ninguna seña: en las señas solo se mueven la cara y un dedo. */
-export type TellId = 'panuelo' | 'bigote' | 'frente' | 'ala' | 'barba' | 'gafas' | 'dedos' | 'mono' | 'cartas' | 'nuca' | 'abeja' | 'nudillos'
+export type TellId = 'panuelo' | 'bigote' | 'frente' | 'ala' | 'barba' | 'gafas' | 'dedos' | 'mono' | 'cartas' | 'nuca' | 'abeja' | 'trenza' | 'nudillos'
 
 export interface CharacterStyle extends TableStyle { family: FamilyId; tell: TellId }
 
@@ -59,6 +59,16 @@ export const STYLES: Record<CharacterId, CharacterStyle> = {
   gabriel: style('farolero', 'abeja', 'farol', { raise: 0.9, talk: 1.3 }),
   jimena: style('farolero', 'abeja', 'juego', { bluff: 2.6, talk: 0.5, tricks: 2 }),
   hugo: style('farolero', 'abeja', 'farol', { bluff: 3.8, talk: 1.8, pace: 0.7 }),
+  // Familia de la Huerta: se llevan la mano al sombrero.
+  basilisa: style('cazador', 'ala', 'juego', { eye: 0.35, bluff: 0.5, pace: 1.3 }),
+  lorenzo: style('cazador', 'ala', 'farol', { bold: 1.1, talk: 0.7 }),
+  elvira: style('cazador', 'ala', 'juego', { eye: 0.25, talk: 1.6, raise: 1.3 }),
+  bruno: style('cazador', 'ala', 'farol', { eye: 0.25, tricks: 3, talk: 0.5 }),
+  // Familia del Monte: ellos se atusan el bigote y ellas, la trenza.
+  ramona: style('cazador', 'trenza', 'juego', { bold: 1.2, raise: 1.4 }),
+  silvestre: style('cazador', 'bigote', 'juego', { eye: 0.3, nerve: 0.05, talk: 0.6 }),
+  vera: style('cazador', 'trenza', 'farol', { tricks: 3.5, bluff: 1.4 }),
+  martin: style('cazador', 'bigote', 'farol', { tricks: 3, bluff: 1.2, pace: 1.15 }),
   tome: style('prudente', 'cartas', 'farol', { bold: 0.8, raise: 1.1, pace: 0.9 }),
 }
 
