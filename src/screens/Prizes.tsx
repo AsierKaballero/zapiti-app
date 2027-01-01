@@ -6,7 +6,7 @@ import { useI18n } from '../i18n/useI18n'
 import { useStored } from '../storage/useStored'
 import { useUnlocked } from '../storage/useUnlocked'
 import { Chino } from '../ui/Coins'
-import { CardBack } from '../ui/PlayingCard'
+import { CardBack, PlayingCard } from '../ui/PlayingCard'
 import { tapeteUrl } from '../ui/labrado/tapetes'
 import { Icon } from '../ui/bits'
 import { boastOf } from './table/voice'
@@ -17,15 +17,17 @@ function goalText(t: Messages, goal: Goal): string {
     case 'feat': return t.prizes.goals.feat(t.logros.feats[goal.feat].name, goal.level)
     case 'milestone': return t.prizes.goals.milestone(t.logros.milestones[goal.id].name)
     case 'gift': return t.prizes.goals.gift(t.clans.names[CLANS.find((c) => c.gifts.some((g) => g.id === goal.id))!.id].name)
+    case 'cards': return t.prizes.goals.cards
     default: return t.prizes.goals[goal.kind](goal.need)
   }
 }
 
 /** Los que se miran de cerca: la muestra va arriba y en grande. */
-const BIG: readonly Slot[] = ['felt', 'back']
+const BIG: readonly Slot[] = ['felt', 'deck', 'back']
 /** Cómo se ve cada premio. Uno de otro sitio pide aquí su muestra. */
 export const SAMPLE: { [S in Slot]: (id: PrizeIds[S]) => React.ReactNode } = {
   felt: (id) => <img className="felt-sample" src={tapeteUrl(prizeOf('felt', id) as Felt, 240, 400)} width="120" height="200" alt="" />,
+  deck: (id) => <div aria-hidden="true"><PlayingCard card="10-oros" serie={id} /></div>,
   back: (id) => <CardBack back={prizeOf('back', id) as Back} />,
   chinos: (id) => <svg viewBox="-12 -12 24 24" aria-hidden="true"><Chino look={prizeOf('chinos', id) as Chinos} /></svg>,
   celebration: () => <Icon name="racha" />,

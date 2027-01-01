@@ -140,14 +140,14 @@ function Gifts({ clan, dossier }: { clan: Clan; dossier: DossierState }) {
   const { t } = useI18n()
   const [settings, set] = useStored('settings')
   return (
-    <ul className="feats">{clan.gifts.map(({ id, at, prize }) => {
-      const { have, need } = giftProgress(clan, at, dossier), won = have >= need, { name, what } = t.clans.giftNames[id], out = !settings.putAway.includes(id)
+    <ul className="feats">{clan.gifts.map(({ id, at, prize, cards }) => {
+      const { have, need } = giftProgress(clan, at, dossier), won = have >= need, { name, what } = t.clans.giftNames[id], out = !settings.putAway.includes(id), chosen = prize || cards
       return (
         <li key={id} className={won ? 'won' : ''}>
           <span className="medal" role="img" aria-label={won ? t.logros.got : t.logros.missing}><Icon name={won ? 'hecho' : 'estrella'} /></span>
           <span className="what"><strong>{name}</strong><span>{what}</span>{!won && <><progress value={have / need} aria-label={name} /><small>{t.clans.goals[at]}. {t.logros.of(have, need)}</small></>}</span>
-          {won && prize && <a className="chip" href={href('logros', 'premios')}>{t.clans.wear}</a>}
-          {won && !prize && <button className="chip" aria-pressed={out} onClick={() => set({ ...settings, putAway: out ? [...settings.putAway, id] : settings.putAway.filter((x) => x !== id) })}>{out ? t.clans.putAway : t.clans.takeOut}</button>}
+          {won && chosen && <a className="chip" href={href('logros', 'premios')}>{t.clans.wear}</a>}
+          {won && !chosen && <button className="chip" aria-pressed={out} onClick={() => set({ ...settings, putAway: out ? [...settings.putAway, id] : settings.putAway.filter((x) => x !== id) })}>{out ? t.clans.putAway : t.clans.takeOut}</button>}
         </li>
       )
     })}</ul>

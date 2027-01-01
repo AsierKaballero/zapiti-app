@@ -121,9 +121,9 @@ export class Mesa {
   }
 
   /** Descarga y monta todo. Si algo falla, quien la usa vuelve a la mesa plana. */
-  async carga(reparto: readonly string[], place: Variant, felt: Felt, reverso: Back, regalos: readonly Gift[], celebracion: PrizeIds['celebration']) {
+  async carga(reparto: readonly string[], place: Variant, felt: Felt, reverso: Back, sierra: readonly CardId[], regalos: readonly Gift[], celebracion: PrizeIds['celebration']) {
     const mats = materiales()
-    const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(reverso, regalos.flatMap((g) => g.cards ?? [])), cargaVecinos()])
+    const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(reverso, sierra), cargaVecinos()])
     // El turno sale de quién se sienta: no cambia si la mesa se vuelve a montar a mitad de partida.
     const turno = reparto.join('').split('').reduce((n, l) => n + l.charCodeAt(0), 0)
     this.entorno(); this.luces(place, sinAmontonar(regalos.map((g) => g.id), turno), celebracion); this.tablero(felt)

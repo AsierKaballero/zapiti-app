@@ -40,6 +40,7 @@ export interface Settings {
   vibration: boolean
   /** Premios que se llevan puestos. */
   felt: PrizeIds['felt']
+  deck: PrizeIds['deck']
   back: PrizeIds['back']
   chinos: PrizeIds['chinos']
   title: PrizeIds['title'] | null
@@ -85,7 +86,7 @@ export interface Schema {
 }
 
 export const DEFAULTS: Schema = {
-  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, felt: 'verde', back: 'rombos', chinos: 'laton', title: null, celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, testing: true },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, felt: 'verde', deck: 'comun', back: 'rombos', chinos: 'laton', title: null, celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, testing: true },
   ranking: INITIAL_RANKING,
   lessons: [],
   quiz: [],

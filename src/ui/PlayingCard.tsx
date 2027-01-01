@@ -4,7 +4,7 @@ import { cardName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
 import { useStored } from '../storage/useStored'
 import { useUnlocked } from '../storage/useUnlocked'
-import { useGifts } from '../storage/useGifts'
+import { useSierraCards } from '../storage/useDeck'
 import { reversoUrl } from './labrado/reversos'
 import { naipe, type Serie } from './naipes'
 
@@ -18,9 +18,10 @@ function dibujo(card: CardId, serie: Serie) {
   return d
 }
 
-export function PlayingCard({ card, className = '' }: { card: CardId; className?: string }) {
-  const { t } = useI18n(), gifts = useGifts()
-  return <svg className={`card ${className}`} viewBox="0 0 100 154" role="img" aria-label={cardName(t, card)} dangerouslySetInnerHTML={dibujo(card, gifts.some((g) => g.cards?.includes(card)) ? 'sierra' : 'comun')} />
+/** Carta boca arriba, con la baraja elegida o con la que se pida. */
+export function PlayingCard({ card, serie, className = '' }: { card: CardId; serie?: Serie; className?: string }) {
+  const { t } = useI18n(), sierra = useSierraCards()
+  return <svg className={`card ${className}`} viewBox="0 0 100 154" role="img" aria-label={cardName(t, card)} dangerouslySetInnerHTML={dibujo(card, serie ?? (sierra.includes(card) ? 'sierra' : 'comun'))} />
 }
 
 /** Carta boca abajo, con el reverso elegido o con el que se pida. */

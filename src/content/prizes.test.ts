@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest'
 import { FEAT_IDS, featOf } from '../achievements/feats'
+import { withEverything } from '../achievements/everything'
 import { NO_DEEDS } from '../achievements/milestones'
 import type { Progress } from '../achievements/progress'
 import { NO_DAILY } from '../challenge/progress'
 import { LOCALES } from '../i18n'
+import { DEFAULTS } from '../storage/storage'
 import { recordGame } from '../achievements/dossier'
 import { LESSONS } from './lessons'
 import { WORD_IDS } from './words'
@@ -12,7 +14,7 @@ import { earned, idsOf, newPrizes, SLOTS, worn } from './prizes'
 const none: Progress = { feats: {}, lessons: [], quiz: [], deeds: NO_DEEDS, daily: NO_DAILY, dossier: {}, words: [] }
 
 it('se empieza con lo sencillo puesto y sin título', () => {
-  expect(SLOTS.map((slot) => earned(slot, none))).toEqual([['verde'], ['rombos'], ['laton'], ['aplauso'], ['nuestra'], []])
+  expect(SLOTS.map((slot) => earned(slot, none))).toEqual([['verde'], ['comun'], ['rombos'], ['laton'], ['aplauso'], ['nuestra'], []])
   expect(worn('title', 'farol', none)).toBeNull()
 })
 
@@ -24,6 +26,14 @@ it('lo que no se ha ganado o no existe se queda en lo de siempre', () => {
   expect(worn('felt', 'azul', none)).toBe('verde')
   expect(worn('felt', 'dorado', none)).toBe('verde')
   expect(worn('felt', 'granate', { ...none, daily: { ...NO_DAILY, best: 3 } })).toBe('granate')
+})
+
+it('la baraja de la Sierra se gana con las familias y hay que elegirla', () => {
+  const all = withEverything(none)
+  expect(worn('deck', 'sierra', none)).toBe('comun')
+  expect(worn('deck', DEFAULTS.settings.deck, all)).toBe('comun')
+  expect(worn('deck', 'sierra', all)).toBe('sierra')
+  expect(newPrizes(none, all)).not.toContainEqual({ slot: 'deck', id: 'sierra' })
 })
 
 it('un logro puede dar varios premios y se avisan una vez', () => {

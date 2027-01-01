@@ -12,7 +12,7 @@ export type GiftId = 'tinajas' | 'vareo' | 'cuatro-de-antes' | 'tabla' | 'horno'
 /** Lo que hay que saber de la familia: haber jugado contra la mitad o contra todos, o tener sus fichas completas. */
 export type Milestone = 'mitad' | 'todos' | 'fichas'
 
-export interface Gift { id: GiftId; at: Milestone; /** Cartas de la baraja antigua que trae. */ cards?: readonly CardId[]; /** Se lleva puesto: se elige con los demás premios. */ prize?: boolean }
+export interface Gift { id: GiftId; at: Milestone; /** Cartas de la baraja de la Sierra que trae: la baraja se elige en Premios. */ cards?: readonly CardId[]; /** Se lleva puesto: se elige con los demás premios. */ prize?: boolean }
 /** Alguien de la familia, con su pareja y sus hijos. */
 export interface Branch { id: CharacterId; kin: Kin; with?: { id: CharacterId; kin: Kin }; children?: readonly Branch[] }
 export interface Clan {
