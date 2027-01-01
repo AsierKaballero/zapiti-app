@@ -31,7 +31,7 @@ async function lleva(j, palo, en, z, s = 1, serie = '') {
 /** Las de la baraja de la Sierra posan como las otras, con sus propios palos. */
 const SIERRA = { mozo: 'sota', jinete: 'caballo', patriarca: 'rey' }
 async function figura(quien, palo) {
-  const g = new T.Group(), tipo = SIERRA[quien] ?? quien, serie = quien in SIERRA ? '-s' : '', nombre = quien === 'caballo' ? 'caballero' : quien, j = await Jugador.crea(`${nombre}-${palo}`, mats, `/.modelos-baraja/jugador-${nombre}-${palo}.bin`)
+  const g = new T.Group(), tipo = SIERRA[quien] ?? quien, serie = quien in SIERRA ? '-s' : '', nombre = quien === 'caballo' ? 'caballero' : quien, j = await Jugador.crea(`${nombre}-${palo}`, mats, { url: `/.modelos-baraja/jugador-${nombre}-${palo}.bin` })
   j.gaze = { x: tipo === 'caballo' ? .3 : -.10, y: .02 }; j.posa(); g.add(j.root)
   const aire = palo === 'oros' || palo === 'copas'
   if (tipo === 'caballo') {

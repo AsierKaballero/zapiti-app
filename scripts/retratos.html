@@ -1,15 +1,17 @@
 <!doctype html><meta charset="utf-8"><title>Retratos</title><body><script type="module">
-import * as T from 'three'
+import { Estudio, retrata } from '/src/escena/retrato.ts'
 import { Jugador } from '/src/escena/jugador.ts'
-import { materiales } from '/src/escena/materiales.ts'
-const W = 320, H = 352, c = document.createElement('canvas'), r = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true })
-r.setPixelRatio(2); r.setSize(W, H); r.shadowMap.enabled = true; r.toneMapping = T.NoToneMapping
-const mats = materiales(), cam = new T.PerspectiveCamera(20, W / H, .5, 60); cam.position.set(.5, .5, 13.4); cam.lookAt(0, -.28, 0)
-const env = new T.Scene(), pm = new T.PMREMGenerator(r); env.background = new T.Color('#8a7a68'); const luz = new T.Mesh(new T.BoxGeometry(5, .1, 4), new T.MeshBasicMaterial({ color: new T.Color('#fff1d8').multiplyScalar(7) })); luz.position.set(-3, 8, 3); env.add(luz); const mapa = pm.fromScene(env, .04).texture
-window.retrato = async (id, gesto) => {
-  const s = new T.Scene(), j = await Jugador.crea(id, mats), k = new T.DirectionalLight('#ffecd0', 2); k.position.set(-5, 6, 8); k.castShadow = true; k.shadow.bias = -.0008; k.shadow.normalBias = .035
-  s.environment = mapa; s.environmentIntensity = .55; s.add(j.root, k, new T.HemisphereLight('#f2f0ff', '#a5836a', 2.4)); j.gaze = { x: .03, y: .02 }; j.gesto(gesto); j.posa()
-  r.setClearColor(0, 0); r.render(s, cam)
-  const o = document.createElement('canvas'); o.width = W; o.height = H; const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, W, H); return o.toDataURL('image/webp', .86)
+window.retrato = (id, gesto, atuendo) => retrata(id, atuendo ?? null, gesto)
+/** El atuendo en un maniquí de madera: un cuerpo sin cara ni pelo. */
+window.maniqui = async (atuendo) => {
+  const e = new Estudio(320, 352, 'medio'), j = await Jugador.crea('ovidio', e.mats, { atuendo }), madera = [.62, .40, .22]
+  e.escena.add(j.root); j.sinPiernas(); j.gesto('ojos'); j.posa()
+  for (const m of [...j.brows, ...Object.values(j.mouths), ...j.eyes.flatMap((o) => [o.spin, o.lid.children[1]])]) m.visible = false
+  j.eyes[0].low.material.color.setRGB(...madera); e.escena.traverse((m) => { m.receiveShadow &&= m.material !== e.mats.skin })
+  e.escena.traverse((m) => {
+    if (m.material === e.mats.hair) m.visible = false
+    if (m.material === e.mats.skin) { const c = m.geometry.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, ...madera); c.needsUpdate = true }
+  })
+  const url = e.foto(320, 352); e.cierra(); return url
 }
 </script>

@@ -102,13 +102,13 @@ def build(who):
     parts={}
     def many(name,f,lo,hi):
         L=f(np.zeros((1,3),np.float32))
-        for i,(_,c,tr) in enumerate(L):
+        for i,(_,c,tr,*paso) in enumerate(L):   # cuarto valor opcional: finura de la malla
             small=tr<=1000
             def g(P,i=i):
                 d,c=f(P)[i][:2]; return d,(np.repeat(c[None],len(P),0) if np.ndim(c)==1 else c)
             if small:   # ajusta la caja a la pieza pequeña para afinar la malla
                 X=np.stack(np.meshgrid(*[np.linspace(lo[k],hi[k],70,dtype=np.float32) for k in range(3)],indexing='ij'),-1).reshape(-1,3); X=X[g(X)[0]<.05]; l,h=X.min(0)-.07,X.max(0)+.07; parts[f'{name}{i}']=(g,l,h,max(.009,float((h-l).max())/75),tr)
-            else: parts[f'{name}{i}']=(g,lo,hi,.032,tr)
+            else: parts[f'{name}{i}']=(g,lo,hi,paso[0] if paso else .032,tr)
     # ---- pelo
     def cutface(P,y0=.52,z0=.36): # deja la cara libre
         return smax(P[:,2]*-1+z0-.0, P[:,1]-y0-.0,.12)
@@ -569,6 +569,7 @@ def build(who):
     parts['skin']=(skin,(-1.35,-1.75,-1.1),(1.35,1.3,1.6),.026,9000)
     out={}
     for nm,(f,lo,hi,stp,tr) in parts.items():
+        if 'solo' in W and not nm.startswith(W['solo']): continue   # atuendos: solo lo que se pone
         small=nm[0]=='m' and nm!='must' or nm.startswith('brow'); hn=nm.startswith(('h_','arm_','mano'))
         sc_=(lambda P,f=f:f(P)[0]) if hn else (None if small else scene)
         if '-' in quien and not small: stp,tr=max(.012,stp*.62),(110000 if 'piernas' in W else 40000) if tr>1000 else tr*3

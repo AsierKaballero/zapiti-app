@@ -9,6 +9,7 @@ import { Chino } from '../ui/Coins'
 import { CardBack, PlayingCard } from '../ui/PlayingCard'
 import { tapeteUrl } from '../ui/labrado/tapetes'
 import { Icon } from '../ui/bits'
+import { OutfitSample } from '../ui/OutfitSample'
 import { boastOf } from './table/voice'
 
 export const nameOf = (t: Messages, slot: Slot, id: PrizeIds[Slot]) => (slot === 'phrase' ? `«${boastOf(t, id as PrizeIds['phrase'])}»` : (t.prizes.names[slot] as Record<string, string>)[id])
@@ -23,9 +24,10 @@ function goalText(t: Messages, goal: Goal): string {
 }
 
 /** Los que se miran de cerca: la muestra va arriba y en grande. */
-const BIG: readonly Slot[] = ['felt', 'deck', 'back']
+const BIG: readonly Slot[] = ['outfit', 'felt', 'deck', 'back']
 /** Cómo se ve cada premio. Uno de otro sitio pide aquí su muestra. */
 export const SAMPLE: { [S in Slot]: (id: PrizeIds[S]) => React.ReactNode } = {
+  outfit: (id) => <OutfitSample id={id} />,
   felt: (id) => <img className="felt-sample" src={tapeteUrl(prizeOf('felt', id) as Felt, 240, 400)} width="120" height="200" alt="" />,
   deck: (id) => <div aria-hidden="true"><PlayingCard card="10-oros" serie={id} /></div>,
   back: (id) => <CardBack back={prizeOf('back', id) as Back} />,
@@ -40,24 +42,31 @@ export function Prizes() {
   return <>{SLOTS.map((slot) => <Shelf key={slot} slot={slot} />)}</>
 }
 
-function Shelf<S extends Slot>({ slot }: { slot: S }) {
-  const { t } = useI18n()
-  const [settings, set] = useStored('settings')
-  const progress = useUnlocked()
+function Shelf({ slot }: { slot: Slot }) {
+  const { t } = useI18n(), progress = useUnlocked()
   const hint = (t.prizes.hints as Partial<Record<Slot, string>>)[slot]
-  const on = worn(slot, settings[slot], progress)
   return (
     <section>
       <h2>{t.prizes.slots[slot]}</h2>
       {hint && <p>{hint}</p>}
       {slot === 'title' && <p>{t.prizes.titleHint(earned(slot, progress).length)}</p>}
-      <ul className={`prizes ${BIG.includes(slot) ? 'big' : ''}`}>{idsOf(slot).map((id) => {
-        const { goal } = prizeOf(slot, id), won = isMet(goal, progress), name = nameOf(t, slot, id), foreign = slot === 'phrase' && Object.hasOwn(BOASTS, id), motif = (t.prizes.motifs as Partial<Record<Slot, Record<string, string>>>)[slot]?.[id]
-        const inside = <>{SAMPLE[slot](id)}<span><strong>{name}</strong>{motif && <small>{motif}</small>}{foreign && <small>{(t.prizes.names.phrase as Record<string, string>)[id]}</small>}<small>{id === on ? t.prizes.wearing : won ? t.prizes.wear : goalText(t, goal!)}</small></span>{id === on && <Icon name="hecho" />}</>
-        // Un título se puede quitar; lo demás siempre lleva algo puesto.
-        return <li key={id}>{won ? <button aria-pressed={id === on} onClick={() => set({ ...settings, [slot]: slot === 'title' && id === on ? null : id })}>{inside}</button> : <div>{inside}</div>}</li>
-      })}</ul>
+      <Choices slot={slot} />
     </section>
+  )
+}
+
+/** Los premios de un sitio, para ponerse uno. */
+export function Choices<S extends Slot>({ slot }: { slot: S }) {
+  const { t } = useI18n()
+  const [settings, set] = useStored('settings')
+  const progress = useUnlocked(), on = worn(slot, settings[slot], progress)
+  return (
+    <ul className={`prizes ${BIG.includes(slot) ? 'big' : ''}`}>{idsOf(slot).map((id) => {
+      const { goal } = prizeOf(slot, id), won = isMet(goal, progress), name = nameOf(t, slot, id), foreign = slot === 'phrase' && Object.hasOwn(BOASTS, id), motif = (t.prizes.motifs as Partial<Record<Slot, Record<string, string>>>)[slot]?.[id]
+      const inside = <>{SAMPLE[slot](id)}<span><strong>{name}</strong>{motif && <small>{motif}</small>}{foreign && <small>{(t.prizes.names.phrase as Record<string, string>)[id]}</small>}<small>{id === on ? t.prizes.wearing : won ? t.prizes.wear : goalText(t, goal!)}</small></span>{id === on && <Icon name="hecho" />}</>
+      // Un título se puede quitar; lo demás siempre lleva algo puesto.
+      return <li key={id}>{won ? <button aria-pressed={id === on} onClick={() => set({ ...settings, [slot]: slot === 'title' && id === on ? null : id })}>{inside}</button> : <div>{inside}</div>}</li>
+    })}</ul>
   )
 }
 

@@ -90,7 +90,7 @@ export const en: Messages = {
     title: 'Your profile', edit: 'Change name and character', editShort: 'Edit', character: 'Your character', characterHint: 'The higher your league, the more characters you can choose from.', noCharacter: 'Choose your character',
     record: 'Your games', winRate: 'win rate', won: 'Won', lost: 'Lost', abandoned: 'Abandoned', abandonedNote: 'Abandoned games count as losses in the win rate.', score: 'Score',
     framed: 'Framed achievements', frame: 'Frame an achievement', change: (name) => `Change ${name}`, unframe: 'Take out of the frame', nothing: 'You have no achievements to frame yet. Earn one at the table and come back.',
-    wearing: 'What you are using', changePrizes: 'Change prizes', collection: 'Your collection',
+    wearing: 'What you are using', changePrizes: 'Change prizes', collection: 'Your collection', wardrobe: 'Wardrobe', turn: 'Drag to turn.', figure: (name) => `${name}, in 3D`,
   },
   ranking: {
     toward: (tier) => `Progress to ${tier}`,
@@ -527,16 +527,18 @@ export const en: Messages = {
   },
   prizes: {
     title: 'Prizes', wearing: 'In use', wear: 'Won. Tap to use it', titleHint: (n) => (n ? 'It shows under your name in the Ranking. Tap it again to remove it.' : 'It will show under your name in the Ranking.'),
-    hints: { deck: 'The Sierra deck only changes the cards the families have given you.', celebration: 'Seen on the 3D table when your pair wins something big.', phrase: 'You say it when your pair wins something big. The A Fala ones come from the words in your notebook.' },
-    slots: { felt: 'Felts', deck: 'Deck', back: 'Card backs', chinos: 'Chinos', celebration: 'Celebrations', phrase: 'What you say when you win', title: 'Titles' }, earned: { deck: (name) => `Prize! ${name}`, felt: (name) => `Prize! “${name}” felt`, back: (name) => `Prize! “${name}” card back`, chinos: (name) => `Prize! Chinos: ${name.toLowerCase()}`, celebration: (name) => `Prize! Celebration: ${name.toLowerCase()}`, phrase: (name) => `Prize! Phrase: ${name}`, title: (name) => `New title! ${name}` },
+    hints: { outfit: 'Your profile character wears it. Each outfit is won with an achievement.', deck: 'The Sierra deck only changes the cards the families have given you.', celebration: 'Seen on the 3D table when your pair wins something big.', phrase: 'You say it when your pair wins something big. The A Fala ones come from the words in your notebook.' },
+    slots: { outfit: 'Outfits', felt: 'Felts', deck: 'Deck', back: 'Card backs', chinos: 'Chinos', celebration: 'Celebrations', phrase: 'What you say when you win', title: 'Titles' }, earned: { outfit: (name) => `New outfit! ${name}`, deck: (name) => `Prize! ${name}`, felt: (name) => `Prize! “${name}” felt`, back: (name) => `Prize! “${name}” card back`, chinos: (name) => `Prize! Chinos: ${name.toLowerCase()}`, celebration: (name) => `Prize! Celebration: ${name.toLowerCase()}`, phrase: (name) => `Prize! Phrase: ${name}`, title: (name) => `New title! ${name}` },
     goals: { cards: 'One card from the old deck. Families give them', streak: (n) => `${n} challenge days in a row`, perfect: (n) => (n === 1 ? 'One challenge day with every star' : `${n} challenge days with every star`), total: (n) => `${n} stars in total`, feat: (name, level) => `${name}, level ${'I'.repeat(level)}`, milestone: (name) => name, stamps: (n) => `${n} stamps on the map`, words: (n) => `${n} A Fala words`, gift: (clan) => `Gift: ${clan}` },
     motifs: {
+      outfit: { propio: 'What they have always worn', vareador: 'Russet shirt, waistcoat and a cap with an olive sprig', fiesta: 'Embroidered waistcoat, red sash and ribbons on the hat', vendimia: 'Wine-red apron, neckerchief and a hat with grapes', pastor: 'Sheepskin jerkin, satchel and a feather', alcalde: 'Sash, medal and top hat', ganster: 'Dark suit, carnation and red tie', aceite: 'Linen suit and a pin shaped like a drop of oil', jamon: 'Fur collar, acorn watch and bowler hat' },
       felt: { verde: 'Cloth with a wheat-ear border', granate: 'Bobbin lace, like the lace of Acebo', azul: 'Water from the street channels, with trout', miel: 'Honeycomb and bees', pizarra: 'Slate wall and millstone', olivar: 'Olive branches with olives', noche: 'The hills and the moon, embroidered in silver', manton: 'Embroidered flowers, like the shawls of San Martín de Trevejo', cuero: 'Tooled holm oak and acorns', botica: 'Rockrose, rosemary and lavender' },
       deck: { comun: 'Classic costumes and a plain frame', sierra: 'Sierra costumes and embroidered borders' },
       back: { rombos: 'Lattice and bunches of grapes', olivo: 'Olive branches', bellota: 'Holm oak and acorns', luna: 'Moon and stars', lumbre: 'Flames of the hearth', encaje: 'Bobbin lace', jara: 'Rockrose flowers and bees' },
       chinos: { laton: 'Bunch of grapes', plata: 'Olive branch', barro: 'Holm oak leaves', castana: 'Chestnut and its leaves', canto: 'Trout', hierro: 'Horseshoe' },
     },
     names: {
+      outfit: { propio: 'Own clothes', vareador: 'Olive picker', fiesta: 'Feast day', vendimia: 'Grape harvest', pastor: 'Shepherd', alcalde: 'Town mayor', ganster: 'Gangster', aceite: 'Olive oil tycoon', jamon: 'Ham tycoon' },
       felt: { verde: 'Green', granate: 'Maroon', azul: 'Blue', miel: 'Honey', pizarra: 'Slate', olivar: 'Olive grove', noche: 'Night', cuero: 'Tooled leather', botica: 'Apothecary green', manton: 'Shawl' },
       deck: { comun: 'Standard deck', sierra: 'Sierra deck' },
       back: { rombos: 'Diamonds', olivo: 'Olive', bellota: 'Acorn', luna: 'Moon', lumbre: 'Fireside', encaje: 'Lace', jara: 'Rockrose' },

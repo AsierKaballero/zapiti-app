@@ -90,7 +90,7 @@ export const fr: Messages = {
     title: 'Ton profil', edit: 'Changer de nom et de personnage', editShort: 'Modifier', character: 'Ton personnage', characterHint: 'Plus ta ligue est élevée, plus tu as de personnages au choix.', noCharacter: 'Choisis ton personnage',
     record: 'Tes parties', winRate: 'de victoires', won: 'Gagnées', lost: 'Perdues', abandoned: 'Abandonnées', abandonedNote: 'Un abandon compte comme une défaite dans le pourcentage.', score: 'Score',
     framed: 'Succès encadrés', frame: 'Encadrer un succès', change: (name) => `Changer ${name}`, unframe: 'Retirer du cadre', nothing: 'Tu n’as pas encore de succès à encadrer. Gagnes-en un à la table et reviens.',
-    wearing: 'Ce que tu utilises', changePrizes: 'Changer les prix', collection: 'Ta collection',
+    wearing: 'Ce que tu utilises', changePrizes: 'Changer les prix', collection: 'Ta collection', wardrobe: 'Garde-robe', turn: 'Glisse pour tourner.', figure: (name) => `${name}, en 3D`,
   },
   ranking: {
     toward: (tier) => `Progression vers ${tier}`,
@@ -526,16 +526,18 @@ export const fr: Messages = {
   },
   prizes: {
     title: 'Prix', wearing: 'Utilisé', wear: 'Gagné. Touche pour l’utiliser', titleHint: (n) => (n ? 'Il s’affiche sous ton nom dans le classement. Touche-le encore pour l’enlever.' : 'Il s’affichera sous ton nom dans le classement.'),
-    hints: { deck: 'Celui de la Sierra ne change que les cartes offertes par les familles.', celebration: 'On la voit sur la table en 3D quand votre paire gagne quelque chose de grand.', phrase: 'Tu le dis quand votre paire gagne quelque chose de grand. Celles en A Fala viennent des mots de ton carnet.' },
-    slots: { felt: 'Tapis', deck: 'Jeu de cartes', back: 'Dos des cartes', chinos: 'Chinos', celebration: 'Célébrations', phrase: 'Ce que tu dis en gagnant', title: 'Titres' }, earned: { deck: (name) => `Prix ! ${name}`, felt: (name) => `Prix ! Tapis « ${name} »`, back: (name) => `Prix ! Dos « ${name} »`, chinos: (name) => `Prix ! Chinos : ${name.toLowerCase()}`, celebration: (name) => `Prix ! Célébration : ${name.toLowerCase()}`, phrase: (name) => `Prix ! Phrase : ${name}`, title: (name) => `Titre ! ${name}` },
+    hints: { outfit: 'Ton personnage de profil la porte. Chaque tenue se gagne avec un succès.', deck: 'Celui de la Sierra ne change que les cartes offertes par les familles.', celebration: 'On la voit sur la table en 3D quand votre paire gagne quelque chose de grand.', phrase: 'Tu le dis quand votre paire gagne quelque chose de grand. Celles en A Fala viennent des mots de ton carnet.' },
+    slots: { outfit: 'Tenues', felt: 'Tapis', deck: 'Jeu de cartes', back: 'Dos des cartes', chinos: 'Chinos', celebration: 'Célébrations', phrase: 'Ce que tu dis en gagnant', title: 'Titres' }, earned: { outfit: (name) => `Nouvelle tenue ! ${name}`, deck: (name) => `Prix ! ${name}`, felt: (name) => `Prix ! Tapis « ${name} »`, back: (name) => `Prix ! Dos « ${name} »`, chinos: (name) => `Prix ! Chinos : ${name.toLowerCase()}`, celebration: (name) => `Prix ! Célébration : ${name.toLowerCase()}`, phrase: (name) => `Prix ! Phrase : ${name}`, title: (name) => `Titre ! ${name}` },
     goals: { cards: 'Une carte de l’ancien jeu. Ce sont les familles qui les offrent', streak: (n) => `${n} jours de défi de suite`, perfect: (n) => (n === 1 ? 'Un jour de défi avec toutes les étoiles' : `${n} jours de défi avec toutes les étoiles`), total: (n) => `${n} étoiles au total`, feat: (name, level) => `${name}, niveau ${'I'.repeat(level)}`, milestone: (name) => name, stamps: (n) => `${n} tampons de la carte`, words: (n) => `${n} mots en A Fala`, gift: (clan) => `Cadeau : ${clan}` },
     motifs: {
+      outfit: { propio: 'Ce qu’il porte depuis toujours', vareador: 'Chemise brique, gilet et casquette à brin d’olivier', fiesta: 'Gilet brodé, ceinture rouge et rubans au chapeau', vendimia: 'Tablier lie-de-vin, foulard et chapeau à raisins', pastor: 'Veste en mouton, besace et une plume', alcalde: 'Écharpe, médaille et haut-de-forme', ganster: 'Costume sombre, œillet et cravate rouge', aceite: 'Costume de lin et épingle en goutte d’huile', jamon: 'Col de fourrure, montre en gland et chapeau melon' },
       felt: { verde: 'Drap à frise d’épis', granate: 'Dentelle aux fuseaux, comme celle d’Acebo', azul: 'L’eau des rigoles, avec des truites', miel: 'Rayon de miel et abeilles', pizarra: 'Mur de dalles et meule de moulin', olivar: 'Branches d’olivier avec leurs olives', noche: 'La montagne et la lune, brodées d’argent', manton: 'Fleurs brodées, comme sur les châles de San Martín de Trevejo', cuero: 'Chêne vert et glands repoussés', botica: 'Ciste, romarin et lavande' },
       deck: { comun: 'Costumes classiques et cadre simple', sierra: 'Costumes de la Sierra et frises brodées' },
       back: { rombos: 'Treillis et grappes de raisin', olivo: 'Branches d’olivier', bellota: 'Chêne vert et glands', luna: 'Lune et étoiles', lumbre: 'Flammes du foyer', encaje: 'Dentelle aux fuseaux', jara: 'Fleurs de ciste et abeilles' },
       chinos: { laton: 'Grappe de raisin', plata: 'Branche d’olivier', barro: 'Feuilles de chêne vert', castana: 'Châtaigne et ses feuilles', canto: 'Truite', hierro: 'Fer à cheval' },
     },
     names: {
+      outfit: { propio: 'Ses vêtements', vareador: 'Cueillette des olives', fiesta: 'Jour de fête', vendimia: 'Vendanges', pastor: 'Berger', alcalde: 'Mairie', ganster: 'Gangster', aceite: 'Magnat de l’huile', jamon: 'Magnat du jambon' },
       felt: { verde: 'Vert', granate: 'Grenat', azul: 'Bleu', miel: 'Miel', pizarra: 'Ardoise', olivar: 'Oliveraie', noche: 'Nuit', cuero: 'Cuir repoussé', botica: 'Vert apothicaire', manton: 'Châle' },
       deck: { comun: 'Jeu normal', sierra: 'Jeu de la Sierra' },
       back: { rombos: 'Losanges', olivo: 'Olivier', bellota: 'Gland', luna: 'Lune', lumbre: 'Braise', encaje: 'Dentelle', jara: 'Ciste' },

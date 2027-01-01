@@ -39,6 +39,8 @@ export interface Settings {
   /** Solo donde el navegador lo permite. */
   vibration: boolean
   /** Premios que se llevan puestos. */
+  /** Atuendo del personaje del perfil. */
+  outfit: PrizeIds['outfit']
   felt: PrizeIds['felt']
   deck: PrizeIds['deck']
   back: PrizeIds['back']
@@ -81,12 +83,14 @@ export interface Schema {
   records: Records
   /** Lo que el jugador elige enseñar en su perfil. */
   profile: Profile
+  /** Última foto del personaje con su atuendo. `of` dice de quién y con qué: si no coincide, se hace otra. */
+  portrait: { of: string; src: string } | null
   match: Match | null
   history: Match[]
 }
 
 export const DEFAULTS: Schema = {
-  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, felt: 'verde', deck: 'comun', back: 'rombos', chinos: 'laton', title: null, celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, testing: true },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, outfit: 'propio', felt: 'verde', deck: 'comun', back: 'rombos', chinos: 'laton', title: null, celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, testing: true },
   ranking: INITIAL_RANKING,
   lessons: [],
   quiz: [],
@@ -100,6 +104,7 @@ export const DEFAULTS: Schema = {
   deeds: NO_DEEDS,
   records: NO_RECORDS,
   profile: NO_PROFILE,
+  portrait: null,
   match: null,
   history: [],
 }

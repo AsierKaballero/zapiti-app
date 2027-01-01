@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 /** Una pieza ya descomprimida. */
-interface Pieza { q: number; n: number; P: Int16Array; N: Int8Array; C: Uint8Array; I: Uint16Array; X?: Uint8Array }
+export interface Pieza { q: number; n: number; P: Int16Array; N: Int8Array; C: Uint8Array; I: Uint16Array; X?: Uint8Array }
 export interface Modelo<M> { meta: M; piezas: Record<string, Pieza> }
 
 const URLS = import.meta.glob<string>('./modelos/*.bin', { query: '?url', import: 'default', eager: true })
