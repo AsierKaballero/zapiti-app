@@ -4,8 +4,8 @@ from multiprocessing import Pool
 from sdf import *
 from empaqueta import guarda
 from types import SimpleNamespace
-import olivar, queseria, fragua, dehesa, colmenar, huerta, monte, botica, corral, camposanto
-FAMILIAS=(olivar,queseria,fragua,dehesa,colmenar,huerta,monte,botica,corral,camposanto)   # cada familia vive en su fichero y solo hay que sumarla aquí
+import olivar, queseria, fragua, dehesa, colmenar, huerta, monte, botica, corral, camposanto, sierra
+FAMILIAS=(olivar,queseria,fragua,dehesa,colmenar,huerta,monte,botica,corral,camposanto,sierra)   # cada familia vive en su fichero y solo hay que sumarla aquí
 BASE=dict(k=.9,skull=(.87,.99,.88),jaw=(.60,.60,.61),jawy=-.48,eye=.235,ex=.33,ey=.07,nose=1.08,cheek=.30,sh=1.08,tri=.85,ear=1.)
 WHO={
  'candela':dict(skin='#c08055',hair='#2e1c14',age=0,fem=1,wide=.96),
@@ -395,8 +395,9 @@ def build(who):
             return [(t,A,3200),(tq,hexc('#3d3a40'),2400),(*collar(P,hexc('#eef1ec'),h=.22),700),(*uni(btn(P,(-2.2,-2.5,-2.8),'#e9dfc6')),500)]
     many('cloth',cloth,(-1.8,-4.3,-1.1),(1.8,-1.2,1.15))
     # ---- piernas, dobladas bajo la mesa: pantalón o falda larga
-    tela=PIERNA.get(quien,'#ffffff')
+    tela=PIERNA.get(quien,'#ffffff'); piernas=W['piernas'](SimpleNamespace(**locals())) if 'piernas' in W else None
     def legs(P):
+        if 'piernas' in W: return piernas(P)
         Q=M(P)
         if fem: d=smin(cap(P,(0,-3.72,.05),(0,-3.78,1.05),.62,.60),cap(P,(0,-3.85,1.10),(0,-5.55,1.22),.58,.74),.3)+.03*np.sin(np.arctan2(P[:,0],P[:,2]-1.1)*9)*np.clip(-3.9-P[:,1],0,1)
         else: d=smin(cap(Q,(.36,-3.75,.0),(.44,-3.78,1.15),.40,.34),cap(Q,(.44,-3.80,1.18),(.44,-5.75,1.20),.33,.24),.12)
@@ -412,7 +413,7 @@ def build(who):
             return paint([(mu,hexc(W['ropa'])),(pi,hexc('#5a3422')),(ell(Q,(1.32,-5.85,.30),(.23,.19,.46)),hexc('#3a2218'))])
         d=smax(d,-(P[:,1]+5.8),.04)
         return paint([(d,hexc(tela)),(ell(Q,(.40,-5.98,1.42),(.23,.20,.46)),hexc('#33241c'))])
-    parts['legs']=(legs,(-1.9,-6.65,-1.9),(1.9,-3.1,2.1),.045,1700 if '-' not in quien else 3600)
+    parts['legs']=(legs,(-1.9,-6.65,-1.95),(1.9,-3.1,2.1),.045,1700 if '-' not in quien else 3600)
     # ---- tocados
     if 'tocado' in W: hat,hb=W['tocado'](SimpleNamespace(**locals()))
     elif who=='candela':
@@ -555,7 +556,7 @@ def build(who):
     parts['arm_u']=(lambda P:(cap(P,(0,0,0),(0,-.95,0),.30,.245)+arruga(P,15),np.repeat(sv[None],len(P),0)),(-.45,-1.35,-.45),(.45,.45,.45),.030,900)
     def fore(P):
         m=smax(cap(P,(0,0,0),(0,.95,0),.245,.20)+arruga(P,17),P[:,1]-.86,.03); pu=smax(np.abs(np.hypot(P[:,0],P[:,2])-.20)-.035,np.abs(P[:,1]-.80)-.085,.03)
-        m=smax(m,-cap(P,(0,.74,0),(0,1.2,0),.17),.02); return paint([(m,sv),(pu,sv*.88)])
+        m=smax(m,-cap(P,(0,.74,0),(0,1.2,0),.17),.02); return paint([(m,sv),(pu,hexc(W['puno']) if 'puno' in W else sv*.88)])
     parts['arm_f']=(fore,(-.4,-.4,-.4),(.4,1.0,.4),.026,1100)
     if lejos:           # el vecino no hace señas ni come: su cuerpo lo pone vecinos.py
         for k in list(parts):
@@ -570,7 +571,7 @@ def build(who):
     for nm,(f,lo,hi,stp,tr) in parts.items():
         small=nm[0]=='m' and nm!='must' or nm.startswith('brow'); hn=nm.startswith(('h_','arm_','mano'))
         sc_=(lambda P,f=f:f(P)[0]) if hn else (None if small else scene)
-        if '-' in quien and not small: stp,tr=max(.012,stp*.62),40000 if tr>1000 else tr*3
+        if '-' in quien and not small: stp,tr=max(.012,stp*.62),(110000 if 'piernas' in W else 40000) if tr>1000 else tr*3
         m=mesh(f,lo,hi,stp,int(tr*(S['tri'] if not small else .4 if lejos else 1)),sc_,agg=9 if lejos else 3)
         if m is None: print('vacío',who,nm); continue
         v,N,C,t=m; out[nm]=dict(v=v,N=N,C=C,t=t)

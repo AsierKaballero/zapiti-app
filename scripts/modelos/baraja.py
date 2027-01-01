@@ -71,12 +71,18 @@ def caballo(P):  # de lado, mirando a la izquierda (-x), al trote
     ma=smax(ell(P,(.0,.02,0),(1.56,.90,.80)),smax(np.abs(P[:,0]-.05)-.70,-(P[:,1]+.42),.04),.04)
     return paint([(smin(d,hoc,.06),np.where((hoc<d+.05)[:,None],C*.72,C)),(cas,hexc('#3a2418')),(cr,CR),(co,CR),(oj,hexc('#1c1210')),(ojb,hexc('#ffffff')),(na,CR),(ri,R2),(ma,None)][:8]+[(ma,MANTA[0]),(smax(np.abs(ma)-.03,np.abs(P[:,1]+.42)-.09,.02),G)],0,.012)
 MANTA=[R]
+import sierra
 M={'oro':(oro,1.12,1.12,.3),'copa':(copa,1.15,1.65,1.15),'espada':(espada,.75,2.05,.3),'basto-v':(basto('v'),.65,1.9,.65),'basto-r':(basto('r'),.65,1.9,.65),'basto-o':(basto('o'),.65,1.9,.65),'rama':(rama,1.7,1.7,.3)}
 for p_,c_ in (('oros','#a8232b'),('copas','#2f5f8f'),('espadas','#b52b30'),('bastos','#c9862a')): M['caballo-'+p_]=(caballo,3.4,2.9,1.1,c_)
+# La baraja de la Sierra: los mismos palos, con más labor.
+M.update({'oro-s':(sierra.oro,1.12,1.12,.3),'copa-s':(lambda P:sierra.copa(P,torno),1.15,1.65,1.15),'espada-s':(sierra.espada,.80,2.05,.45),'rama-s':(sierra.rama,1.9,1.9,.3)})
+for t_ in 'vro': M[f'basto-{t_}-s']=(sierra.basto(t_),.95,2.15,.75)
+for p_ in sierra.PALOS: M[f'caballo-{p_}-s']=(sierra.caballo(p_),3.4,3.0,1.15)
+FINOS={k for k in M if k.endswith('-s')}
 def haz(n):
     f,x,y,z,*c=M[n]
     if c: MANTA[0]=hexc(c[0])
-    st=max(x,y)/ (95 if not c else 80); m=mesh(f,(-x,-y,-z),(x,y,z),st,60000,lambda P:f(P)[0]); v,N,C,t=m
+    st=max(x,y)/((210 if y>2.5 else 130) if n in FINOS else 95 if not c else 80); m=mesh(f,(-x,-y,-z),(x,y,z),st,110000 if n in FINOS else 60000,lambda P:f(P)[0]); v,N,C,t=m
     return n,guarda('baraja-'+n,{},{'todo':dict(v=v,N=N,C=C,t=t)},'baraja'),len(v)
 if __name__=='__main__':
     with Pool(4) as p:
