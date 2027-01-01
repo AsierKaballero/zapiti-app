@@ -5,6 +5,8 @@ import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
 import { compareTiers, LEAGUES, nextTier, TIERS, tierAt, tierOf, tierProgress } from '../ranking/leagues'
 import { ladder, START_RATING } from '../ranking/ranking'
+import { worn } from '../content/prizes'
+import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
 import { Icon, Page } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
@@ -17,6 +19,7 @@ export function Ranking() {
   const [ranking] = useStored('ranking')
   const [games] = useStored('games')
   const [settings] = useStored('settings')
+  const title = worn('title', settings.title, useProgress())
   const rows = ladder(settings.name || t.common.you, ranking.rating)
   const place = rows.findIndex((r) => r.you) + 1
   const won = ranking.matches.filter((m) => m.won).length
@@ -60,7 +63,7 @@ export function Ranking() {
       <section>
         <h2>{t.ranking.ladder}</h2>
         <p>{t.ranking.place(place)}{above && `. ${t.ranking.toPass(above.rating - ranking.rating + 1, above.name)}`}</p>
-        <ol className="ladder">{rows.map((r, i) => <li key={r.name + i} className={r.you ? 'you' : ''}><span>{i + 1}</span><LeagueBadge tier={r.you ? tier : tierAt(r.rating)} /><strong>{r.name}</strong><b>{r.rating}</b></li>)}</ol>
+        <ol className="ladder">{rows.map((r, i) => <li key={r.name + i} className={r.you ? 'you' : ''}><span>{i + 1}</span><LeagueBadge tier={r.you ? tier : tierAt(r.rating)} /><strong>{r.name}{r.you && title && <small>{t.prizes.names.title[title]}</small>}</strong><b>{r.rating}</b></li>)}</ol>
         <p className="note">{t.ranking.note}</p>
       </section>
       {ranking.matches.length > 0 ? (

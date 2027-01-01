@@ -1,20 +1,55 @@
-import { FELT_IDS, FELTS, hasFelt } from '../content/prizes'
+import { earned, idsOf, isMet, prizeOf, SLOTS, worn, type Back, type Chinos, type Felt, type Goal, type PrizeIds, type Slot, type Won } from '../content/prizes'
+import type { Messages } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
+import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
+import { Chino } from '../ui/Coins'
+import { CardBack } from '../ui/PlayingCard'
 import { Icon } from '../ui/bits'
 
-/** Tapetes que se ganan con el reto diario. */
+const nameOf = (t: Messages, slot: Slot, id: PrizeIds[Slot]) => (t.prizes.names[slot] as Record<string, string>)[id]
+function goalText(t: Messages, goal: Goal): string {
+  switch (goal.kind) {
+    case 'feat': return t.prizes.goals.feat(t.logros.feats[goal.feat].name, goal.level)
+    case 'milestone': return t.prizes.goals.milestone(t.logros.milestones[goal.id].name)
+    default: return t.prizes.goals[goal.kind](goal.need)
+  }
+}
+
+/** Cómo se ve cada premio. Uno de otro sitio pide aquí su muestra. */
+const SAMPLE: { [S in Slot]: (id: PrizeIds[S]) => React.ReactNode } = {
+  felt: (id) => <i className="felt-sample" style={{ background: (prizeOf('felt', id) as Felt).color }} />,
+  back: (id) => <CardBack back={prizeOf('back', id) as Back} />,
+  chinos: (id) => <svg viewBox="-12 -12 24 24" aria-hidden="true"><Chino look={prizeOf('chinos', id) as Chinos} /></svg>,
+  title: () => <Icon name="estrella" />,
+}
+
+/** Todos los premios: los ganados se ponen con un toque y los demás dicen cómo se consiguen. */
 export function Prizes() {
+  return <>{SLOTS.map((slot) => <Shelf key={slot} slot={slot} />)}</>
+}
+
+function Shelf<S extends Slot>({ slot }: { slot: S }) {
   const { t } = useI18n()
-  const [daily] = useStored('daily')
+  const [settings, set] = useStored('settings')
+  const progress = useProgress()
+  const on = worn(slot, settings[slot], progress)
   return (
     <section>
-      <h2>{t.daily.prizes}</h2>
-      <p>{t.daily.prizeHint}</p>
-      <ul className="prizes">{FELT_IDS.map((id) => {
-        const { goal, need, color } = FELTS[id], won = hasFelt(id, daily)
-        return goal && <li key={id} className={won ? 'won' : ''}><i style={{ background: color }} /><span><strong>{t.daily.felts[id]}</strong><small>{won ? t.daily.won : t.daily.goals[goal](need)}</small></span>{won && <Icon name="hecho" />}</li>
+      <h2>{t.prizes.slots[slot]}</h2>
+      {slot === 'title' && <p>{t.prizes.titleHint(earned(slot, progress).length)}</p>}
+      <ul className="prizes">{idsOf(slot).map((id) => {
+        const { goal } = prizeOf(slot, id), won = isMet(goal, progress), name = nameOf(t, slot, id)
+        const inside = <>{SAMPLE[slot](id)}<span><strong>{name}</strong><small>{id === on ? t.prizes.wearing : won ? t.prizes.wear : goalText(t, goal!)}</small></span>{id === on && <Icon name="hecho" />}</>
+        // Un título se puede quitar; lo demás siempre lleva algo puesto.
+        return <li key={id}>{won ? <button aria-pressed={id === on} onClick={() => set({ ...settings, [slot]: slot === 'title' && id === on ? null : id })}>{inside}</button> : <div>{inside}</div>}</li>
       })}</ul>
     </section>
   )
+}
+
+/** Aviso de lo ganado al acabar. */
+export function NewPrizes({ prizes }: { prizes: readonly Won[] }) {
+  const { t } = useI18n()
+  return <>{prizes.map(({ slot, id }) => <p key={slot + id} className="moment"><strong>{t.prizes.earned[slot](nameOf(t, slot, id))}</strong></p>)}</>
 }

@@ -1,10 +1,9 @@
 import { href } from '../app/router'
 import { CANTOS, type CantosId } from '../content/cantos'
-import { earnedFelts, feltFor, FELTS } from '../content/prizes'
 import { LOCALE_IDS, LOCALES, type LocaleId } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
 import { useStored } from '../storage/useStored'
-import { Page, Segmented } from '../ui/bits'
+import { Icon, Page, Segmented } from '../ui/bits'
 
 /** Cuándo se compiló esta versión: sirve para saber si el móvil tiene la última. */
 declare const __BUILT_AT__: string
@@ -14,7 +13,6 @@ const options = (fala: boolean) => LOCALE_IDS.filter((id) => (LOCALES[id].tag ==
 export function SettingsScreen() {
   const { t, notice, tag } = useI18n()
   const [s, set] = useStored('settings')
-  const [daily] = useStored('daily')
   const yesNo = [{ value: 'si', label: t.settings.on }, { value: 'no', label: t.settings.off }] as const
   return (
     <Page title={t.settings.title} back={href()}>
@@ -32,10 +30,7 @@ export function SettingsScreen() {
         <Segmented label={t.settings.table} value={s.table3d ? 'si' : 'no'} onChange={(v) => set({ ...s, table3d: v === 'si' })} options={[{ value: 'si', label: t.settings.in3d }, { value: 'no', label: t.settings.flat }]} />
         <Segmented label={t.settings.sound} value={s.sound ? 'si' : 'no'} onChange={(v) => set({ ...s, sound: v === 'si' })} options={yesNo} />
         {'vibrate' in navigator && <Segmented label={t.settings.vibration} value={s.vibration ? 'si' : 'no'} onChange={(v) => set({ ...s, vibration: v === 'si' })} options={yesNo} />}
-        <fieldset className="felts"><legend>{t.settings.felt}</legend>
-          <div>{earnedFelts(daily).map((id) => <button key={id} type="button" aria-pressed={feltFor(s.felt, daily) === id} onClick={() => set({ ...s, felt: id })}><i style={{ background: FELTS[id].color }} />{t.daily.felts[id]}</button>)}</div>
-          <a href={href('reto')}>{t.settings.feltHint}</a>
-        </fieldset>
+        <a className="btn" href={href('logros', 'premios')}><Icon name="estrella" />{t.settings.prizes}</a>
         <Segmented label={t.settings.labels} value={s.senaLabels} onChange={(senaLabels) => set({ ...s, senaLabels })} options={[{ value: 'aprendiz', label: t.settings.beginner }, { value: 'siempre', label: t.settings.always }, { value: 'nunca', label: t.settings.never }]} />
         <Segmented label={t.settings.tips} value={s.tips} onChange={(tips) => set({ ...s, tips })} options={[{ value: 'aprendiz', label: t.settings.beginner }, { value: 'siempre', label: t.settings.always }, { value: 'nunca', label: t.settings.never }]} />
         <Segmented label={t.settings.cantos} value={s.cantos} onChange={(cantos) => set({ ...s, cantos })} options={(Object.keys(CANTOS) as CantosId[]).map((value) => ({ value, label: { comun: t.settings.cantosComun, acebo: t.settings.cantosAcebo }[value] }))} />

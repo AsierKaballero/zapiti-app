@@ -9,7 +9,7 @@
 | `src/table` | Mesa: turnos, tiempos, miradas, señas y voz | `engine`, `ai`, `history` |
 | `src/history` | Registro de cada mano, reconstrucción, valoración y archivo de partidas | `engine`, `ai` |
 | `src/challenge` | Reto diario: manos preparadas, solución y avance | `engine`, `ai`, `history` |
-| `src/achievements` | Fichas de los rivales y logros por jugadas | `engine`, `history`, tipos |
+| `src/achievements` | Fichas de los rivales, logros, marcas y avance del jugador | `engine`, `history`, `scorebook`, `content`, tipos |
 | `src/sound` | Sonidos generados y vibración | nada |
 | `src/ranking`, `src/scorebook`, `src/learn` | Puntuación, anotador y ejercicios | `engine`, `ai` |
 | `src/content` | Textos, lecciones y personajes, como datos | tipos |
@@ -34,7 +34,13 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Cada liga tiene sus rivales.** `src/content/neighbours.ts` dice en qué liga aparece cada personaje (`JOINS`) y quién se sienta enfrente en cada una (`RIVALS`): las familias fáciles abajo y las complejas arriba. El compañero sale de los ya desbloqueados y nadie se pierde al bajar. El carácter por sí solo no hacía más fácil a nadie, así que cada estilo lleva también un despiste (`slip`) que se suma al error del nivel. Con el jugador simulado, en rápidas: 60 % de victorias en Bronce III, 56 % en Plata y Oro, 54 % en Diamante y 53 % en Olivo (260-420 partidas por liga). La diferencia es suave porque una rápida tiene mucha suerte y el compañero también mejora. Quién jugó se guarda con la partida; las anteriores lo deducen de su semilla.
 
-**Los logros son una tabla.** `FEATS` (`src/achievements/feats.ts`) describe cada jugada con sus niveles y una función que la reconoce en el registro de la partida. Añadir una pide una entrada ahí y su texto en cada idioma; la pantalla, el aviso al terminar y el guardado salen solos. `dossier.ts` lleva la ficha de cada rival: el estilo se sabe al acabar una partida, el gesto al verlo, la frase al oírla y el significado a la tercera mano en que se delata. De cada apuesta que le delata sale un gesto o una frase (`tellAloud`); la frase se oye sin mirarle. Las frases son `voices[id].delata` y, para quien habla en A Fala, `src/content/sayings.ts`.
+**Los logros son tablas.** `FEATS` (`src/achievements/feats.ts`) describe cada jugada con su apartado, sus niveles y una función que la reconoce en el registro de la partida. `MILESTONES` (`milestones.ts`) son los de fuera de la mesa: lecciones y anotador. Añadir uno pide una fila y su texto en cada idioma; la pantalla, el aviso al terminar y el guardado salen solos. Las jugadas solo cuentan si se gana la mano, para no premiar que se fastidie al compañero. Al publicar un logro nuevo, `catchUp.ts` lo busca una vez en las partidas archivadas.
+
+**Los premios salen de un catálogo.** `PRIZES` (`src/content/prizes.ts`) agrupa tapetes, reversos, chinos y títulos por el sitio donde se llevan, y cada uno dice su meta (`Goal`): reto diario, nivel de una jugada o logro de fuera de la mesa. Lo ganado no se guarda: se deduce de `Progress`. Un premio nuevo es una fila y su nombre; un sitio nuevo pide además su muestra en `Prizes.tsx`. Ninguno cambia cartas, señas ni puntos.
+
+**Cada mano se reconstruye y se valora una vez.** `replayHand` y `judgeHand` recuerdan lo ya calculado de cada registro, porque lo miran el momento clave, los logros y el repaso.
+
+**La ficha de un rival se completa jugando.** `dossier.ts` lleva la ficha de cada rival: el estilo se sabe al acabar una partida, el gesto al verlo, la frase al oírla y el significado a la tercera mano en que se delata. Estilo, significado y victoria son sus tres grados: conocido, calado y vencido. `solo` marca que se le ganó sin pedir consejos. De cada apuesta que le delata sale un gesto o una frase (`tellAloud`); la frase se oye sin mirarle. Las frases son `voices[id].delata` y, para quien habla en A Fala, `src/content/sayings.ts`.
 
 **Contar una seña es un suceso más.** `aviso` solo admite las señas de `tellable`, las que has visto a un rival. Tu compañero la da por buena casi siempre y el del rival también la oye. Solo cuentan las partidas jugadas desde esta versión.
 
@@ -85,7 +91,7 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 - **Personajes**: `CharacterSpec` describe el aspecto en la mesa plana y `scripts/modelos/jugadores.py`, en la 3D.
 - **Repaso online**: el servidor guarda el mismo `HandLog` y lo entrega al acabar la partida, nunca antes, porque lleva las cartas de todos.
 - **Perfil de usuario**: ranking, historial, fichas, logros y avance del reto son apartados de `src/storage`, JSON con identificadores estables y sin textos. Una cuenta podrá subirlos tal cual y enseñar los logros y personajes que elija el jugador; nivel y desbloqueos se calculan de ahí.
-- **Más logros**: una fila en `FEATS`. Los de lecciones necesitarán leer también el avance de `src/learn`.
+- **Más logros y premios**: una fila en `FEATS`, `MILESTONES` o `PRIZES`.
 - **Variantes de pueblo**: `RuleSet` para reglas, `SenaSet` para gestos y `CANTOS` para textos, sin mezclar.
 - **Play Store y App Store**: la compilación usa rutas relativas y es instalable; se puede envolver con Capacitor.
 

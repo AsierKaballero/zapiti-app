@@ -28,8 +28,15 @@ export function judgeStep(steps: readonly Step[], at: number, seat: Seat, instea
   return judge(view, senas, instead ?? step.event, phrase)
 }
 
+/** Valorar cuesta: cada mano se valora una vez por asiento. */
+const judged = new WeakMap<readonly Step[], (Judgement | null)[][]>()
+
 /** Valoración de cada paso de la mano; `null` donde no decidió `seat`. */
-export const judgeHand = (steps: readonly Step[], seat: Seat): (Judgement | null)[] => steps.map((_, i) => judgeStep(steps, i, seat))
+export function judgeHand(steps: readonly Step[], seat: Seat): (Judgement | null)[] {
+  const known = judged.get(steps) ?? []
+  judged.set(steps, known)
+  return (known[seat] ??= steps.map((_, i) => judgeStep(steps, i, seat)))
+}
 
 export const isMistake = (j: Judgement | null): boolean => j?.level === 'mejorable' || j?.level === 'error'
 

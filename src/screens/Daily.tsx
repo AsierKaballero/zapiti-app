@@ -5,7 +5,8 @@ import { addStars, dailyPoints, FULL_DAY, isDone, liveStreak, openDay, sum, type
 import { characterOf } from '../content/characters'
 import { seatCast } from '../content/neighbours'
 import { PLACE_IDS } from '../content/places'
-import { earnedFelts } from '../content/prizes'
+import { progressFrom } from '../achievements/progress'
+import { newPrizes, type Won } from '../content/prizes'
 import { createRandom } from '../engine'
 import { useI18n } from '../i18n/useI18n'
 import { awardPoints } from '../ranking/ranking'
@@ -16,6 +17,7 @@ import { Icon, Page } from '../ui/bits'
 import { Retrato } from '../ui/Retrato'
 import { Prizes } from './Prizes'
 import { stylesOf, TableView, type HandEndInfo } from './table/TableView'
+import { NewPrizes } from './Prizes'
 
 export const Stars = ({ n }: { n: number }) => { const { t } = useI18n(); return <span className="stars" role="img" aria-label={t.daily.stars(n)}>{'★'.repeat(n)}{'☆'.repeat(MAX_STARS - n)}</span> }
 
@@ -120,10 +122,9 @@ function RepeatEnd({ stars: count, first, lines, onAgain }: { stars: () => numbe
   )
 }
 
-interface Earned { stars: number; points: number; prizes: string[]; streak: number }
+interface Earned { stars: number; points: number; prizes: Won[]; streak: number }
 
 function Trials({ day, start }: { day: string; start: number }) {
-  const { t } = useI18n()
   const [settings] = useStored('settings')
   const [index, setIndex] = useState(start)
   const challenge = challengesFor(day)[index]
@@ -148,10 +149,10 @@ function Trials({ day, start }: { day: string; start: number }) {
       const points = isDone(after) ? dailyPoints(after) : 0
       storage.set('daily', after)
       if (points) storage.set('ranking', awardPoints(storage.get('ranking'), points))
-      const old = earnedFelts(before)
-      setEarned({ stars, points, streak: after.last === before.last ? 0 : after.streak, prizes: earnedFelts(after).filter((id) => !old.includes(id)).map((id) => t.daily.felts[id]) })
+      const now = progressFrom((key) => storage.get(key))
+      setEarned({ stars, points, streak: after.last === before.last ? 0 : after.streak, prizes: newPrizes({ ...now, daily: before }, now) })
     })
-  }, [table, day, index, challenge, t])
+  }, [table, day, index, challenge])
 
   const last = index === CHALLENGE_KINDS.length - 1
   const next = () => {
@@ -172,7 +173,7 @@ function TrialEnd({ info: { lines, retry }, earned, fold, last, onNext }: { info
       {lines}
       {!!earned?.streak && <p className="moment streak-line on"><Icon name="racha" /><strong>{t.daily.dayCounts(earned.streak)}</strong></p>}
       {!!earned?.points && <p className="moment"><strong>{t.daily.bonus(earned.points)}</strong></p>}
-      {earned?.prizes.map((name) => <p key={name} className="moment"><strong>{t.daily.newPrize(name)}</strong></p>)}
+      {earned && <NewPrizes prizes={earned.prizes} />}
       <div className="controls"><button className="act gold" onClick={onNext} autoFocus>{last ? t.daily.finish : t.daily.next}</button>{retry && <button className="act" onClick={retry}><Icon name="deshacer" />{t.moment.retry}</button>}</div>
     </div>
   )

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { go, href } from '../app/router'
+import { recordScored } from '../achievements/milestones'
 import { BETS } from '../engine'
 import { useI18n } from '../i18n/useI18n'
 import { decodeMatch, encodeMatch, standings, tally, type Match } from '../scorebook/scorebook'
@@ -20,9 +21,10 @@ function Start({ onStart }: { onStart: (m: Match) => void }) {
   const [names, setNames] = useState<[string, string]>(['', ''])
   const [chicas, setChicas] = useState<1 | 2>(2)
   const [event, setEvent] = useState('')
+  const [teaching, setTeaching] = useState(false)
   const start = () => onStart({
     id: crypto.randomUUID().slice(0, 8), startedAt: new Date().toISOString(), finishedAt: null,
-    names: [names[0].trim() || t.common.us, names[1].trim() || t.common.them], target: 30, chicasToWin: chicas, event: event.trim(), entries: [],
+    names: [names[0].trim() || t.common.us, names[1].trim() || t.common.them], target: 30, chicasToWin: chicas, event: event.trim(), entries: [], teaching,
   })
   return (
     <Page title={t.nav.scorebook}>
@@ -32,6 +34,7 @@ function Start({ onStart }: { onStart: (m: Match) => void }) {
         <Segmented label={t.scorebook.matchIs} value={chicas} onChange={setChicas} options={[{ value: 1, label: t.scorebook.one }, { value: 2, label: t.scorebook.two }]} />
         <label>{t.scorebook.event}<input value={event} maxLength={40} list="torneos" placeholder={t.scorebook.eventExample} onChange={(e) => setEvent(e.target.value)} /></label>
         <datalist id="torneos">{events.map((x) => <option key={x} value={x} />)}</datalist>
+        <label className="tick"><input type="checkbox" checked={teaching} onChange={(e) => setTeaching(e.target.checked)} />{t.scorebook.teaching}</label>
         <button className="btn primary">{t.scorebook.start}</button>
       </form>
       {events.map((x) => <Tournament key={x} name={x} matches={history} />)}
@@ -63,13 +66,16 @@ function MatchLine({ match }: { match: Match }) {
 
 function Live({ match, setMatch }: { match: Match; setMatch: (m: Match | null) => void }) {
   const [history, setHistory] = useStored('history')
+  const [deeds, setDeeds] = useStored('deeds')
   const [sheet, setSheet] = useState<'reglas' | 'salir' | null>(null)
   const { t } = useI18n()
   const score = tally(match)
   const add = (team: 0 | 1, points: number) => setMatch({ ...match, entries: [...match.entries, { team, points }] })
   const finish = () => {
     const done = { ...match, finishedAt: new Date().toISOString() }
-    setHistory([done, ...history])
+    const all = [done, ...history]
+    setHistory(all)
+    setDeeds(recordScored(deeds, done, all))
     setMatch(null)
     go('partida', encodeMatch(done))
   }
@@ -103,6 +109,7 @@ function Live({ match, setMatch }: { match: Match; setMatch: (m: Match | null) =
 export function SharedMatch({ code }: { code: string }) {
   const { t } = useI18n()
   const [history, setHistory] = useStored('history')
+  const [deeds, setDeeds] = useStored('deeds')
   const [status, setStatus] = useState('')
   const match = decodeMatch(code)
   if (!match) return <Page title={t.scorebook.broken} back={href('anotador')}><p>{t.scorebook.brokenBody}</p></Page>
@@ -114,6 +121,8 @@ export function SharedMatch({ code }: { code: string }) {
     try {
       if (navigator.share) await navigator.share({ title: t.scorebook.shareTitle, text, url })
       else { await navigator.clipboard.writeText(`${text}\n${url}`); setStatus(t.scorebook.copied) }
+      // Solo cuenta lo que has apuntado o guardado tú.
+      if (saved) setDeeds({ ...deeds, shared: deeds.shared + 1 })
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setStatus(t.scorebook.shareFailed)
     }

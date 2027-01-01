@@ -5,11 +5,12 @@ import { href } from '../../app/router'
 import { betTexts } from '../../content/cantos'
 import type { CharacterSpec } from '../../content/characters'
 import type { Place } from '../../content/places'
-import { feltFor, FELTS } from '../../content/prizes'
+import { lookOf } from '../../content/prizes'
 import { styleOf } from '../../content/styles'
 import type { HandLog } from '../../history/log'
 import { cardWithArticle } from '../../i18n'
 import { useI18n } from '../../i18n/useI18n'
+import { useProgress } from '../../storage/useProgress'
 import { useStored } from '../../storage/useStored'
 import { LocalTable, type TableSnapshot, type TableStyles } from '../../table'
 import { Icon, Sheet } from '../../ui/bits'
@@ -46,6 +47,8 @@ interface Props {
   note?: string | null
   /** Aviso sobre las cartas mientras se juega. */
   brief?: string | null
+  /** Se ha pedido un consejo. */
+  onAdvice?: () => void
   /** Qué se enseña al acabar una mano. */
   end: (info: HandEndInfo) => ReactNode
 }
@@ -54,9 +57,9 @@ interface Props {
  * La mesa tal como se ve y se toca. No sabe si es una partida o un reto: quien la usa
  * guarda el avance y decide qué viene después de cada mano.
  */
-export function TableView({ table, skills, cast, place, note, brief, end }: Props) {
+export function TableView({ table, skills, cast, place, note, brief, onAdvice, end }: Props) {
   const [settings] = useStored('settings')
-  const [daily] = useStored('daily')
+  const progress = useProgress()
   const { t } = useI18n()
   const bets = betTexts(settings.cantos, t)
   const [paused, setPaused] = useState(false)
@@ -68,7 +71,7 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
   const snap = useSyncExternalStore(active.subscribe, active.getSnapshot)
   const { view } = snap
   const [scene, setScene] = useState<'cargando' | 'lista' | 'no'>(settings.table3d ? 'cargando' : 'no')
-  const felt = FELTS[feltFor(settings.felt, daily)]
+  const felt = lookOf('felt', settings.felt, progress), back = lookOf('back', settings.back, progress)
   const hit = useTableSound(snap, scene === 'no')
   const onHit = useRef(hit)
   useEffect(() => { onHit.current = hit })
@@ -93,6 +96,7 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
   const askTip = () => {
     const advice = advise(view, snap.seen)
     if (!advice) return
+    if (!practice) onAdvice?.()
     const what = 'card' in advice ? t.advice.play(cardWithArticle(t, advice.card)) : t.advice[advice.answer]
     setTip({ at: moment, text: `${what} ${t.advice.chance(Math.round(advice.chance * 10))}` })
   }
@@ -111,7 +115,7 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
 
   return (
     <div className={`table ${scene === 'no' ? '' : `en3d ${scene}`}`} style={{ '--felt': felt.color, '--felt-2': felt.dark } as React.CSSProperties}>
-      {scene !== 'no' && <SinEscena onFail={() => setScene('no')}><Suspense fallback={null}><Escena snap={snap} cast={ids} place={place} felt={felt.color} paused={paused} onHit={(power, seat) => onHit.current(power, seat === 0)} onReady={() => setScene('lista')} onFail={() => setScene('no')} /></Suspense></SinEscena>}
+      {scene !== 'no' && <SinEscena onFail={() => setScene('no')}><Suspense fallback={null}><Escena snap={snap} cast={ids} place={place} felt={felt.color} back={back} paused={paused} onHit={(power, seat) => onHit.current(power, seat === 0)} onReady={() => setScene('lista')} onFail={() => setScene('no')} /></Suspense></SinEscena>}
       {scene === 'cargando' && <p className="preparando" role="status">{t.places[place.id]}</p>}
       <header className="score">
         <button className="icon-btn" onClick={() => setPaused(true)} aria-label={t.table.pause}><Icon name="reglas" /></button>

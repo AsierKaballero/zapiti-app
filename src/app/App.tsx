@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { catchUp } from '../achievements/catchUp'
 import { useI18n } from '../i18n/useI18n'
 import { Daily, DailyRepeat, DailyTable } from '../screens/Daily'
 import { History } from '../screens/History'
@@ -10,6 +11,7 @@ import { Review } from '../screens/Review'
 import { Scorebook, SharedMatch } from '../screens/Scorebook'
 import { SettingsScreen } from '../screens/Settings'
 import { Table } from '../screens/Table'
+import { storage } from '../storage/storage'
 import { Icon, type IconName } from '../ui/bits'
 import { href, useRoute } from './router'
 import { Achievements } from '../screens/Achievements'
@@ -27,6 +29,7 @@ export function App() {
   const { t, tag } = useI18n()
   useEffect(() => { document.documentElement.lang = tag }, [tag])
   useEffect(() => { window.scrollTo(0, 0) }, [path, param])
+  useEffect(() => { void catchUp(storage) }, [])
   // La mesa y las lecciones ocupan toda la pantalla.
   if (path === 'mesa') return <Table />
   if (path === 'reto' && param === 'mesa') return <DailyTable />
@@ -45,7 +48,7 @@ function screen(path: string, param: string) {
   switch (path) {
     case 'reto': return <Daily />
     case 'aprender': return <Learn />
-    case 'logros': return <Achievements />
+    case 'logros': return <Achievements tab={param} />
     case 'ranking': return <Ranking />
     case 'anotador': return <Scorebook />
     case 'reglas': return <Reference />
