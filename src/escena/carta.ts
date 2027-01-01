@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { Back } from '../content/prizes'
 import { parseCard, type CardId } from '../engine'
 import { dorso, naipe, precarga, svgSuelto } from '../ui/naipes'
 import { textura } from './materiales'
@@ -44,7 +45,7 @@ export class Baraja {
   private atras?: T.Material
   private filo = new T.MeshBasicMaterial({ color: 0x2a1710 })
 
-  async prepara() { await precarga(); this.atras = new T.MeshBasicMaterial({ map: textura(await pinta(dorso(), 256)) }) }
+  async prepara(reverso: Back) { await precarga(); this.atras = new T.MeshBasicMaterial({ map: textura(await pinta(dorso(reverso), 256)) }) }
 
   private frente(id: CardId) {
     let p = this.caras.get(id)

@@ -15,6 +15,7 @@ import { Icon, Segmented, Sheet } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
 import { PlayingCard } from '../ui/PlayingCard'
 import { Retrato } from '../ui/Retrato'
+import { isPursued, pinnedLine } from './pinned'
 import { DailyCard } from './DailyStreak'
 
 const SEATS = [[1, 'partner'], [0, 'right'], [2, 'left']] as const
@@ -26,6 +27,8 @@ export function Home() {
   const [ranking, setRanking] = useStored('ranking')
   const [settings] = useStored('settings')
   const [lessons] = useStored('lessons')
+  const [feats] = useStored('feats')
+  const pinned = isPursued(settings.pinned, feats) ? settings.pinned : null
   const [chosen, setChosen] = useState<TableSkills | null>(null)
   const tier = tierOf(ranking)
   /** Sin elegir nada, la mesa la pone la liga. */
@@ -101,7 +104,7 @@ export function Home() {
           </section>
         )}
         {lessons.length === 0 && <a className="invite" href={href('aprender')}><Icon name="libro" /><span><strong>{t.home.never}</strong><small>{t.home.neverHint}</small></span></a>}
-        <a className="invite" href={href('logros')}><Icon name="estrella" /><span><strong>{t.logros.title}</strong><small>{t.logros.hint}</small></span></a>
+        <a className="invite" href={href('logros')}><Icon name="estrella" /><span><strong>{t.logros.title}</strong><small>{pinned ? pinnedLine(t, pinned, feats[pinned]) : t.logros.hint}</small></span></a>
         {games.length > 0 && <a className="invite" href={href('historial')}><Icon name="historial" /><span><strong>{t.review.invite}</strong><small>{t.review.inviteHint}</small></span></a>}
         <a className="invite" href={href('anotador')}><Icon name="lapiz" /><span><strong>{t.home.realCards}</strong><small>{t.home.realCardsHint}</small></span></a>
       </div>

@@ -10,6 +10,8 @@ export interface Match {
   /** Torneo al que pertenece, si lo hay. */
   event: string
   entries: Entry[]
+  /** Alguien estaba aprendiendo a jugar. No viaja en el enlace. */
+  teaching?: boolean
 }
 
 export interface Tally {

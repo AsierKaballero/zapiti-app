@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Place } from '../content/places'
 import type { TellId } from '../content/styles'
 import { strength, type CardId, type GestureId, type Seat, type Team } from '../engine'
+import type { Back } from '../content/prizes'
 import { Baraja, rectangulo } from './carta'
 import { Jugador } from './jugador'
 import { montaLugar } from './lugares'
@@ -112,9 +113,9 @@ export class Mesa {
   }
 
   /** Descarga y monta todo. Si algo falla, quien la usa vuelve a la mesa plana. */
-  async carga(reparto: readonly string[], place: Place, tapete: T.ColorRepresentation = PAL.tapete) {
+  async carga(reparto: readonly string[], place: Place, tapete: T.ColorRepresentation, reverso: Back) {
     const mats = materiales()
-    const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(), cargaVecinos()])
+    const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(reverso), cargaVecinos()])
     this.entorno(); this.luces(place); this.tablero(tapete)
     RIVALES.forEach((s, i) => {
       const ch = this.jugadores[s] = gente[i], p = SITIO[s]

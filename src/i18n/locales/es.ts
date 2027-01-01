@@ -1,9 +1,10 @@
 import type { Fact } from '../../achievements/dossier'
-import type { FeatId } from '../../achievements/feats'
+import type { MilestoneId } from '../../achievements/milestones'
+import type { FeatGroup, FeatId } from '../../achievements/feats'
 import type { SkillId } from '../../ai'
 import type { CharacterId } from '../../content/characters'
 import type { PlaceId } from '../../content/places'
-import type { FeltId } from '../../content/prizes'
+import type { PrizeIds } from '../../content/prizes'
 import type { FamilyId, TellId } from '../../content/styles'
 import type { Reason } from '../../history/moment'
 import type { ChallengeKind } from '../../challenge/daily'
@@ -152,6 +153,7 @@ export const es = {
     arrayarHint: 'Cuatro monedas para contar cada mitad de la chica: primero los 15 malos y luego los 15 buenos.',
   },
   scorebook: {
+    teaching: 'Alguien está aprendiendo a jugar',
     lead: 'Lleva la cuenta de una partida de verdad y guárdala o compártela al acabar.',
     first: 'Primera pareja', second: 'Pareja rival', matchIs: 'La partida es', one: 'A una chica', two: 'A dos ganadas',
     event: 'Torneo (opcional)', eventExample: 'Fiestas de agosto', start: 'Empezar a anotar', saved: 'Partidas guardadas',
@@ -165,7 +167,8 @@ export const es = {
     share: 'Compartir', remove: 'Borrar', keep: 'Guardar en mi registro',
   },
   settings: {
-    sound: 'Sonido', vibration: 'Vibración', on: 'Sí', off: 'No', felt: 'Tapete', feltHint: 'Los demás se ganan con el reto diario.',
+    prizes: 'Tapete, baraja, chinos y título',
+    sound: 'Sonido', vibration: 'Vibración', on: 'Sí', off: 'No',
     table: 'Mesa', in3d: 'En 3D', flat: 'Plana',
     title: 'Ajustes', language: 'Idioma', deviceLanguage: 'El del dispositivo', name: 'Tu nombre',
     pace: 'Ritmo de la mesa', calm: 'Tranquilo', normal: 'Normal', fast: 'Rápido',
@@ -280,14 +283,53 @@ export const es = {
     } as Record<Reason, (card: string) => string>,
   },
   logros: {
-    title: 'Logros', hint: 'Jugadas por conseguir y fichas de tus rivales', lead: 'Algunos logros son jugadas. Otros, conocer a quien tienes enfrente: cada partida completa un poco más su ficha.', count: (n: number, total: number) => `${n} de ${total} logros`,
-    plays: 'Jugadas', neighbours: 'Fichas de tus rivales',
-    feats: { farol: { name: 'Farol ganador', how: 'Cuela un farol y gana la partida.' }, ahorrisi: { name: 'A por todas', how: 'Gana una mano con el ahorrisi en juego.' } } as Record<FeatId, { name: string; how: string }>,
-    toNext: (n: number, need: number, level: number) => `${n} de ${need} ${need === 1 ? 'partida' : 'partidas'} para el nivel ${'I'.repeat(level)}`, top: (n: number) => `Nivel máximo. Lo has hecho en ${n} partidas`, level: (n: number) => `Nivel ${n}`, levelUp: (name: string, level: number) => `¡Logro! ${name} ${'I'.repeat(level)}`,
+    title: 'Logros', hint: 'Jugadas por conseguir y fichas de tus rivales', count: (n: number, total: number) => `${n} de ${total} logros`,
+    tabs: { jugadas: 'Jugadas', rivales: 'Rivales', premios: 'Premios' },
+    leads: { jugadas: 'Intenta estas jugadas en la mesa. Cada una cuenta una vez por partida. Con la chincheta, su avance se ve en Inicio.', rivales: 'Cada partida completa un poco más la ficha de quien tienes enfrente.', premios: 'Son solo para lucir. Toca uno ganado para ponértelo.' },
+    groups: { jugadas: 'Jugadas', senas: 'Señas', juicio: 'Buen juego', hazanas: 'Hazañas' } as Record<FeatGroup, string>,
+    got: 'Conseguido', missing: 'Por conseguir', secret: 'Logro sorpresa', secretHint: 'Lo sabrás cuando te pase.', pin: (name: string) => `Perseguir ${name}`, of: (n: number, need: number) => `${n} de ${need}`, reached: (name: string) => `¡Logro! ${name}`, beyond: 'Fuera de la mesa',
+    marks: { title: 'Marcas personales', hand: 'chinos en tu mano más cara', streak: 'victorias seguidas', daily: 'días de reto seguidos', league: 'tu mejor liga' },
+    feats: {
+      farol: { name: 'Farol ganador', how: 'Cuela un farol y gana la partida.' },
+      ahorrisi: { name: 'A por todas', how: 'Gana una mano con el ahorrisi en juego. Es más fácil en partidas a chicas.' },
+      'mano-cara': { name: 'Mano cara', how: 'Gana una mano de 12 chinos o más.' },
+      matamatas: { name: 'Matamatas', how: 'Gana una mano en la que tu 4 de bastos mate a otra mata.' },
+      'con-lo-puesto': { name: 'Con lo puesto', how: 'Gana una mano a las cartas sin llevar ases, doses, treses ni matas.' },
+      remontada: { name: 'Remontada', how: 'Pierde la primera ronda y gana la mano.' },
+      cazasenas: { name: 'Cazaseñas', how: 'Pilla la seña de un rival y gana la mano.' },
+      'sena-a-salvo': { name: 'Seña a salvo', how: 'Que tu compañero vea tu seña, ningún rival la cace y ganéis la mano.' },
+      'buena-retirada': { name: 'Retirada a tiempo', how: 'No quieras una apuesta que iba en serio y que habrías perdido.' },
+      'partida-limpia': { name: 'Partida limpia', how: 'Acaba una partida de cuatro manos o más sin ningún fallo claro.' },
+      'ahorrisi-de-farol': { name: 'Ahorrisi de farol', how: 'Canta el ahorrisi sin cartas y gana la mano.' },
+      'vuelta-al-marcador': { name: 'Vuelta al marcador', how: 'Gana una chica que ibas perdiendo por 20 a 28 o peor.' },
+      'ganar-al-ver': { name: 'Ganar al ver', how: 'Juega una mano al ver y gánala.' },
+      'tres-empates': { name: 'Tablas a tu favor', how: 'Gana una mano con las tres rondas empatadas.' },
+      'a-cero': { name: 'Ni los buenos días', how: 'Gana una chica sin que los rivales se apunten nada.' },
+    } as Record<FeatId, { name: string; how: string }>,
+    milestones: {
+      diploma: { name: 'Diploma de la mesa', how: 'Completa todas las lecciones.' },
+      sobresaliente: { name: 'Sobresaliente', how: 'Acaba cada lección sin fallar ninguna pregunta. Puedes repetirlas.' },
+      anotador: { name: 'Con cartas de verdad', how: 'Apunta una partida física hasta el final.' },
+      torneo: { name: 'De torneo', how: 'Apunta tres partidas del mismo torneo.' },
+      compartir: { name: 'Que se sepa', how: 'Comparte una partida del anotador.' },
+      maestro: { name: 'Quien enseña', how: 'Apunta una partida con alguien que esté aprendiendo.' },
+    } as Record<MilestoneId, { name: string; how: string }>,
+    toNext: (n: number, need: number, level: number) => `${n} de ${need} ${need === 1 ? 'partida' : 'partidas'} para el nivel ${'I'.repeat(level)}`, top: (n: number) => `Nivel máximo. Lo has hecho en ${n} partidas`, level: (n: number) => `Nivel ${n}`, levelUp: (name: string, level: number) => `¡Logro! ${name}${level ? ` ${'I'.repeat(level)}` : ''}`,
     facts: { estilo: 'Estilo', gesto: 'Gesto', significado: 'Qué significa', victoria: 'Victoria' } as Record<Fact, string>,
     howTo: { estilo: 'Acaba una partida en su contra', gesto: 'Obsérvale cuando haga una apuesta', victoria: 'Gánale una partida' } as Record<Exclude<Fact, 'significado'>, string>, seeAgain: (n: number) => `Obsérvale el gesto en ${n} ${n === 1 ? 'mano' : 'manos'} más`,
     means: { farol: 'Suele ir de farol', juego: 'Suele llevar buenas cartas' }, hints: { farol: '¿Farol?', juego: '¿Buenas cartas?' }, unknownStyle: 'Aún no conoces su estilo.', record: (won: number, games: number) => `${won} ganadas de ${games}`, notMet: 'Sin partidas todavía',
     locked: (league: string) => `Aparece en la liga ${league}`, joins: (names: string) => `Nuevos rivales: ${names}`, joined: (names: string) => `¡Nuevos rivales! ${names}`, learned: (what: string) => `Ficha al día: ${what}`,
+  },
+  prizes: {
+    title: 'Premios', wearing: 'Puesto', wear: 'Ganado. Toca para ponerlo', titleHint: (n: number): string => (n ? 'Sale bajo tu nombre en el Ranking. Tócalo otra vez para quitarlo.' : 'Saldrá bajo tu nombre en el Ranking.'),
+    slots: { felt: 'Tapetes', back: 'Reversos de la baraja', chinos: 'Chinos', title: 'Títulos' }, earned: { felt: (name: string) => `¡Premio! Tapete ${name.toLowerCase()}`, back: (name: string) => `¡Premio! Reverso «${name}»`, chinos: (name: string) => `¡Premio! Chinos: ${name.toLowerCase()}`, title: (name: string) => `¡Título! ${name}` },
+    goals: { streak: (n: number) => `${n} días seguidos de reto`, perfect: (n: number) => (n === 1 ? 'Un día de reto con todas las estrellas' : `${n} días de reto con todas las estrellas`), total: (n: number) => `${n} estrellas en total`, feat: (name: string, level: number) => `${name}, nivel ${'I'.repeat(level)}`, milestone: (name: string) => name },
+    names: {
+      felt: { verde: 'Verde', granate: 'Granate', azul: 'Azul', miel: 'Miel', pizarra: 'Pizarra', olivar: 'Olivar', noche: 'Noche' } as Record<PrizeIds['felt'], string>,
+      back: { rombos: 'Rombos', olivo: 'Olivo', bellota: 'Bellota', luna: 'Luna', lumbre: 'Lumbre' } as Record<PrizeIds['back'], string>,
+      chinos: { laton: 'Latón', plata: 'Plata', barro: 'Barro', castana: 'Castaña', canto: 'Canto de río' } as Record<PrizeIds['chinos'], string>,
+      title: { farol: 'Farolero mayor', ahorrisi: 'Rey del ahorrisi', 'mano-cara': 'Mano de oro', matamatas: 'Azote de las matas', 'con-lo-puesto': 'Maña sin cartas', remontada: 'Quien ríe al final', cazasenas: 'Ojo de lince', 'sena-a-salvo': 'Seña secreta', 'buena-retirada': 'Cabeza fría', 'partida-limpia': 'Pulso firme' } as Partial<Record<PrizeIds['title'], string>>,
+    },
   },
   daily: {
     title: 'Reto diario', done: (stars: number, total: number) => `Hoy: ${stars} de ${total} estrellas`, lead: 'Tres manos preparadas, las mismas para todo el mundo. Dos estrellas por conseguirlo y otra por no cometer fallos.',
@@ -300,9 +342,6 @@ export const es = {
     rule: 'Consigue al menos uno de los tres y el día suma a tu racha.', repeat: 'Repetir', repeatHint: 'Puedes repetir las manos ya jugadas. Siempre cuenta tu primer resultado.', repeating: 'Repetición: no cambia tu resultado.', kept: 'Cuenta tu primer resultado', backToDaily: 'Volver al reto',
     dayCounts: (n: number) => (n === 1 ? '¡Empiezas una racha!' : `¡Racha de ${n} días!`), streakTitle: 'Racha de retos diarios', days: (n: number): string => (n === 1 ? 'día seguido' : 'días seguidos'), toPrize: (n: number, name: string) => `${n === 1 ? 'Falta 1 día' : `Faltan ${n} días`} para el tapete ${name.toLowerCase()}`, go: 'Ir al reto',
     status: { empezar: 'Consigue una mano y empieza una racha', 'en-juego': 'Consigue una mano hoy para no perder la racha', sumado: 'Hoy ya suma a tu racha', fallado: 'Hoy no ha salido. Mañana, otra oportunidad' } as Record<DayStatus, string>,
-    prizes: 'Premios', prizeHint: 'Tapetes para tu mesa. Se eligen en Ajustes.', won: 'Ganado', newPrize: (name: string) => `¡Has ganado el tapete ${name.toLowerCase()}!`,
-    goals: { streak: (n: number) => `${n} días seguidos`, perfect: (n: number) => (n === 1 ? 'Un día con todas las estrellas' : `${n} días con todas las estrellas`), total: (n: number) => `${n} estrellas en total` },
-    felts: { verde: 'Verde', granate: 'Granate', azul: 'Azul', miel: 'Miel', pizarra: 'Pizarra' } as Record<FeltId, string>,
     share: 'Compartir', shareText: (day: string, marks: string, total: string, streak: number) => `Reto del Zápiti, ${day}: ${marks} (${total})${streak > 1 ? `. ${streak} días seguidos` : ''}`,
   },
 }

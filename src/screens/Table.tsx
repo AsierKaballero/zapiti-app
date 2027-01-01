@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { go, href } from '../app/router'
-import { levelUps, recordFeats, type FeatId } from '../achievements/feats'
+import { FEATS, levelUps, recordFeats, type FeatId } from '../achievements/feats'
+import { progressFrom } from '../achievements/progress'
+import { recordMarks } from '../achievements/records'
 import { recordGame } from '../achievements/dossier'
 import { castOf, characterOf, type CharacterId } from '../content/characters'
 import { isUnlocked, newcomers } from '../content/neighbours'
 import { resolvePlace } from '../content/places'
+import { newPrizes, type Won } from '../content/prizes'
 import { teamOf } from '../engine'
 import { archiveGame, gameId } from '../history/archive'
 import { tierName } from '../i18n'
@@ -16,6 +19,7 @@ import { useStored } from '../storage/useStored'
 import { LocalTable } from '../table'
 import { Icon } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
+import { NewPrizes } from './Prizes'
 import { stylesOf, TableView, type HandEndInfo } from './table/TableView'
 
 export function Table() {
@@ -26,7 +30,7 @@ export function Table() {
 
 type SavedGame = NonNullable<Schema['game']>
 /** Lo que cambia en el ranking al acabar. `move`: sube (> 0), baja (< 0) o sigue en su liga. */
-type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; feats: { id: FeatId; level: number }[] }
+type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; feats: { id: FeatId; level: number }[]; prizes: Won[] }
 
 /** Una partida contra bots: se guarda tras cada jugada y al acabar cuenta en el ranking. */
 function Game({ saved }: { saved: SavedGame }) {
@@ -55,12 +59,15 @@ function Game({ saved }: { saved: SavedGame }) {
     storage.set('ranking', next)
     const league = ({ rating, best }: typeof next) => tierOf({ rating, tier: best }).league
     storage.set('dossier', recordGame(storage.get('dossier'), [cast[0].id, cast[2].id].filter((id) => isUnlocked(id, league(before))), result.won))
-    const feats = storage.get('feats')
+    const progress = progressFrom((key) => storage.get(key)), { feats } = progress
     // Una partida reanudada con un registro incompleto no da logros, pero acaba bien.
-    try { storage.set('feats', recordFeats(feats, view.rules, table.log(), 0, result.won)) } catch { /* registro ilegible */ }
+    try {
+      storage.set('feats', recordFeats(feats, view.rules, table.log(), 0, result.won))
+      storage.set('records', recordMarks(storage.get('records'), view.rules, table.log(), 0))
+    } catch { /* registro ilegible */ }
     storage.set('game', null)
     const tier = tierOf(next)
-    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), feats: levelUps(feats, storage.get('feats')) })
+    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, { ...progress, feats: storage.get('feats') }) })
   }, [progress, saved, cast, table, view.phase, view.chicas, view.scores, view.rules])
 
   const { handLimit } = view.rules
@@ -89,7 +96,8 @@ function HandEnd({ info: { snap, lines, retry }, outcome, reviewId, onNext }: { 
         {lines}
         {outcome && <p className={`league-move ${outcome.move > 0 ? 'rise' : ''}`}><LeagueBadge tier={outcome.tier} /><strong>{(outcome.move > 0 ? t.table.leagueUp : outcome.move < 0 ? t.table.leagueDown : t.table.leagueSame)(tierName(t, outcome.tier))}</strong></p>}
         {!!outcome?.joined.length && <p className="moment"><strong>{t.logros.joined(list(outcome.joined.map((id) => characterOf(id).name)))}</strong></p>}
-        {outcome?.feats.map(({ id, level }) => <p key={id} className="moment"><strong>{t.logros.levelUp(t.logros.feats[id].name, level)}</strong></p>)}
+        {outcome?.feats.map(({ id, level }) => <p key={id} className="moment"><strong>{t.logros.levelUp(t.logros.feats[id].name, FEATS[id].levels.length > 1 ? level : 0)}</strong></p>)}
+        {outcome && <NewPrizes prizes={outcome.prizes} />}
         {outcome && (outcome.streak > 1 || outcome.lostStreak > 1) && <p className={`streak-line ${outcome.streak ? 'on' : ''}`}><Icon name="racha" />{outcome.streak ? t.home.streak(outcome.streak) : t.table.streakLost(outcome.lostStreak)}</p>}
         <div className="controls"><a className="act gold" href={href()}>{t.table.home}</a>{reviewId && <a className="act" href={href('repaso', reviewId)}>{t.review.open}</a>}<a className="act" href={href('ranking')}>{t.table.seeRanking}</a></div>
       </div>

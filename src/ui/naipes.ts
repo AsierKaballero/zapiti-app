@@ -1,3 +1,4 @@
+import type { Back } from '../content/prizes'
 import type { Rank, Suit } from '../engine'
 
 /**
@@ -60,10 +61,11 @@ export function naipe(n: Rank, palo: Suit, solo = false): string {
   const num = (r: number) => `<g transform="rotate(${r} 50 77)"><rect x="3" y="4.500" width="${n > 9 ? 17 : 11}" height="17" rx="2" fill="${PAPEL}"/><text x="${n > 9 ? 3.500 : 4}" y="18" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="16" letter-spacing="${n > 9 ? -.8 : 0}" fill="${TINTA}">${n}</text></g>`
   return `<rect width="100" height="154" fill="${PAPEL}"/>${marco(palo)}${simbolos(n, palo)}${num(0)}${num(180)}`
 }
-export function dorso(): string {
+/** Reverso de la baraja, con los colores y el dibujo que lleve puestos. */
+export function dorso({ color, line, motif }: Pick<Back, 'color' | 'line' | 'motif'>): string {
   const r = []
-  for (let y = 0; y < 12; y++) for (let x = 0; x < 8; x++) r.push(`<path transform="translate(${8 + x * 12} ${11 + y * 12})" d="M0-6L6 0 0 6-6 0zM0-2.600q2.200 2.600 0 5.200-2.200-2.600 0-5.200z"/>`)
-  return `<rect width="100" height="154" fill="${PAPEL}"/><rect x="6" y="6" width="88" height="142" rx="5" fill="#9c2a1c" stroke="${TINTA}" stroke-width="1.300"/><g fill="none" stroke="#e9c987" stroke-width=".8">${r.join('')}</g><path d="M0 0H100V154H0zM11 6a5 5 0 0 0-5 5V143a5 5 0 0 0 5 5H89a5 5 0 0 0 5-5V11a5 5 0 0 0-5-5z" fill="${PAPEL}" fill-rule="evenodd"/><circle cx="50" cy="77" r="21" fill="#9c2a1c" stroke="#e9c987" stroke-width="1.600"/>${foto('oro', 50, 77, 35)}`
+  for (let y = 0; y < 12; y++) for (let x = 0; x < 8; x++) r.push(`<path transform="translate(${8 + x * 12} ${11 + y * 12})" d="${motif}"/>`)
+  return `<rect width="100" height="154" fill="${PAPEL}"/><rect x="6" y="6" width="88" height="142" rx="5" fill="${color}" stroke="${TINTA}" stroke-width="1.300"/><g fill="none" stroke="${line}" stroke-width=".8">${r.join('')}</g><path d="M0 0H100V154H0zM11 6a5 5 0 0 0-5 5V143a5 5 0 0 0 5 5H89a5 5 0 0 0 5-5V11a5 5 0 0 0-5-5z" fill="${PAPEL}" fill-rule="evenodd"/><circle cx="50" cy="77" r="21" fill="${color}" stroke="${line}" stroke-width="1.600"/>${foto('oro', 50, 77, 35)}`
 }
 
 const datos = new Map<string, Promise<string>>()

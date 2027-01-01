@@ -1,24 +1,88 @@
-import type { DailyState } from '../challenge/progress'
+import { FEAT_IDS, featOf, levelOf, type FeatId } from '../achievements/feats'
+import { isReached, type MilestoneId } from '../achievements/milestones'
+import type { Progress } from '../achievements/progress'
 
-/** Tapetes que se ganan con los retos diarios. Se guardan por su nombre: se pueden añadir, no renombrar. */
-export const FELT_IDS = ['verde', 'granate', 'azul', 'miel', 'pizarra'] as const
-export type FeltId = (typeof FELT_IDS)[number]
-type Goal = 'streak' | 'perfect' | 'total'
+/** Lo que hay que hacer para ganar un premio. Lo ganado no se pierde. */
+export type Goal =
+  /** Reto diario: días seguidos, días con todas las estrellas o estrellas en total. */
+  | { kind: 'streak' | 'perfect' | 'total'; need: number }
+  | { kind: 'feat'; feat: FeatId; level: number }
+  | { kind: 'milestone'; id: MilestoneId }
+/** Sin `goal`, está disponible desde el principio. */
+interface Prize { goal?: Goal }
 
-export const FELTS: Record<FeltId, { color: string; dark: string; goal?: Goal; need: number }> = {
-  verde: { color: '#37805a', dark: '#214a38', need: 0 },
-  granate: { color: '#8f3036', dark: '#54191f', goal: 'streak', need: 3 },
-  azul: { color: '#2f6186', dark: '#1b3a52', goal: 'streak', need: 7 },
-  miel: { color: '#a8772a', dark: '#684714', goal: 'perfect', need: 1 },
-  pizarra: { color: '#4d5a60', dark: '#2b3338', goal: 'total', need: 60 },
+const feat = (id: FeatId, level: number): Goal => ({ kind: 'feat', feat: id, level })
+
+export interface Felt extends Prize { color: string; dark: string }
+const FELTS = {
+  verde: { color: '#37805a', dark: '#214a38' },
+  granate: { color: '#8f3036', dark: '#54191f', goal: { kind: 'streak', need: 3 } },
+  azul: { color: '#2f6186', dark: '#1b3a52', goal: { kind: 'streak', need: 7 } },
+  miel: { color: '#a8772a', dark: '#684714', goal: { kind: 'perfect', need: 1 } },
+  pizarra: { color: '#4d5a60', dark: '#2b3338', goal: { kind: 'total', need: 60 } },
+  olivar: { color: '#6b7a3c', dark: '#3b4520', goal: feat('buena-retirada', 2) },
+  noche: { color: '#3a3f66', dark: '#1e2140', goal: feat('cazasenas', 2) },
+} satisfies Record<string, Felt>
+
+/** Reverso de la baraja: fondo, línea y dibujo que se repite, en una casilla de 12 × 12 con el origen en el centro. */
+export interface Back extends Prize { color: string; line: string; motif: string }
+const BACKS = {
+  rombos: { color: '#9c2a1c', line: '#e9c987', motif: 'M0-6L6 0 0 6-6 0zM0-2.600q2.200 2.600 0 5.200-2.200-2.600 0-5.200z' },
+  olivo: { color: '#4f6230', line: '#e3dfb0', motif: 'M-4.500 5Q0 0 4.500-5M-2 2q-3.500-.5-3.500-4 3.500.5 3.500 4M0 0q.5 3.500 4 3.500Q3.500 0 0 0M2-2.300q-2.500-1-2-3.700 2.500 1 2 3.700', goal: { kind: 'milestone', id: 'diploma' } },
+  bellota: { color: '#6a4325', line: '#eccb93', motif: 'M-3.200-1.500h6.400q0 4.500-3.200 6.500-3.200-2-3.200-6.500zM-3.800-1.500q.5-3 3.800-3t3.800 3zM0-4.500V-6', goal: feat('farol', 2) },
+  luna: { color: '#28345c', line: '#dfe2c8', motif: 'M1.500-4.500A4.600 4.600 0 1 0 4.300 2 3.800 3.800 0 0 1 1.500-4.500zM4-3.500v1.800M3.100-2.600h1.800', goal: feat('sena-a-salvo', 2) },
+  lumbre: { color: '#3b2a2a', line: '#f0a552', motif: 'M.5-5q.5 2.500 2.300 4.200T4 2.500Q3.400 5.300 0 5.300T-4 2.500q0-2 1.800-3.800 0 1.800 1.200 2.400Q.4-1.800.5-5z', goal: feat('remontada', 2) },
+} satisfies Record<string, Back>
+
+/** Chinos con los que se arraya el marcador. */
+export interface Chinos extends Prize { color: string; edge: string }
+const CHINOS = {
+  laton: { color: '#d9a21b', edge: '#7a5208' },
+  plata: { color: '#cdd3d6', edge: '#56616a', goal: feat('mano-cara', 2) },
+  barro: { color: '#c26a43', edge: '#5f2a16', goal: feat('partida-limpia', 1) },
+  castana: { color: '#8a4a29', edge: '#ecc79c', goal: feat('con-lo-puesto', 2) },
+  canto: { color: '#a3aea9', edge: '#3f4a47', goal: feat('ganar-al-ver', 1) },
+} satisfies Record<string, Chinos>
+
+/** El título que va bajo tu nombre lo da el último nivel de cada logro con niveles. Se llama como él. */
+const TITLES = Object.fromEntries(FEAT_IDS.filter((id) => featOf(id).levels.length > 1).map((id) => [id, { goal: feat(id, featOf(id).levels.length) }])) as Partial<Record<FeatId, { goal: Goal }>>
+
+export interface PrizeIds { felt: keyof typeof FELTS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; title: FeatId }
+export type Slot = keyof PrizeIds
+interface Looks { felt: Felt; back: Back; chinos: Chinos; title: Prize }
+
+/**
+ * Todos los premios, por el sitio donde se llevan puestos. Se guardan por su nombre: se pueden añadir, no renombrar.
+ * La pantalla de premios, los ajustes y los avisos salen de aquí.
+ */
+export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { felt: FELTS, back: BACKS, chinos: CHINOS, title: TITLES }
+export const SLOTS = Object.keys(PRIZES) as Slot[]
+export const idsOf = <S extends Slot>(slot: S): PrizeIds[S][] => Object.keys(PRIZES[slot]) as PrizeIds[S][]
+export const prizeOf = <S extends Slot>(slot: S, id: PrizeIds[S]): Looks[S] => PRIZES[slot][id]!
+
+export function isMet(goal: Goal | undefined, { daily, feats, ...rest }: Progress): boolean {
+  switch (goal?.kind) {
+    case undefined: return true
+    case 'streak': return daily.best >= goal.need
+    case 'perfect': case 'total': return daily[goal.kind] >= goal.need
+    case 'feat': return levelOf(goal.feat, feats[goal.feat]) >= goal.level
+    case 'milestone': return isReached(goal.id, { daily, feats, ...rest })
+  }
 }
 
-export const hasFelt = (id: FeltId, { best, perfect, total }: DailyState): boolean => {
-  const { goal, need } = FELTS[id]
-  return !goal || { streak: best, perfect, total }[goal] >= need
+export const earned = <S extends Slot>(slot: S, p: Progress): PrizeIds[S][] => idsOf(slot).filter((id) => isMet(prizeOf(slot, id).goal, p))
+/** El elegido, si existe y se ha ganado; si no, el primero de los que no hay que ganar. */
+export const worn = <S extends Slot>(slot: S, chosen: string | null, p: Progress): PrizeIds[S] | null =>
+  earned(slot, p).find((id) => id === chosen) ?? idsOf(slot).find((id) => !prizeOf(slot, id).goal) ?? null
+/** Aspecto del tapete, el reverso o los chinos que se llevan puestos. */
+export const lookOf = <S extends Exclude<Slot, 'title'>>(slot: S, chosen: string, p: Progress): Looks[S] => prizeOf(slot, worn(slot, chosen, p)!)
+
+export interface Won { slot: Slot; id: PrizeIds[Slot] }
+/** Los premios ganados entre dos momentos. */
+export const newPrizes = (before: Progress, after: Progress): Won[] =>
+  SLOTS.flatMap((slot) => { const old = earned(slot, before); return earned(slot, after).filter((id) => !old.includes(id)).map((id) => ({ slot, id })) })
+/** El próximo tapete que da la racha de retos, si queda alguno. */
+export function nextStreakFelt(p: Progress): { id: PrizeIds['felt']; need: number } | null {
+  for (const id of idsOf('felt')) { const { goal } = prizeOf('felt', id); if (goal?.kind === 'streak' && !isMet(goal, p)) return { id, need: goal.need } }
+  return null
 }
-export const earnedFelts = (daily: DailyState): FeltId[] => FELT_IDS.filter((id) => hasFelt(id, daily))
-/** El próximo tapete que da la racha, si queda alguno. */
-export const nextStreakFelt = (daily: DailyState): FeltId | null => FELT_IDS.find((id) => FELTS[id].goal === 'streak' && !hasFelt(id, daily)) ?? null
-/** El elegido, si existe y se ha ganado. */
-export const feltFor = (chosen: string, daily: DailyState): FeltId => earnedFelts(daily).find((id) => id === chosen) ?? 'verde'

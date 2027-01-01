@@ -1,8 +1,9 @@
 import { href } from '../app/router'
 import { CHALLENGE_KINDS, dayOf } from '../challenge/daily'
 import { dayStatus, FULL_DAY, isDone, liveStreak, openDay, sum } from '../challenge/progress'
-import { FELTS, nextStreakFelt } from '../content/prizes'
+import { nextStreakFelt } from '../content/prizes'
 import { useI18n } from '../i18n/useI18n'
+import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
 import { Icon } from '../ui/bits'
 
@@ -33,13 +34,13 @@ export function DailyCard() {
 export function StreakPanel() {
   const { t } = useI18n()
   const { daily, status, streak } = useToday()
-  const felt = nextStreakFelt(daily)
+  const felt = nextStreakFelt(useProgress())
   return (
     <section className="daily-streak">
       <h2>{t.daily.streakTitle}</h2>
-      <div className="top"><Flame streak={streak} /><span><strong>{t.daily.days(streak)}</strong><span>{t.daily.best(daily.best)}</span><span>{t.daily.goals.total(daily.total)}</span></span></div>
+      <div className="top"><Flame streak={streak} /><span><strong>{t.daily.days(streak)}</strong><span>{t.daily.best(daily.best)}</span><span>{t.prizes.goals.total(daily.total)}</span></span></div>
       <p>{t.daily.status[status]}.</p>
-      {felt && <div className="goal"><progress value={streak / FELTS[felt].need} aria-label={t.daily.goals.streak(FELTS[felt].need)} /><small>{t.daily.toPrize(FELTS[felt].need - streak, t.daily.felts[felt])}</small></div>}
+      {felt && <div className="goal"><progress value={streak / felt.need} aria-label={t.prizes.goals.streak(felt.need)} /><small>{t.daily.toPrize(felt.need - streak, t.prizes.names.felt[felt.id])}</small></div>}
       {!isDone(daily) && <a className="btn" href={href('reto')}>{t.daily.go}</a>}
     </section>
   )

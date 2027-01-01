@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { go, href } from '../app/router'
 import { createRandom, randomSeed, strength, type CardId } from '../engine'
 import { useI18n } from '../i18n/useI18n'
@@ -37,23 +37,31 @@ export function LessonScreen({ id }: { id: string }) {
   const steps = useMemo(() => (lesson ? buildSteps(t, lesson, createRandom(randomSeed())) : []), [t, lesson])
   const [at, setAt] = useState(0)
   const [done, setDone] = useStored('lessons')
+  const [quiz, setQuiz] = useStored('quiz')
+  const failed = useRef(false)
   if (!lesson) return <Page title={t.learn.missing} back={href('aprender')}><p>{t.learn.missingBody}</p></Page>
 
   if (at === steps.length) {
     const following = lessons[index + 1]
+    const graduated = !following && lessons.every((l) => done.includes(l.id))
     return (
       <div className="page lesson-end">
         <VisualView visual={{ kind: 'sena', sena: 'cuatro' }} />
         <h1>{following ? t.learn.learnt : t.learn.ready}</h1>
         <p>{following ? t.learn.upNext(following.title) : t.learn.justSit}</p>
+        {graduated && <a className="diploma" href={href('logros')}><Icon name="estrella" />{t.logros.reached(t.logros.milestones.diploma.name)}</a>}
         {following ? <a className="btn primary" href={href('leccion', following.id)}>{t.learn.nextLesson}</a> : <a className="btn primary" href={href()}>{t.learn.playNow}</a>}
         <a className="btn quiet" href={href('aprender')}>{t.learn.toLessons}</a>
       </div>
     )
   }
 
-  const advance = () => {
-    if (at === steps.length - 1 && !done.includes(id)) setDone([...done, id])
+  const advance = (ok = true) => {
+    if (!ok) failed.current = true
+    if (at === steps.length - 1) {
+      if (!done.includes(id)) setDone([...done, id])
+      if (!failed.current && !quiz.includes(id)) setQuiz([...quiz, id])
+    }
     setAt(at + 1)
   }
   return (
@@ -67,14 +75,14 @@ export function LessonScreen({ id }: { id: string }) {
   )
 }
 
-function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
+function StepView({ step, onNext }: { step: Step; onNext: (ok?: boolean) => void }) {
   const { t } = useI18n()
   switch (step.kind) {
     case 'info':
       return (
         <>
           <div className="step"><h1>{step.title}</h1>{step.visual && <VisualView visual={step.visual} />}{step.body.map((p) => <p key={p}><Rich>{p}</Rich></p>)}</div>
-          <footer className="step-foot"><button className="btn primary" onClick={onNext}>{t.common.next}</button></footer>
+          <footer className="step-foot"><button className="btn primary" onClick={() => onNext()}>{t.common.next}</button></footer>
         </>
       )
     case 'choice': return <Choice step={step} onNext={onNext} />
@@ -83,19 +91,19 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
   }
 }
 
-function Feedback({ ok, why, onNext }: { ok: boolean; why: string; onNext: () => void }) {
+function Feedback({ ok, why, onNext }: { ok: boolean; why: string; onNext: (ok: boolean) => void }) {
   const { t } = useI18n()
   return (
     <footer className={`step-foot feedback ${ok ? 'ok' : 'ko'}`} role="status">
       <p><strong>{ok ? t.learn.right : t.learn.wrong}</strong> {why}</p>
-      <button className="btn primary" onClick={onNext} autoFocus>{t.common.next}</button>
+      <button className="btn primary" onClick={() => onNext(ok)} autoFocus>{t.common.next}</button>
     </footer>
   )
 }
 
 const mark = (picked: boolean, right: boolean, answered: boolean) => (!answered ? '' : right ? 'right' : picked ? 'wrong' : 'dim')
 
-function Choice({ step, onNext }: { step: Extract<Step, { kind: 'choice' }>; onNext: () => void }) {
+function Choice({ step, onNext }: { step: Extract<Step, { kind: 'choice' }>; onNext: (ok: boolean) => void }) {
   const [picked, setPicked] = useState<number | null>(null)
   return (
     <>
@@ -109,7 +117,7 @@ function Choice({ step, onNext }: { step: Extract<Step, { kind: 'choice' }>; onN
   )
 }
 
-function CardChoice({ step, onNext }: { step: Extract<Step, { kind: 'card' }>; onNext: () => void }) {
+function CardChoice({ step, onNext }: { step: Extract<Step, { kind: 'card' }>; onNext: (ok: boolean) => void }) {
   const { t } = useI18n()
   const [picked, setPicked] = useState<CardId | null | undefined>(undefined)
   const answered = picked !== undefined
@@ -125,7 +133,7 @@ function CardChoice({ step, onNext }: { step: Extract<Step, { kind: 'card' }>; o
   )
 }
 
-function Order({ step, onNext }: { step: Extract<Step, { kind: 'order' }>; onNext: () => void }) {
+function Order({ step, onNext }: { step: Extract<Step, { kind: 'order' }>; onNext: (ok: boolean) => void }) {
   const [chosen, setChosen] = useState<CardId[]>([])
   const answered = chosen.length === step.cards.length
   const ok = chosen.every((c, i) => i === 0 || strength(chosen[i - 1]) > strength(c))

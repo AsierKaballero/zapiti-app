@@ -32,6 +32,12 @@ export function wasBluff(step: Step, seat: Seat): boolean {
   return winChance({ view: viewFor(step.before, seat), senas: [], rivalTrust: 0 }, 200, createRandom(step.before.handNumber * 17 + 3)) < BLUFF && likelyWinner(step.before) !== teamOf(seat)
 }
 
+/** Si `me` se retiró de una apuesta que iba en serio y que habría perdido. */
+export function wasTimelyFold(steps: readonly Step[], me: Seat): boolean {
+  const end = steps[steps.length - 1], bet = steps.findLast(isBet)
+  return end.after.hand.result?.reason === 'no-quiero' && isDecision(end, me) && !!bet?.event && !wasBluff(bet, bet.event.seat) && likelyWinner(end.before) !== teamOf(me)
+}
+
 /** Resume la mano en un solo momento. `null` si no hubo nada que contar. */
 export function keyMoment(steps: readonly Step[], me: Seat, judged = judgeHand(steps, me)): Moment | null {
   const { result } = steps[steps.length - 1].after.hand
