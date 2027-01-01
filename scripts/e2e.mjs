@@ -887,18 +887,20 @@ async function expressions(label, viewport) {
   await page.waitForSelector('.mine > .hand button')
   await page.evaluate(() => new MutationObserver(() => { window.contestan ||= !!document.querySelector('.seat[data-express]') }).observe(document.body, { subtree: true, childList: true, attributes: true }))
   const fits = () => page.evaluate(() => [...document.querySelectorAll('.tray.talk, .talk-tabs button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }))
+  // Si un rival apuesta o acaba la mano, hay que contestar o seguir: entonces no se puede hablar.
+  const pending = page.locator('.hand-end .gold, .controls button.act.gold').first(), own = page.locator('.bubble.own')
   for (const [tab, name, id] of [['Frases', '¡Vamos allá!', 'animo'], ['Gestos', 'Saludo', 'saludo'], ['Convidar', 'Aceitunas', 'aceitunas']]) {
-    const talk = page.getByRole('button', { name: 'Hablar', exact: true })
     const choice = page.locator('.tray.talk').getByRole('button', { name, exact: true })
-    for (const end = Date.now() + 30000; Date.now() < end; await page.waitForTimeout(250)) {
-      if (!(await page.$('.tray.talk'))) await talk.click({ timeout: 1000 }).catch(() => {})
-      await page.getByRole('button', { name: tab, exact: true }).click({ timeout: 1000 }).catch(() => {})
-      if (await choice.isEnabled({ timeout: 500 }).catch(() => false)) break
+    let cabe = null, said = false
+    for (const end = Date.now() + 40000; Date.now() < end && !said; await page.waitForTimeout(200)) {
+      if (!(await page.$('.tray.talk'))) { await page.getByRole('button', { name: 'Hablar', exact: true }).click({ timeout: 800 }).catch(() => pending.click({ timeout: 800 }).catch(() => {})); continue }
+      await page.getByRole('button', { name: tab, exact: true }).click({ timeout: 800 }).catch(() => {})
+      if (!(await choice.isVisible())) continue
+      if (cabe === null) { cabe = (await fits()) && !(await overflow(page)); await shot(page, `${label}-expresiones-${id}`) }
+      said = await choice.click({ timeout: 800 }).then(() => own.waitFor({ timeout: 2000 })).then(() => true, () => false)
     }
-    check((await fits()) && !(await overflow(page)), `${label}: el panel de ${tab} cabe`)
-    await shot(page, `${label}-expresiones-${id}`)
-    await choice.click()
-    check(await appears(page.locator('.bubble.own')), `${label}: «${name}» se ve en la mesa`)
+    check(cabe, `${label}: el panel de ${tab} cabe`)
+    check(said, `${label}: «${name}» se ve en la mesa`)
   }
   // No contestan siempre: con que alguien lo haga a una de las tres, basta.
   check(await page.waitForFunction(() => window.contestan, null, { timeout: 5000 }).then(() => true, () => false), `${label}: alguien te contesta`)
