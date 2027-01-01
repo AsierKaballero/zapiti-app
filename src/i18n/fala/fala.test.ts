@@ -1,23 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import { BOASTS, SAYINGS } from '../../content/sayings'
-import { LOCALES } from '..'
+import { DECK } from '../../engine'
+import { cardWithArticle, LOCALES } from '..'
 import { es } from '../locales/es'
 import { GLOSSARY } from './glossary'
-import { lagarteiru } from './lagarteiru'
-import { manegu } from './manegu'
+import { lagarteiru, lagarteiruContent } from './lagarteiru'
+import { manegu, maneguContent } from './manegu'
 import { complete } from './partial'
-import { valverdeiru } from './valverdeiru'
+import { valverdeiru, valverdeiruContent } from './valverdeiru'
 
-/** Todos los textos, con los huecos de las funciones vacíos. */
+/** Con qué se prueban las funciones, para pasar por el singular, el plural y los nombres que faltan. Nada de esto es una letra. */
+const PROBES: readonly unknown[][] = [['·', '·', '·', '·'], ['', '', '', ''], [1, 1, 1, 1], [3, 3, 3, 3], [['·', '·']], [[]]]
+function call(f: (...a: unknown[]) => unknown): string[] {
+  const said = PROBES.flatMap((args) => { try { return [String(f(...args)).replaceAll('undefined', '')] } catch { return [] } })
+  expect(said.length, f.toString()).toBeGreaterThan(0)
+  return said
+}
+
+/** Todos los textos, también los que salen de una función. */
 function texts(x: unknown): string[] {
+  if (x === null) return []
   if (typeof x === 'string') return [x]
-  if (typeof x === 'function') return [String((x as (...a: string[]) => string)('', '', ''))]
+  if (typeof x === 'function') return call(x as (...a: unknown[]) => unknown)
   return Object.values(x as object).flatMap(texts)
 }
 
-describe.each([['M', manegu], ['V', valverdeiru], ['L', lagarteiru]] as const)('A Fala [%s]', (variety, messages) => {
+describe.each([['M', manegu, maneguContent], ['V', valverdeiru, valverdeiruContent], ['L', lagarteiru, lagarteiruContent]] as const)('A Fala [%s]', (variety, messages, content) => {
   it('solo usa palabras documentadas en esa habla', () => {
-    const words = texts(messages).flatMap((s) => s.toLowerCase().match(/\p{L}+/gu) ?? [])
+    const words = [messages, content, DECK.map((id) => cardWithArticle(complete(es, messages), id))].flatMap(texts).flatMap((s) => s.toLowerCase().match(/\p{Ll}+/gu) ?? [])
     expect(words.length).toBeGreaterThan(200)
     expect([...new Set(words)].filter((w) => !GLOSSARY[w]?.[1].includes(variety))).toEqual([])
   })

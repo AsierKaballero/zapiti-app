@@ -66,11 +66,13 @@ async function pages() {
 }
 
 /** Los textos cambian de largo con el idioma: ninguna pantalla puede desbordar. */
+/** Las pantallas que se recorren en cada idioma. */
+const PAGES = ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena']
 async function languages() {
   for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
     const page = await open({ width: 320, height: 640 }, id, tag)
     check((await page.getAttribute('html', 'lang')) === tag, `${id}: se elige solo según el dispositivo`)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena']) {
+    for (const path of PAGES) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${id}: /${path} no desborda`)
@@ -92,7 +94,7 @@ async function languages() {
     await page.locator('select').first().selectOption(id)
     check(await page.locator('select').first().evaluate((x) => x.getBoundingClientRect().right < innerWidth - 8), `${id}: Ajustes respeta el margen`)
     check(!!(await page.$('.note[lang=es]')), `${id}: avisa de que falta traducción`)
-    for (const path of ['ajustes', 'aprender', 'ranking', 'anotador', 'reglas', '']) {
+    for (const path of ['ajustes', ...PAGES.slice(1), '']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${id}: /${path} no desborda`)
@@ -297,9 +299,11 @@ async function review(label, viewport) {
 
 /** Los textos traducidos son más largos: el repaso tiene que caber también en el móvil más pequeño. */
 async function reviewLanguages() {
-  await Promise.all([['en', 'en-GB', 'swords'], ['pt', 'pt-PT', 'espadas'], ['fr', 'fr-FR', 'épées']].map(async ([id, tag, suit]) => {
-    const page = await open({ width: 320, height: 568 }, `repaso ${id}`, tag)
+  await Promise.all([['en', 'en-GB', 'swords'], ['pt', 'pt-PT', 'espadas'], ['fr', 'fr-FR', 'épées'], ['manegu', null, 'espás'], ['valverdeiru', null, 'espás'], ['lagarteiru', null, 'ispás']].map(async ([id, tag, suit]) => {
+    const page = await open({ width: 320, height: 568 }, `repaso ${id}`, tag ?? 'es-ES')
     await page.evaluate((g) => localStorage.setItem('zapiti.v1.games', JSON.stringify([g])), FLAWED)
+    // A Fala no la trae ningún dispositivo: se elige en Ajustes.
+    if (!tag) { await page.goto(`${url}#/ajustes`); await page.locator('select').first().selectOption(id) }
     await page.reload()
     await page.goto(`${url}#/historial`)
     await page.waitForSelector('.games .grade')
@@ -813,7 +817,7 @@ async function testing() {
     await visit('#/familias/camposanto'); await page.waitForSelector('.clan')
     const unmet = await page.locator('.olive .unmet, .families .unmet').count()
     await visit('#/logros/rivales'); const files = await page.locator('.file.locked').count()
-    await visit('#/logros/premios'); await page.waitForSelector('.prizes'); const prizes = await page.locator('.prizes li > div').count()
+    await visit('#/logros/premios'); await page.waitForSelector('.prizes'); const prizes = await page.locator('.prizes li > div:not(.won)').count()
     await visit('#/cuaderno/leyendas'); await page.waitForSelector('.notebook, .stamps, .page li'); const pages = await page.locator('.page li.locked').count()
     await visit('#/'); return { unmet, files, prizes, pages, mates: await page.locator('.where select').count() }
   }
@@ -876,6 +880,31 @@ async function gestures() {
   await page.context().close()
 }
 
+/** Frases, gestos y convites desde Hablar: caben, se ven y te contestan. */
+async function expressions(label, viewport) {
+  const page = await open(viewport, `expresiones ${label}`)
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  await page.waitForSelector('.mine > .hand button')
+  await page.evaluate(() => new MutationObserver(() => { window.contestan ||= !!document.querySelector('.seat[data-express]') }).observe(document.body, { subtree: true, childList: true, attributes: true }))
+  const fits = () => page.evaluate(() => [...document.querySelectorAll('.tray.talk, .talk-tabs button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }))
+  for (const [tab, name, id] of [['Frases', '¡Vamos allá!', 'animo'], ['Gestos', 'Saludo', 'saludo'], ['Convidar', 'Aceitunas', 'aceitunas']]) {
+    const talk = page.getByRole('button', { name: 'Hablar', exact: true })
+    const choice = page.locator('.tray.talk').getByRole('button', { name, exact: true })
+    for (const end = Date.now() + 30000; Date.now() < end; await page.waitForTimeout(250)) {
+      if (!(await page.$('.tray.talk'))) await talk.click({ timeout: 1000 }).catch(() => {})
+      await page.getByRole('button', { name: tab, exact: true }).click({ timeout: 1000 }).catch(() => {})
+      if (await choice.isEnabled({ timeout: 500 }).catch(() => false)) break
+    }
+    check((await fits()) && !(await overflow(page)), `${label}: el panel de ${tab} cabe`)
+    await shot(page, `${label}-expresiones-${id}`)
+    await choice.click()
+    check(await appears(page.locator('.bubble.own')), `${label}: «${name}» se ve en la mesa`)
+  }
+  // No contestan siempre: con que alguien lo haga a una de las tres, basta.
+  check(await page.waitForFunction(() => window.contestan, null, { timeout: 5000 }).then(() => true, () => false), `${label}: alguien te contesta`)
+  await page.context().close()
+}
+
 const sizes = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 }, pequeno: { width: 320, height: 568 } }
 const suites = {
   'repaso-idiomas': reviewLanguages, 'repaso-movil': () => review('movil', sizes.movil), 'repaso-pequeno': () => review('pequeno', sizes.pequeno), 'repaso-escritorio': () => review('escritorio', sizes.escritorio), 'repaso-estrecho': () => review('estrecho', { width: 360, height: 800 }),
@@ -884,6 +913,7 @@ const suites = {
   'aviso-movil': () => telling('movil', sizes.movil), 'aviso-pequeno': () => telling('pequeno', sizes.pequeno),
   'logros-movil': () => achievements('movil', sizes.movil), 'logros-pequeno': () => achievements('pequeno', sizes.pequeno),
   'perfil-movil': () => profile('movil', sizes.movil), 'perfil-pequeno': () => profile('pequeno', sizes.pequeno),
+  'expresiones-movil': () => expressions('movil', sizes.movil), 'expresiones-pequeno': () => expressions('pequeno', sizes.pequeno),
   prueba: testing, gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }

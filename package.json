@@ -16,7 +16,8 @@
     "baraja": "node scripts/baraja.mjs",
     "cuaderno": "node scripts/cuaderno.mjs",
     "escenarios": "node scripts/escenarios.mjs",
-    "recuerdos": "node scripts/recuerdos.mjs"
+    "recuerdos": "node scripts/recuerdos.mjs",
+    "frases-fala": "node scripts/frases-fala.mjs"
   },
   "engines": {
     "node": ">=22"

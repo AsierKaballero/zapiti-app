@@ -6,10 +6,10 @@ import { en as enContent } from './content/en'
 import { fr as frContent } from './content/fr'
 import { pt as ptContent } from './content/pt'
 import type { ContentText, LessonText } from './content/types'
-import { lagarteiru } from './fala/lagarteiru'
-import { manegu } from './fala/manegu'
+import { lagarteiru, lagarteiruContent } from './fala/lagarteiru'
+import { manegu, maneguContent } from './fala/manegu'
 import { complete, type PartialMessages } from './fala/partial'
-import { valverdeiru } from './fala/valverdeiru'
+import { valverdeiru, valverdeiruContent } from './fala/valverdeiru'
 import { en } from './locales/en'
 import { es, type Messages } from './locales/es'
 import { fr } from './locales/fr'
@@ -52,18 +52,18 @@ const locale = (label: string, tag: string, t: Messages, content?: ContentText):
   rules: content ? RULES.map((r) => ({ ...r, ...content.rules[r.id] })) : RULES,
 })
 
-const FALA_NOTICE = 'Traducción en marcha: las palabras salen del Diccionariu de A Fala de Miroslav Valeš, y hablantes revisarán las frases más adelante. Lo que no está documentado sigue en castellano, igual que las lecciones y las reglas.'
+const FALA_NOTICE = 'Traducción en marcha: las palabras salen del Diccionariu de A Fala de Miroslav Valeš, y hablantes revisarán las frases más adelante. Lo que no está documentado sigue en castellano, igual que las historias, las leyendas y lo que se cuenta de cada personaje.'
 /** A Fala es una lengua (código ISO 639-3 `fax`) con tres variedades. */
-const fala = (label: string, own: PartialMessages): Locale => ({ ...locale(label, 'fax', complete(es, own)), dates: 'es-ES', list: lister('es-ES'), notice: FALA_NOTICE })
+const fala = (label: string, own: PartialMessages, content: ContentText): Locale => ({ ...locale(label, 'fax', complete(es, own), content), dates: 'es-ES', list: lister('es-ES'), notice: FALA_NOTICE })
 
 export const LOCALES = {
   es: locale('Español', 'es-ES', es),
   en: locale('English', 'en-GB', en, enContent),
   pt: locale('Português', 'pt-PT', pt, ptContent),
   fr: locale('Français', 'fr-FR', fr, frContent),
-  manegu: fala('Mañegu (San Martín de Trevejo)', manegu),
-  valverdeiru: fala('Valverdeiru (Valverde del Fresno)', valverdeiru),
-  lagarteiru: fala('Lagarteiru (Eljas)', lagarteiru),
+  manegu: fala('Mañegu (San Martín de Trevejo)', manegu, maneguContent),
+  valverdeiru: fala('Valverdeiru (Valverde del Fresno)', valverdeiru, valverdeiruContent),
+  lagarteiru: fala('Lagarteiru (Eljas)', lagarteiru, lagarteiruContent),
 } satisfies Record<string, Locale>
 export type LocaleId = keyof typeof LOCALES
 export const LOCALE_IDS = Object.keys(LOCALES) as LocaleId[]
