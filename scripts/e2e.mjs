@@ -49,7 +49,7 @@ async function lessons() {
 async function pages() {
   for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }]]) {
     const page = await open(viewport, label)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'logros']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'logros', 'cuaderno']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${label}: /${path} no desborda`)
@@ -66,7 +66,7 @@ async function languages() {
   for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
     const page = await open({ width: 320, height: 640 }, id, tag)
     check((await page.getAttribute('html', 'lang')) === tag, `${id}: se elige solo según el dispositivo`)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'logros']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'logros', 'cuaderno']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${id}: /${path} no desborda`)
@@ -587,6 +587,11 @@ async function achievements(label, viewport) {
   check(!(await overflow(page)), `${label}: las jugadas no desbordan`)
   await page.evaluate(() => scrollTo(0, 0))
   await shot(page, `logros-${label}-jugadas`)
+  await page.click('a[href="#/cuaderno"]')
+  check((await page.locator('.notebook li:not(.locked)').count()) === 3 && (await page.textContent('.notebook')).includes('La boiga'), `${label}: el cuaderno abre una página por liga alcanzada`)
+  check(!(await overflow(page)), `${label}: el cuaderno no desborda`)
+  await shot(page, `logros-${label}-cuaderno`)
+  await page.goBack()
   // Premios: lo ganado se pone con un toque y lo demás no se puede tocar.
   await page.click('.tabs a:last-child')
   const prize = (name) => page.locator('.prizes li', { hasText: name })

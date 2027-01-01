@@ -5,6 +5,7 @@ import { Daily, DailyRepeat, DailyTable } from '../screens/Daily'
 import { History } from '../screens/History'
 import { Home } from '../screens/Home'
 import { Learn, LessonScreen } from '../screens/Learn'
+import { Notebook } from '../screens/Notebook'
 import { Ranking } from '../screens/Ranking'
 import { Reference } from '../screens/Reference'
 import { Review } from '../screens/Review'
@@ -49,6 +50,7 @@ function screen(path: string, param: string) {
     case 'reto': return <Daily />
     case 'aprender': return <Learn />
     case 'logros': return <Achievements tab={param} />
+    case 'cuaderno': return <Notebook />
     case 'ranking': return <Ranking />
     case 'anotador': return <Scorebook />
     case 'reglas': return <Reference />

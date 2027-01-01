@@ -252,6 +252,20 @@ export const en: Messages = {
     means: { farol: 'Usually bluffing', juego: 'Usually holding good cards' }, hints: { farol: 'Bluffing?', juego: 'Good cards?' }, unknownStyle: 'You don’t know their style yet.', record: (won, games) => `${won} won of ${games}`, notMet: 'No matches yet',
     locked: (league) => `Appears in the ${league} league`, joins: (names) => `New rivals: ${names}`, joined: (names) => `New rivals! ${names}`, learned: (what) => `File updated: ${what}`,
   },
+  notebook: {
+    title: 'Sierra notebook', lead: 'Each new league opens a page about the place where you play.',
+    league: (name) => `${name} league`, locked: (name) => `Opens when you reach the ${name} league.`, source: (name) => `Source: ${name}`, opened: (title) => `New page in your notebook: ${title}`,
+    pages: {
+      bronce: { title: 'By word of mouth', body: 'Zápiti is a game from the Sierra de Gata, in the north-west of Cáceres. For generations people learnt it by watching and playing, from grandparents to grandchildren.' },
+      plata: { title: 'Olive trees on the slope', body: 'The hillsides are farmed in terraces, mostly with olive trees and vines. They give the area its oil and its pitarra wine.' },
+      oro: { title: 'The boiga', body: 'In San Martín de Trevejo, the cellar of a house is called a “boiga”. Built of stone on the ground floor, it was where wine and livestock were kept.' },
+      diamante: { title: 'The tower that stands alone', body: 'The bell tower of San Martín de Trevejo is separate from the church. It is made of granite, its upper part was rebuilt in the 16th century and it still bears the arms of Charles V.' },
+      bellota: { title: 'The montanera', body: 'In autumn and winter, Iberian pigs roam the dehesa looking for acorns from holm oaks and cork oaks. That season is called the montanera.' },
+      olivo: { title: 'A single olive', body: 'Gata-Hurdes oil is made only from manzanilla cacereña olives, black when ripe. In the highest groves almost everything is done by hand.' },
+      castano: { title: 'The Ojestos chestnut wood', body: 'It stands in San Martín de Trevejo and is the largest chestnut wood in Extremadura. It is protected as a singular tree site.' },
+      jalama: { title: 'The mountain that was a god', body: 'An ancient altar found in Villamiel is dedicated to Salama, a deity who shares a name with Mount Jálama. At the top lie the ruins of a hermitage of San Casiano.' },
+    },
+  },
   prizes: {
     title: 'Prizes', wearing: 'In use', wear: 'Won. Tap to use it', titleHint: (n) => (n ? 'It shows under your name in the Ranking. Tap it again to remove it.' : 'It will show under your name in the Ranking.'),
     slots: { felt: 'Felts', back: 'Card backs', chinos: 'Chinos', title: 'Titles' }, earned: { felt: (name) => `Prize! ${name} felt`, back: (name) => `Prize! “${name}” card back`, chinos: (name) => `Prize! Chinos: ${name.toLowerCase()}`, title: (name) => `New title! ${name}` },

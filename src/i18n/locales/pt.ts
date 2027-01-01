@@ -250,6 +250,20 @@ export const pt: Messages = {
     means: { farol: 'Costuma ser bluff', juego: 'Costuma ter boas cartas' }, hints: { farol: 'Bluff?', juego: 'Boas cartas?' }, unknownStyle: 'Ainda não conheces o seu estilo.', record: (won, games) => `${won} ganhas de ${games}`, notMet: 'Ainda sem partidas',
     locked: (league) => `Aparece na liga ${league}`, joins: (names) => `Novos rivais: ${names}`, joined: (names) => `Novos rivais! ${names}`, learned: (what) => `Ficha atualizada: ${what}`,
   },
+  notebook: {
+    title: 'Caderno da Serra', lead: 'Cada liga nova abre uma página sobre o sítio onde se joga.',
+    league: (name) => `Liga ${name}`, locked: (name) => `Abre quando chegares à liga ${name}.`, source: (name) => `Fonte: ${name}`, opened: (title) => `Página nova no teu caderno: ${title}`,
+    pages: {
+      bronce: { title: 'De viva voz', body: 'O Zápiti é um jogo da Sierra de Gata, no noroeste de Cáceres. Durante gerações aprendeu-se a ver e a jogar, de avós para netos.' },
+      plata: { title: 'Oliveiras na encosta', body: 'As encostas da serra são cultivadas em socalcos, sobretudo com oliveiras e vinhas. Daí vêm o azeite e o vinho de pitarra.' },
+      oro: { title: 'A boiga', body: 'Em San Martín de Trevejo chamam «boiga» à adega da casa. É de pedra, fica no rés-do-chão e ali se guardavam o vinho e o gado.' },
+      diamante: { title: 'A torre que vive à parte', body: 'O campanário de San Martín de Trevejo está separado da igreja. É de granito, a parte de cima foi refeita no século XVI e conserva o escudo de Carlos V.' },
+      bellota: { title: 'A montanera', body: 'No outono e no inverno, os porcos ibéricos percorrem a dehesa à procura de bolotas de azinheiras e sobreiros. A essa época chama-se montanera.' },
+      olivo: { title: 'Uma só azeitona', body: 'O azeite Gata-Hurdes faz-se só com manzanilla cacereña, preta quando amadurece. Nos olivais mais altos quase tudo se trabalha à mão.' },
+      castano: { title: 'O souto dos Ojestos', body: 'Fica em San Martín de Trevejo e é o maior souto de castanheiros da Extremadura. Está protegido como árvore singular.' },
+      jalama: { title: 'O monte que foi um deus', body: 'Em Villamiel apareceu um altar antigo dedicado a Salama, uma divindade com o mesmo nome do Jálama. No cimo há ruínas de uma ermida de San Casiano.' },
+    },
+  },
   prizes: {
     title: 'Prémios', wearing: 'Em uso', wear: 'Ganho. Toca para usar', titleHint: (n) => (n ? 'Aparece sob o teu nome no Ranking. Toca outra vez para o tirar.' : 'Vai aparecer sob o teu nome no Ranking.'),
     slots: { felt: 'Panos', back: 'Versos do baralho', chinos: 'Chinos', title: 'Títulos' }, earned: { felt: (name) => `Prémio! Pano ${name.toLowerCase()}`, back: (name) => `Prémio! Verso «${name}»`, chinos: (name) => `Prémio! Chinos: ${name.toLowerCase()}`, title: (name) => `Título! ${name}` },

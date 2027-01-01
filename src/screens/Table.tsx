@@ -12,7 +12,7 @@ import { teamOf } from '../engine'
 import { archiveGame, gameId } from '../history/archive'
 import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
-import { compareTiers, tierOf, type Tier } from '../ranking/leagues'
+import { compareTiers, tierOf, type LeagueId, type Tier } from '../ranking/leagues'
 import { matchWeight, recordMatch } from '../ranking/ranking'
 import { storage, type Schema } from '../storage/storage'
 import { useStored } from '../storage/useStored'
@@ -30,7 +30,7 @@ export function Table() {
 
 type SavedGame = NonNullable<Schema['game']>
 /** Lo que cambia en el ranking al acabar. `move`: sube (> 0), baja (< 0) o sigue en su liga. */
-type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; feats: { id: FeatId; level: number }[]; prizes: Won[] }
+type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; page: LeagueId | null; feats: { id: FeatId; level: number }[]; prizes: Won[] }
 
 /** Una partida contra bots: se guarda tras cada jugada y al acabar cuenta en el ranking. */
 function Game({ saved }: { saved: SavedGame }) {
@@ -68,7 +68,7 @@ function Game({ saved }: { saved: SavedGame }) {
     } catch { /* registro ilegible */ }
     storage.set('game', null)
     const tier = tierOf(next)
-    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, { ...progress, feats: storage.get('feats') }) })
+    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), page: league(next) === league(before) ? null : league(next), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, { ...progress, feats: storage.get('feats') }) })
   }, [progress, saved, cast, table, view.phase, view.chicas, view.scores, view.rules])
 
   const { handLimit } = view.rules
@@ -98,6 +98,7 @@ function HandEnd({ info: { snap, lines, retry }, outcome, reviewId, onNext }: { 
         {lines}
         {outcome && <p className={`league-move ${outcome.move > 0 ? 'rise' : ''}`}><LeagueBadge tier={outcome.tier} /><strong>{(outcome.move > 0 ? t.table.leagueUp : outcome.move < 0 ? t.table.leagueDown : t.table.leagueSame)(tierName(t, outcome.tier))}</strong></p>}
         {!!outcome?.joined.length && <p className="moment"><strong>{t.logros.joined(list(outcome.joined.map((id) => characterOf(id).name)))}</strong></p>}
+        {outcome?.page && <p className="moment"><strong><a href={href('cuaderno')}>{t.notebook.opened(t.notebook.pages[outcome.page].title)}</a></strong></p>}
         {outcome?.feats.map(({ id, level }) => <p key={id} className="moment"><strong>{t.logros.levelUp(t.logros.feats[id].name, FEATS[id].levels.length > 1 ? level : 0)}</strong></p>)}
         {outcome && <NewPrizes prizes={outcome.prizes} />}
         {outcome && (outcome.streak > 1 || outcome.lostStreak > 1) && <p className={`streak-line ${outcome.streak ? 'on' : ''}`}><Icon name="racha" />{outcome.streak ? t.home.streak(outcome.streak) : t.table.streakLost(outcome.lostStreak)}</p>}

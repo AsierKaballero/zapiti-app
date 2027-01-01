@@ -251,6 +251,20 @@ export const fr: Messages = {
     means: { farol: 'C’est souvent un bluff', juego: 'Souvent de bonnes cartes' }, hints: { farol: 'Bluff ?', juego: 'Bonnes cartes ?' }, unknownStyle: 'Tu ne connais pas encore son style.', record: (won, games) => `${won} gagnées sur ${games}`, notMet: 'Pas encore de partie',
     locked: (league) => `Apparaît en ligue ${league}`, joins: (names) => `Nouveaux rivaux : ${names}`, joined: (names) => `Nouveaux rivaux ! ${names}`, learned: (what) => `Fiche à jour : ${what}`,
   },
+  notebook: {
+    title: 'Carnet de la Sierra', lead: 'Chaque nouvelle ligue ouvre une page sur l’endroit où l’on joue.',
+    league: (name) => `Ligue ${name}`, locked: (name) => `S’ouvre quand tu atteins la ligue ${name}.`, source: (name) => `Source : ${name}`, opened: (title) => `Nouvelle page dans ton carnet : ${title}`,
+    pages: {
+      bronce: { title: 'De vive voix', body: 'Le Zápiti est un jeu de la Sierra de Gata, au nord-ouest de Cáceres. Pendant des générations, on l’a appris en regardant et en jouant, des grands-parents aux petits-enfants.' },
+      plata: { title: 'Des oliviers à flanc de colline', body: 'Les pentes de la sierra sont cultivées en terrasses, surtout avec des oliviers et des vignes. De là viennent son huile et son vin de pitarra.' },
+      oro: { title: 'La boiga', body: 'À San Martín de Trevejo, on appelle « boiga » la cave de la maison. En pierre, au rez-de-chaussée, elle abritait le vin et le bétail.' },
+      diamante: { title: 'La tour qui fait bande à part', body: 'Le clocher de San Martín de Trevejo est séparé de l’église. Il est en granit, sa partie haute a été refaite au XVIe siècle et il garde les armes de Charles Quint.' },
+      bellota: { title: 'La montanera', body: 'En automne et en hiver, les porcs ibériques parcourent la dehesa à la recherche des glands des chênes verts et des chênes-lièges. Cette saison s’appelle la montanera.' },
+      olivo: { title: 'Une seule olive', body: 'L’huile Gata-Hurdes se fait uniquement avec la manzanilla cacereña, noire à maturité. Dans les oliveraies les plus hautes, presque tout se fait à la main.' },
+      castano: { title: 'La châtaigneraie des Ojestos', body: 'Elle se trouve à San Martín de Trevejo et c’est la plus grande d’Estrémadure. Elle est protégée comme arbre remarquable.' },
+      jalama: { title: 'La montagne qui fut un dieu', body: 'À Villamiel, on a trouvé un autel ancien dédié à Salama, une divinité qui porte le même nom que le Jálama. Au sommet, il reste les ruines d’un ermitage de San Casiano.' },
+    },
+  },
   prizes: {
     title: 'Prix', wearing: 'Utilisé', wear: 'Gagné. Touche pour l’utiliser', titleHint: (n) => (n ? 'Il s’affiche sous ton nom dans le classement. Touche-le encore pour l’enlever.' : 'Il s’affichera sous ton nom dans le classement.'),
     slots: { felt: 'Tapis', back: 'Dos des cartes', chinos: 'Chinos', title: 'Titres' }, earned: { felt: (name) => `Prix ! Tapis ${name.toLowerCase()}`, back: (name) => `Prix ! Dos « ${name} »`, chinos: (name) => `Prix ! Chinos : ${name.toLowerCase()}`, title: (name) => `Titre ! ${name}` },

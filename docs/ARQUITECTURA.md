@@ -38,6 +38,8 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Los premios salen de un catálogo.** `PRIZES` (`src/content/prizes.ts`) agrupa tapetes, reversos, chinos y títulos por el sitio donde se llevan, y cada uno dice su meta (`Goal`): reto diario, nivel de una jugada o logro de fuera de la mesa. Lo ganado no se guarda: se deduce de `Progress`. Un premio nuevo es una fila y su nombre; un sitio nuevo pide además su muestra en `Prizes.tsx`. Ninguno cambia cartas, señas ni puntos.
 
+**El Cuaderno de la Sierra tiene una página por liga.** `src/content/notebook.ts` lleva la fuente de cada una, los catálogos de `src/i18n` su texto y `npm run cuaderno` su foto, sacada del propio escenario. Una página sin fuente no compila.
+
 **Cada mano se reconstruye y se valora una vez.** `replayHand` y `judgeHand` recuerdan lo ya calculado de cada registro, porque lo miran el momento clave, los logros y el repaso.
 
 **La ficha de un rival se completa jugando.** `dossier.ts` lleva la ficha de cada rival: el estilo se sabe al acabar una partida, el gesto al verlo, la frase al oírla y el significado a la tercera mano en que se delata. Estilo, significado y victoria son sus tres grados: conocido, calado y vencido. `solo` marca que se le ganó sin pedir consejos. De cada apuesta que le delata sale un gesto o una frase (`tellAloud`); la frase se oye sin mirarle. Las frases son `voices[id].delata` y, para quien habla en A Fala, `src/content/sayings.ts`.
