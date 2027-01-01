@@ -8,9 +8,9 @@ import { Baraja, rectangulo } from './carta'
 import { sinAmontonar } from './regalos'
 import { Jugador } from './jugador'
 import { montaLugar } from './lugares'
-import { detail, materiales, outline, softRamp } from './materiales'
+import { detail, materiales, outline, softRamp, textura } from './materiales'
+import { tapete } from '../ui/labrado/tapetes'
 import { silla } from './silla'
-import { repujado } from './cuero'
 import { F, PAL, type Escenario } from './taller'
 import { cargaVecinos } from './vecino'
 
@@ -116,12 +116,12 @@ export class Mesa {
   }
 
   /** Descarga y monta todo. Si algo falla, quien la usa vuelve a la mesa plana. */
-  async carga(reparto: readonly string[], place: Variant, tapete: Felt, reverso: Back, regalos: readonly Gift[], celebracion: PrizeIds['celebration']) {
+  async carga(reparto: readonly string[], place: Variant, felt: Felt, reverso: Back, regalos: readonly Gift[], celebracion: PrizeIds['celebration']) {
     const mats = materiales()
     const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(reverso, regalos.flatMap((g) => g.cards ?? [])), cargaVecinos()])
     // El turno sale de quién se sienta: no cambia si la mesa se vuelve a montar a mitad de partida.
     const turno = reparto.join('').split('').reduce((n, l) => n + l.charCodeAt(0), 0)
-    this.entorno(); this.luces(place, sinAmontonar(regalos.map((g) => g.id), turno), celebracion); this.tablero(tapete)
+    this.entorno(); this.luces(place, sinAmontonar(regalos.map((g) => g.id), turno), celebracion); this.tablero(felt)
     RIVALES.forEach((s, i) => {
       const ch = this.jugadores[s] = gente[i], p = SITIO[s]
       ch.alza = .17
@@ -150,14 +150,17 @@ export class Mesa {
     // El suelo recibe la sombra de la mesa, las sillas y la gente.
     const suelo = new T.Mesh(new T.PlaneGeometry(26, 24), new T.ShadowMaterial({ color: 0x2a120a, opacity: .34 })); suelo.rotation.x = -Math.PI / 2; suelo.position.set(0, F + .03, 1); suelo.receiveShadow = true; suelo.renderOrder = 2; this.scene.add(suelo)
   }
-  private tablero(tapete: Felt) {
+  private tablero(felt: Felt) {
     const ink = outline(.025), mat = (c: T.ColorRepresentation, k: 'wood' | 'cloth') => detail(new T.MeshToonMaterial({ color: c, gradientMap: softRamp }), k, { ao: false, bump: k === 'wood' ? 1.1 : .7, rim: .12 })
     const tabla = (w: number, d: number, r: number, h: number, m: T.Material, y: number, sombra: boolean) => {
       const g = new T.ExtrudeGeometry(rectangulo(w, d, r), { depth: h, bevelEnabled: true, bevelSize: .07, bevelThickness: .07, bevelSegments: 4, curveSegments: 20 }).rotateX(-Math.PI / 2)
       const o = new T.Mesh(g, m); o.position.set(0, y, TABLA.z); o.castShadow = sombra; o.receiveShadow = true; o.add(new T.Mesh(g, ink)); this.scene.add(o)
     }
-    tabla(TABLA.w, TABLA.d, .9, .22, mat(PAL.mesa, 'wood'), -.36, true); tabla(TABLA.w - .62, TABLA.d - .62, .66, .02, mat(tapete.color, 'cloth'), -.10, false)
-    if (tapete.tooled) { const m = new T.Mesh(new T.PlaneGeometry(TABLA.w - .8, TABLA.d - .8), new T.MeshBasicMaterial({ map: repujado((TABLA.w - .8) / (TABLA.d - .8)), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, .005, TABLA.z); this.scene.add(m) }
+    tabla(TABLA.w, TABLA.d, .9, .22, mat(PAL.mesa, 'wood'), -.36, true); tabla(TABLA.w - .62, TABLA.d - .62, .66, .02, mat(felt.color, 'cloth'), -.10, false)
+    // El dibujo en relieve cubre el paño y recibe las mismas sombras.
+    const w = TABLA.w - .62, d = TABLA.d - .62, dibujo = new T.Mesh(new T.ShapeGeometry(rectangulo(w, d, .66), 20), new T.MeshToonMaterial({ map: textura(tapete(felt, 640, Math.round((640 * d) / w))), gradientMap: softRamp })), p = dibujo.geometry.attributes.position, uv = dibujo.geometry.attributes.uv
+    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + .5, p.getY(i) / d + .5)
+    dibujo.rotation.x = -Math.PI / 2; dibujo.position.set(0, .003, TABLA.z); dibujo.receiveShadow = true; this.scene.add(dibujo)
     // Pata central, para que la mesa se apoye en el suelo.
     const pata = new T.Mesh(new T.CylinderGeometry(.38, .62, -F - .4, 14), mat(PAL.mesa, 'wood')); pata.position.set(0, (F - .4) / 2, TABLA.z - 1); pata.add(new T.Mesh(pata.geometry, ink)); this.scene.add(pata)
   }

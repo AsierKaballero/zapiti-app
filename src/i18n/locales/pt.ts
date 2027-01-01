@@ -516,11 +516,16 @@ export const pt: Messages = {
   prizes: {
     title: 'Prémios', wearing: 'Em uso', wear: 'Ganho. Toca para usar', titleHint: (n) => (n ? 'Aparece sob o teu nome no Ranking. Toca outra vez para o tirar.' : 'Vai aparecer sob o teu nome no Ranking.'),
     hints: { celebration: 'Vê-se na mesa em 3D quando a vossa dupla ganha algo grande.', phrase: 'Dizes isto quando a vossa dupla ganha algo grande. As de A Fala são palavras que apontaste no caderno.' },
-    slots: { felt: 'Panos', back: 'Versos do baralho', chinos: 'Chinos', celebration: 'Celebrações', phrase: 'O que dizes ao ganhar', title: 'Títulos' }, earned: { felt: (name) => `Prémio! Pano ${name.toLowerCase()}`, back: (name) => `Prémio! Verso «${name}»`, chinos: (name) => `Prémio! Chinos: ${name.toLowerCase()}`, celebration: (name) => `Prémio! Celebração: ${name.toLowerCase()}`, phrase: (name) => `Prémio! Frase: ${name}`, title: (name) => `Título! ${name}` },
+    slots: { felt: 'Panos', back: 'Versos do baralho', chinos: 'Chinos', celebration: 'Celebrações', phrase: 'O que dizes ao ganhar', title: 'Títulos' }, earned: { felt: (name) => `Prémio! Pano «${name}»`, back: (name) => `Prémio! Verso «${name}»`, chinos: (name) => `Prémio! Chinos: ${name.toLowerCase()}`, celebration: (name) => `Prémio! Celebração: ${name.toLowerCase()}`, phrase: (name) => `Prémio! Frase: ${name}`, title: (name) => `Título! ${name}` },
     goals: { streak: (n) => `${n} dias seguidos de desafio`, perfect: (n) => (n === 1 ? 'Um dia de desafio com todas as estrelas' : `${n} dias de desafio com todas as estrelas`), total: (n) => `${n} estrelas no total`, feat: (name, level) => `${name}, nível ${'I'.repeat(level)}`, milestone: (name) => name, stamps: (n) => `${n} carimbos do mapa`, words: (n) => `${n} palavras de A Fala`, gift: (clan) => `Presente: ${clan}` },
+    motifs: {
+      felt: { verde: 'Pano com cercadura de espigas', granate: 'Renda de bilros, como a de Acebo', azul: 'A água dos regatos, com trutas', miel: 'Favo com abelhas', pizarra: 'Muro de lajes e mó de moinho', olivar: 'Ramos de oliveira com azeitonas', noche: 'A serra e a lua, bordadas a prata', manton: 'Flores bordadas, como nos xailes de San Martín de Trevejo', cuero: 'Azinheira e bolotas lavradas', botica: 'Esteva, alecrim e rosmaninho' },
+      back: { rombos: 'Treliça e cachos de uvas', olivo: 'Ramos de oliveira', bellota: 'Azinheira e bolotas', luna: 'Lua e estrelas', lumbre: 'Chamas da lareira', encaje: 'Renda de bilros', jara: 'Flores de esteva e abelhas' },
+      chinos: { laton: 'Cacho de uvas', plata: 'Ramo de oliveira', barro: 'Folhas de azinheira', castana: 'Castanha com as suas folhas', canto: 'Truta', hierro: 'Ferradura' },
+    },
     names: {
-      felt: { verde: 'Verde', granate: 'Grená', azul: 'Azul', miel: 'Mel', pizarra: 'Ardósia', olivar: 'Olival', noche: 'Noite', cuero: 'Couro lavrado', botica: 'Verde botica' },
-      back: { rombos: 'Losangos', olivo: 'Oliveira', bellota: 'Bolota', luna: 'Lua', lumbre: 'Lume' },
+      felt: { verde: 'Verde', granate: 'Grená', azul: 'Azul', miel: 'Mel', pizarra: 'Ardósia', olivar: 'Olival', noche: 'Noite', cuero: 'Couro lavrado', botica: 'Verde botica', manton: 'Xaile' },
+      back: { rombos: 'Losangos', olivo: 'Oliveira', bellota: 'Bolota', luna: 'Lua', lumbre: 'Lume', encaje: 'Renda', jara: 'Esteva' },
       chinos: { laton: 'Latão', plata: 'Prata', barro: 'Barro', castana: 'Castanha', canto: 'Seixo do rio', hierro: 'Ferro forjado' },
       celebration: { aplauso: 'Aplauso', chinos: 'Chuva de chinos', castanas: 'Castanhas', hojas: 'Folhas de oliveira', azahar: 'Flor de laranjeira', pavesas: 'Faúlhas' },
       phrase: { nuestra: 'Esta é nossa!', otra: 'Jogamos outra?', ronda: 'Esta rodada pago eu', manegu: 'Hoje ganhamos nós', valverdeiru: 'A vitória é nossa', lagarteiru: 'Ganha sempre o melhor' },

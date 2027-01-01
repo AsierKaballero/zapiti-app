@@ -1,7 +1,8 @@
 import * as T from 'three'
 import type { Back } from '../content/prizes'
 import { parseCard, type CardId } from '../engine'
-import { dorso, naipe, naipeAntiguo, precarga, svgSuelto } from '../ui/naipes'
+import { reverso } from '../ui/labrado/reversos'
+import { naipe, naipeAntiguo, precarga, svgSuelto } from '../ui/naipes'
 import { textura } from './materiales'
 
 const W = 1, H = 1.54
@@ -47,7 +48,7 @@ export class Baraja {
 
   private antiguas: readonly CardId[] = []
   /** `antiguas`: las que se dibujan como en la baraja de antes. */
-  async prepara(reverso: Back, antiguas: readonly CardId[] = []) { this.antiguas = antiguas; await precarga(); this.atras = new T.MeshBasicMaterial({ map: textura(await pinta(dorso(reverso), 256)) }) }
+  async prepara(back: Back, antiguas: readonly CardId[] = []) { this.antiguas = antiguas; await precarga(); this.atras = new T.MeshBasicMaterial({ map: textura(reverso(back, 320)) }) }
 
   private frente(id: CardId) {
     let p = this.caras.get(id)

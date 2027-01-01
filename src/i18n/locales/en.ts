@@ -518,11 +518,16 @@ export const en: Messages = {
   prizes: {
     title: 'Prizes', wearing: 'In use', wear: 'Won. Tap to use it', titleHint: (n) => (n ? 'It shows under your name in the Ranking. Tap it again to remove it.' : 'It will show under your name in the Ranking.'),
     hints: { celebration: 'Seen on the 3D table when your pair wins something big.', phrase: 'You say it when your pair wins something big. The A Fala ones come from the words in your notebook.' },
-    slots: { felt: 'Felts', back: 'Card backs', chinos: 'Chinos', celebration: 'Celebrations', phrase: 'What you say when you win', title: 'Titles' }, earned: { felt: (name) => `Prize! ${name} felt`, back: (name) => `Prize! “${name}” card back`, chinos: (name) => `Prize! Chinos: ${name.toLowerCase()}`, celebration: (name) => `Prize! Celebration: ${name.toLowerCase()}`, phrase: (name) => `Prize! Phrase: ${name}`, title: (name) => `New title! ${name}` },
+    slots: { felt: 'Felts', back: 'Card backs', chinos: 'Chinos', celebration: 'Celebrations', phrase: 'What you say when you win', title: 'Titles' }, earned: { felt: (name) => `Prize! “${name}” felt`, back: (name) => `Prize! “${name}” card back`, chinos: (name) => `Prize! Chinos: ${name.toLowerCase()}`, celebration: (name) => `Prize! Celebration: ${name.toLowerCase()}`, phrase: (name) => `Prize! Phrase: ${name}`, title: (name) => `New title! ${name}` },
     goals: { streak: (n) => `${n} challenge days in a row`, perfect: (n) => (n === 1 ? 'One challenge day with every star' : `${n} challenge days with every star`), total: (n) => `${n} stars in total`, feat: (name, level) => `${name}, level ${'I'.repeat(level)}`, milestone: (name) => name, stamps: (n) => `${n} stamps on the map`, words: (n) => `${n} A Fala words`, gift: (clan) => `Gift: ${clan}` },
+    motifs: {
+      felt: { verde: 'Cloth with a wheat-ear border', granate: 'Bobbin lace, like the lace of Acebo', azul: 'Water from the street channels, with trout', miel: 'Honeycomb and bees', pizarra: 'Slate wall and millstone', olivar: 'Olive branches with olives', noche: 'The hills and the moon, embroidered in silver', manton: 'Embroidered flowers, like the shawls of San Martín de Trevejo', cuero: 'Tooled holm oak and acorns', botica: 'Rockrose, rosemary and lavender' },
+      back: { rombos: 'Lattice and bunches of grapes', olivo: 'Olive branches', bellota: 'Holm oak and acorns', luna: 'Moon and stars', lumbre: 'Flames of the hearth', encaje: 'Bobbin lace', jara: 'Rockrose flowers and bees' },
+      chinos: { laton: 'Bunch of grapes', plata: 'Olive branch', barro: 'Holm oak leaves', castana: 'Chestnut and its leaves', canto: 'Trout', hierro: 'Horseshoe' },
+    },
     names: {
-      felt: { verde: 'Green', granate: 'Maroon', azul: 'Blue', miel: 'Honey', pizarra: 'Slate', olivar: 'Olive grove', noche: 'Night', cuero: 'Tooled leather', botica: 'Apothecary green' },
-      back: { rombos: 'Diamonds', olivo: 'Olive', bellota: 'Acorn', luna: 'Moon', lumbre: 'Fireside' },
+      felt: { verde: 'Green', granate: 'Maroon', azul: 'Blue', miel: 'Honey', pizarra: 'Slate', olivar: 'Olive grove', noche: 'Night', cuero: 'Tooled leather', botica: 'Apothecary green', manton: 'Shawl' },
+      back: { rombos: 'Diamonds', olivo: 'Olive', bellota: 'Acorn', luna: 'Moon', lumbre: 'Fireside', encaje: 'Lace', jara: 'Rockrose' },
       chinos: { laton: 'Brass', plata: 'Silver', barro: 'Clay', castana: 'Chestnut', canto: 'River pebble', hierro: 'Wrought iron' },
       celebration: { aplauso: 'Applause', chinos: 'Shower of chinos', castanas: 'Chestnuts', hojas: 'Olive leaves', azahar: 'Orange blossom', pavesas: 'Sparks' },
       phrase: { nuestra: 'This one’s ours!', otra: 'Shall we play another?', ronda: 'This round’s on me', manegu: 'Today we win', valverdeiru: 'Victory is ours', lagarteiru: 'The best always wins' },
