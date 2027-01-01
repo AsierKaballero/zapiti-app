@@ -36,7 +36,7 @@ export const en: Messages = {
     experto: { name: 'Expert', description: 'Hides signals if watched, and deceives' },
   },
   speech: { 'ven-a-mi': 'Leave it to me!', 'voy-a-ti': 'It’s yours', mata: 'Go high!', quieres: 'Are you in?', quiero: 'I’m in!', 'no-quiero': 'I’m out', jugamos: 'We play!', 'a-casa': 'We’re going home',
-    voy: 'On it!', vale: 'All right', 'no-puedo': 'I can’t', 'ya-he-tirado': 'I’ve already played', visto: 'Got it!',
+    voy: 'On it!', vale: 'All right', 'no-puedo': 'I can’t', 'ya-he-tirado': 'I’ve already played', 'ya-la-vi': 'I saw it too', visto: 'Got it!',
     bien: 'Well played!', 'buena-retirada': 'Good fold', gana: 'This one’s ours!', pierde: 'Next time', farol: 'I was bluffing!' },
   advice: {
     quiero: 'I would accept.', 'no-quiero': 'I would decline.', subir: 'I would raise.', play: (c) => `I would play ${c}.`,
@@ -134,7 +134,7 @@ export const en: Messages = {
     rounds: 'Rounds', toPlay: 'To be played', ours: 'Ours', theirs: 'Theirs', signing: (g) => `You signal: ${g.toLowerCase()}`, alVer: 'You are al ver. Do you play?',
     decides: (name) => `${name} decides`, calls: (name, bet) => `${name} calls ${bet.toLowerCase()}`, thinking: 'They are thinking it over',
     roundTied: 'Round tied', roundUs: 'Round for us', roundThem: 'Round for them', senaTime: 'Time to signal. Who will you watch?', youOpen: 'You lead, no rush', yourTurn: 'Your turn', turnOf: (name) => `${name} to play`,
-    alVerPlay: 'Play', alVerFold: (n) => `Go home (−${n})`, askSena: 'Ask for a signal', askSenaHint: (name) => `You look at ${name}`,
+    alVerPlay: 'Play', alVerFold: (n) => `Go home (−${n})`, tell: (who, what) => `I saw ${who}: ${what}`, tellHint: (partner) => `Tell ${partner}. The whole table can hear`, askSena: 'Ask for a signal', askSenaHint: (name) => `You look at ${name}`,
     venHint: 'Play low, I’ll win it', voyHint: 'I leave you the round', mataHint: 'Play your best card', quiero: 'I’m in', noQuiero: 'I’m out', quieres: 'You in?', senaButton: 'Signal', talk: 'Talk', tip: 'Ask for advice',
     byCards: 'On the cards', theyDeclined: 'They declined', weDeclined: 'You declined', theyFolded: 'They went home', weFolded: 'You went home', threeTies: 'Three ties: nobody scores',
     matchWon: 'You won the game!', matchLost: 'You lost the game', delta: (d) => `${d} points`, home: 'Back to start', seeRanking: 'See ranking',

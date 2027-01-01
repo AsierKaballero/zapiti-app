@@ -36,7 +36,7 @@ export const fr: Messages = {
     experto: { name: 'Expert', description: 'Se cache si tu le regardes, et trompe' },
   },
   speech: { 'ven-a-mi': 'Laisse-moi faire !', 'voy-a-ti': 'À toi', mata: 'Joue fort !', quieres: 'Tu suis ?', quiero: 'Je suis !', 'no-quiero': 'Je passe', jugamos: 'On joue !', 'a-casa': 'On rentre à la maison',
-    voy: 'J’y vais !', vale: 'D’accord', 'no-puedo': 'Je ne peux pas', 'ya-he-tirado': 'J’ai déjà joué', visto: 'Vu !',
+    voy: 'J’y vais !', vale: 'D’accord', 'no-puedo': 'Je ne peux pas', 'ya-he-tirado': 'J’ai déjà joué', 'ya-la-vi': 'Je l’ai vu aussi', visto: 'Vu !',
     bien: 'Bien joué !', 'buena-retirada': 'Bien vu de passer', gana: 'Celle-ci est à nous !', pierde: 'Ce sera la prochaine', farol: 'Je bluffais !' },
   advice: {
     quiero: 'Moi, je suivrais.', 'no-quiero': 'Moi, je passerais.', subir: 'Moi, je relancerais.', play: (c) => `Moi, je jouerais ${c}.`,
@@ -133,7 +133,7 @@ export const fr: Messages = {
     rounds: 'Manches', toPlay: 'À jouer', ours: 'Pour nous', theirs: 'Pour eux', signing: (g) => `Ton signe : ${g.toLowerCase()}`, alVer: 'Vous êtes al ver. Vous jouez ?',
     decides: (name) => `${name} décide`, calls: (name, bet) => `${name} annonce ${bet.toLowerCase()}`, thinking: 'Ils réfléchissent',
     roundTied: 'Manche nulle', roundUs: 'Manche pour nous', roundThem: 'Manche pour eux', senaTime: 'C’est l’heure des signes. Qui regardes-tu ?', youOpen: 'À toi d’ouvrir, tranquille', yourTurn: 'À toi', turnOf: (name) => `À ${name} de jouer`,
-    alVerPlay: 'Jouer', alVerFold: (n) => `Rentrer (−${n})`, askSena: 'Demander un signe', askSenaHint: (name) => `Tu regardes ${name}`,
+    alVerPlay: 'Jouer', alVerFold: (n) => `Rentrer (−${n})`, tell: (who, what) => `J’ai vu ${who} : ${what}`, tellHint: (partner) => `Dis-le à ${partner}. Toute la table entend`, askSena: 'Demander un signe', askSenaHint: (name) => `Tu regardes ${name}`,
     venHint: 'Joue bas, je la gagne', voyHint: 'Je te laisse la manche', mataHint: 'Joue ta meilleure carte', quiero: 'Je suis', noQuiero: 'Je passe', quieres: 'Tu suis ?', senaButton: 'Signe', talk: 'Parler', tip: 'Demander conseil',
     byCards: 'Avec les cartes', theyDeclined: 'Ils ont passé', weDeclined: 'Vous avez passé', theyFolded: 'Ils sont rentrés', weFolded: 'Vous êtes rentrés', threeTies: 'Trois égalités : personne ne marque',
     matchWon: 'Partie gagnée !', matchLost: 'Partie perdue', delta: (d) => `${d} points`, home: 'Retour à l’accueil', seeRanking: 'Classement',

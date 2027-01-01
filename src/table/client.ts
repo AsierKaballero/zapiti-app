@@ -23,11 +23,11 @@ export interface TableStyle {
 /** Lo que se dice en voz alta. Viaja como dato: cada jugador lo lee en su idioma. */
 export type Speech = Phrase | 'quieres' | 'quiero' | 'no-quiero' | 'jugamos' | 'a-casa' | Reply | Remark
 /** Lo que contesta tu compañero a una consigna o a una seña. */
-export type Reply = 'voy' | 'vale' | 'no-puedo' | 'ya-he-tirado' | 'visto'
+export type Reply = 'voy' | 'vale' | 'ya-la-vi' | 'no-puedo' | 'ya-he-tirado' | 'visto'
 /** Comentarios al acabar una ronda o una mano. Los de `gana`, `pierde` y `farol` los dice cada uno a su manera. */
 export type Remark = 'bien' | 'buena-retirada' | 'gana' | 'pierde' | 'farol'
-/** Una frase, o el nivel de apuesta que se grita. */
-export type Bubble = { id: number; seat: Seat } & ({ speech: Speech } | { bet: number })
+/** Una frase, el nivel de apuesta que se grita o una seña que se cuenta. */
+export type Bubble = { id: number; seat: Seat } & ({ speech: Speech } | { bet: number } | { about: SeenSena })
 
 /** Estado que pinta la interfaz: la vista legal del jugador y lo que percibe de la mesa. */
 export interface TableSnapshot {
@@ -45,6 +45,8 @@ export interface TableSnapshot {
   senaReply: 'vista' | 'perdida' | null
   /** Señas ajenas que has visto en esta mano. */
   seen: readonly SeenSena[]
+  /** Las de los rivales que aún puedes contar a tu compañero. */
+  tellable: readonly SeenSena[]
   /** Espera que puedes acortar con `hurry`. */
   waiting: 'senas' | 'ronda' | null
   bubbles: Bubble[]
@@ -66,6 +68,8 @@ export type TableCommand =
   | { type: 'hurry' }
   | { type: 'ask-sena' }
   | { type: 'say'; phrase: Phrase }
+  /** Cuenta a tu compañero una seña de `tellable`. Lo oye toda la mesa. */
+  | { type: 'aviso'; about: SeenSena }
   | { type: 'delegate' }
 
 /**

@@ -85,6 +85,8 @@ export class LocalTable implements TableClient {
   private later: { at: number; run: () => void }[] = []
   /** Seña del humano en curso o recién hecha, a la espera de saber si su compañero la captó. */
   private signing: { id: number; from: number; seen: boolean; held: boolean } | null = null
+  /** Señas de los rivales que ya has contado en esta mano. */
+  private told: readonly SeenSena[] = []
   private senaReply: { state: 'vista' | 'perdida'; until: number } | null = null
 
   constructor(options: LocalTableOptions) {
@@ -144,6 +146,16 @@ export class LocalTable implements TableClient {
         this.record({ type: 'say', seat: HUMAN, speech: command.phrase })
         this.answerPhrase(command.phrase)
         break
+      case 'aviso': {
+        const about = this.tellable().find((s) => s.from === command.about.from && s.sena === command.about.sena)
+        if (!about) return
+        this.say(HUMAN, { about })
+        this.record({ type: 'aviso', seat: HUMAN, about })
+        const known = this.minds[PARTNER].seen.some((s) => s.from === about.from && s.sena === about.sena)
+        this.hear(HUMAN, about)
+        this.soon(TIMING.reply, () => this.say(PARTNER, { speech: known ? 'ya-la-vi' : 'vale' }))
+        break
+      }
       case 'delegate':
         if (!legal.answer || this.delegated) return
         this.delegated = true
@@ -230,6 +242,8 @@ export class LocalTable implements TableClient {
       nextSenaAt: this.clock + TIMING.deal + 300 + this.random() * this.senaDelay(seat),
       decoy: seat !== HUMAN && this.random() < this.skillOf(seat).falseSena,
     }))
+    this.told = []
+    if (this.recording) this.hands.at(-1)!.events.forEach((e) => { if (e.type === 'aviso') this.hear(e.seat, e.about) })
     this.senaTimeOpen = this.state.hand.rounds[0].plays.length === 0
     this.holdUntil = this.clock + TIMING.deal
     // Si abre un bot, deja un momento para las señas antes de la primera carta.
@@ -281,7 +295,7 @@ export class LocalTable implements TableClient {
     if (action.type === 'al-ver') this.say(action.seat, { speech: action.play ? 'jugamos' : 'a-casa' })
   }
 
-  private say(seat: Seat, what: { speech: Speech } | { bet: number }): void {
+  private say(seat: Seat, what: { speech: Speech } | { bet: number } | { about: SeenSena }): void {
     this.bubbles = [...this.bubbles.filter((b) => b.seat !== seat), { id: ++this.bubbleId, seat, ...what, until: this.clock + TIMING.bubble }]
   }
 
@@ -301,6 +315,20 @@ export class LocalTable implements TableClient {
     else if (phrase === 'mata' && Math.max(...hand.cards[PARTNER].map(strength)) <= Math.max(0, ...plays.map((p) => strength(p.card)))) reply = 'no-puedo'
     this.phraseFor[PARTNER] = reply === 'voy' ? phrase : null
     this.soon(TIMING.reply, () => this.say(PARTNER, { speech: reply }))
+  }
+
+  /** Señas de los rivales que has visto y aún no has contado. */
+  private tellable(): SeenSena[] {
+    if (this.handOver()) return []
+    return this.minds[HUMAN].seen.filter((s) => teamOf(s.from) !== teamOf(HUMAN) && !this.told.some((x) => x.from === s.from && x.sena === s.sena))
+  }
+
+  /** Lo dicho en voz alta llega a tu compañero, pero también al del rival, que se entera si era verdad. */
+  private hear(speaker: Seat, { from, sena }: SeenSena): void {
+    this.told = [...this.told, { from, sena }]
+    const mate = this.minds[partnerOf(speaker, 4)]
+    mate.seen = [...mate.seen.filter((s) => s.from !== from || s.sena !== sena), { from, sena, told: true }]
+    if (isHonest(sena, this.state.hand.cards[from])) this.remember(partnerOf(from, 4), { from, sena })
   }
 
   private remark(seat: Seat, speech: Remark, likely: number): void {
@@ -566,6 +594,7 @@ export class LocalTable implements TableClient {
       mySena: this.channel.own(HUMAN, this.clock)?.sena ?? null,
       senaReply: this.senaReply?.state ?? null,
       seen: [...this.minds[HUMAN].seen],
+      tellable: this.tellable(),
       waiting: this.waiting(),
       bubbles: this.bubbles.map(({ until, ...bubble }) => (void until, bubble)),
       delegated: this.delegated,

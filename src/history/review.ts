@@ -1,11 +1,11 @@
 import { judge, type Judgement, type Phrase, type SeenSena } from '../ai'
 import { partnerOf, viewFor, type RuleSet, type Seat, type SeatAction } from '../engine'
-import { replayHand, type HandLog, type Step } from './log'
+import { isPlayed, replayHand, type HandLog, type Step } from './log'
 
 /** Decisiones con alternativa y cuántas fueron buenas. */
 export interface Grade { decisions: number; good: number }
 
-const isAction = (step: Step): step is Step & { event: SeatAction } => step.event !== null && step.event.type !== 'sena' && step.event.type !== 'say'
+const isAction = (step: Step): step is Step & { event: SeatAction } => step.event !== null && isPlayed(step.event)
 
 /** Si en ese paso decidió `seat`. */
 export const isDecision = (step: Step, seat: Seat): step is Step & { event: SeatAction } => isAction(step) && step.event.seat === seat

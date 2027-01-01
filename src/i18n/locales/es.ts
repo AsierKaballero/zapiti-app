@@ -70,7 +70,7 @@ export const es = {
   speech: {
     'ven-a-mi': '¡Ven a mí!', 'voy-a-ti': 'Voy a ti', mata: '¡Mata!',
     quieres: '¿Quieres?', quiero: '¡Quiero!', 'no-quiero': 'No quiero', jugamos: '¡Jugamos!', 'a-casa': 'Nos vamos a casa',
-    voy: '¡Voy!', vale: 'Vale', 'no-puedo': 'No puedo', 'ya-he-tirado': 'Ya he tirado', visto: '¡Visto!',
+    voy: '¡Voy!', vale: 'Vale', 'no-puedo': 'No puedo', 'ya-he-tirado': 'Ya he tirado', 'ya-la-vi': 'Ya la vi', visto: '¡Visto!',
     bien: '¡Bien jugado!', 'buena-retirada': 'Buena retirada', gana: '¡Esta es nuestra!', pierde: 'Otra vez será', farol: '¡Iba de farol!',
   } as Record<Speech, string>,
   advice: {
@@ -197,7 +197,7 @@ export const es = {
     roundTied: 'Ronda empatada', roundUs: 'Ronda para nosotros', roundThem: 'Ronda para ellos',
     senaTime: 'Momento de señas. ¿A quién miras?', youOpen: 'Abres tú, sin prisa', yourTurn: 'Te toca', turnOf: (name: string) => `Juega ${name}`,
     alVerPlay: 'Jugar', alVerFold: (n: number) => `Irse a casa (−${n})`,
-    askSena: 'Pedir seña', askSenaHint: (name: string) => `Miras a ${name}`,
+    tell: (who: string, what: string) => `He visto a ${who}: ${what}`, tellHint: (partner: string) => `Díselo a ${partner}. Os oye toda la mesa`, askSena: 'Pedir seña', askSenaHint: (name: string) => `Miras a ${name}`,
     venHint: 'Juega bajo, la gano yo', voyHint: 'Te dejo la ronda', mataHint: 'Tira tu mejor carta',
     quiero: 'Quiero', noQuiero: 'No quiero', quieres: '¿Quieres?', senaButton: 'Seña', talk: 'Hablar', tip: 'Pedir consejo',
     byCards: 'Con las cartas', theyDeclined: 'No quisieron', weDeclined: 'No quisisteis', theyFolded: 'Se fueron a casa', weFolded: 'Os fuisteis a casa', threeTies: 'Tres empates: no suma nadie',

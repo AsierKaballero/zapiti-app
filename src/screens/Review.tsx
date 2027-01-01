@@ -217,6 +217,7 @@ function describe(t: Messages, { event, before, after }: Step, open: boolean, na
     case 'answer': text.push(event.answer === 'subir' ? E.raise(who, bets[after.hand.pending!.level].name) : event.answer === 'quiero' ? E.quiero(who) : E.noQuiero(who)); break
     case 'al-ver': text.push(event.play ? E.alVerPlay(who) : E.alVerFold(who)); break
     case 'say': text.push(E.say(who, t.speech[event.speech])); break
+    case 'aviso': text.push(E.say(who, t.table.tell(names[event.about.from], t.senas[event.about.sena].toLowerCase()))); break
     case 'sena': {
       const seen = event.seenBy.includes(ME)
       if (who && !seen && !open) { text.push(E.senaMissed(who)); break }

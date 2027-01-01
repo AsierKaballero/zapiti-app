@@ -35,7 +35,7 @@ export const pt: Messages = {
     experto: { name: 'Perito', description: 'Disfarça se olhas para ele e engana' },
   },
   speech: { 'ven-a-mi': 'Vem a mim!', 'voy-a-ti': 'Vou a ti', mata: 'Mata!', quieres: 'Queres?', quiero: 'Quero!', 'no-quiero': 'Não quero', jugamos: 'Jogamos!', 'a-casa': 'Vamos para casa',
-    voy: 'Vou!', vale: 'Está bem', 'no-puedo': 'Não posso', 'ya-he-tirado': 'Já joguei', visto: 'Visto!',
+    voy: 'Vou!', vale: 'Está bem', 'no-puedo': 'Não posso', 'ya-he-tirado': 'Já joguei', 'ya-la-vi': 'Já vi', visto: 'Visto!',
     bien: 'Bem jogado!', 'buena-retirada': 'Boa retirada', gana: 'Esta é nossa!', pierde: 'Fica para a próxima', farol: 'Era bluff!' },
   advice: {
     quiero: 'Eu queria.', 'no-quiero': 'Eu não queria.', subir: 'Eu subia.', play: (c) => `Eu jogava ${c}.`,
@@ -132,7 +132,7 @@ export const pt: Messages = {
     rounds: 'Rondas', toPlay: 'Por jogar', ours: 'Nossa', theirs: 'Deles', signing: (g) => `Fazes o sinal: ${g.toLowerCase()}`, alVer: 'Estão al ver. Jogam?',
     decides: (name) => `${name} decide`, calls: (name, bet) => `${name} canta ${bet.toLowerCase()}`, thinking: 'Estão a pensar',
     roundTied: 'Ronda empatada', roundUs: 'Ronda para nós', roundThem: 'Ronda para eles', senaTime: 'Hora dos sinais. Para quem olhas?', youOpen: 'Abres tu, sem pressa', yourTurn: 'É a tua vez', turnOf: (name) => `Joga ${name}`,
-    alVerPlay: 'Jogar', alVerFold: (n) => `Ir para casa (−${n})`, askSena: 'Pedir sinal', askSenaHint: (name) => `Olhas para ${name}`,
+    alVerPlay: 'Jogar', alVerFold: (n) => `Ir para casa (−${n})`, tell: (who, what) => `Vi ${who}: ${what}`, tellHint: (partner) => `Diz a ${partner}. Toda a mesa ouve`, askSena: 'Pedir sinal', askSenaHint: (name) => `Olhas para ${name}`,
     venHint: 'Joga baixo, ganho-a eu', voyHint: 'Deixo-te a ronda', mataHint: 'Joga a tua melhor carta', quiero: 'Quero', noQuiero: 'Não quero', quieres: 'Queres?', senaButton: 'Sinal', talk: 'Falar', tip: 'Pedir conselho',
     byCards: 'Com as cartas', theyDeclined: 'Não quiseram', weDeclined: 'Vocês não quiseram', theyFolded: 'Foram para casa', weFolded: 'Vocês foram para casa', threeTies: 'Três empates: ninguém soma',
     matchWon: 'Partida ganha!', matchLost: 'Partida perdida', delta: (d) => `${d} pontos`, home: 'Voltar ao início', seeRanking: 'Ver ranking',

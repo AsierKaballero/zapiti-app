@@ -6,7 +6,7 @@ import { useI18n } from '../../i18n/useI18n'
 import type { TableSnapshot } from '../../table'
 import { CardBack, PlayingCard } from '../../ui/PlayingCard'
 import { Portrait, type Glance } from '../../ui/Portrait'
-import { speechOf } from './voice'
+import { speechOf, tellOf } from './voice'
 
 /** Orden en pantalla: abajo tú, a la derecha el siguiente, enfrente tu compañero. */
 const PLACES = ['abajo', 'derecha', 'arriba', 'izquierda'] as const
@@ -22,7 +22,7 @@ export function SeatView({ seat, who, snap, names, bets, cry, labels, read, onLo
   const { view, watched } = snap
   const looking = watched?.seat === seat ? watched : null
   const bubble = snap.bubbles.find((b) => b.seat === seat)
-  const line = bubble && (cry === bubble.id ? null : 'bet' in bubble ? bets[bubble.bet].call : speechOf(t, bubble.speech, who.id))
+  const line = bubble && (cry === bubble.id ? null : 'bet' in bubble ? bets[bubble.bet].call : 'about' in bubble ? tellOf(t, bubble.about, names) : speechOf(t, bubble.speech, who.id))
   const sena = looking?.sena ? senaById(looking.sena) : null
   const { tell, shows } = styleOf(who)
   const lookText = !looking ? '' : looking.lookingAt === null ? t.table.looksTable : looking.lookingAt === 0 ? t.table.looksYou : t.table.looksAt(names[looking.lookingAt])

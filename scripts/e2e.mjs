@@ -512,6 +512,45 @@ async function daily(label, viewport) {
   await page.context().close()
 }
 
+/** Contar al compañero una seña cazada a un rival, desde Hablar y al contestar una apuesta. */
+async function telling(label, viewport) {
+  const page = await open(viewport, `aviso ${label}`)
+  await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.5, table3d: false })))
+  await page.reload()
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  await page.waitForSelector('.controls')
+  check(!(await page.$('.badge')), `${label}: sin señas vistas no hay nada que contar`)
+  let told = false, chips = false
+  const end = Date.now() + 80000
+  while (Date.now() < end && !(told && chips)) {
+    if (!(await page.$('.seat.derecha.watched'))) await page.click('.seat.derecha .face', { timeout: 400 }).catch(() => {})
+    if (!chips && (await page.$('.tells .chip'))) {
+      chips = true
+      check(await page.evaluate(() => [...document.querySelectorAll('.tells .chip, .mine > .hand button, .controls button')].every((e) => { const r = e.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight + 1 })) && !(await overflow(page)), `${label}: al contestar también se puede contar, y cabe`)
+      await shot(page, `aviso-${label}-contestar`)
+    } else if (!told && (await page.$('.badge'))) {
+      await page.locator('.controls button', { has: page.locator('.badge') }).click({ timeout: 400 }).catch(() => {})
+      const tell = page.locator('.tray .tell').first()
+      if (await tell.count()) {
+        const text = await tell.locator('strong').textContent()
+        await shot(page, `aviso-${label}-hablar`)
+        if (await tell.click({ timeout: 400 }).then(() => true, () => false)) {
+          told = true
+          check((await page.textContent('.bubble.own')) === text, `${label}: lo cuentas en voz alta («${text}»)`)
+          await shot(page, `aviso-${label}-dicho`)
+        }
+      }
+    }
+    for (const q of ['.hand-end button', '.controls button.act.gold', '.mine > .hand button:enabled', '.controls .act.red:enabled']) {
+      if (Math.random() < (q.includes('.hand button') ? 0.03 : 0.1)) { const b = await page.$(q); if (b) await b.click({ timeout: 300 }).catch(() => {}) }
+    }
+    await page.waitForTimeout(80)
+  }
+  check(told, `${label}: se cuenta una seña al compañero`)
+  if (!chips) console.log(`aviso ${label}: no ha coincidido una apuesta con una seña por contar`)
+  await page.context().close()
+}
+
 /** Fichas y logros: lo bloqueado, lo que se ve al subir de liga y que una partida rellena la ficha. */
 async function achievements(label, viewport) {
   const page = await open(viewport, `logros ${label}`)
@@ -589,6 +628,7 @@ const suites = {
   'repaso-idiomas': reviewLanguages, 'repaso-movil': () => review('movil', sizes.movil), 'repaso-pequeno': () => review('pequeno', sizes.pequeno), 'repaso-escritorio': () => review('escritorio', sizes.escritorio), 'repaso-estrecho': () => review('estrecho', { width: 360, height: 800 }),
   actualiza: updates, escena: scene, lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook, ligas: leagues,
   'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
+  'aviso-movil': () => telling('movil', sizes.movil), 'aviso-pequeno': () => telling('pequeno', sizes.pequeno),
   'logros-movil': () => achievements('movil', sizes.movil), 'logros-pequeno': () => achievements('pequeno', sizes.pequeno),
   gestos: gestures, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),

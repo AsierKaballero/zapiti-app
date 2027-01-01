@@ -1,18 +1,19 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
-import type { Phrase } from '../../ai'
+import type { Phrase, SeenSena } from '../../ai'
 import type { BetText } from '../../content/cantos'
 import type { CharacterSpec } from '../../content/characters'
 import { BETS, isHonest, MAX_BET, SENAS, stakeAt, type SenaId } from '../../engine'
 import { useI18n } from '../../i18n/useI18n'
 import type { TableClient, TableSnapshot } from '../../table'
 import { Icon } from '../../ui/bits'
+import { tellOf } from './voice'
 
 const PHRASES: readonly Phrase[] = ['ven-a-mi', 'voy-a-ti', 'mata']
 export type Tray = 'senas' | 'hablar' | null
 
-interface Props { snap: TableSnapshot; bets: readonly BetText[]; table: TableClient; tray: Tray; setTray: (t: Tray) => void; partner: CharacterSpec; /** Con un compañero aprendiz basta un toque para hacer una seña. */ easy: boolean; onTip?: () => void; tip: string | null }
+interface Props { snap: TableSnapshot; bets: readonly BetText[]; table: TableClient; tray: Tray; setTray: (t: Tray) => void; partner: CharacterSpec; names: readonly string[]; /** Con un compañero aprendiz basta un toque para hacer una seña. */ easy: boolean; onTip?: () => void; tip: string | null }
 
-export function Controls({ snap, bets, table, tray, setTray, partner, easy, onTip, tip }: Props) {
+export function Controls({ snap, bets, table, tray, setTray, partner, names, easy, onTip, tip }: Props) {
   const { t } = useI18n()
   const { view } = snap
   const { legal, pending } = view
@@ -20,12 +21,14 @@ export function Controls({ snap, bets, table, tray, setTray, partner, easy, onTi
     return <div className="controls"><button className="act gold" onClick={() => table.send({ type: 'al-ver', play: true })}>{t.table.alVerPlay}</button><button className="act" onClick={() => table.send({ type: 'al-ver', play: false })}>{t.table.alVerFold(view.rules.alVerFold)}</button></div>
 
   const answering = legal.answer && !snap.delegated
+  const tell = (about: SeenSena) => { table.send({ type: 'aviso', about }); setTray(null) }
   const next = Math.min(view.bet + 1, MAX_BET)
   return (
     <>
       {tip && <p className="tip">{tip}</p>}
       {tray === 'senas' && <SenaTray table={table} mine={(s) => isHonest(s, view.cards)} easy={easy} onDone={() => setTray(null)} />}
-      {tray === 'hablar' && <div className="tray"><button onClick={() => { table.send({ type: 'ask-sena' }); setTray(null) }}><strong>{t.table.askSena}</strong><small>{t.table.askSenaHint(partner.name)}</small></button>{PHRASES.map((p) => <button key={p} onClick={() => { table.send({ type: 'say', phrase: p }); setTray(null) }}><strong>{t.speech[p]}</strong><small>{{ 'ven-a-mi': t.table.venHint, 'voy-a-ti': t.table.voyHint, mata: t.table.mataHint }[p]}</small></button>)}</div>}
+      {tray === 'hablar' && <div className="tray">{snap.tellable.map((s) => <button key={`${s.from}${s.sena}`} className="tell" onClick={() => tell(s)}><strong>{tellOf(t, s, names)}</strong><small>{t.table.tellHint(partner.name)}</small></button>)}<button onClick={() => { table.send({ type: 'ask-sena' }); setTray(null) }}><strong>{t.table.askSena}</strong><small>{t.table.askSenaHint(partner.name)}</small></button>{PHRASES.map((p) => <button key={p} onClick={() => { table.send({ type: 'say', phrase: p }); setTray(null) }}><strong>{t.speech[p]}</strong><small>{{ 'ven-a-mi': t.table.venHint, 'voy-a-ti': t.table.voyHint, mata: t.table.mataHint }[p]}</small></button>)}</div>}
+      {answering && snap.tellable.length > 0 && <div className="tells" role="group" aria-label={t.table.tellHint(partner.name)}>{snap.tellable.map((s) => <button key={`${s.from}${s.sena}`} className="chip" onClick={() => tell(s)}><Icon name="voz" />{tellOf(t, s, names)}</button>)}</div>}
       <div className={`controls ${answering ? 'answering' : ''}`}>
         {answering && pending ? (
           <>
@@ -38,7 +41,7 @@ export function Controls({ snap, bets, table, tray, setTray, partner, easy, onTi
           <>
             <button className="act red" title={t.table.betHint(BETS[next], view.stake)} disabled={!legal.bet || !snap.canAct} onClick={() => table.send({ type: 'bet' })}>{bets[next].name}</button>
             <button className="act" aria-expanded={tray === 'senas'} onClick={() => setTray(tray === 'senas' ? null : 'senas')}><Icon name="ojo" />{t.table.senaButton}</button>
-            <button className="act" aria-expanded={tray === 'hablar'} onClick={() => setTray(tray === 'hablar' ? null : 'hablar')}><Icon name="voz" />{t.table.talk}</button>
+            <button className="act" aria-expanded={tray === 'hablar'} onClick={() => setTray(tray === 'hablar' ? null : 'hablar')}><Icon name="voz" />{t.table.talk}{snap.tellable.length > 0 && <span className="badge" role="img" aria-label={t.table.tellHint(partner.name)}>{snap.tellable.length}</span>}</button>
           </>
         )}
         {onTip && <button className="act square" aria-label={t.table.tip} disabled={!(answering || (legal.play && snap.canAct))} onClick={onTip}><Icon name="idea" /></button>}

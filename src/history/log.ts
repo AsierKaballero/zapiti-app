@@ -1,4 +1,4 @@
-import type { Phrase } from '../ai'
+import type { Phrase, SeenSena } from '../ai'
 import { applyAction, openHand, type GameState, type HandStart, type RuleSet, type Seat, type SeatAction, type SenaId } from '../engine'
 
 /** Todo lo que pasa en una mano, en orden: jugadas, señas y lo que se dice. */
@@ -7,6 +7,11 @@ export type LogEvent =
   /** `seenBy`: quiénes la captaron. */
   | { type: 'sena'; seat: Seat; sena: SenaId; seenBy: readonly Seat[] }
   | { type: 'say'; seat: Seat; speech: Phrase | 'quieres' }
+  /** Cuenta en voz alta a su compañero una seña que ha visto a un rival. */
+  | { type: 'aviso'; seat: Seat; about: SeenSena }
+
+/** Lo que mueve la partida, a diferencia de señas y palabras. */
+export const isPlayed = (event: LogEvent): event is SeatAction => event.type !== 'sena' && event.type !== 'say' && event.type !== 'aviso'
 
 /** Reparto inicial y sucesos. El motor reconstruye el resto. */
 export interface HandLog extends Omit<HandStart, 'rules'> { events: readonly LogEvent[] }
@@ -41,7 +46,7 @@ export function replayHand(rules: RuleSet, log: HandLog): Step[] {
   const steps: Step[] = [{ event: null, before: state, after: state }]
   for (const event of log.events) {
     const before = state
-    if (event.type !== 'sena' && event.type !== 'say') state = applyAction(state, event)
+    if (isPlayed(event)) state = applyAction(state, event)
     steps.push({ event, before, after: state })
   }
   return steps

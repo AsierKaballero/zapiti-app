@@ -22,6 +22,7 @@ import { StoryLines } from './StoryLines'
 import { useDossier } from './useDossier'
 import { useStory, type Story } from './useStory'
 import { useTableSound } from './useTableSound'
+import { tellOf } from './voice'
 
 const Escena = lazy(() => import('../../escena/Escena'))
 /** Si la mesa en 3D no se puede descargar o falla, se juega en la plana. */
@@ -124,14 +125,14 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
         <RoundDots snap={snap} />
         {cry && 'bet' in cry && <p key={cry.id} className="cry"><small>{cry.seat === 0 ? t.table.youCall : names[cry.seat]}</small>{bets[cry.bet].call}</p>}
         <Trick snap={snap} names={names} />
-        {snap.bubbles.map((b) => b.seat === 0 && 'speech' in b && <p key={b.id} className="bubble own">{t.speech[b.speech]}</p>)}
+        {snap.bubbles.map((b) => b.seat === 0 && !('bet' in b) && <p key={b.id} className="bubble own">{'about' in b ? tellOf(t, b.about, names) : t.speech[b.speech]}</p>)}
       </main>
 
       <section className="mine">
         {!over && practice && <p className="brief">{t.moment.practice}</p>}
         {!over && !practice && brief && <p className="brief">{brief}</p>}
         {!over && <div className="status-row"><Status snap={snap} names={names} bets={bets} />{snap.waiting && <button className="chip" onClick={() => active.send({ type: 'hurry' })}>{snap.waiting === 'senas' ? t.table.ready : t.table.speedUp}<Icon name="adelante" /></button>}</div>}
-        {!over ? <Controls snap={snap} bets={bets} table={active} tray={tray} setTray={setTray} partner={cast[1]} easy={skills[1] === 'aprendiz'} onTip={allowed(settings.tips, topRival(skills) === 'aprendiz') ? askTip : undefined} tip={tip?.at === moment ? tip.text : null} />
+        {!over ? <Controls snap={snap} bets={bets} table={active} tray={tray} setTray={setTray} partner={cast[1]} names={names} easy={skills[1] === 'aprendiz'} onTip={allowed(settings.tips, topRival(skills) === 'aprendiz') ? askTip : undefined} tip={tip?.at === moment ? tip.text : null} />
           : practice ? (
             <div className={`hand-end ${view.result!.winner === 0 ? 'us' : 'them'}`} role="status">
               <h2>{view.result!.winner === 0 ? t.table.pointsUs(view.result!.points) : view.result!.winner === 1 ? t.table.pointsThem(view.result!.points) : t.table.noHand}</h2>
