@@ -49,8 +49,7 @@ section { display: grid; gap: 10px; }
 .hero .settings { position: absolute; right: 8px; top: 8px; z-index: 1; }
 .hero-cards { display: flex; justify-content: center; height: 128px; }
 .hero-cards .card { width: 72px; margin: 0 -10px; filter: drop-shadow(0 4px 6px #0006); }
-.hero-cards .card:nth-child(1) { transform: rotate(-13deg) translateY(10px); } .hero-cards .card:nth-child(3) { transform: rotate(13deg) translateY(10px); }
-.hero-cards .card:nth-child(2) { z-index: 0; } .hero-cards .card:nth-child(3) { z-index: 1; }
+.hero-cards .card:nth-child(1) { transform: rotate(-15deg) translateY(12px); } .hero-cards .card:nth-child(2) { transform: rotate(-5deg); } .hero-cards .card:nth-child(3) { transform: rotate(5deg); } .hero-cards .card:nth-child(4) { transform: rotate(15deg) translateY(12px); }
 .home .page { margin-top: -38px; position: relative; padding-top: 0; }
 .panel { background: var(--papel); border-radius: 20px; padding: 20px; gap: 16px; box-shadow: 0 6px 22px #17231d1f; }
 .resume { justify-items: stretch; text-align: center; }
