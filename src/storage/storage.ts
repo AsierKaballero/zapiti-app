@@ -7,7 +7,7 @@ import { NO_RECORDS, type Records } from '../achievements/records'
 import { NO_DAILY, type DailyState } from '../challenge/progress'
 import type { CantosId } from '../content/cantos'
 import type { CharacterId } from '../content/characters'
-import type { PlaceId } from '../content/places'
+import type { PlaceWins, Variant } from '../content/places'
 import type { PrizeIds } from '../content/prizes'
 import type { GameState } from '../engine'
 import type { ArchivedGame } from '../history/archive'
@@ -55,7 +55,7 @@ export interface Schema {
   /** Lecciones acabadas sin fallar ninguna pregunta. */
   quiz: string[]
   /** Partida en curso. `helped`: se ha pedido algún consejo. Sin `cast`, quién se sienta lo dice la semilla; sin `place`, el escenario es el de la liga. */
-  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[]; place?: PlaceId; cast?: readonly CharacterId[]; helped?: boolean } | null
+  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[]; place?: Variant; cast?: readonly CharacterId[]; helped?: boolean } | null
   /** Partidas acabadas contra bots, para repasarlas. */
   games: ArchivedGame[]
   /** Reto diario: avance, racha y mano a medias. */
@@ -63,6 +63,8 @@ export interface Schema {
   /** Lo averiguado de cada personaje y los logros por jugadas. */
   dossier: DossierState
   feats: FeatState
+  /** Partidas ganadas en cada escenario, con su luz. */
+  places: PlaceWins
   /** Lo hecho fuera de la mesa y las marcas personales. */
   deeds: Deeds
   records: Records
@@ -80,6 +82,7 @@ export const DEFAULTS: Schema = {
   daily: NO_DAILY,
   dossier: {},
   feats: {},
+  places: {},
   deeds: NO_DEEDS,
   records: NO_RECORDS,
   match: null,

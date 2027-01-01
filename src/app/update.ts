@@ -9,6 +9,13 @@ const canReload = () => (document.visibilityState === 'hidden' ? SAVED : QUIET).
 /** Código y estilos con los que se abrió esta página: identifican su versión. */
 const ownFiles = () => [...document.querySelectorAll('head script[src], head link[rel=stylesheet]')].map((e) => (e.getAttribute('src') ?? e.getAttribute('href'))!)
 
+/** Espera a que una versión acabe de instalarse o se descarte. */
+const settled = (worker: ServiceWorker | null) => new Promise<void>((resolve) => {
+  const look = () => { if (!worker || worker.state === 'activated' || worker.state === 'redundant') resolve() }
+  worker?.addEventListener('statechange', look)
+  look()
+})
+
 /**
  * Guarda la app para usarla sin conexión y la mantiene al día. Al abrirla con
  * conexión ya llega la versión publicada (`public/sw-al-dia.js`). Si sale otra
@@ -46,7 +53,13 @@ export function keepUpdated(): void {
   window.addEventListener('vite:preloadError', () => { if (stale) window.location.reload() })
   window.addEventListener('load', () => {
     void serviceWorker.register('./sw.js', { scope: './' }).then((registration) => {
-      const look = async () => { try { await registration.update() } catch { /* sin conexión o bloqueado */ } }
+      const look = async () => {
+        try {
+          // Si aún se instala la anterior, el navegador da por hecha la comprobación y se perdería la última.
+          await settled(registration.installing ?? registration.waiting)
+          await registration.update()
+        } catch { /* sin conexión o bloqueado */ }
+      }
       // El navegador puede aplazar su propia comprobación mientras la mesa está en marcha.
       void look()
       // En el móvil la app se reanuda sin volver a cargarse: se mira al volver a ella.
