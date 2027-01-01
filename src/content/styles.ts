@@ -49,6 +49,16 @@ export const STYLES: Record<CharacterId, CharacterStyle> = {
   fulgencio: style('lanzado', 'nudillos', 'juego', { bold: 1.4, pace: 1.2, nerve: 0.07 }),
   damian: style('lanzado', 'nudillos', 'juego', { raise: 1.6, talk: 0.8 }),
   rocio: style('lanzado', 'nudillos', 'farol', { bluff: 1.5, pace: 0.7 }),
+  // Familia de la Dehesa: tamborilean con los dedos.
+  leonor: style('farolero', 'dedos', 'farol', { bluff: 3.4, pace: 1.3, nerve: 0.05 }),
+  adela: style('farolero', 'dedos', 'juego', { bluff: 2, raise: 1.4, eye: 0.08 }),
+  alvaro: style('farolero', 'dedos', 'farol', { bold: 1.4, raise: 1.7, pace: 0.8 }),
+  diego: style('farolero', 'dedos', 'juego', { nerve: 0.08, tricks: 2, talk: 0.7 }),
+  // Familia del Colmenar: espantan una abeja que no está.
+  meliton: style('farolero', 'abeja', 'juego', { bluff: 3.2, tricks: 2.5, talk: 1.3, pace: 1.2 }),
+  gabriel: style('farolero', 'abeja', 'farol', { raise: 0.9, talk: 1.3 }),
+  jimena: style('farolero', 'abeja', 'juego', { bluff: 2.6, talk: 0.5, tricks: 2 }),
+  hugo: style('farolero', 'abeja', 'farol', { bluff: 3.8, talk: 1.8, pace: 0.7 }),
   tome: style('prudente', 'cartas', 'farol', { bold: 0.8, raise: 1.1, pace: 0.9 }),
 }
 

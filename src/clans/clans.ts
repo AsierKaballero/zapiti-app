@@ -3,13 +3,14 @@ import type { CharacterId } from '../content/characters'
 import type { CardId } from '../engine'
 
 /** Familias de sangre, para distinguirlas de las maneras de jugar de `content/styles.ts`. */
-export type ClanId = 'olivar' | 'queseria' | 'fragua'
+export type ClanId = 'olivar' | 'queseria' | 'fragua' | 'dehesa' | 'colmenar'
 export type Kin = 'abuela' | 'abuelo' | 'hija' | 'hijo' | 'nuera' | 'yerno' | 'nieta' | 'nieto'
 export type GiftId = 'tinajas' | 'vareo' | 'cuatro-de-antes' | 'tabla' | 'horno' | 'siete-de-antes' | 'chinos-de-hierro' | 'repique' | 'as-de-antes'
+  | 'jamones' | 'tapete-de-cuero' | 'siete-de-oros-de-antes' | 'miel' | 'abejas' | 'treses-de-antes'
 /** Lo que hay que saber de la familia: haber jugado contra la mitad o contra todos, o tener sus fichas completas. */
 export type Milestone = 'mitad' | 'todos' | 'fichas'
 
-export interface Gift { id: GiftId; at: Milestone; /** Carta de la baraja antigua que trae. */ card?: CardId; /** Se lleva puesto: se elige con los demás premios. */ prize?: boolean }
+export interface Gift { id: GiftId; at: Milestone; /** Cartas de la baraja antigua que trae. */ cards?: readonly CardId[]; /** Se lleva puesto: se elige con los demás premios. */ prize?: boolean }
 /** Alguien de la familia, con su pareja y sus hijos. */
 export interface Branch { id: CharacterId; kin: Kin; with?: { id: CharacterId; kin: Kin }; children?: readonly Branch[] }
 export interface Clan {
@@ -30,7 +31,7 @@ export const CLANS: readonly Clan[] = [
         { id: 'julian', kin: 'hijo', children: [{ id: 'tome', kin: 'nieto' }] },
       ],
     },
-    gifts: [{ id: 'tinajas', at: 'mitad' }, { id: 'vareo', at: 'todos' }, { id: 'cuatro-de-antes', at: 'fichas', card: '4-bastos' }],
+    gifts: [{ id: 'tinajas', at: 'mitad' }, { id: 'vareo', at: 'todos' }, { id: 'cuatro-de-antes', at: 'fichas', cards: ['4-bastos'] }],
   },
   {
     id: 'queseria',
@@ -40,7 +41,7 @@ export const CLANS: readonly Clan[] = [
         { id: 'ovidio', kin: 'hijo', children: [{ id: 'mateo', kin: 'nieto' }] },
       ],
     },
-    gifts: [{ id: 'tabla', at: 'mitad' }, { id: 'horno', at: 'todos' }, { id: 'siete-de-antes', at: 'fichas', card: '7-copas' }],
+    gifts: [{ id: 'tabla', at: 'mitad' }, { id: 'horno', at: 'todos' }, { id: 'siete-de-antes', at: 'fichas', cards: ['7-copas'] }],
   },
   {
     id: 'fragua',
@@ -50,7 +51,27 @@ export const CLANS: readonly Clan[] = [
         { id: 'damian', kin: 'hijo', children: [{ id: 'rocio', kin: 'nieta' }] },
       ],
     },
-    gifts: [{ id: 'chinos-de-hierro', at: 'mitad', prize: true }, { id: 'repique', at: 'todos' }, { id: 'as-de-antes', at: 'fichas', card: '1-espadas' }],
+    gifts: [{ id: 'chinos-de-hierro', at: 'mitad', prize: true }, { id: 'repique', at: 'todos' }, { id: 'as-de-antes', at: 'fichas', cards: ['1-espadas'] }],
+  },
+  {
+    id: 'dehesa',
+    tree: {
+      id: 'leonor', kin: 'abuela', children: [
+        { id: 'evaristo', kin: 'hijo', children: [{ id: 'alvaro', kin: 'nieto' }] },
+        { id: 'adela', kin: 'hija', children: [{ id: 'diego', kin: 'nieto' }] },
+      ],
+    },
+    gifts: [{ id: 'jamones', at: 'mitad' }, { id: 'tapete-de-cuero', at: 'todos', prize: true }, { id: 'siete-de-oros-de-antes', at: 'fichas', cards: ['7-oros'] }],
+  },
+  {
+    id: 'colmenar',
+    tree: {
+      id: 'meliton', kin: 'abuelo', children: [
+        { id: 'casilda', kin: 'hija', children: [{ id: 'jimena', kin: 'nieta' }] },
+        { id: 'gabriel', kin: 'hijo', children: [{ id: 'hugo', kin: 'nieto' }] },
+      ],
+    },
+    gifts: [{ id: 'miel', at: 'mitad' }, { id: 'abejas', at: 'todos' }, { id: 'treses-de-antes', at: 'fichas', cards: ['3-oros', '3-copas', '3-espadas', '3-bastos'] }],
   },
 ]
 
@@ -59,6 +80,10 @@ export const membersOf = ({ tree }: Pick<Clan, 'tree'>): CharacterId[] => {
   const all: CharacterId[] = []
   for (let row: readonly Branch[] = [tree]; row.length; row = row.flatMap((b) => b.children ?? [])) all.push(...row.flatMap((b) => (b.with ? [b.id, b.with.id] : [b.id])))
   return all
+}
+export const kinOf = ({ tree }: Pick<Clan, 'tree'>, id: CharacterId): Kin => {
+  const find = (b: Branch): Kin | undefined => (b.id === id ? b.kin : b.with?.id === id ? b.with.kin : b.children?.reduce<Kin | undefined>((kin, c) => kin ?? find(c), undefined))
+  return find(tree)!
 }
 export const clanOf = (id: CharacterId): Clan | undefined => CLANS.find((c) => membersOf(c).includes(id))
 /** Ya se ha acabado una partida en su contra. */

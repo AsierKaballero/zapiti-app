@@ -20,7 +20,7 @@ function dibujo(de: CardId | Back, antigua = false) {
 
 export function PlayingCard({ card, className = '' }: { card: CardId; className?: string }) {
   const { t } = useI18n(), gifts = useGifts()
-  return <svg className={`card ${className}`} viewBox="0 0 100 154" role="img" aria-label={cardName(t, card)} dangerouslySetInnerHTML={dibujo(card, gifts.some((g) => g.card === card))} />
+  return <svg className={`card ${className}`} viewBox="0 0 100 154" role="img" aria-label={cardName(t, card)} dangerouslySetInnerHTML={dibujo(card, gifts.some((g) => g.cards?.includes(card)))} />
 }
 
 /** Carta boca abajo, con el reverso elegido o con el que se pida. */
