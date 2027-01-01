@@ -271,7 +271,7 @@ export const pt: Messages = {
     title: 'Famílias', lead: 'Joga contra cada parente para completar a árvore. Todos te contam um pedaço da sua história.',
     met: (n, total) => `Conheces ${n} de ${total}`, notPlayed: 'Ainda não jogaste contra esta pessoa', file: (n, total) => `Ficha: ${n} de ${total}`,
     invite: 'Convidar', invited: (name) => `${name} vai sentar-se como rival.`, uninvite: 'Retirar o convite',
-    rows: ['Avós', 'Filhos', 'Netos'], hint: 'Toca em alguém para ver a sua ficha ou convidar.', wear: 'Usá-los', rival: 'Ver a ficha',
+    hint: 'Toca em alguém para ver a sua ficha ou convidar.', wear: 'Usá-los', rival: 'Ver a ficha',
     story: 'A sua história', untold: (n) => (n === 1 ? 'Falta ouvir um pedaço.' : `Falta ouvir ${n} pedaços.`), told: (name, clan) => `${name} contou-te algo: ${clan}`,
     gifts: 'Presentes', gift: (name) => `Presente! ${name}`, putAway: 'Guardar', takeOut: 'Tirar', together: (names, clan) => `${clan}: ${names} são parentes.`,
     goals: { mitad: 'Joga contra metade da família', todos: 'Joga contra toda a família', fichas: 'Completa as fichas de todos' },

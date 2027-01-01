@@ -272,7 +272,7 @@ export const fr: Messages = {
     title: 'Familles', lead: 'Joue contre chaque parent pour compléter l’arbre. Chacun te raconte un bout de leur histoire.',
     met: (n, total) => `Tu en connais ${n} sur ${total}`, notPlayed: 'Tu n’as pas encore joué contre cette personne', file: (n, total) => `Fiche : ${n} sur ${total}`,
     invite: 'Inviter', invited: (name) => `${name} s’assiéra en face, comme rival.`, uninvite: 'Annuler l’invitation',
-    rows: ['Grands-parents', 'Enfants', 'Petits-enfants'], hint: 'Touche quelqu’un pour voir sa fiche ou l’inviter.', wear: 'Les mettre', rival: 'Voir sa fiche',
+    hint: 'Touche quelqu’un pour voir sa fiche ou l’inviter.', wear: 'Les mettre', rival: 'Voir sa fiche',
     story: 'Leur histoire', untold: (n) => (n === 1 ? 'Il reste un bout à entendre.' : `Il reste ${n} bouts à entendre.`), told: (name, clan) => `${name} t’a raconté quelque chose : ${clan}`,
     gifts: 'Cadeaux', gift: (name) => `Cadeau ! ${name}`, putAway: 'Ranger', takeOut: 'Sortir', together: (names, clan) => `${clan} : ${names} sont parents.`,
     goals: { mitad: 'Joue contre la moitié de la famille', todos: 'Joue contre toute la famille', fichas: 'Complète la fiche de chacun' },
