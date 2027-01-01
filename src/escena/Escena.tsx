@@ -1,4 +1,4 @@
-import type { Back } from '../content/prizes'
+import type { Back, Felt } from '../content/prizes'
 import { useEffect, useRef } from 'react'
 import type { Gift } from '../clans/clans'
 import type { Place } from '../content/places'
@@ -21,7 +21,7 @@ function estado({ view, watched, gaze, shownRound, bubbles }: TableSnapshot, cas
 }
 
 /** La mesa en 3D. Se descarga aparte: el resto de la app no carga three.js. */
-export default function Escena({ snap, cast, place, felt, back, gifts, paused, onHit, onReady, onFail }: { snap: TableSnapshot; cast: Reparto; place: Place; felt: string; back: Back; gifts: readonly Gift[]; paused: boolean; onHit: (power: number, seat: Seat) => void; onReady: () => void; onFail: () => void }) {
+export default function Escena({ snap, cast, place, felt, back, gifts, paused, onHit, onReady, onFail }: { snap: TableSnapshot; cast: Reparto; place: Place; felt: Felt; back: Back; gifts: readonly Gift[]; paused: boolean; onHit: (power: number, seat: Seat) => void; onReady: () => void; onFail: () => void }) {
   const ancla = useRef<HTMLSpanElement>(null)
   const mesa = useRef<Mesa | null>(null)
   const ultimo = useRef({ snap, cast })

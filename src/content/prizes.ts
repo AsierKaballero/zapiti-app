@@ -16,7 +16,7 @@ interface Prize { goal?: Goal }
 
 const feat = (id: FeatId, level: number): Goal => ({ kind: 'feat', feat: id, level })
 
-export interface Felt extends Prize { color: string; dark: string }
+export interface Felt extends Prize { color: string; dark: string; /** Cuero con el dibujo repujado. */ tooled?: boolean }
 const FELTS = {
   verde: { color: '#37805a', dark: '#214a38' },
   granate: { color: '#8f3036', dark: '#54191f', goal: { kind: 'streak', need: 3 } },
@@ -25,6 +25,7 @@ const FELTS = {
   pizarra: { color: '#4d5a60', dark: '#2b3338', goal: { kind: 'total', need: 60 } },
   olivar: { color: '#6b7a3c', dark: '#3b4520', goal: feat('buena-retirada', 2) },
   noche: { color: '#3a3f66', dark: '#1e2140', goal: feat('cazasenas', 2) },
+  cuero: { color: '#8f5632', dark: '#4f2c18', tooled: true, goal: { kind: 'gift', id: 'tapete-de-cuero' } },
 } satisfies Record<string, Felt>
 
 /** Reverso de la baraja: fondo, línea y dibujo que se repite, en una casilla de 12 × 12 con el origen en el centro. */

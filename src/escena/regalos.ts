@@ -4,7 +4,7 @@ import type { PlaceId } from '../content/places'
 import { F, lienzo, type Copia, type Taller } from './taller'
 
 /** Regalos de las familias que se ven en la mesa. Cada uno se monta con las herramientas del escenario, en el sitio que sea. */
-export const REGALOS: Partial<Record<GiftId, (t: Taller, lugar: PlaceId) => void>> = { tinajas, vareo, tabla, horno }
+export const REGALOS: Partial<Record<GiftId, (t: Taller, lugar: PlaceId) => void>> = { tinajas, vareo, tabla, horno, jamones, miel, abejas }
 
 /** Tres tinajas de aceite, a la vista entre los jugadores. */
 function tinajas({ many, lathe, mat, barro }: Taller) {
@@ -65,4 +65,49 @@ function horno({ put, group, mat, cada, halo }: Taller, lugar: PlaceId) {
   const fuego = [0xff7a1f, 0xffb52e, 0xfff0a0].map((color, i) => { const g = new T.Shape(); g.moveTo(0, 0); g.bezierCurveTo(-.42, .1, -.28, .45, -.05, .8); g.bezierCurveTo(.02, .55, .42, .45, .28, .1); g.lineTo(0, 0); const m = new T.Mesh(new T.ShapeGeometry(g), new T.MeshBasicMaterial({ color, fog: false })); m.position.set(x + [-.1, .12, .02][i], y + 1.78, z - .2 + i * .06); m.scale.setScalar(1.1 - i * .25); group.add(m); return m })
   let t = 0
   cada.push((dt) => { t += dt; fuego.forEach((m, i) => { m.scale.y = (1.1 - i * .25) * (1 + .16 * Math.sin(t * (7 + i * 2) + i)); m.scale.x = (1.1 - i * .25) * (1 + .1 * Math.sin(t * 5 + i * 2)) }); luz.material.opacity = .6 + .1 * Math.sin(t * 6) })
+}
+
+/** Jamones que cuelgan de las vigas de la boiga. */
+function jamones({ many, lathe, mat }: Taller, lugar: PlaceId) {
+  if (lugar !== 'boiga') return
+  const pieza = lathe([[.01, 0], [.34, .06], [.56, .38], [.56, .78], [.36, 1.25], [.16, 1.62], [.12, 1.95], [.16, 2.06], [.12, 2.22], [.01, 2.26]], 22).scale(1, 1, .62)
+  const sitios = [[-2.9, -9.6, 1], [-1.75, -9.9, .9], [1.75, -9.9, .92], [2.9, -9.6, 1.04], [-4.1, -9.5, .9], [4.15, -9.5, .9]], alto = (i: number) => 2.05 + (i % 2) * .35
+  many(pieza, mat(0x96492a, 'skin'), sitios.map(([x, z, s], i): Copia => [[x, alto(i), z], [0, i * 1.3, .05 * (i % 3 - 1)], [s, s, s]]))
+  many(new T.SphereGeometry(.34, 16, 10).scale(1, 1.25, .25), mat(0xe9c998), sitios.map(([x, z, s], i): Copia => [[x, alto(i) + .62 * s, z + .29 * s], [-.06, 0, .25], [s, s, s]]), false)
+  many(new T.SphereGeometry(.13, 10, 8).scale(1, 1.5, 1), mat(0x2a2022), sitios.map(([x, z, s], i): Copia => [[x, alto(i) + 2.16 * s, z], [0, 0, 0], [s, s, s]]), false)
+  many(new T.CylinderGeometry(.025, .025, 1, 6), mat(0xd8c08a), sitios.map(([x, z, s], i): Copia => { const de = alto(i) + 2.1 * s; return [[x, (de + 7.2) / 2, z], [0, 0, 0], [1, 7.2 - de, 1]] }), false)
+}
+
+/** Un tocón con el tarro de miel y tres velas encendidas. */
+function miel({ put, many, lathe, mat, madera, halo, group, cada }: Taller) {
+  const x = 2.15, z = -7.7, y = F + 3.2
+  put(lathe([[.01, 0], [1.05, 0], [.9, .5], [.84, 1.8], [.92, 3.2], [.01, 3.2]], 14), madera, x, F, z); put(new T.CylinderGeometry(.84, .84, .03, 20), mat(0xd9b27c, 'wood'), x, y + .01, z, 1, false)
+  put(lathe([[.01, 0], [.33, 0], [.38, .08], [.38, .56], [.30, .68], [.30, .76], [.01, .76]], 24), mat(0xe39a1e), x - .30, y, z + .05); put(lathe([[.47, 0], [.40, .10], [.34, .22], [.01, .25]], 18), mat(0xf3ead6, 'cloth'), x - .30, y + .68, z + .05)
+  put(new T.BoxGeometry(.34, .26, .02), mat(0xfbf4e0), x - .30, y + .32, z + .43, 1, false); put(new T.SphereGeometry(.075, 10, 8).scale(1.3, 1, .4), mat(0xe0a020), x - .30, y + .33, z + .45, 1, false)
+  const velas = [[.28, .22, .75], [.52, -.10, .52], [.14, -.34, .98]]
+  many(new T.CylinderGeometry(.13, .14, 1, 16), mat(0xeec46a), velas.map(([a, b, h]): Copia => [[x + a, y + h / 2, z + b], [0, 0, 0], [1, h, 1]]))
+  const llama = new T.ConeGeometry(.055, .2, 8), fuego = new T.MeshBasicMaterial({ color: 0xffd76a, fog: false }), llamas = velas.map(([a, b, h]) => { const m = new T.Mesh(llama, fuego); m.position.set(x + a, y + h + .12, z + b); group.add(m); return m }), luz = halo(x + .3, y + 1, z + .2, 2.2); group.add(luz)
+  let t = 0; cada.push((dt) => { t += dt; llamas.forEach((m, i) => { m.scale.y = 1 + .18 * Math.sin(t * 9 + i * 2) }); luz.material.opacity = .42 + .06 * Math.sin(t * 7) })
+}
+
+/** En el campo, corros de flores junto a la mesa y abejas que van de una a otra. */
+function abejas({ N, many, mat, cada }: Taller, lugar: PlaceId) {
+  if (lugar !== 'campo') return
+  const flores = Array.from({ length: 46 }, (_, i): [number, number, number, number] => { const lado = i % 2 ? 1 : -1; return [lado * (1.7 + N(i, 1) * 3.6), F + .5 + N(i, 2) * .75, -5.4 - N(i, 3) * 4, .8 + N(i, 4) * .5] })
+  many(new T.CylinderGeometry(.025, .035, 1, 5), mat(0x5f8a3c), flores.map(([x, y, z]): Copia => [[x, (F + y) / 2, z], [0, 0, 0], [1, y - F, 1]]), false)
+  const tonos = ['#f6f0e0', '#e8a0b8', '#a98ad0', '#f2c738', '#e0603a']
+  many(new T.SphereGeometry(.13, 8, 6).scale(1, .35, .6), mat(0xffffff), flores.flatMap(([x, y, z, s], i) => Array.from({ length: 6 }, (_, k): Copia => { const a = (k / 6) * 6.283; return [[x + Math.cos(a) * .15 * s, y + Math.sin(a) * .15 * s * .8, z + Math.sin(a) * .06], [.5, 0, a], [s, s, s], tonos[i % 5]] })), false)
+  many(new T.SphereGeometry(.085, 10, 8), mat(0xd9901c), flores.map(([x, y, z, s], i): Copia => [[x, y, z + .05], [0, 0, 0], [s, s, s * .7], i % 5 === 3 ? '#8a4a1c' : undefined]), false)
+  const n = 12, vacias = Array.from({ length: n }, (): Copia => [[0, 0, 0]])
+  const partes = [many(new T.SphereGeometry(.085, 10, 8).scale(1.45, 1, 1), mat(0xf0b428), vacias), many(new T.TorusGeometry(.074, .024, 6, 14).rotateY(Math.PI / 2), mat(0x2a1a12), vacias, false), many(new T.SphereGeometry(.09, 8, 5).scale(.6, .1, 1.5), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .7 }), vacias, false)].flat()
+  const o = new T.Object3D(); let t = 0
+  cada.push((dt) => {
+    t += dt
+    for (let i = 0; i < n; i++) {
+      const en = (k: number) => flores[(i * 7 + k * 5) % flores.length], paso = t / (2.6 + N(i, 5)) + i, k = Math.floor(paso), u = Math.min(1, (paso - k) * 1.7), e = u * u * (3 - 2 * u), a = en(k), b = en(k + 1)
+      o.position.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + .26 + Math.sin(e * Math.PI) * 1.1 + Math.sin(t * 9 + i) * .04, a[2] + (b[2] - a[2]) * e + .12)
+      o.rotation.set(0, b[0] < a[0] ? Math.PI : 0, Math.sin(t * 5 + i) * .15); o.updateMatrix(); for (const p of partes) p.setMatrixAt(i, o.matrix)
+    }
+    for (const p of partes) p.instanceMatrix.needsUpdate = true
+  })
 }

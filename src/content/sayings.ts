@@ -14,5 +14,5 @@ export interface Saying {
 export const SAYINGS: Partial<Record<CharacterId, Saying>> = {
   evaristo: { text: 'Hoixhi a sorti é miña', speech: 'manegu' },
   nico: { text: 'Esta vai de verdai', speech: 'valverdeiru' },
-  casilda: { text: 'Istu é mel', speech: 'lagarteiru' },
+  casilda: { text: 'Istu é mel', speech: 'valverdeiru' },
 }
