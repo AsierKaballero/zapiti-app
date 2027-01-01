@@ -41,6 +41,14 @@ export const STYLES: Record<CharacterId, CharacterStyle> = {
   amparo: style('prudente', 'panuelo', 'farol', { raise: 0.9, betAt: 0.06 }),
   julian: style('prudente', 'cartas', 'farol', { bold: 0.65, pace: 1.35 }),
   ines: style('prudente', 'cartas', 'farol', { nerve: -0.1, tricks: 1.2 }),
+  // Familia de la Quesería: gafas o sudor en la frente, según a quién salgan.
+  justa: style('equilibrado', 'gafas', 'juego', { nerve: 0.05, talk: 1.4, eye: 0.05 }),
+  marina: style('equilibrado', 'gafas', 'farol', { bluff: 1.3, pace: 0.9 }),
+  mateo: style('equilibrado', 'frente', 'farol', { pace: 0.7, betAt: -0.04 }),
+  // Familia de la Fragua: golpean la mesa, menos Nico y Saturnina.
+  fulgencio: style('lanzado', 'nudillos', 'juego', { bold: 1.4, pace: 1.2, nerve: 0.07 }),
+  damian: style('lanzado', 'nudillos', 'juego', { raise: 1.6, talk: 0.8 }),
+  rocio: style('lanzado', 'nudillos', 'farol', { bluff: 1.5, pace: 0.7 }),
   tome: style('prudente', 'cartas', 'farol', { bold: 0.8, raise: 1.1, pace: 0.9 }),
 }
 

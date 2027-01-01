@@ -26,5 +26,6 @@ it('los regalos llegan con la mitad, con todos y con las fichas completas', () =
 it('reconoce a los parientes que se sientan juntos', () => {
   expect(relatives(['vitoria', 'nico', 'tome'])).toEqual({ clan: 'olivar', ids: ['vitoria', 'tome'] })
   expect(relatives(['vitoria', 'nico', 'ovidio'])).toBeNull()
-  expect(clanOf('nico')).toBeUndefined()
+  expect(relatives(['vitoria', 'nico', 'rocio'])?.clan).toBe('fragua')
+  expect(clanOf('eusebio')).toBeUndefined()
 })

@@ -5,9 +5,9 @@ import { CHARACTERS, type CharacterId } from './characters'
 /** Liga en la que cada personaje se sienta a la mesa por primera vez. Las familias van de la más fácil de ganar a la más difícil. */
 export const JOINS: Record<CharacterId, LeagueId> = {
   bernabe: 'bronce', vitoria: 'bronce', ovidio: 'bronce', remedios: 'bronce', fermin: 'bronce', amparo: 'bronce', julian: 'bronce',
-  nico: 'plata', zacarias: 'plata', ines: 'plata', tome: 'plata',
-  saturnina: 'oro',
-  evaristo: 'diamante', casilda: 'diamante',
+  nico: 'plata', marina: 'plata', mateo: 'plata', zacarias: 'plata', ines: 'plata', tome: 'plata',
+  saturnina: 'oro', justa: 'oro', damian: 'oro', rocio: 'oro',
+  evaristo: 'diamante', casilda: 'diamante', fulgencio: 'diamante',
   candela: 'bellota',
   eusebio: 'olivo',
 }
@@ -16,9 +16,9 @@ const TOP: readonly CharacterId[] = ['evaristo', 'casilda', 'candela', 'eusebio'
 /** Contra quién se juega en cada liga: los más fáciles se quedan atrás al subir. */
 export const RIVALS: Record<LeagueId, readonly CharacterId[]> = {
   bronce: ['bernabe', 'vitoria', 'amparo', 'julian', 'ovidio', 'remedios', 'fermin'],
-  plata: ['ines', 'tome', 'remedios', 'fermin', 'nico', 'zacarias'],
-  oro: ['nico', 'zacarias', 'saturnina'],
-  diamante: ['zacarias', 'saturnina', 'evaristo', 'casilda'],
+  plata: ['ines', 'tome', 'remedios', 'fermin', 'marina', 'mateo', 'nico', 'zacarias'],
+  oro: ['justa', 'nico', 'zacarias', 'saturnina', 'damian', 'rocio'],
+  diamante: ['zacarias', 'saturnina', 'fulgencio', 'evaristo', 'casilda'],
   bellota: ['saturnina', 'evaristo', 'casilda', 'candela'],
   olivo: TOP, castano: TOP, jalama: TOP,
 }

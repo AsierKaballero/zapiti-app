@@ -182,6 +182,7 @@ export const en: Messages = {
   },
   families: { prudente: 'Cautious', equilibrado: 'Balanced', lanzado: 'Bold', farolero: 'Bluffer', cazador: 'Signal hunter' },
   styles: {
+    justa: 'Knows everything about everyone, and uses it.', marina: 'Measures everything, with a little icing now and then.', mateo: 'Plays in a hurry: another house is waiting.', fulgencio: 'Strikes seldom, but hard.', damian: 'When he raises, the whole village hears.', rocio: 'Keeps the beat, and sometimes fakes it.',
     amparo: 'Waits for her moment, then presses hard.', julian: 'Checks every card twice before moving a chino.', ines: 'Refined: seldom accepts with a bad hand.', tome: 'Easy-going, but once he starts he won’t brake.',
     bernabe: 'The safest of all: if he calls, believe him.', vitoria: 'Patient: folds early and never takes the bait.',
     ovidio: 'Steady, no surprises.', remedios: 'Works it out and takes her time.', fermin: 'Quiet: accepts almost anything, rarely raises.',
@@ -194,6 +195,12 @@ export const en: Messages = {
     dedos: 'Drums his fingers', mono: 'Tidies her bun', cartas: 'Checks his cards again', nuca: 'Scratches his neck', abeja: 'Shoos her bee', nudillos: 'Raps the table',
   },
   voices: {
+    justa: { gana: 'A little bird told me', pierde: 'The whole village will know tomorrow', farol: 'Don’t tell anyone about that', delata: 'I know a thing or two about this' },
+    marina: { gana: 'The cherry on top', pierde: 'My meringue has sunk', farol: 'It was all whipped cream', delata: 'This has risen nicely' },
+    mateo: { gana: 'Delivered!', pierde: 'Wrong house', farol: 'The parcel was empty!', delata: 'I’ll carry this one' },
+    fulgencio: { gana: 'Well-tempered iron', pierde: 'I’ve run out of coal', farol: 'It was scrap', delata: 'This has some weight' },
+    damian: { gana: 'Ring the bells!', pierde: 'That one tolled for me', farol: 'A bell with no clapper!', delata: 'They’ll hear this in the square' },
+    rocio: { gana: 'And turn!', pierde: 'I’ve lost the step', farol: 'It was all stamping!', delata: 'I know this one' },
     amparo: { gana: 'Straight from the first press', pierde: 'This needs more milling', farol: 'It was all dregs', delata: 'I can make do with this' }, julian: { gana: 'They fell like olives', pierde: 'I beat the wrong tree', farol: 'Not even a stone in there', delata: 'Something will drop' },
     ines: { gana: 'Extra virgin', pierde: 'That left a bitter finish', farol: 'I sold you cheap oil', delata: 'This smells good' }, tome: { gana: 'And with the engine idling!', pierde: 'I’ve stalled', farol: 'I was in neutral!', delata: 'I’m in first gear' },
     bernabe: { gana: 'Slow and steady', pierde: 'Tomorrow is another day', farol: 'Even I dare sometimes', delata: 'Let’s see if it clears up' }, vitoria: { gana: 'Patience bears fruit', pierde: 'Ours will come', farol: 'And I had nothing', delata: 'This one is ripe' },
@@ -266,14 +273,21 @@ export const en: Messages = {
     title: 'Families', lead: 'Play against each relative to complete the tree. Every one of them tells you a piece of their story.',
     met: (n, total) => `You know ${n} of ${total}`, notPlayed: 'You haven’t played against them yet', file: (n, total) => `File: ${n} of ${total}`,
     invite: 'Invite', invited: (name) => `${name} will sit down as your rival.`, uninvite: 'Cancel the invitation',
+    rows: ['Grandparents', 'Children', 'Grandchildren'], hint: 'Tap someone to see their file or invite them.', wear: 'Put them on', rival: 'See their file',
     story: 'Their story', untold: (n) => (n === 1 ? 'One piece is still to be told.' : `${n} pieces are still to be told.`), told: (name, clan) => `${name} told you something: ${clan}`,
     gifts: 'Gifts', gift: (name) => `Gift! ${name}`, putAway: 'Put away', takeOut: 'Take out', together: (names, clan) => `${clan}: ${names} are related.`,
     goals: { mitad: 'Play against half the family', todos: 'Play against the whole family', fichas: 'Complete everyone’s file' },
-    kin: { abuela: 'Grandmother', abuelo: 'Grandfather', hija: 'Daughter', hijo: 'Son', nieta: 'Granddaughter', nieto: 'Grandson' },
+    kin: { abuela: 'Grandmother', abuelo: 'Grandfather', hija: 'Daughter', hijo: 'Son', nuera: 'Daughter-in-law', yerno: 'Son-in-law', nieta: 'Granddaughter', nieto: 'Grandson' },
     giftNames: {
       tinajas: { name: 'Oil jars', what: 'They decorate the place where you play.' },
       vareo: { name: 'Olive harvest', what: 'Win a hand in the olive grove and olives rain onto the nets.' },
       'cuatro-de-antes': { name: 'The old 4 of clubs', what: 'The first card of the Sierra’s old deck. It replaces yours.' },
+      tabla: { name: 'Cheese board', what: 'With its loaf, beside the table.' },
+      horno: { name: 'Wood oven', what: 'Burning at the back of the bar on the square.' },
+      'siete-de-antes': { name: 'The old 7 of cups', what: 'Another card from the Sierra’s old deck. It replaces yours.' },
+      'chinos-de-hierro': { name: 'Wrought-iron chinos', what: 'Like the ones Fulgencio forged. Choose them in Prizes.' },
+      repique: { name: 'Peal of bells', what: 'They ring when your side wins a chica.' },
+      'as-de-antes': { name: 'The old ace of swords', what: 'The strongest card in the old deck. It replaces yours.' },
     },
     names: {
       olivar: {
@@ -287,11 +301,34 @@ export const en: Messages = {
           tome: 'Tomé named his tractor after the donkey, Lucero. Nobody gets to stake that one.',
         },
       },
+      queseria: {
+        name: 'The Cheese Dairy family', place: 'Hoyos',
+        story: {
+          justa: 'Justa carried bread and messages from house to house. She knows who stopped speaking to whom over a game.',
+          remedios: 'Remedios writes every chino in the same notebook as the cheeses. Both sums always add up.',
+          fermin: 'Fermín came to sell milk and stayed for dinner. They say he has spoken twenty words since.',
+          ovidio: 'Ovidio kneads by night and plays by day. If he yawns, it isn’t a signal.',
+          marina: 'Marina once marked a deck with sugar by accident. She won, but the ants ate it.',
+          mateo: 'Mateo inherited his grandmother’s round: he carries the bread, the cheeses and, above all, the messages.',
+        },
+      },
+      fragua: {
+        name: 'The Forge family', place: 'Torre de Don Miguel',
+        story: {
+          fulgencio: 'Fulgencio forged the chinos for a game nobody tells the same way. He says one was missing.',
+          zacarias: 'Zacarías learned to call truco over the sound of the hammer. That’s why he can’t call it quietly.',
+          saturnina: 'Saturnina came from Valverde to open the tavern. She always spoke her own language to Nico, and it shows when he plays.',
+          damian: 'Damián announces games with the small bell. The priest thinks it’s the wind.',
+          nico: 'Nico swapped the anvil for the drum. His grandfather still brings it up.',
+          rocio: 'Rocío keeps time with her knuckles. So does her family, but they don’t dance.',
+        },
+      },
     },
   },
   souvenirs: {
     title: 'Cupboard', lead: 'The first time you beat someone, they give you something of theirs.', count: (n, total) => `${n} of ${total} keepsakes`, locked: (name) => `Beat ${name}`, given: (name, what) => `${name} gives you a keepsake: ${what}`,
     items: {
+      justa: { name: 'Rolling pin', note: 'With flour from the last batch.' }, marina: { name: 'Strawberry cupcake', note: 'She baked it to celebrate her own win.' }, mateo: { name: 'Bike bell', note: 'It rings before the bread arrives.' }, fulgencio: { name: 'Anvil', note: 'A small one. Nobody can move the big one.' }, damian: { name: 'Bell', note: 'It only rings if you’ve won.' }, rocio: { name: 'Castanets', note: 'She carries them even to play cards.' },
       vitoria: { name: 'Basket of olives', note: 'From the last picking, green and purple.' }, eusebio: { name: 'Beret', note: 'It has seen more games than anyone.' }, ovidio: { name: 'Country loaf', note: 'Still warm.' }, candela: { name: 'Pumpkin', note: 'The biggest in her garden.' },
       fermin: { name: 'Goat bell', note: 'From a goat that never gets lost.' }, remedios: { name: 'Cheese', note: 'There’s a wedge missing: that was the sample.' }, evaristo: { name: 'Ham', note: 'He says it isn’t the good one. It is.' }, saturnina: { name: 'Jug of pitarra wine', note: 'It’s on the house.' },
       bernabe: { name: 'Shepherd’s crook', note: 'He carved it while minding the sheep.' }, nico: { name: 'Tabor', note: 'With the spare drumsticks.' }, casilda: { name: 'Jar of honey', note: 'The bee on the label is her own.' }, zacarias: { name: 'Horseshoe', note: 'It brings luck, just not at cards.' },
@@ -315,11 +352,11 @@ export const en: Messages = {
   prizes: {
     title: 'Prizes', wearing: 'In use', wear: 'Won. Tap to use it', titleHint: (n) => (n ? 'It shows under your name in the Ranking. Tap it again to remove it.' : 'It will show under your name in the Ranking.'),
     slots: { felt: 'Felts', back: 'Card backs', chinos: 'Chinos', title: 'Titles' }, earned: { felt: (name) => `Prize! ${name} felt`, back: (name) => `Prize! “${name}” card back`, chinos: (name) => `Prize! Chinos: ${name.toLowerCase()}`, title: (name) => `New title! ${name}` },
-    goals: { streak: (n) => `${n} challenge days in a row`, perfect: (n) => (n === 1 ? 'One challenge day with every star' : `${n} challenge days with every star`), total: (n) => `${n} stars in total`, feat: (name, level) => `${name}, level ${'I'.repeat(level)}`, milestone: (name) => name },
+    goals: { streak: (n) => `${n} challenge days in a row`, perfect: (n) => (n === 1 ? 'One challenge day with every star' : `${n} challenge days with every star`), total: (n) => `${n} stars in total`, feat: (name, level) => `${name}, level ${'I'.repeat(level)}`, milestone: (name) => name, gift: (clan) => `Gift: ${clan}` },
     names: {
       felt: { verde: 'Green', granate: 'Maroon', azul: 'Blue', miel: 'Honey', pizarra: 'Slate', olivar: 'Olive grove', noche: 'Night' },
       back: { rombos: 'Diamonds', olivo: 'Olive', bellota: 'Acorn', luna: 'Moon', lumbre: 'Fireside' },
-      chinos: { laton: 'Brass', plata: 'Silver', barro: 'Clay', castana: 'Chestnut', canto: 'River pebble' },
+      chinos: { laton: 'Brass', plata: 'Silver', barro: 'Clay', castana: 'Chestnut', canto: 'River pebble', hierro: 'Wrought iron' },
       title: { farol: 'Grand bluffer', ahorrisi: 'Ahorrisi royalty', 'mano-cara': 'Golden hand', matamatas: 'Scourge of the matas', 'con-lo-puesto': 'Skill over cards', remontada: 'The last laugh', cazasenas: 'Lynx eye', 'sena-a-salvo': 'Secret signal', 'buena-retirada': 'Cool head', 'partida-limpia': 'Steady hand', 'lugar-bar': 'King of the square', 'lugar-olivar': 'Master of the olive grove', 'lugar-boiga': 'Lord of the cellar', 'lugar-campo': 'Head herder of the dehesa', 'lugar-campanario': 'Chief bell-ringer', 'lugar-ermita': 'The Zápiti hermit' },
     },
   },

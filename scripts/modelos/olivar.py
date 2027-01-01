@@ -2,14 +2,8 @@
 Bernabé, mofletes de Vitoria) y algo suyo. Un personaje es su ficha y tres funciones, que reciben las medidas del cuerpo en `c`."""
 import numpy as np
 from sdf import *
+from pelo import raya, vetas
 AZUL=('#3e5b6b','#86a9b5'); CLARO=('#2f5876','#8fc0d8')   # los ojos de Vitoria y los de Bernabé
-
-def raya(c,P,d,y0,caida,centro=0.,z0=.12):   # despeja la cara desde el nacimiento del pelo
-    return smax(d,-np.maximum(P[:,1]-(y0-caida*np.clip(np.abs(P[:,0]-centro)-.06,0,1)),z0-P[:,2]),.08)
-def vetas(c,P,f=28,a=.2,canas=None):
-    o=np.sin(np.arctan2(P[:,0],P[:,2])*f+P[:,1]*5); k=c.hair[None]*(1+a*o[:,None])
-    if canas is not None: k=k+(hexc(canas)-k)*(np.clip(o*np.sin(P[:,1]*3+1.3)*1.1-.3,0,.45))[:,None]
-    return np.clip(k,0,1)
 
 # ---- Amparo, molinera: media melena con canas, cinta en el pelo y mandil enharinado
 def amparo_pelo(c):

@@ -180,6 +180,7 @@ export const pt: Messages = {
   },
   families: { prudente: 'Prudente', equilibrado: 'Equilibrado', lanzado: 'Atrevido', farolero: 'Bluffista', cazador: 'Caçador de sinais' },
   styles: {
+    justa: 'Sabe tudo de todos, e usa-o.', marina: 'Mede tudo e de vez em quando enfeita.', mateo: 'Joga com pressa: esperam-no noutra casa.', fulgencio: 'Bate poucas vezes, mas com força.', damian: 'Quando sobe a aposta, toda a aldeia ouve.', rocio: 'Marca o ritmo e às vezes finge-o.',
     amparo: 'Espera pelo seu momento e então aperta.', julian: 'Olha duas vezes para cada carta antes de mexer um chino.', ines: 'Fina: raramente aceita com uma mão má.', tome: 'Calmo, mas quando arranca não trava.',
     bernabe: 'O mais seguro: se cantar, acredita.', vitoria: 'Paciente: retira-se cedo e não se deixa picar.',
     ovidio: 'Regular, sem surpresas.', remedios: 'Calcula e demora a decidir.', fermin: 'Calado: quer quase tudo e sobe pouco.',
@@ -192,6 +193,12 @@ export const pt: Messages = {
     dedos: 'Tamborila com os dedos', mono: 'Arranja o carrapito', cartas: 'Volta a ver as cartas', nuca: 'Coça a nuca', abeja: 'Enxota a abelha', nudillos: 'Bate na mesa com os nós dos dedos',
   },
   voices: {
+    justa: { gana: 'Foi um passarinho que me contou', pierde: 'Amanhã sabe toda a aldeia', farol: 'Disso não falem a ninguém', delata: 'Eu disso sei alguma coisa' },
+    marina: { gana: 'A cereja no topo do bolo', pierde: 'O merengue foi-se abaixo', farol: 'Era só natas', delata: 'Isto cresceu bem' },
+    mateo: { gana: 'Entregue!', pierde: 'Enganei-me na casa', farol: 'A encomenda ia vazia!', delata: 'Esta levo eu' },
+    fulgencio: { gana: 'Ferro bem temperado', pierde: 'Fiquei sem carvão', farol: 'Era sucata', delata: 'Isto tem o seu peso' },
+    damian: { gana: 'Que repiquem!', pierde: 'Esta tocou a finados', farol: 'Sino sem badalo!', delata: 'Vai-se ouvir na praça' },
+    rocio: { gana: 'E volta!', pierde: 'Perdi o passo', farol: 'Era só sapateado!', delata: 'Esta sei eu' },
     amparo: { gana: 'Saiu da primeira prensagem', pierde: 'Isto precisa de mais moagem', farol: 'Era só borra', delata: 'Com o que há, cá me arranjo' }, julian: { gana: 'Caíram como azeitonas', pierde: 'Varejei a árvore errada', farol: 'Ali não havia nem caroço', delata: 'Alguma coisa há de cair' },
     ines: { gana: 'Virgem extra', pierde: 'Deixou-me um final amargo', farol: 'Vendi-vos azeite barato', delata: 'Isto tem bom aroma' }, tome: { gana: 'E com o motor ao ralenti!', pierde: 'Foi-se abaixo', farol: 'Ia em ponto morto!', delata: 'Eu vou em primeira' },
     bernabe: { gana: 'Devagar se vai ao longe', pierde: 'Amanhã é outro dia', farol: 'Até eu me atrevo', delata: 'A ver se abre o tempo' }, vitoria: { gana: 'A paciência dá fruto', pierde: 'A nossa há de vir', farol: 'E não tinha nada', delata: 'Esta já está madura' },
@@ -264,14 +271,21 @@ export const pt: Messages = {
     title: 'Famílias', lead: 'Joga contra cada parente para completar a árvore. Todos te contam um pedaço da sua história.',
     met: (n, total) => `Conheces ${n} de ${total}`, notPlayed: 'Ainda não jogaste contra esta pessoa', file: (n, total) => `Ficha: ${n} de ${total}`,
     invite: 'Convidar', invited: (name) => `${name} vai sentar-se como rival.`, uninvite: 'Retirar o convite',
+    rows: ['Avós', 'Filhos', 'Netos'], hint: 'Toca em alguém para ver a sua ficha ou convidar.', wear: 'Usá-los', rival: 'Ver a ficha',
     story: 'A sua história', untold: (n) => (n === 1 ? 'Falta ouvir um pedaço.' : `Falta ouvir ${n} pedaços.`), told: (name, clan) => `${name} contou-te algo: ${clan}`,
     gifts: 'Presentes', gift: (name) => `Presente! ${name}`, putAway: 'Guardar', takeOut: 'Tirar', together: (names, clan) => `${clan}: ${names} são parentes.`,
     goals: { mitad: 'Joga contra metade da família', todos: 'Joga contra toda a família', fichas: 'Completa as fichas de todos' },
-    kin: { abuela: 'Avó', abuelo: 'Avô', hija: 'Filha', hijo: 'Filho', nieta: 'Neta', nieto: 'Neto' },
+    kin: { abuela: 'Avó', abuelo: 'Avô', hija: 'Filha', hijo: 'Filho', nuera: 'Nora', yerno: 'Genro', nieta: 'Neta', nieto: 'Neto' },
     giftNames: {
       tinajas: { name: 'Talhas de azeite', what: 'Enfeitam o sítio onde jogas.' },
       vareo: { name: 'Varejo', what: 'Ao ganhar uma mão no olival, caem azeitonas sobre os panos.' },
       'cuatro-de-antes': { name: 'O 4 de paus de antigamente', what: 'A primeira carta do baralho antigo da Serra. Substitui a tua.' },
+      tabla: { name: 'Tábua de queijos', what: 'Com o seu pão, junto à mesa.' },
+      horno: { name: 'Forno a lenha', what: 'Aceso ao fundo do bar da praça.' },
+      'siete-de-antes': { name: 'O 7 de copas de antigamente', what: 'Outra carta do baralho antigo da Serra. Substitui a tua.' },
+      'chinos-de-hierro': { name: 'Chinos de ferro forjado', what: 'Como os que o Fulgencio forjou. Escolhem-se em Prémios.' },
+      repique: { name: 'Repique de sinos', what: 'Tocam quando ganham uma chica.' },
+      'as-de-antes': { name: 'O ás de espadas de antigamente', what: 'A carta mais forte do baralho antigo. Substitui a tua.' },
     },
     names: {
       olivar: {
@@ -285,11 +299,34 @@ export const pt: Messages = {
           tome: 'O Tomé deu ao trator o nome do burro, Lucero. Esse ninguém o aposta.',
         },
       },
+      queseria: {
+        name: 'A família da Queijaria', place: 'Hoyos',
+        story: {
+          justa: 'A Justa levava o pão e os recados de casa em casa. Sabe quem deixou de falar com quem por causa de uma partida.',
+          remedios: 'A Remedios aponta cada chino no mesmo caderno que os queijos. As duas contas batem sempre certo.',
+          fermin: 'O Fermín veio vender leite e ficou para jantar. Dizem que desde então disse vinte palavras.',
+          ovidio: 'O Ovidio amassa de noite e joga de dia. Se boceja, não é um sinal.',
+          marina: 'A Marina marcou um baralho com açúcar sem querer. Ganhou ela, mas as formigas comeram-no.',
+          mateo: 'O Mateo herdou a volta da avó: leva o pão, os queijos e, sobretudo, os recados.',
+        },
+      },
+      fragua: {
+        name: 'A família da Forja', place: 'Torre de Don Miguel',
+        story: {
+          fulgencio: 'O Fulgencio forjou os chinos de uma partida que ninguém conta da mesma maneira. Ele diz que faltava um.',
+          zacarias: 'O Zacarías aprendeu a cantar truco por cima do martelo. Por isso não o sabe cantar baixinho.',
+          saturnina: 'A Saturnina veio de Valverde abrir a taberna. Ao Nico falou sempre na sua língua, e nota-se quando joga.',
+          damian: 'O Damián anuncia as partidas com o sino pequeno. O padre julga que é o vento.',
+          nico: 'O Nico trocou a bigorna pelo tamboril. O avô ainda fala nisso.',
+          rocio: 'A Rocío marca o compasso com os nós dos dedos. A família faz o mesmo, mas não dança.',
+        },
+      },
     },
   },
   souvenirs: {
     title: 'Armário', lead: 'Na primeira vez que ganhas a alguém, essa pessoa dá-te algo seu.', count: (n, total) => `${n} de ${total} recordações`, locked: (name) => `Ganha a ${name}`, given: (name, what) => `${name} dá-te uma recordação: ${what}`,
     items: {
+      justa: { name: 'Rolo da massa', note: 'Com farinha da última fornada.' }, marina: { name: 'Queque com morango', note: 'Fê-lo para festejar que ganhava ela.' }, mateo: { name: 'Campainha da bicicleta', note: 'Toca antes de chegar o pão.' }, fulgencio: { name: 'Bigorna', note: 'Das pequenas. A grande ninguém a move.' }, damian: { name: 'Sino', note: 'Só repica se ganhaste.' }, rocio: { name: 'Castanholas', note: 'Leva-as sempre, até para jogar.' },
       vitoria: { name: 'Cesta de azeitonas', note: 'Da última apanha, verdes e roxas.' }, eusebio: { name: 'Boina', note: 'Já viu mais partidas do que ninguém.' }, ovidio: { name: 'Pão caseiro', note: 'Ainda morno.' }, candela: { name: 'Abóbora', note: 'A maior da sua horta.' },
       fermin: { name: 'Chocalho', note: 'De uma cabra que nunca se perde.' }, remedios: { name: 'Queijo', note: 'Falta-lhe uma fatia: era para provar.' }, evaristo: { name: 'Presunto', note: 'Diz que não é o bom. É o bom.' }, saturnina: { name: 'Jarro de pitarra', note: 'Oferta da casa.' },
       bernabe: { name: 'Cajado', note: 'Talhou-o enquanto esperava pelas ovelhas.' }, nico: { name: 'Tamboril', note: 'Com as baquetas de reserva.' }, casilda: { name: 'Frasco de mel', note: 'A abelha do rótulo é a dela.' }, zacarias: { name: 'Ferradura', note: 'Dá sorte, mas não às cartas.' },
@@ -313,11 +350,11 @@ export const pt: Messages = {
   prizes: {
     title: 'Prémios', wearing: 'Em uso', wear: 'Ganho. Toca para usar', titleHint: (n) => (n ? 'Aparece sob o teu nome no Ranking. Toca outra vez para o tirar.' : 'Vai aparecer sob o teu nome no Ranking.'),
     slots: { felt: 'Panos', back: 'Versos do baralho', chinos: 'Chinos', title: 'Títulos' }, earned: { felt: (name) => `Prémio! Pano ${name.toLowerCase()}`, back: (name) => `Prémio! Verso «${name}»`, chinos: (name) => `Prémio! Chinos: ${name.toLowerCase()}`, title: (name) => `Título! ${name}` },
-    goals: { streak: (n) => `${n} dias seguidos de desafio`, perfect: (n) => (n === 1 ? 'Um dia de desafio com todas as estrelas' : `${n} dias de desafio com todas as estrelas`), total: (n) => `${n} estrelas no total`, feat: (name, level) => `${name}, nível ${'I'.repeat(level)}`, milestone: (name) => name },
+    goals: { streak: (n) => `${n} dias seguidos de desafio`, perfect: (n) => (n === 1 ? 'Um dia de desafio com todas as estrelas' : `${n} dias de desafio com todas as estrelas`), total: (n) => `${n} estrelas no total`, feat: (name, level) => `${name}, nível ${'I'.repeat(level)}`, milestone: (name) => name, gift: (clan) => `Presente: ${clan}` },
     names: {
       felt: { verde: 'Verde', granate: 'Grená', azul: 'Azul', miel: 'Mel', pizarra: 'Ardósia', olivar: 'Olival', noche: 'Noite' },
       back: { rombos: 'Losangos', olivo: 'Oliveira', bellota: 'Bolota', luna: 'Lua', lumbre: 'Lume' },
-      chinos: { laton: 'Latão', plata: 'Prata', barro: 'Barro', castana: 'Castanha', canto: 'Seixo do rio' },
+      chinos: { laton: 'Latão', plata: 'Prata', barro: 'Barro', castana: 'Castanha', canto: 'Seixo do rio', hierro: 'Ferro forjado' },
       title: { farol: 'Mestre do bluff', ahorrisi: 'Realeza do ahorrisi', 'mano-cara': 'Mão de ouro', matamatas: 'Terror das matas', 'con-lo-puesto': 'Manha sem cartas', remontada: 'Quem ri no fim', cazasenas: 'Olho de lince', 'sena-a-salvo': 'Sinal secreto', 'buena-retirada': 'Cabeça fria', 'partida-limpia': 'Pulso firme', 'lugar-bar': 'O rei da praça', 'lugar-olivar': 'O dono do olival', 'lugar-boiga': 'O senhor da adega', 'lugar-campo': 'O maioral do montado', 'lugar-campanario': 'O sineiro-mor', 'lugar-ermita': 'O ermitão do Zápiti' },
     },
   },
