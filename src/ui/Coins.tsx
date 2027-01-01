@@ -1,8 +1,8 @@
 import { lookOf, type Chinos } from '../content/prizes'
 import { arrayar } from '../engine'
 import { useI18n } from '../i18n/useI18n'
-import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
+import { useUnlocked } from '../storage/useUnlocked'
 import { chinoUrl } from './labrado/chinos'
 
 /** Un chino centrado en el origen. */
@@ -12,7 +12,7 @@ export const Chino = ({ look }: { look: Chinos }) => <image href={chinoUrl(look)
 export function Coins({ points }: { points: number }) {
   const { t } = useI18n()
   const [{ chinos }] = useStored('settings')
-  const look = lookOf('chinos', chinos, useProgress())
+  const look = lookOf('chinos', chinos, useUnlocked())
   const { coins, count, half } = arrayar(points)
   const gap = 25
   return (

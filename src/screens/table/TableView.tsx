@@ -11,8 +11,8 @@ import type { HandLog } from '../../history/log'
 import { cardWithArticle } from '../../i18n'
 import { useI18n } from '../../i18n/useI18n'
 import { useGifts } from '../../storage/useGifts'
-import { useProgress } from '../../storage/useProgress'
 import { useStored } from '../../storage/useStored'
+import { useUnlocked } from '../../storage/useUnlocked'
 import { finale, LocalTable, type TableSnapshot, type TableStyles } from '../../table'
 import { Icon, Sheet } from '../../ui/bits'
 import { Coins } from '../../ui/Coins'
@@ -61,7 +61,7 @@ interface Props {
  */
 export function TableView({ table, skills, cast, place, note, brief, onAdvice, end }: Props) {
   const [settings] = useStored('settings')
-  const progress = useProgress()
+  const progress = useUnlocked()
   const { t } = useI18n()
   const bets = betTexts(settings.cantos, t)
   const [paused, setPaused] = useState(false)

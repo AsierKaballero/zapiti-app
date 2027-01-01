@@ -120,7 +120,7 @@ export const fr: Messages = {
     table: 'Table', in3d: 'En 3D', flat: 'À plat',
     title: 'Réglages', language: 'Langue', deviceLanguage: 'Celle de l’appareil', name: 'Ton nom', pace: 'Rythme de la table', calm: 'Tranquille', normal: 'Normal', fast: 'Rapide',
     labels: 'Expliquer les signes que tu vois', tips: 'Bouton de conseil', beginner: 'Avec Apprenti', always: 'Toujours', never: 'Jamais', cantos: 'Annonces à table', cantosComun: 'Courantes', cantosAcebo: 'D’Acebo',
-    testing: 'Mode test', testingHint: 'Tu peux choisir tout ce qui se débloque, même sans l’avoir gagné. Les succès comptent comme d’habitude.',
+    testing: 'Mode test', testingHint: 'Tu vois et choisis tout ce qui se débloque, les personnages et leurs fiches aussi, même sans l’avoir gagné. Les succès comptent comme d’habitude.',
     house: 'Règles maison', houseHint: 'Elles changent d’un village à l’autre. Elles s’appliquent aux nouvelles parties.', alVer: 'Jouer al ver vaut', chinos: (n) => `${n} ${n > 1 ? 'chinos' : 'chino'}`,
     allTied: 'Si les trois manches sont nulles', manoWins: 'Le premier gagne', nobody: 'Personne ne marque',
   },

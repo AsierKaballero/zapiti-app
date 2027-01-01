@@ -7,8 +7,9 @@ import { draw } from '../clans/tree'
 import { characterOf, type CharacterId } from '../content/characters'
 import { isUnlocked, JOINS } from '../content/neighbours'
 import { useI18n } from '../i18n/useI18n'
-import { tierOf, type LeagueId } from '../ranking/leagues'
+import type { LeagueId } from '../ranking/leagues'
 import { useStored } from '../storage/useStored'
+import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
 import { Icon, Page, Sheet } from '../ui/bits'
 import { Facts } from '../ui/Facts'
 import { Retrato } from '../ui/Retrato'
@@ -18,12 +19,11 @@ import { souvenirOf } from './Cupboard'
 const go = (clan: ClanId, person?: CharacterId) => swap('familias', clan, ...(person ? [person] : []))
 /** La familia que se abre si no se pide otra: la primera en la que aún hay a quién conocer. */
 const nextFamily = (dossier: DossierState, league: LeagueId): Clan => CLANS.find((c) => membersOf(c).some((id) => isUnlocked(id, league) && !hasMet(dossier, id))) ?? CLANS[0]
-const useLeague = (): LeagueId => { const [{ rating, best }] = useStored('ranking'); return tierOf({ rating, tier: best }).league }
 
 /** Los árboles de las familias, de una en una: a quién conoces, lo que te han contado y los regalos. */
 export function Families({ clan: wanted, person }: { clan: string; person: string }) {
   const { t } = useI18n()
-  const [dossier] = useStored('dossier'), league = useLeague()
+  const { dossier } = useUnlocked(), league = useOpenLeague()
   const [first] = useState(() => nextFamily(dossier, league))
   const at = Math.max(0, CLANS.findIndex((c) => c.id === (wanted || first.id))), clan = CLANS[at]
   const step = (n: number) => { const next = CLANS[at + n]; if (next) go(next.id) }
@@ -80,7 +80,7 @@ function Family({ clan, person, dossier, onStep, first, last }: { clan: Clan; pe
 
 /** La familia, en retratos enmarcados que cuelgan de un olivo. Se toca a alguien para saber más. */
 function Tree({ clan, dossier }: { clan: Clan; dossier: DossierState }) {
-  const { t } = useI18n(), league = useLeague()
+  const { t } = useI18n(), league = useOpenLeague()
   const [{ spots, couples }, olive] = useMemo(() => { const drawing = draw(clan); return [drawing, grow(drawing)] }, [clan])
   const at = (x: number, row: number, down = 0) => { const p = olive.spotAt(x, row); return { left: `${(p.x / WIDTH) * 100}%`, top: `${((p.y + down) / olive.height) * 100}%` } }
   return (
@@ -115,7 +115,7 @@ function Progress({ id, dossier, open }: { id: CharacterId; dossier: DossierStat
 /** La ficha de un pariente, que se abre según lo descubres. Desde ella se pasa a los demás. */
 function Relative({ clan, id, dossier }: { clan: Clan; id: CharacterId; dossier: DossierState }) {
   const { t } = useI18n()
-  const [game] = useStored('game'), open = isUnlocked(id, useLeague())
+  const [game] = useStored('game'), open = isUnlocked(id, useOpenLeague())
   const all = membersOf(clan), at = all.indexOf(id), step = (n: number) => { const next = all[at + n]; if (next) go(clan.id, next) }, swipe = useSwipe(step)
   const who = characterOf(id), met = hasMet(dossier, id), won = knows(dossier, id, 'victoria'), { name, note } = t.souvenirs.items[id]
   return (

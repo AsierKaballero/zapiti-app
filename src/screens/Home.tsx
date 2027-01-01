@@ -14,6 +14,7 @@ import { useI18n } from '../i18n/useI18n'
 import { skillsFor, tierOf } from '../ranking/leagues'
 import { matchWeight, recordMatch } from '../ranking/ranking'
 import { useStored } from '../storage/useStored'
+import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
 import { Icon, Segmented, Sheet } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
 import { PlayingCard } from '../ui/PlayingCard'
@@ -35,11 +36,11 @@ export function Home({ invited }: { invited?: string }) {
   const [feats] = useStored('feats')
   const pinned = isPursued(settings.pinned, feats) ? settings.pinned : null
   const [chosen, setChosen] = useState<TableSkills | null>(null)
-  const [dossier] = useStored('dossier')
+  const [dossier] = useStored('dossier'), open = useUnlocked(), openLeague = useOpenLeague()
   const [wins] = useStored('places')
   const tier = tierOf(ranking), best = tierOf({ rating: ranking.rating, tier: ranking.best }).league
-  const guest = CHARACTERS.find((c) => c.id === invited && isUnlocked(c.id, best))
-  const mates = CHARACTERS.filter((c) => isComplete(dossier, c.id) && isUnlocked(c.id, best) && c.id !== guest?.id)
+  const guest = CHARACTERS.find((c) => c.id === invited && isUnlocked(c.id, openLeague))
+  const mates = CHARACTERS.filter((c) => isComplete(open.dossier, c.id) && isUnlocked(c.id, openLeague) && c.id !== guest?.id)
   const partner = mates.find((c) => c.id === settings.partner)
   /** Sin elegir nada, la mesa la pone la liga. */
   const skills = chosen ?? skillsFor(tier)
@@ -51,7 +52,7 @@ export function Home({ invited }: { invited?: string }) {
     const seed = randomSeed()
     const rules = { ...FORMATS[format], alVerStake: settings.alVerStake, allTied: settings.allTied }
     // Con el nivel elegido a mano, los rivales salen de todos los que ya se han desbloqueado.
-    const cast = seatCast(chosen ? null : tier.league, best, createRandom(seed), { guest: guest?.id, partner: partner?.id, isNew: (id) => !hasMet(dossier, id) })
+    const cast = seatCast(chosen ? null : tier.league, openLeague, createRandom(seed), { guest: guest?.id, partner: partner?.id, isNew: (id) => !hasMet(dossier, id) })
     setGame({ skills, seed, cast, state: createGame({ seed, rules }), ...(format === 'rapida' && place ? { place } : {}) })
     go('mesa')
   }

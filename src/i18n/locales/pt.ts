@@ -119,7 +119,7 @@ export const pt: Messages = {
     table: 'Mesa', in3d: 'Em 3D', flat: 'Plana',
     title: 'Definições', language: 'Idioma', deviceLanguage: 'O do dispositivo', name: 'O teu nome', pace: 'Ritmo da mesa', calm: 'Calmo', normal: 'Normal', fast: 'Rápido',
     labels: 'Explicar os sinais que vês', tips: 'Botão de conselho', beginner: 'Com Aprendiz', always: 'Sempre', never: 'Nunca', cantos: 'Cantos na mesa', cantosComun: 'Comuns', cantosAcebo: 'De Acebo',
-    testing: 'Modo de teste', testingHint: 'Podes escolher tudo o que se desbloqueia, mesmo sem o teres ganho. As conquistas continuam a contar na mesma.',
+    testing: 'Modo de teste', testingHint: 'Vês e escolhes tudo o que se desbloqueia, também as personagens e as suas fichas, mesmo sem o teres ganho. As conquistas continuam a contar na mesma.',
     house: 'Regras da casa', houseHint: 'Mudam de um sítio para outro. Aplicam-se às partidas novas.', alVer: 'Jogar al ver vale', chinos: (n) => `${n} ${n === 1 ? 'chino' : 'chinos'}`,
     allTied: 'Se as três rondas empatarem', manoWins: 'Ganha a mão', nobody: 'Ninguém soma',
   },

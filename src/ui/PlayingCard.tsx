@@ -2,8 +2,8 @@ import { lookOf, type Back } from '../content/prizes'
 import { parseCard, type CardId } from '../engine'
 import { cardName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
-import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
+import { useUnlocked } from '../storage/useUnlocked'
 import { useGifts } from '../storage/useGifts'
 import { reversoUrl } from './labrado/reversos'
 import { naipe, naipeAntiguo } from './naipes'
@@ -24,6 +24,6 @@ export function PlayingCard({ card, className = '' }: { card: CardId; className?
 /** Carta boca abajo, con el reverso elegido o con el que se pida. */
 export function CardBack({ back, className = '' }: { back?: Back; className?: string }) {
   const [{ back: chosen }] = useStored('settings')
-  const look = lookOf('back', chosen, useProgress())
+  const look = lookOf('back', chosen, useUnlocked())
   return <img className={`card ${className}`} src={reversoUrl(back ?? look)} width="100" height="154" alt="" />
 }

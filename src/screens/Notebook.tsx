@@ -7,8 +7,9 @@ import { stampsOf, VILLAGES } from '../content/villages'
 import { learnWord, missing, questionOf, VARIETIES, WORD_IDS, WORDS, type WordId } from '../content/words'
 import { LOCALES } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
-import { hasReached, LEAGUES, tierOf, type LeagueId } from '../ranking/leagues'
+import { hasReached, LEAGUES, type LeagueId } from '../ranking/leagues'
 import { useStored } from '../storage/useStored'
+import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
 import { Icon, Page } from '../ui/bits'
 import { Stamp, VillageMap } from '../ui/VillageMap'
 
@@ -34,15 +35,10 @@ export function Notebook({ tab }: { tab: string }) {
 }
 
 const Cite = ({ source }: { source: Source }) => { const { t } = useI18n(); return <a href={source.url} target="_blank" rel="noreferrer">{t.notebook.source(source.name)}</a> }
-/** La liga más alta a la que se ha llegado. */
-function useTop(): LeagueId {
-  const [{ rating, best }] = useStored('ranking')
-  return tierOf({ rating, tier: best }).league
-}
 
 /** Una página por liga, que se abre al llegar a ella. */
 function Pages() {
-  const { t } = useI18n(), top = useTop()
+  const { t } = useI18n(), top = useOpenLeague()
   return (
     <ol className="notebook">{LEAGUES.map(({ id }) => {
       const open = hasReached(id, top), { title, body } = t.notebook.pages[id], league = t.leagues[id].name
@@ -60,7 +56,7 @@ function Pages() {
 /** El mapa y los sellos: uno por pueblo, con algo comprobado de cada uno. */
 function Villages() {
   const { t } = useI18n()
-  const [dossier] = useStored('dossier')
+  const { dossier } = useUnlocked()
   const won = stampsOf(dossier), nameOf = (id: ClanId) => t.clans.names[id].place
   return (
     <>
@@ -83,7 +79,7 @@ function Villages() {
 /** Palabras de A Fala: se acierta qué quieren decir y quedan apuntadas en las tres hablas. */
 function Words() {
   const { t } = useI18n()
-  const [known] = useStored('words')
+  const { words: known } = useUnlocked()
   return (
     <>
       <p><strong>{t.notebook.words.count(known.length, WORD_IDS.length)}</strong></p>
@@ -127,7 +123,7 @@ function WordQuiz() {
 
 /** Se cuentan en las ligas más altas. */
 function Legends() {
-  const { t } = useI18n(), top = useTop()
+  const { t } = useI18n(), top = useOpenLeague()
   return (
     <ol className="legends">{LEGEND_IDS.map((id) => {
       const open = hasReached(id, top), { title, body } = t.notebook.legends[id], league = t.leagues[id].name
