@@ -37,6 +37,11 @@ export const STYLES: Record<CharacterId, CharacterStyle> = {
   casilda: style('farolero', 'abeja', 'farol', { raise: 0.7, bluff: 3.6 }),
   candela: style('cazador', 'ala', 'juego', { eye: 0.3, tricks: 1 }),
   eusebio: style('cazador', 'bigote', 'farol', { tricks: 4, bluff: 1.5 }),
+  // Familia del Olivar: los gestos se heredan de Vitoria o de Bernabé, así que conocer a uno ayuda con los demás.
+  amparo: style('prudente', 'panuelo', 'farol', { raise: 0.9, betAt: 0.06 }),
+  julian: style('prudente', 'cartas', 'farol', { bold: 0.65, pace: 1.35 }),
+  ines: style('prudente', 'cartas', 'farol', { nerve: -0.1, tricks: 1.2 }),
+  tome: style('prudente', 'cartas', 'farol', { bold: 0.8, raise: 1.1, pace: 0.9 }),
 }
 
 export const styleOf = (who: { id: CharacterId }): CharacterStyle => STYLES[who.id]

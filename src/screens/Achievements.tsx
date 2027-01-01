@@ -37,7 +37,7 @@ export function Achievements({ tab }: { tab: string }) {
   return (
     <Page title={t.logros.title} back={href()}>
       <div className="tally"><strong>{t.logros.count(won, total)}</strong><progress value={won / total} aria-label={t.logros.title} /></div>
-      <a className="btn" href={href('cuaderno')}><Icon name="libro" />{t.notebook.title}</a>
+      <div className="row"><a className="btn" href={href('cuaderno')}><Icon name="libro" />{t.notebook.title}</a><a className="btn" href={href('familias')}><Icon name="olivo" />{t.clans.title}</a></div>
       <nav className="tabs" aria-label={t.logros.title}>{TABS.map((x) => <a key={x} href={href('logros', x)} aria-current={x === open ? 'page' : undefined}>{t.logros.tabs[x]}</a>)}</nav>
       <p className="lead">{t.logros.leads[open]}</p>
       {open === 'jugadas' && <><Feats /><Milestones /><Marks /></>}

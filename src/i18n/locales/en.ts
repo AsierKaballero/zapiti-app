@@ -182,6 +182,7 @@ export const en: Messages = {
   },
   families: { prudente: 'Cautious', equilibrado: 'Balanced', lanzado: 'Bold', farolero: 'Bluffer', cazador: 'Signal hunter' },
   styles: {
+    amparo: 'Waits for her moment, then presses hard.', julian: 'Checks every card twice before moving a chino.', ines: 'Refined: seldom accepts with a bad hand.', tome: 'Easy-going, but once he starts he won’t brake.',
     bernabe: 'The safest of all: if he calls, believe him.', vitoria: 'Patient: folds early and never takes the bait.',
     ovidio: 'Steady, no surprises.', remedios: 'Works it out and takes her time.', fermin: 'Quiet: accepts almost anything, rarely raises.',
     zacarias: 'Calls loudly and hates to fold.', nico: 'Quick: calls truco with little.', saturnina: 'Talks a lot and loves to re-raise.',
@@ -193,11 +194,13 @@ export const en: Messages = {
     dedos: 'Drums his fingers', mono: 'Tidies her bun', cartas: 'Checks his cards again', nuca: 'Scratches his neck', abeja: 'Shoos her bee', nudillos: 'Raps the table',
   },
   voices: {
-    bernabe: { gana: 'Slow and steady', pierde: 'Tomorrow is another day', farol: 'Even I dare sometimes', delata: 'Let’s see if it clears up' }, vitoria: { gana: 'Patience bears fruit', pierde: 'Ours will come', farol: 'And I had nothing', delata: 'Luck is mine today' },
+    amparo: { gana: 'Straight from the first press', pierde: 'This needs more milling', farol: 'It was all dregs', delata: 'I can make do with this' }, julian: { gana: 'They fell like olives', pierde: 'I beat the wrong tree', farol: 'Not even a stone in there', delata: 'Something will drop' },
+    ines: { gana: 'Extra virgin', pierde: 'That left a bitter finish', farol: 'I sold you cheap oil', delata: 'This smells good' }, tome: { gana: 'And with the engine idling!', pierde: 'I’ve stalled', farol: 'I was in neutral!', delata: 'I’m in first gear' },
+    bernabe: { gana: 'Slow and steady', pierde: 'Tomorrow is another day', farol: 'Even I dare sometimes', delata: 'Let’s see if it clears up' }, vitoria: { gana: 'Patience bears fruit', pierde: 'Ours will come', farol: 'And I had nothing', delata: 'This one is ripe' },
     ovidio: { gana: 'Fresh from the oven', pierde: 'We burnt that one', farol: 'It was all crust', delata: 'This is done to a turn' }, remedios: { gana: 'Just as I worked out', pierde: 'My sums are off', farol: 'It was all whey', delata: 'All in good time' },
     fermin: { gana: 'That’s that', pierde: 'Bah', farol: 'Had nothing', delata: 'Well, well' }, zacarias: { gana: 'Strike while it’s hot!', pierde: 'The forge went cold', farol: 'All noise!', delata: 'I call a spade a spade' },
     nico: { gana: 'Let the drum sound!', pierde: 'I lost the beat', farol: 'Played by ear!', delata: 'This one’s for real' }, saturnina: { gana: 'This round’s on me!', pierde: 'Put it on my tab', farol: 'Slipped one past you!', delata: 'Start asking for the bill' },
-    evaristo: { gana: 'Finest quality', pierde: 'Small change', farol: 'Not a scrap of ham', delata: 'Only the best of the best' }, casilda: { gana: 'Sweet as honey', pierde: 'That one stung', farol: 'Just a buzz', delata: 'This is honey' },
+    evaristo: { gana: 'Finest quality', pierde: 'Small change', farol: 'Not a scrap of ham', delata: 'Luck is mine today' }, casilda: { gana: 'Sweet as honey', pierde: 'That one stung', farol: 'Just a buzz', delata: 'This is honey' },
     candela: { gana: 'I saw you coming', pierde: 'It got away', farol: 'You missed it', delata: 'If you’ll allow me' }, eusebio: { gana: 'Old foxes know best', pierde: 'You caught me', farol: 'Fooled you nicely', delata: 'At my age, one doesn’t lie' },
   },
   moment: {
@@ -251,6 +254,33 @@ export const en: Messages = {
     grades: { estilo: 'met', significado: 'figured out', victoria: 'beaten' },
     means: { farol: 'Usually bluffing', juego: 'Usually holding good cards' }, hints: { farol: 'Bluffing?', juego: 'Good cards?' }, unknownStyle: 'You don’t know their style yet.', record: (won, games) => `${won} won of ${games}`, notMet: 'No matches yet',
     locked: (league) => `Appears in the ${league} league`, joins: (names) => `New rivals: ${names}`, joined: (names) => `New rivals! ${names}`, learned: (what) => `File updated: ${what}`,
+  },
+  clans: {
+    title: 'Families', lead: 'Play against each relative to complete the tree. Every one of them tells you a piece of their story.',
+    met: (n, total) => `You know ${n} of ${total}`, notPlayed: 'You haven’t played against them yet', file: (n, total) => `File: ${n} of ${total}`,
+    invite: 'Invite', invited: (name) => `${name} will sit down as your rival.`, uninvite: 'Cancel the invitation',
+    story: 'Their story', untold: (n) => (n === 1 ? 'One piece is still to be told.' : `${n} pieces are still to be told.`), told: (name, clan) => `${name} told you something: ${clan}`,
+    gifts: 'Gifts', gift: (name) => `Gift! ${name}`, putAway: 'Put away', takeOut: 'Take out', together: (names, clan) => `${names} are related. ${clan}.`,
+    goals: { mitad: 'Play against half the family', todos: 'Play against the whole family', fichas: 'Complete everyone’s file' },
+    kin: { abuela: 'Grandmother', abuelo: 'Grandfather', hija: 'Daughter', hijo: 'Son', nieta: 'Granddaughter', nieto: 'Grandson' },
+    giftNames: {
+      tinajas: { name: 'Oil jars', what: 'They decorate the place where you play.' },
+      vareo: { name: 'Olive harvest', what: 'Win a hand in the olive grove and olives rain onto the nets.' },
+      'cuatro-de-antes': { name: 'The old 4 of clubs', what: 'The first card of the Sierra’s old deck. It replaces yours.' },
+    },
+    names: {
+      olivar: {
+        name: 'The Olive Grove family', place: 'Robledillo de Gata',
+        story: {
+          vitoria: 'Vitoria and Bernabé met as Zápiti partners. They won, and never changed partners again.',
+          bernabe: 'Bernabé says he has only bluffed once. He staked the donkey and walked home.',
+          amparo: 'Amparo learned to play at the mill, waiting for the oil to run. That’s where her patience comes from.',
+          julian: 'Julián beats olive trees the way he plays: he looks twice before he strikes.',
+          ines: 'Inés learned the signals from her grandmother before she learned to read. She tastes oil with her eyes shut, but never plays that way.',
+          tome: 'Tomé named his tractor after the donkey, Lucero. Nobody gets to stake that one.',
+        },
+      },
+    },
   },
   notebook: {
     title: 'Sierra notebook', lead: 'Each new league opens a page about the place where you play.',

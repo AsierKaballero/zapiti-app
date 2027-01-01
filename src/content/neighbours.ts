@@ -4,8 +4,8 @@ import { CHARACTERS, type CharacterId } from './characters'
 
 /** Liga en la que cada personaje se sienta a la mesa por primera vez. Las familias van de la más fácil de ganar a la más difícil. */
 export const JOINS: Record<CharacterId, LeagueId> = {
-  bernabe: 'bronce', vitoria: 'bronce', ovidio: 'bronce', remedios: 'bronce', fermin: 'bronce',
-  nico: 'plata', zacarias: 'plata',
+  bernabe: 'bronce', vitoria: 'bronce', ovidio: 'bronce', remedios: 'bronce', fermin: 'bronce', amparo: 'bronce', julian: 'bronce',
+  nico: 'plata', zacarias: 'plata', ines: 'plata', tome: 'plata',
   saturnina: 'oro',
   evaristo: 'diamante', casilda: 'diamante',
   candela: 'bellota',
@@ -15,8 +15,8 @@ export const JOINS: Record<CharacterId, LeagueId> = {
 const TOP: readonly CharacterId[] = ['evaristo', 'casilda', 'candela', 'eusebio']
 /** Contra quién se juega en cada liga: los más fáciles se quedan atrás al subir. */
 export const RIVALS: Record<LeagueId, readonly CharacterId[]> = {
-  bronce: ['bernabe', 'vitoria', 'ovidio', 'remedios', 'fermin'],
-  plata: ['remedios', 'fermin', 'nico', 'zacarias'],
+  bronce: ['bernabe', 'vitoria', 'amparo', 'julian', 'ovidio', 'remedios', 'fermin'],
+  plata: ['ines', 'tome', 'remedios', 'fermin', 'nico', 'zacarias'],
   oro: ['nico', 'zacarias', 'saturnina'],
   diamante: ['zacarias', 'saturnina', 'evaristo', 'casilda'],
   bellota: ['saturnina', 'evaristo', 'casilda', 'candela'],
@@ -31,11 +31,13 @@ export const newcomers = (from: LeagueId, to: LeagueId): CharacterId[] => CHARAC
 
 /**
  * Quién se sienta: rival de la derecha, compañero y rival de la izquierda. Los rivales son los de `league` o,
- * sin liga, cualquiera de los desbloqueados. El compañero puede ser cualquier conocido.
+ * sin liga, cualquiera de los desbloqueados. El compañero puede ser cualquier conocido. A la derecha se sienta
+ * el invitado (`guest`) o, si no lo hay, alguien a quien aún no te hayas enfrentado mientras quede.
  */
-export function seatCast(league: LeagueId | null, best: LeagueId, random: Random): [CharacterId, CharacterId, CharacterId] {
+export function seatCast(league: LeagueId | null, best: LeagueId, random: Random, { guest, isNew = () => false }: { guest?: CharacterId; isNew?: (id: CharacterId) => boolean } = {}): [CharacterId, CharacterId, CharacterId] {
   const known = CHARACTERS.flatMap(({ id }) => (isUnlocked(id, best) ? [id] : []))
-  const [right, left] = shuffle(league ? RIVALS[league] : known, random)
+  const pool = shuffle(league ? RIVALS[league] : known, random)
+  const right = guest && known.includes(guest) ? guest : pool.find(isNew) ?? pool[0], left = pool.find((id) => id !== right)!
   const [partner] = shuffle(known.filter((id) => id !== right && id !== left), random)
   return [right, partner, left]
 }

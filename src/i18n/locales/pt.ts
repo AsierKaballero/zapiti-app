@@ -180,6 +180,7 @@ export const pt: Messages = {
   },
   families: { prudente: 'Prudente', equilibrado: 'Equilibrado', lanzado: 'Atrevido', farolero: 'Bluffista', cazador: 'Caçador de sinais' },
   styles: {
+    amparo: 'Espera pelo seu momento e então aperta.', julian: 'Olha duas vezes para cada carta antes de mexer um chino.', ines: 'Fina: raramente aceita com uma mão má.', tome: 'Calmo, mas quando arranca não trava.',
     bernabe: 'O mais seguro: se cantar, acredita.', vitoria: 'Paciente: retira-se cedo e não se deixa picar.',
     ovidio: 'Regular, sem surpresas.', remedios: 'Calcula e demora a decidir.', fermin: 'Calado: quer quase tudo e sobe pouco.',
     zacarias: 'Canta forte e custa-lhe retirar-se.', nico: 'Rápido: canta truco com pouco.', saturnina: 'Fala muito e adora voltar a subir.',
@@ -191,11 +192,13 @@ export const pt: Messages = {
     dedos: 'Tamborila com os dedos', mono: 'Arranja o carrapito', cartas: 'Volta a ver as cartas', nuca: 'Coça a nuca', abeja: 'Enxota a abelha', nudillos: 'Bate na mesa com os nós dos dedos',
   },
   voices: {
-    bernabe: { gana: 'Devagar se vai ao longe', pierde: 'Amanhã é outro dia', farol: 'Até eu me atrevo', delata: 'A ver se abre o tempo' }, vitoria: { gana: 'A paciência dá fruto', pierde: 'A nossa há de vir', farol: 'E não tinha nada', delata: 'Hoje a sorte é minha' },
+    amparo: { gana: 'Saiu da primeira prensagem', pierde: 'Isto precisa de mais moagem', farol: 'Era só borra', delata: 'Com o que há, cá me arranjo' }, julian: { gana: 'Caíram como azeitonas', pierde: 'Varejei a árvore errada', farol: 'Ali não havia nem caroço', delata: 'Alguma coisa há de cair' },
+    ines: { gana: 'Virgem extra', pierde: 'Deixou-me um final amargo', farol: 'Vendi-vos azeite barato', delata: 'Isto tem bom aroma' }, tome: { gana: 'E com o motor ao ralenti!', pierde: 'Foi-se abaixo', farol: 'Ia em ponto morto!', delata: 'Eu vou em primeira' },
+    bernabe: { gana: 'Devagar se vai ao longe', pierde: 'Amanhã é outro dia', farol: 'Até eu me atrevo', delata: 'A ver se abre o tempo' }, vitoria: { gana: 'A paciência dá fruto', pierde: 'A nossa há de vir', farol: 'E não tinha nada', delata: 'Esta já está madura' },
     ovidio: { gana: 'Acabadinha de sair do forno', pierde: 'Queimou-se-nos', farol: 'Tinha pouco miolo', delata: 'Isto está no ponto' }, remedios: { gana: 'Tinha tudo calculado', pierde: 'As contas não batem', farol: 'Era só soro', delata: 'Cada coisa a seu tempo' },
     fermin: { gana: 'Pronto, já está', pierde: 'Bah', farol: 'Não tinha nada', delata: 'Bom, bom' }, zacarias: { gana: 'Malhar em ferro quente!', pierde: 'A forja arrefeceu', farol: 'Só barulho!', delata: 'Pão, pão, queijo, queijo' },
     nico: { gana: 'Que soe o tamboril!', pierde: 'Perdi o compasso', farol: 'Era de ouvido!', delata: 'Esta é a sério' }, saturnina: { gana: 'Esta rodada pago eu!', pierde: 'Põe na minha conta', farol: 'Enganei-te bem!', delata: 'Vão pedindo a conta' },
-    evaristo: { gana: 'Do melhor presunto', pierde: 'Trocos', farol: 'Nem toucinho tinha', delata: 'Do bom, o melhor' }, casilda: { gana: 'Doce como o mel', pierde: 'Esta picou', farol: 'Era só um zumbido', delata: 'Isto é mel' },
+    evaristo: { gana: 'Do melhor presunto', pierde: 'Trocos', farol: 'Nem toucinho tinha', delata: 'Hoje a sorte é minha' }, casilda: { gana: 'Doce como o mel', pierde: 'Esta picou', farol: 'Era só um zumbido', delata: 'Isto é mel' },
     candela: { gana: 'Vi-vos chegar', pierde: 'Escapou-me', farol: 'Não a apanhaste', delata: 'Com a vossa licença' }, eusebio: { gana: 'Raposa velha sabe mais', pierde: 'Apanharam-me', farol: 'Caíste direitinho', delata: 'Na minha idade já não se mente' },
   },
   moment: {
@@ -249,6 +252,33 @@ export const pt: Messages = {
     grades: { estilo: 'conhecido', significado: 'decifrado', victoria: 'vencido' },
     means: { farol: 'Costuma ser bluff', juego: 'Costuma ter boas cartas' }, hints: { farol: 'Bluff?', juego: 'Boas cartas?' }, unknownStyle: 'Ainda não conheces o seu estilo.', record: (won, games) => `${won} ganhas de ${games}`, notMet: 'Ainda sem partidas',
     locked: (league) => `Aparece na liga ${league}`, joins: (names) => `Novos rivais: ${names}`, joined: (names) => `Novos rivais! ${names}`, learned: (what) => `Ficha atualizada: ${what}`,
+  },
+  clans: {
+    title: 'Famílias', lead: 'Joga contra cada parente para completar a árvore. Todos te contam um pedaço da sua história.',
+    met: (n, total) => `Conheces ${n} de ${total}`, notPlayed: 'Ainda não jogaste contra esta pessoa', file: (n, total) => `Ficha: ${n} de ${total}`,
+    invite: 'Convidar', invited: (name) => `${name} vai sentar-se como rival.`, uninvite: 'Retirar o convite',
+    story: 'A sua história', untold: (n) => (n === 1 ? 'Falta ouvir um pedaço.' : `Falta ouvir ${n} pedaços.`), told: (name, clan) => `${name} contou-te algo: ${clan}`,
+    gifts: 'Presentes', gift: (name) => `Presente! ${name}`, putAway: 'Guardar', takeOut: 'Tirar', together: (names, clan) => `${names} são parentes. ${clan}.`,
+    goals: { mitad: 'Joga contra metade da família', todos: 'Joga contra toda a família', fichas: 'Completa as fichas de todos' },
+    kin: { abuela: 'Avó', abuelo: 'Avô', hija: 'Filha', hijo: 'Filho', nieta: 'Neta', nieto: 'Neto' },
+    giftNames: {
+      tinajas: { name: 'Talhas de azeite', what: 'Enfeitam o sítio onde jogas.' },
+      vareo: { name: 'Varejo', what: 'Ao ganhar uma mão no olival, caem azeitonas sobre os panos.' },
+      'cuatro-de-antes': { name: 'O 4 de paus de antigamente', what: 'A primeira carta do baralho antigo da Serra. Substitui a tua.' },
+    },
+    names: {
+      olivar: {
+        name: 'A família do Olival', place: 'Robledillo de Gata',
+        story: {
+          vitoria: 'A Vitoria e o Bernabé conheceram-se como parceiros de Zápiti. Ganharam, e nunca mais trocaram de par.',
+          bernabe: 'O Bernabé conta que só fez bluff uma vez. Apostou o burro e voltou para casa a pé.',
+          amparo: 'A Amparo aprendeu a jogar no lagar, enquanto esperava que saísse o azeite. Daí lhe vem a paciência.',
+          julian: 'O Julián vareja as oliveiras como joga: olha duas vezes para onde vai bater.',
+          ines: 'A avó ensinou os sinais à Inés antes das letras. Ela prova o azeite de olhos fechados, mas não joga assim.',
+          tome: 'O Tomé deu ao trator o nome do burro, Lucero. Esse ninguém o aposta.',
+        },
+      },
+    },
   },
   notebook: {
     title: 'Caderno da Serra', lead: 'Cada liga nova abre uma página sobre o sítio onde se joga.',

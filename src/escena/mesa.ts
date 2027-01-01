@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { Gift, GiftId } from '../clans/clans'
 import type { Place } from '../content/places'
 import type { TellId } from '../content/styles'
 import { strength, type CardId, type GestureId, type Seat, type Team } from '../engine'
@@ -113,10 +114,10 @@ export class Mesa {
   }
 
   /** Descarga y monta todo. Si algo falla, quien la usa vuelve a la mesa plana. */
-  async carga(reparto: readonly string[], place: Place, tapete: T.ColorRepresentation, reverso: Back) {
+  async carga(reparto: readonly string[], place: Place, tapete: T.ColorRepresentation, reverso: Back, regalos: readonly Gift[]) {
     const mats = materiales()
-    const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(reverso), cargaVecinos()])
-    this.entorno(); this.luces(place); this.tablero(tapete)
+    const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1], mats))), this.baraja.prepara(reverso, regalos.flatMap((g) => g.card ?? [])), cargaVecinos()])
+    this.entorno(); this.luces(place, regalos.map((g) => g.id)); this.tablero(tapete)
     RIVALES.forEach((s, i) => {
       const ch = this.jugadores[s] = gente[i], p = SITIO[s]
       ch.alza = .17
@@ -134,8 +135,8 @@ export class Mesa {
     add('#6e5a48', .55, [20, 20, 20], [0, 0, 0]); add('#fff1d8', 7, [5, .1, 4], [-3, 8, 3]); add('#ffdfae', 5, [4, 4, .1], [0, 3, -9]); add('#bcd4ff', 2.5, [.1, 5, 5], [9, 3, 2])
     this.scene.environment = pm.fromScene(env, .04).texture; pm.dispose()
   }
-  private luces(place: Place) {
-    this.lugar = montaLugar(place); this.scene.add(this.lugar.group)
+  private luces(place: Place, regalos: readonly GiftId[]) {
+    this.lugar = montaLugar(place, regalos); this.scene.add(this.lugar.group)
     const L = this.lugar.luz, hemi = new T.HemisphereLight(L.cielo, L.suelo, L.h * 2.15), rim = new T.DirectionalLight(L.contra, .3), key = this.key
     key.color.set(L.sol); key.intensity = L.k * .74; key.position.set(...L.pos); key.castShadow = true; key.shadow.mapSize.set(1280, 1280)
     Object.assign(key.shadow.camera, { left: -7.5, right: 7.5, top: 7.5, bottom: -8, near: 1, far: 32 }); key.shadow.bias = -.0008; key.shadow.normalBias = .035; key.shadow.radius = 3
@@ -183,7 +184,7 @@ export class Mesa {
     if (nuevo.tension !== antes.tension) this.lugar.atiende(nuevo.tension)
     // La sorpresa llega cuando la carta cae, no cuando sale de la mano.
     if (nuevo.brilla && nuevo.brilla !== antes.brilla) this.luego(() => { for (const s of RIVALES) this.jugadores[s].asiente(); this.lugar.celebra(.4) }, 900)
-    if (nuevo.final && !antes.final) { const { winner, force } = nuevo.final; if (force) this.luego(() => { for (const s of RIVALES) if (s % 2 === winner) this.jugadores[s].celebra(force); else this.jugadores[s].protesta(force); this.lugar.celebra(force) }, 700) }
+    if (nuevo.final && !antes.final) { const { winner, force } = nuevo.final; if (force) this.luego(() => { for (const s of RIVALES) if (s % 2 === winner) this.jugadores[s].celebra(force); else this.jugadores[s].protesta(force); this.lugar.celebra(force); if (winner === 0) this.lugar.gana() }, 700) }
     const quedan = new Set(nuevo.ronda.map((p) => p.card))
     let k = 0
     for (const [id, j] of this.jugadas) if (!quedan.has(id)) { this.jugadas.delete(id); if (j.obj) this.recoge(j.obj, antes.ganador, k++) }

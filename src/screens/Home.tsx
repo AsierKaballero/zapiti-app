@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { sameSkill, SKILL_ORDER, topRival, type SkillId, type TableSkills } from '../ai'
 import { go, href } from '../app/router'
-import { castOf } from '../content/characters'
-import { seatCast } from '../content/neighbours'
+import { hasMet } from '../clans/clans'
+import { castOf, CHARACTERS } from '../content/characters'
+import { isUnlocked, seatCast } from '../content/neighbours'
 import { PLACE_IDS, placeFor, type PlaceId } from '../content/places'
 import { createGame, createRandom, FORMATS, randomSeed, type FormatId } from '../engine'
 import { archiveGame } from '../history/archive'
@@ -20,7 +21,8 @@ import { DailyCard } from './DailyStreak'
 
 const SEATS = [[1, 'partner'], [0, 'right'], [2, 'left']] as const
 
-export function Home() {
+/** `invited`: a quién se invita a la partida desde el árbol de su familia. */
+export function Home({ invited }: { invited?: string }) {
   const { t } = useI18n()
   const [game, setGame] = useStored('game')
   const [games, setGames] = useStored('games')
@@ -30,7 +32,9 @@ export function Home() {
   const [feats] = useStored('feats')
   const pinned = isPursued(settings.pinned, feats) ? settings.pinned : null
   const [chosen, setChosen] = useState<TableSkills | null>(null)
-  const tier = tierOf(ranking)
+  const [dossier] = useStored('dossier')
+  const tier = tierOf(ranking), best = tierOf({ rating: ranking.rating, tier: ranking.best }).league
+  const guest = CHARACTERS.find((c) => c.id === invited && isUnlocked(c.id, best))
   /** Sin elegir nada, la mesa la pone la liga. */
   const skills = chosen ?? skillsFor(tier)
   const [format, setFormat] = useState<FormatId>('chica')
@@ -41,7 +45,7 @@ export function Home() {
     const seed = randomSeed()
     const rules = { ...FORMATS[format], alVerStake: settings.alVerStake, allTied: settings.allTied }
     // Con el nivel elegido a mano, los rivales salen de todos los que ya se han desbloqueado.
-    const cast = seatCast(chosen ? null : tier.league, tierOf({ rating: ranking.rating, tier: ranking.best }).league, createRandom(seed))
+    const cast = seatCast(chosen ? null : tier.league, best, createRandom(seed), { guest: guest?.id, isNew: (id) => !hasMet(dossier, id) })
     setGame({ skills, seed, cast, state: createGame({ seed, rules }), ...(format === 'rapida' && place ? { place } : {}) })
     go('mesa')
   }
@@ -77,6 +81,7 @@ export function Home() {
         ) : (
           <section className="panel">
             <h2>{t.home.newGame}</h2>
+            {guest && <p className="guest"><Retrato who={guest} label="" /><span>{t.clans.invited(guest.name)}</span><a className="icon-btn" href={href()} aria-label={t.clans.uninvite}><Icon name="cerrar" /></a></p>}
             {ranking.streak > 1 && <p className="streak-line on"><Icon name="racha" />{t.home.streak(ranking.streak)}</p>}
             <div className="skills" role="radiogroup" aria-label={t.home.difficulty}>
               <button className="by-league" role="radio" aria-checked={!chosen} onClick={() => setChosen(null)}><LeagueBadge tier={tier} /><span><strong>{t.home.byLeague}</strong><small>{t.home.byLeagueHint(tierName(t, tier))}</small></span></button>

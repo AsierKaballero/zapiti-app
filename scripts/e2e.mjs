@@ -49,7 +49,7 @@ async function lessons() {
 async function pages() {
   for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }]]) {
     const page = await open(viewport, label)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'logros', 'cuaderno']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'logros', 'cuaderno', 'familias']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${label}: /${path} no desborda`)
@@ -66,7 +66,7 @@ async function languages() {
   for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
     const page = await open({ width: 320, height: 640 }, id, tag)
     check((await page.getAttribute('html', 'lang')) === tag, `${id}: se elige solo según el dispositivo`)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'logros', 'cuaderno']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'logros', 'cuaderno', 'familias']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${id}: /${path} no desborda`)
@@ -591,7 +591,19 @@ async function achievements(label, viewport) {
   check((await page.locator('.notebook li:not(.locked)').count()) === 3 && (await page.textContent('.notebook')).includes('La boiga'), `${label}: el cuaderno abre una página por liga alcanzada`)
   check(!(await overflow(page)), `${label}: el cuaderno no desborda`)
   await shot(page, `logros-${label}-cuaderno`)
-  await page.goBack()
+  // Familias: el árbol, la historia que cuenta cada pariente, los regalos y la invitación.
+  await page.evaluate(() => { const d = { games: 2, won: 1, tells: 3, said: 1, solo: 1 }; localStorage.setItem('zapiti.v1.dossier', JSON.stringify(Object.fromEntries(['vitoria', 'bernabe', 'amparo'].map((id) => [id, d])))); location.hash = '#/familias' })
+  await page.reload()
+  check((await page.locator('.tree .met').count()) === 3 && (await page.locator('.story p:not(.hint)').count()) === 3, `${label}: el árbol enseña a quien ya conoces y lo que te ha contado`)
+  check((await page.locator('.clan .feats li.won').count()) === 1, `${label}: con media familia llega el primer regalo`)
+  check(!(await overflow(page)), `${label}: las familias no desbordan`)
+  await shot(page, `logros-${label}-familias`)
+  await page.click('a[href="#/invitar/julian"]')
+  check((await page.textContent('.guest')).includes('Julián'), `${label}: se puede invitar a un pariente`)
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('zapiti.v1.game') ?? 'null')?.cast)
+  check((await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.game')).cast[0])) === 'julian', `${label}: el invitado se sienta de rival`)
+  await page.evaluate(() => { location.hash = '#/logros' })
   // Premios: lo ganado se pone con un toque y lo demás no se puede tocar.
   await page.click('.tabs a:last-child')
   const prize = (name) => page.locator('.prizes li', { hasText: name })

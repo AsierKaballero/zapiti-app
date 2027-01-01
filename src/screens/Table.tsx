@@ -4,6 +4,7 @@ import { FEATS, levelUps, recordFeats, type FeatId } from '../achievements/feats
 import { progressFrom } from '../achievements/progress'
 import { recordMarks } from '../achievements/records'
 import { recordGame } from '../achievements/dossier'
+import { clanNews, clanOf, relatives, type GiftId } from '../clans/clans'
 import { castOf, characterOf, type CharacterId } from '../content/characters'
 import { isUnlocked, newcomers } from '../content/neighbours'
 import { resolvePlace } from '../content/places'
@@ -30,12 +31,12 @@ export function Table() {
 
 type SavedGame = NonNullable<Schema['game']>
 /** Lo que cambia en el ranking al acabar. `move`: sube (> 0), baja (< 0) o sigue en su liga. */
-type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; page: LeagueId | null; feats: { id: FeatId; level: number }[]; prizes: Won[] }
+type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; page: LeagueId | null; feats: { id: FeatId; level: number }[]; prizes: Won[]; met: CharacterId[]; gifts: GiftId[] }
 
 /** Una partida contra bots: se guarda tras cada jugada y al acabar cuenta en el ranking. */
 function Game({ saved }: { saved: SavedGame }) {
   const [settings] = useStored('settings')
-  const { t } = useI18n()
+  const { t, list } = useI18n()
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [reviewId, setReviewId] = useState<string | null>(null)
   const cast = useMemo(() => castOf(saved), [saved])
@@ -47,6 +48,7 @@ function Game({ saved }: { saved: SavedGame }) {
   // Guarda tras cada jugada y anota el resultado una sola vez.
   const recorded = useRef(false)
   const helped = useRef(!!saved.helped)
+  const [known] = useState(() => storage.get('dossier'))
   const progress = `${view.handNumber}|${view.phase}|${view.turn}|${view.bet}|${view.cardCounts.join()}`
   useEffect(() => {
     if (recorded.current) return
@@ -68,14 +70,16 @@ function Game({ saved }: { saved: SavedGame }) {
     } catch { /* registro ilegible */ }
     storage.set('game', null)
     const tier = tierOf(next)
-    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), page: league(next) === league(before) ? null : league(next), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, { ...progress, feats: storage.get('feats') }) })
-  }, [progress, saved, cast, table, view.phase, view.chicas, view.scores, view.rules])
+    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), page: league(next) === league(before) ? null : league(next), feats: levelUps(feats, storage.get('feats')), prizes: newPrizes(progress, { ...progress, feats: storage.get('feats') }), ...clanNews(known, storage.get('dossier')) })
+  }, [progress, saved, cast, known, table, view.phase, view.chicas, view.scores, view.rules])
 
   const { handLimit } = view.rules
+  const kin = view.handNumber === 1 ? relatives(cast.map((c) => c.id)) : null
   return (
     <TableView
       table={table} skills={saved.skills} cast={cast} place={place}
       note={handLimit === null ? null : (view.handNumber > handLimit ? t.table.tieBreak : t.table.dealOf(view.handNumber, handLimit))}
+      brief={kin && t.clans.together(list(kin.ids.map((id) => characterOf(id).name)), t.clans.names[kin.clan].name)}
       onAdvice={() => { helped.current = true }}
       end={(info) => <HandEnd info={info} outcome={outcome} reviewId={reviewId} onNext={() => table.send({ type: 'deal' })} />}
     />
@@ -101,6 +105,8 @@ function HandEnd({ info: { snap, lines, retry }, outcome, reviewId, onNext }: { 
         {outcome?.page && <p className="moment"><strong><a href={href('cuaderno')}>{t.notebook.opened(t.notebook.pages[outcome.page].title)}</a></strong></p>}
         {outcome?.feats.map(({ id, level }) => <p key={id} className="moment"><strong>{t.logros.levelUp(t.logros.feats[id].name, FEATS[id].levels.length > 1 ? level : 0)}</strong></p>)}
         {outcome && <NewPrizes prizes={outcome.prizes} />}
+        {outcome?.met.map((id) => <p key={id} className="moment"><a href={href('familias')}>{t.clans.told(characterOf(id).name, t.clans.names[clanOf(id)!.id].name)}</a></p>)}
+        {outcome?.gifts.map((id) => <p key={id} className="moment"><strong><a href={href('familias')}>{t.clans.gift(t.clans.giftNames[id].name)}</a></strong></p>)}
         {outcome && (outcome.streak > 1 || outcome.lostStreak > 1) && <p className={`streak-line ${outcome.streak ? 'on' : ''}`}><Icon name="racha" />{outcome.streak ? t.home.streak(outcome.streak) : t.table.streakLost(outcome.lostStreak)}</p>}
         <div className="controls"><a className="act gold" href={href()}>{t.table.home}</a>{reviewId && <a className="act" href={href('repaso', reviewId)}>{t.review.open}</a>}<a className="act" href={href('ranking')}>{t.table.seeRanking}</a></div>
       </div>
