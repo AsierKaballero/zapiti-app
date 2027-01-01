@@ -19,38 +19,45 @@ interface Prize { goal?: Goal }
 
 const feat = (id: FeatId, level: number): Goal => ({ kind: 'feat', feat: id, level })
 
-export interface Felt extends Prize { color: string; dark: string; /** Cuero con el dibujo repujado. */ tooled?: boolean }
+/** Dibujo en relieve de cada tapete. Se labran en `ui/labrado/tapetes.ts`. */
+export type FeltArt = 'pano' | 'encaje' | 'regatos' | 'panal' | 'pizarra' | 'olivar' | 'noche' | 'cuero' | 'botica' | 'manton'
+export interface Felt extends Prize { color: string; dark: string; art: FeltArt }
 const FELTS = {
-  verde: { color: '#37805a', dark: '#214a38' },
-  granate: { color: '#8f3036', dark: '#54191f', goal: { kind: 'streak', need: 3 } },
-  azul: { color: '#2f6186', dark: '#1b3a52', goal: { kind: 'streak', need: 7 } },
-  miel: { color: '#a8772a', dark: '#684714', goal: { kind: 'perfect', need: 1 } },
-  pizarra: { color: '#4d5a60', dark: '#2b3338', goal: { kind: 'total', need: 60 } },
-  olivar: { color: '#6b7a3c', dark: '#3b4520', goal: feat('buena-retirada', 2) },
-  noche: { color: '#3a3f66', dark: '#1e2140', goal: feat('cazasenas', 2) },
-  cuero: { color: '#8f5632', dark: '#4f2c18', tooled: true, goal: { kind: 'gift', id: 'tapete-de-cuero' } },
-  botica: { color: '#3d8f78', dark: '#1f5044', goal: { kind: 'gift', id: 'tapete-de-botica' } },
+  verde: { color: '#37805a', dark: '#214a38', art: 'pano' },
+  granate: { color: '#8f3036', dark: '#54191f', art: 'encaje', goal: { kind: 'streak', need: 3 } },
+  azul: { color: '#2f6186', dark: '#1b3a52', art: 'regatos', goal: { kind: 'streak', need: 7 } },
+  miel: { color: '#a8772a', dark: '#684714', art: 'panal', goal: { kind: 'perfect', need: 1 } },
+  pizarra: { color: '#4d5a60', dark: '#2b3338', art: 'pizarra', goal: { kind: 'total', need: 60 } },
+  olivar: { color: '#6b7a3c', dark: '#3b4520', art: 'olivar', goal: feat('buena-retirada', 2) },
+  noche: { color: '#3a3f66', dark: '#1e2140', art: 'noche', goal: feat('cazasenas', 2) },
+  manton: { color: '#2b2530', dark: '#17131b', art: 'manton', goal: { kind: 'milestone', id: 'sobresaliente' } },
+  cuero: { color: '#8f5632', dark: '#4f2c18', art: 'cuero', goal: { kind: 'gift', id: 'tapete-de-cuero' } },
+  botica: { color: '#3d8f78', dark: '#1f5044', art: 'botica', goal: { kind: 'gift', id: 'tapete-de-botica' } },
 } satisfies Record<string, Felt>
 
-/** Reverso de la baraja: fondo, línea y dibujo que se repite, en una casilla de 12 × 12 con el origen en el centro. */
-export interface Back extends Prize { color: string; line: string; motif: string }
+/** Estampado de cada reverso de la baraja, en `ui/labrado/reversos.ts`: color del fondo y de la línea. */
+export type BackArt = 'rombos' | 'olivo' | 'bellota' | 'luna' | 'lumbre' | 'encaje' | 'jara'
+export interface Back extends Prize { color: string; line: string; art: BackArt }
 const BACKS = {
-  rombos: { color: '#9c2a1c', line: '#e9c987', motif: 'M0-6L6 0 0 6-6 0zM0-2.600q2.200 2.600 0 5.200-2.200-2.600 0-5.200z' },
-  olivo: { color: '#4f6230', line: '#e3dfb0', motif: 'M-4.500 5Q0 0 4.500-5M-2 2q-3.500-.5-3.500-4 3.500.5 3.500 4M0 0q.5 3.500 4 3.500Q3.500 0 0 0M2-2.300q-2.500-1-2-3.700 2.500 1 2 3.700', goal: { kind: 'milestone', id: 'diploma' } },
-  bellota: { color: '#6a4325', line: '#eccb93', motif: 'M-3.200-1.500h6.400q0 4.500-3.200 6.500-3.200-2-3.200-6.500zM-3.800-1.500q.5-3 3.800-3t3.800 3zM0-4.500V-6', goal: feat('farol', 2) },
-  luna: { color: '#28345c', line: '#dfe2c8', motif: 'M1.500-4.500A4.600 4.600 0 1 0 4.300 2 3.800 3.800 0 0 1 1.500-4.500zM4-3.500v1.800M3.100-2.600h1.800', goal: feat('sena-a-salvo', 2) },
-  lumbre: { color: '#3b2a2a', line: '#f0a552', motif: 'M.5-5q.5 2.500 2.300 4.200T4 2.500Q3.400 5.300 0 5.300T-4 2.500q0-2 1.800-3.800 0 1.800 1.200 2.400Q.4-1.800.5-5z', goal: feat('remontada', 2) },
+  rombos: { color: '#a63325', line: '#f3d9a0', art: 'rombos' },
+  olivo: { color: '#56692f', line: '#e8dfae', art: 'olivo', goal: { kind: 'milestone', id: 'diploma' } },
+  bellota: { color: '#6e4524', line: '#f0d3a0', art: 'bellota', goal: feat('farol', 2) },
+  luna: { color: '#2b3763', line: '#dfe4f2', art: 'luna', goal: feat('sena-a-salvo', 2) },
+  lumbre: { color: '#3a2320', line: '#f4b25a', art: 'lumbre', goal: feat('remontada', 2) },
+  encaje: { color: '#7c2a3c', line: '#f6e8d0', art: 'encaje', goal: { kind: 'stamps', need: 4 } },
+  jara: { color: '#2f5748', line: '#eadfb8', art: 'jara', goal: { kind: 'words', need: 12 } },
 } satisfies Record<string, Back>
 
-/** Chinos con los que se arraya el marcador. */
-export interface Chinos extends Prize { color: string; edge: string }
+/** Chinos con los que se arraya el marcador: metal, filo y el relieve que llevan acuñado (`ui/labrado/chinos.ts`). */
+export type CoinArt = 'uva' | 'olivo' | 'encina' | 'castana' | 'trucha' | 'herradura'
+export interface Chinos extends Prize { color: string; edge: string; art: CoinArt }
 const CHINOS = {
-  laton: { color: '#d9a21b', edge: '#7a5208' },
-  plata: { color: '#cdd3d6', edge: '#56616a', goal: feat('mano-cara', 2) },
-  barro: { color: '#c26a43', edge: '#5f2a16', goal: feat('partida-limpia', 1) },
-  castana: { color: '#8a4a29', edge: '#ecc79c', goal: feat('con-lo-puesto', 2) },
-  canto: { color: '#a3aea9', edge: '#3f4a47', goal: feat('ganar-al-ver', 1) },
-  hierro: { color: '#5d666e', edge: '#1f2429', goal: { kind: 'gift', id: 'chinos-de-hierro' } },
+  laton: { color: '#d9a21b', edge: '#7a5208', art: 'uva' },
+  plata: { color: '#cdd3d6', edge: '#56616a', art: 'olivo', goal: feat('mano-cara', 2) },
+  barro: { color: '#c26a43', edge: '#5f2a16', art: 'encina', goal: feat('partida-limpia', 1) },
+  castana: { color: '#8a4a29', edge: '#ecc79c', art: 'castana', goal: feat('con-lo-puesto', 2) },
+  canto: { color: '#a3aea9', edge: '#3f4a47', art: 'trucha', goal: feat('ganar-al-ver', 1) },
+  hierro: { color: '#5d666e', edge: '#1f2429', art: 'herradura', goal: { kind: 'gift', id: 'chinos-de-hierro' } },
 } satisfies Record<string, Chinos>
 
 /** Lo que pasa en la mesa en 3D cuando ganáis algo grande. Se monta en `escena/celebraciones.ts`. */

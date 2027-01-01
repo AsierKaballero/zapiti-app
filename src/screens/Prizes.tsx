@@ -7,6 +7,7 @@ import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
 import { Chino } from '../ui/Coins'
 import { CardBack } from '../ui/PlayingCard'
+import { tapeteUrl } from '../ui/labrado/tapetes'
 import { Icon } from '../ui/bits'
 import { boastOf } from './table/voice'
 
@@ -20,9 +21,11 @@ function goalText(t: Messages, goal: Goal): string {
   }
 }
 
+/** Los que se miran de cerca: la muestra va arriba y en grande. */
+const BIG: readonly Slot[] = ['felt', 'back']
 /** Cómo se ve cada premio. Uno de otro sitio pide aquí su muestra. */
 const SAMPLE: { [S in Slot]: (id: PrizeIds[S]) => React.ReactNode } = {
-  felt: (id) => <i className="felt-sample" style={{ background: (prizeOf('felt', id) as Felt).color }} />,
+  felt: (id) => <img className="felt-sample" src={tapeteUrl(prizeOf('felt', id) as Felt, 240, 400)} width="120" height="200" alt="" />,
   back: (id) => <CardBack back={prizeOf('back', id) as Back} />,
   chinos: (id) => <svg viewBox="-12 -12 24 24" aria-hidden="true"><Chino look={prizeOf('chinos', id) as Chinos} /></svg>,
   celebration: () => <Icon name="racha" />,
@@ -46,9 +49,9 @@ function Shelf<S extends Slot>({ slot }: { slot: S }) {
       <h2>{t.prizes.slots[slot]}</h2>
       {hint && <p>{hint}</p>}
       {slot === 'title' && <p>{t.prizes.titleHint(earned(slot, progress).length)}</p>}
-      <ul className="prizes">{idsOf(slot).map((id) => {
-        const { goal } = prizeOf(slot, id), won = isMet(goal, progress), name = nameOf(t, slot, id), foreign = slot === 'phrase' && Object.hasOwn(BOASTS, id)
-        const inside = <>{SAMPLE[slot](id)}<span><strong>{name}</strong>{foreign && <small>{(t.prizes.names.phrase as Record<string, string>)[id]}</small>}<small>{id === on ? t.prizes.wearing : won ? t.prizes.wear : goalText(t, goal!)}</small></span>{id === on && <Icon name="hecho" />}</>
+      <ul className={`prizes ${BIG.includes(slot) ? 'big' : ''}`}>{idsOf(slot).map((id) => {
+        const { goal } = prizeOf(slot, id), won = isMet(goal, progress), name = nameOf(t, slot, id), foreign = slot === 'phrase' && Object.hasOwn(BOASTS, id), motif = (t.prizes.motifs as Partial<Record<Slot, Record<string, string>>>)[slot]?.[id]
+        const inside = <>{SAMPLE[slot](id)}<span><strong>{name}</strong>{motif && <small>{motif}</small>}{foreign && <small>{(t.prizes.names.phrase as Record<string, string>)[id]}</small>}<small>{id === on ? t.prizes.wearing : won ? t.prizes.wear : goalText(t, goal!)}</small></span>{id === on && <Icon name="hecho" />}</>
         // Un título se puede quitar; lo demás siempre lleva algo puesto.
         return <li key={id}>{won ? <button aria-pressed={id === on} onClick={() => set({ ...settings, [slot]: slot === 'title' && id === on ? null : id })}>{inside}</button> : <div>{inside}</div>}</li>
       })}</ul>
