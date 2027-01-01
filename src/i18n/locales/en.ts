@@ -44,7 +44,7 @@ export const en: Messages = {
   },
   places: { bar: 'The bar on the square', olivar: 'Olive grove', boiga: 'Wine cellar', campo: 'Countryside', campanario: 'Bell tower', ermita: 'Hermitage', 'olivar-tarde': 'Olive grove at dusk', 'campo-tarde': 'Countryside at dusk', 'campanario-tarde': 'Bell tower at dusk', 'ermita-tarde': 'Hermitage at dusk' },
   home: {
-    where: 'Setting', whereLeague: (place) => `By league: ${place}`,
+    anyPartner: 'Anyone', where: 'Setting', whereLeague: (place) => `By league: ${place}`,
     byLeague: 'Match my league',
     byLeagueHint: (tier) => `${tier}. Opponents get better as you climb`,
     streak: (n) => `${n} wins in a row`,
@@ -218,9 +218,10 @@ export const en: Messages = {
   logros: {
     title: 'Achievements', hint: 'Plays to pull off and notes on your rivals', count: (n, total) => `${n} of ${total} achievements`,
     tabs: { jugadas: 'Plays', rivales: 'Rivals', premios: 'Prizes' },
-    leads: { jugadas: 'Try these plays at the table. Each one counts once per match. Pin one to follow it from the Home screen.', rivales: 'Every match fills in a bit more of the file on whoever sits across from you.', premios: 'They are just for show. Tap one you have won to use it.' },
+    leads: { jugadas: 'Try these plays at the table. Each one counts once per match. Pin one to follow it from the Home screen.', rivales: 'Every match fills in a bit more of the file on whoever sits across from you. Complete it and they can be your partner.', premios: 'They are just for show. Tap one you have won to use it.' },
     groups: { jugadas: 'Plays', senas: 'Signals', juicio: 'Good judgement', lugares: 'Places', hazanas: 'Feats' },
     got: 'Done', missing: 'Not yet', secret: 'Surprise achievement', secretHint: 'You’ll know it when it happens.', pin: (name) => `Pin ${name}`, of: (n, need) => `${n} of ${need}`, reached: (name) => `Achievement! ${name}`, beyond: 'Away from the table',
+    canPartner: 'File complete: you can now play as partners. Choose on the home screen.', newPartner: (name) => `File complete! ${name} can now be your partner`,
     marks: { title: 'Personal bests', hand: 'chinos in your priciest hand', streak: 'wins in a row', daily: 'challenge days in a row', league: 'your best league' },
     feats: {
       farol: { name: 'Winning bluff', how: 'Get away with a bluff and win the match.' },

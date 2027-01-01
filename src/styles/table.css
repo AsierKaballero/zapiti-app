@@ -82,7 +82,7 @@
 .en3d .seat.fuera .bubble { bottom: 10px; }
 .en3d.cargando .seat, .en3d.cargando .round-dots { visibility: hidden; } .en3d.cargando .mine > .hand .card { opacity: 1; }
 .preparando { position: absolute !important; inset: 0; z-index: 0 !important; display: grid; place-content: center; font: 400 1.7rem var(--display); color: #3b2418; animation: pop .3s; }
-.where { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; } .where select { font-weight: 400; font-size: 1rem; }
+.where { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; } .where select { font-weight: 400; font-size: 1rem; } .where small { font-weight: 400; color: var(--pizarra); }
 @media (min-width: 700px) { .en3d .mine { background: none; } }
 
 /* Señas mantenidas, prisa, apuestas con lo que hay en juego y el relato de la mano. */

@@ -44,7 +44,7 @@ export const fr: Messages = {
   },
   places: { bar: 'Le bar de la place', olivar: 'Oliveraie', boiga: 'Cave à vin', campo: 'Campagne', campanario: 'Clocher', ermita: 'Ermitage', 'olivar-tarde': 'Oliveraie au crépuscule', 'campo-tarde': 'Campagne au crépuscule', 'campanario-tarde': 'Clocher au crépuscule', 'ermita-tarde': 'Ermitage au crépuscule' },
   home: {
-    where: 'Décor', whereLeague: (place) => `Selon ta ligue: ${place}`,
+    anyPartner: 'Au hasard', where: 'Décor', whereLeague: (place) => `Selon ta ligue: ${place}`,
     byLeague: 'Selon ta ligue',
     byLeagueHint: (tier) => `${tier}. Les adversaires progressent quand tu montes`,
     streak: (n) => `${n} victoires d’affilée`,
@@ -217,9 +217,10 @@ export const fr: Messages = {
   logros: {
     title: 'Succès', hint: 'Des coups à réussir et les fiches de tes rivaux', count: (n, total) => `${n} succès sur ${total}`,
     tabs: { jugadas: 'Coups', rivales: 'Rivaux', premios: 'Prix' },
-    leads: { jugadas: 'Tente ces coups à table. Chacun compte une fois par partie. Épingle-en un pour le suivre depuis l’accueil.', rivales: 'Chaque partie complète un peu plus la fiche de qui tu as en face.', premios: 'C’est juste pour le plaisir des yeux. Touche un prix gagné pour l’utiliser.' },
+    leads: { jugadas: 'Tente ces coups à table. Chacun compte une fois par partie. Épingle-en un pour le suivre depuis l’accueil.', rivales: 'Chaque partie complète un peu plus la fiche de qui tu as en face. Complète-la pour jouer ensemble.', premios: 'C’est juste pour le plaisir des yeux. Touche un prix gagné pour l’utiliser.' },
     groups: { jugadas: 'Coups', senas: 'Signes', juicio: 'Bon jeu', lugares: 'Lieux', hazanas: 'Exploits' },
     got: 'Réussi', missing: 'À réussir', secret: 'Succès surprise', secretHint: 'Tu le sauras quand ça t’arrivera.', pin: (name) => `Épingler ${name}`, of: (n, need) => `${n} sur ${need}`, reached: (name) => `Succès ! ${name}`, beyond: 'Hors de la table',
+    canPartner: 'Fiche complète : vous pouvez jouer ensemble. À choisir dans l’accueil.', newPartner: (name) => `Fiche complète ! ${name} peut jouer avec toi`,
     marks: { title: 'Records personnels', hand: 'chinos dans ta donne la plus chère', streak: 'victoires de suite', daily: 'jours de défi de suite', league: 'ta meilleure ligue' },
     feats: {
       farol: { name: 'Bluff gagnant', how: 'Réussis un bluff et gagne la partie.' },

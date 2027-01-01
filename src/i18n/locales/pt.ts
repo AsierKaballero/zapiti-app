@@ -43,7 +43,7 @@ export const pt: Messages = {
   },
   places: { bar: 'Bar da praça', olivar: 'Olival', boiga: 'Adega', campo: 'Campo', campanario: 'Campanário', ermita: 'Ermida', 'olivar-tarde': 'Olival ao entardecer', 'campo-tarde': 'Campo ao entardecer', 'campanario-tarde': 'Campanário ao entardecer', 'ermita-tarde': 'Ermida ao entardecer' },
   home: {
-    where: 'Cenário', whereLeague: (place) => `Segundo a tua liga: ${place}`,
+    anyPartner: 'Quem calhar', where: 'Cenário', whereLeague: (place) => `Segundo a tua liga: ${place}`,
     byLeague: 'Conforme a tua liga',
     byLeagueHint: (tier) => `${tier}. Os adversários melhoram quando sobes`,
     streak: (n) => `Levas ${n} vitórias seguidas`,
@@ -216,9 +216,10 @@ export const pt: Messages = {
   logros: {
     title: 'Conquistas', hint: 'Jogadas por conseguir e fichas dos teus rivais', count: (n, total) => `${n} de ${total} conquistas`,
     tabs: { jugadas: 'Jogadas', rivales: 'Rivais', premios: 'Prémios' },
-    leads: { jugadas: 'Tenta estas jogadas à mesa. Cada uma conta uma vez por partida. Com o pino, vês o seu avanço no Início.', rivales: 'Cada partida completa um pouco mais a ficha de quem tens à frente.', premios: 'São só para exibir. Toca num que tenhas ganho para o usares.' },
+    leads: { jugadas: 'Tenta estas jogadas à mesa. Cada uma conta uma vez por partida. Com o pino, vês o seu avanço no Início.', rivales: 'Cada partida completa um pouco mais a ficha de quem tens à frente. Se a completares, poderá jogar contigo.', premios: 'São só para exibir. Toca num que tenhas ganho para o usares.' },
     groups: { jugadas: 'Jogadas', senas: 'Sinais', juicio: 'Bom jogo', lugares: 'Lugares', hazanas: 'Proezas' },
     got: 'Conseguido', missing: 'Por conseguir', secret: 'Conquista surpresa', secretHint: 'Vais saber quando te acontecer.', pin: (name) => `Perseguir ${name}`, of: (n, need) => `${n} de ${need}`, reached: (name) => `Conquista! ${name}`, beyond: 'Fora da mesa',
+    canPartner: 'Ficha completa: já podem jogar juntos. Escolhe-se no Início.', newPartner: (name) => `Ficha completa! ${name} já pode jogar contigo`,
     marks: { title: 'Marcas pessoais', hand: 'chinos na tua mão mais cara', streak: 'vitórias seguidas', daily: 'dias de desafio seguidos', league: 'a tua melhor liga' },
     feats: {
       farol: { name: 'Bluff vencedor', how: 'Faz passar um bluff e ganha a partida.' },

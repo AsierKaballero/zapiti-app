@@ -595,6 +595,18 @@ async function achievements(label, viewport) {
   await page.locator('details.file', { hasText: 'Nico' }).scrollIntoViewIfNeeded()
   check(!(await overflow(page)), `${label}: los logros no desbordan`)
   await shot(page, `logros-${label}-fichas`)
+  // Con una ficha completa se elige pareja en Inicio.
+  await put('dossier', { ovidio: { games: 4, won: 2, tells: 5, said: 1, solo: 1 }, nico: { games: 1, won: 0, tells: 0, said: 1 } })
+  await page.goto(`${url}#/`); await page.reload()
+  const mate = page.locator('.where', { hasText: 'Tu compañero' }).locator('select')
+  check((await mate.locator('option').allTextContents()).join() === 'Quien toque,Ovidio', `${label}: solo se elige de pareja a quien tiene la ficha completa`)
+  await mate.selectOption('ovidio')
+  check(!(await overflow(page)), `${label}: elegir pareja no desborda`)
+  await mate.scrollIntoViewIfNeeded(); await shot(page, `logros-${label}-pareja`)
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+  await page.waitForSelector('.seat.arriba')
+  check((await page.textContent('.seat.arriba')).includes('Ovidio'), `${label}: la pareja elegida se sienta enfrente`)
+  await put('game', null)
   // Jugadas: niveles, lo que falta, las sorpresas tapadas y el logro que se persigue.
   await put('feats', { farol: 15, cazasenas: 10, 'mano-cara': 3, 'ganar-al-ver': 1 })
   await put('lessons', ['que-es', 'matas', 'orden', 'mano', 'truco', 'senas', 'arrayar', 'al-ver'])

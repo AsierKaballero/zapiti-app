@@ -31,6 +31,8 @@ const BLANK: Dossier = { games: 0, won: 0, tells: 0, said: 0, solo: 0 }
 export const dossierOf = (state: DossierState, id: CharacterId): Dossier => ({ ...BLANK, ...state[id] })
 export const knows = (state: DossierState, id: CharacterId, fact: Fact): boolean => KNOWN[fact](dossierOf(state, id))
 export const factsOf = (state: DossierState, id: CharacterId): Fact[] => FACTS.filter((f) => knows(state, id, f))
+/** Con la ficha completa se le puede elegir de pareja. */
+export const isComplete = (state: DossierState, id: CharacterId): boolean => FACTS.every((f) => knows(state, id, f))
 
 export const recordTell = (state: DossierState, id: CharacterId, how: 'tells' | 'said' = 'tells'): DossierState => { const d = dossierOf(state, id); return { ...state, [id]: { ...d, [how]: d[how] + 1 } } }
 export const recordGame = (state: DossierState, rivals: readonly CharacterId[], won: boolean, helped: boolean): DossierState =>
