@@ -4,8 +4,8 @@ from multiprocessing import Pool
 from sdf import *
 from empaqueta import guarda
 from types import SimpleNamespace
-import olivar, queseria, fragua, dehesa, colmenar
-FAMILIAS=(olivar,queseria,fragua,dehesa,colmenar)   # cada familia vive en su fichero y solo hay que sumarla aquí
+import olivar, queseria, fragua, dehesa, colmenar, huerta, monte
+FAMILIAS=(olivar,queseria,fragua,dehesa,colmenar,huerta,monte)   # cada familia vive en su fichero y solo hay que sumarla aquí
 BASE=dict(k=.9,skull=(.87,.99,.88),jaw=(.60,.60,.61),jawy=-.48,eye=.235,ex=.33,ey=.07,nose=1.08,cheek=.30,sh=1.08,tri=.85,ear=1.)
 WHO={
  'candela':dict(skin='#c08055',hair='#2e1c14',age=0,fem=1,wide=.96),

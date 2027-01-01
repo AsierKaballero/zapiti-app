@@ -42,6 +42,8 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Los personajes se descargan cuando están cerca.** La instalación no incluye sus modelos ni sus gestos: `src/app/cast.ts` guarda, con la app ya abierta, los de tu liga y los de la siguiente, y el resto se guarda al usarlo (`personajes` en `vite.config.ts`). Así, añadir familias no hace más pesada la primera descarga.
 
+**Los regalos que comparten sitio se turnan.** `RINCONES`, en `src/escena/regalos.ts`, dice cuáles van en el mismo rincón de la mesa; cada partida saca uno, para que la mesa no se llene al sumar familias.
+
 **Cada vecino deja un recuerdo en la alacena.** Se gana con la primera victoria, que ya está en `dossier`. La pieza se modela en `scripts/modelos/recuerdos.py` y se fotografía con `npm run recuerdos`; una prueba avisa si falta la de algún personaje.
 
 **La pareja se elige con la ficha completa.** `isComplete` (`src/achievements/dossier.ts`) abre la opción en Inicio, `settings.partner` la recuerda y `seatCast` la sienta enfrente sin repetirla como rival. Solo cambia el carácter del compañero: su nivel lo sigue poniendo la liga.

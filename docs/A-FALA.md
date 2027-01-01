@@ -56,6 +56,7 @@ El diccionario sí recoge el nombre del juego: **dápiti** en mañegu y **zápit
 | Hoy la suerte es mía (Vitoria, al apostar) | Hoixhi a sorti é miña | | |
 | Esta va de verdad (Nico, al apostar) | | Esta vai de verdai | |
 | Esto es miel (Casilda, al apostar) | | Istu é mel | |
+| Esto es de verdad (Silvestre, al apostar) | | | Istu é de verdai |
 | ¡Truco! | ¡Trucu! | ¡Trucu! | ¡Trucu! |
 | ¡Valen seis! | ¡Valin seis! | ¡Valin seis! | ¡Valin seis! |
 | ¡Valen nueve! | ¡Valin novi! | ¡Valin novi! | ¡Valin novi! |
