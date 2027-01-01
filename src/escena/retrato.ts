@@ -26,6 +26,8 @@ export class Estudio {
     this.escena.environment = this.mapa.texture; this.escena.environmentIntensity = .55; this.escena.add(k, new T.HemisphereLight('#f2f0ff', '#a5836a', 2.4))
   }
 
+  /** El sistema puede quitarle la tarjeta gráfica mientras espera, por ejemplo al cambiar de app. */
+  get perdido() { return this.r.getContext().isContextLost() }
   dibuja() { this.r.render(this.escena, this.cam) }
   foto(ancho: number, alto: number): string {
     this.dibuja()
@@ -38,11 +40,24 @@ export class Estudio {
   }
 }
 
+/** Montar un estudio cuesta mucho más que una foto: se queda puesto un rato por si se prueban varias cosas seguidas. */
+const ESPERA = 15_000
+let puesto: Estudio | null = null, recoge: ReturnType<typeof setTimeout> | undefined, fotos = 0
+function desmonta() { puesto?.cierra(); puesto = null }
+
 /** Foto de un personaje, con el mismo encuadre que las de `src/ui/retratos`. */
 export async function retrata(id: string, atuendo: string | null = null, gesto: GestureId | null = null, rasgos: Traits | null = null): Promise<string> {
-  const e = new Estudio(320, 352)
+  clearTimeout(recoge); fotos++
   try {
-    const j = await Jugador.crea(id, e.mats, { atuendo, rasgos })
-    e.escena.add(j.root); j.gaze = { x: .03, y: .02 }; j.gesto(gesto); j.posa(); return e.foto(320, 352)
-  } finally { e.cierra() }
+    if (fotos === 1 && puesto?.perdido) desmonta()
+    const e = puesto ??= new Estudio(320, 352), j = await Jugador.crea(id, e.mats, { atuendo, rasgos })
+    // Desde aquí no se espera a nada: dos fotos a la vez no se mezclan.
+    e.escena.add(j.root)
+    try { j.gaze = { x: .03, y: .02 }; j.gesto(gesto); j.posa(); return e.foto(320, 352) } finally { e.escena.remove(j.root); j.suelta() }
+  } catch (error) {
+    if (fotos === 1) desmonta()
+    throw error
+  } finally {
+    if (!--fotos) recoge = setTimeout(desmonta, ESPERA)
+  }
 }
