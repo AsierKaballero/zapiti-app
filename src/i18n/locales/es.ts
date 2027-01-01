@@ -252,6 +252,7 @@ export const es = {
   /** Manera de jugar de cada personaje. */
   families: { prudente: 'Prudente', equilibrado: 'Equilibrado', lanzado: 'Lanzado', farolero: 'Farolero', cazador: 'Cazador de señas' } as Record<FamilyId, string>,
   styles: {
+    justa: 'Lo sabe todo de todos, y lo usa.', marina: 'Lo mide todo y de vez en cuando adorna.', mateo: 'Juega con prisa: le esperan en otra casa.', fulgencio: 'Golpea pocas veces, pero fuerte.', damian: 'Cuando resube, se entera el pueblo.', rocio: 'Lleva el ritmo y a veces lo finge.',
     amparo: 'Espera su momento y entonces aprieta.', julian: 'Mira cada carta dos veces antes de mover un chino.', ines: 'Fina: rara vez quiere una mano mala.', tome: 'Tranquilo, pero si arranca no frena.',
     bernabe: 'El más seguro: si canta, créele.', vitoria: 'Paciente: se retira pronto y no se deja picar.',
     ovidio: 'Regular, sin sorpresas.', remedios: 'Calcula y tarda en decidir.', fermin: 'Callado: quiere casi todo y sube poco.',
@@ -265,6 +266,12 @@ export const es = {
   } as Record<TellId, string>,
   /** Frases propias. Lo que no esté aquí sale de `speech`. */
   voices: {
+    justa: { gana: 'Me lo dijo un pajarito', pierde: 'Mañana se entera todo el pueblo', farol: 'Eso no se lo contéis a nadie', delata: 'Yo de eso sé algo' },
+    marina: { gana: 'La guinda del pastel', pierde: 'Se me ha bajado el merengue', farol: 'Era todo nata', delata: 'Esto ha subido bien' },
+    mateo: { gana: '¡Entregado!', pierde: 'Me he equivocado de casa', farol: '¡El paquete iba vacío!', delata: 'Esto lo llevo yo' },
+    fulgencio: { gana: 'Hierro bien templado', pierde: 'Me he quedado sin carbón', farol: 'Era chatarra', delata: 'Esto pesa lo suyo' },
+    damian: { gana: '¡Que repiquen!', pierde: 'Esta ha tocado a muerto', farol: '¡Campana sin badajo!', delata: 'Se va a oír en la plaza' },
+    rocio: { gana: '¡Y vuelta!', pierde: 'He perdido el paso', farol: '¡Era puro zapateado!', delata: 'Esta me la sé' },
     amparo: { gana: 'Ha salido del primer prensado', pierde: 'Esto hay que molerlo más', farol: 'Era todo alpechín', delata: 'Con lo que hay, me apaño' }, julian: { gana: 'Han caído como aceitunas', pierde: 'He vareado el árbol que no era', farol: 'Ahí no había ni hueso', delata: 'Algo caerá' },
     ines: { gana: 'Virgen extra', pierde: 'Me ha dejado un final amargo', farol: 'Os he dado gato por aceite', delata: 'Esto tiene buen aroma' }, tome: { gana: '¡Y con el motor al ralentí!', pierde: 'Se me ha calado', farol: '¡Iba en punto muerto!', delata: 'Yo voy en primera' },
     bernabe: { gana: 'Despacio y buena letra', pierde: 'Mañana será otro día', farol: 'Hasta yo me atrevo', delata: 'A ver si escampa' }, vitoria: { gana: 'La paciencia da fruto', pierde: 'Ya caerá la nuestra', farol: 'Y no llevaba nada', delata: 'Esta ya está madura' },
@@ -340,14 +347,21 @@ export const es = {
     title: 'Familias', lead: 'Juega contra cada pariente para completar el árbol. Todos te cuentan un trozo de su historia.',
     met: (n: number, total: number) => `Conoces a ${n} de ${total}`, notPlayed: 'Aún no has jugado en su contra', file: (n: number, total: number) => `Ficha: ${n} de ${total}`,
     invite: 'Invitar', invited: (name: string) => `${name} se sentará enfrente, como rival.`, uninvite: 'Quitar la invitación',
+    hint: 'Toca a alguien para ver su ficha o invitarle.', wear: 'Ponértelos', rival: 'Ver su ficha',
     story: 'Su historia', untold: (n: number) => (n === 1 ? 'Falta un trozo por oír.' : `Faltan ${n} trozos por oír.`), told: (name: string, clan: string) => `${name} te ha contado algo: ${clan}`,
     gifts: 'Regalos', gift: (name: string) => `¡Regalo! ${name}`, putAway: 'Guardar', takeOut: 'Sacar', together: (names: string, clan: string) => `${clan}: ${names} son parientes.`,
     goals: { mitad: 'Juega contra la mitad de la familia', todos: 'Juega contra toda la familia', fichas: 'Completa las fichas de todos' } as Record<Milestone, string>,
-    kin: { abuela: 'Abuela', abuelo: 'Abuelo', hija: 'Hija', hijo: 'Hijo', nieta: 'Nieta', nieto: 'Nieto' } as Record<Kin, string>,
+    kin: { abuela: 'Abuela', abuelo: 'Abuelo', hija: 'Hija', hijo: 'Hijo', nuera: 'Nuera', yerno: 'Yerno', nieta: 'Nieta', nieto: 'Nieto' } as Record<Kin, string>,
     giftNames: {
       tinajas: { name: 'Tinajas de aceite', what: 'Adornan el sitio donde juegas.' },
       vareo: { name: 'Vareo', what: 'Al ganar una mano en el olivar, caen aceitunas sobre los mantos.' },
       'cuatro-de-antes': { name: 'El 4 de bastos de antes', what: 'La primera carta de la baraja antigua de la Sierra. Sustituye a la tuya.' },
+      tabla: { name: 'Tabla de quesos', what: 'Con su hogaza, junto a la mesa.' },
+      horno: { name: 'Horno de leña', what: 'Encendido al fondo del bar de la plaza.' },
+      'siete-de-antes': { name: 'El 7 de copas de antes', what: 'Otra carta de la baraja antigua de la Sierra. Sustituye a la tuya.' },
+      'chinos-de-hierro': { name: 'Chinos de hierro forjado', what: 'Como los que forjó Fulgencio. Se eligen en Premios.' },
+      repique: { name: 'Repique de campanas', what: 'Suenan cuando ganáis una chica.' },
+      'as-de-antes': { name: 'El as de espadas de antes', what: 'La carta que más mata de la baraja antigua. Sustituye a la tuya.' },
     } as Record<GiftId, { name: string; what: string }>,
     names: {
       olivar: {
@@ -361,12 +375,35 @@ export const es = {
           tome: 'Tomé le puso a su tractor el nombre del burro, Lucero. Ese no se lo juega nadie.',
         },
       },
+      queseria: {
+        name: 'La familia de la Quesería', place: 'Hoyos',
+        story: {
+          justa: 'Justa llevaba el pan y los recados de casa en casa. Sabe quién dejó de hablarse con quién por una partida.',
+          remedios: 'Remedios apunta cada chino en la misma libreta que los quesos. Las dos cuentas le cuadran siempre.',
+          fermin: 'Fermín llegó a vender leche y se quedó a cenar. Dicen que desde entonces ha dicho veinte palabras.',
+          ovidio: 'Ovidio amasa de noche y juega de día. Si bosteza, no es una seña.',
+          marina: 'Marina marcó una baraja con azúcar sin querer. Ganó ella, pero se la comieron las hormigas.',
+          mateo: 'Mateo ha heredado la ruta de su abuela: lleva el pan, los quesos y, sobre todo, los recados.',
+        },
+      },
+      fragua: {
+        name: 'La familia de la Fragua', place: 'Torre de Don Miguel',
+        story: {
+          fulgencio: 'Fulgencio forjó los chinos de una partida que nadie cuenta igual. Él dice que faltaba uno.',
+          zacarias: 'Zacarías aprendió a cantar truco por encima del martillo. Por eso no sabe cantarlo bajito.',
+          saturnina: 'Saturnina vino de Valverde a abrir la taberna. A Nico le habló siempre en su lengua, y se le nota al jugar.',
+          damian: 'Damián avisa de las partidas con la campana pequeña. El cura cree que la mueve el viento.',
+          nico: 'Nico cambió el yunque por el tamboril. Su abuelo todavía lo comenta.',
+          rocio: 'Rocío marca el compás con los nudillos. Su familia lo hace igual, pero ellos no bailan.',
+        },
+      },
     } as Record<ClanId, { name: string; place: string; story: Partial<Record<CharacterId, string>> }>,
   },
   /** Lo que da cada vecino la primera vez que le ganas. */
   souvenirs: {
     title: 'Alacena', lead: 'La primera vez que le ganas a alguien, te da algo suyo.', count: (n: number, total: number) => `${n} de ${total} recuerdos`, locked: (name: string) => `Gánale a ${name}`, given: (name: string, what: string) => `${name} te da un recuerdo: ${what}`,
     items: {
+      justa: { name: 'Rodillo', note: 'Con harina de la última hornada.' }, marina: { name: 'Magdalena con fresa', note: 'La hizo para celebrar que ganaba ella.' }, mateo: { name: 'Timbre de la bici', note: 'Suena antes de que llegue el pan.' }, fulgencio: { name: 'Yunque', note: 'De los pequeños. El grande no hay quien lo mueva.' }, damian: { name: 'Campana', note: 'Solo repica si has ganado.' }, rocio: { name: 'Castañuelas', note: 'Las lleva encima hasta para jugar.' },
       vitoria: { name: 'Cesta de aceitunas', note: 'De la última cogida, verdes y moradas.' }, eusebio: { name: 'Boina', note: 'Ha visto más partidas que nadie.' }, ovidio: { name: 'Hogaza', note: 'Todavía templada.' }, candela: { name: 'Calabaza', note: 'La más grande de su huerta.' },
       fermin: { name: 'Cencerro', note: 'De una cabra que nunca se pierde.' }, remedios: { name: 'Queso', note: 'Le falta una cuña: era para probarlo.' }, evaristo: { name: 'Jamón', note: 'Dice que no es el bueno. Es el bueno.' }, saturnina: { name: 'Jarra de pitarra', note: 'Invita la casa.' },
       bernabe: { name: 'Cayado', note: 'Lo talló esperando a las ovejas.' }, nico: { name: 'Tamboril', note: 'Con las baquetas de repuesto.' }, casilda: { name: 'Tarro de miel', note: 'La abeja de la etiqueta es la suya.' }, zacarias: { name: 'Herradura', note: 'Trae suerte, pero no en las cartas.' },
@@ -390,11 +427,11 @@ export const es = {
   prizes: {
     title: 'Premios', wearing: 'Puesto', wear: 'Ganado. Toca para ponerlo', titleHint: (n: number): string => (n ? 'Sale bajo tu nombre en el Ranking. Tócalo otra vez para quitarlo.' : 'Saldrá bajo tu nombre en el Ranking.'),
     slots: { felt: 'Tapetes', back: 'Reversos de la baraja', chinos: 'Chinos', title: 'Títulos' }, earned: { felt: (name: string) => `¡Premio! Tapete ${name.toLowerCase()}`, back: (name: string) => `¡Premio! Reverso «${name}»`, chinos: (name: string) => `¡Premio! Chinos: ${name.toLowerCase()}`, title: (name: string) => `¡Título! ${name}` },
-    goals: { streak: (n: number) => `${n} días seguidos de reto`, perfect: (n: number) => (n === 1 ? 'Un día de reto con todas las estrellas' : `${n} días de reto con todas las estrellas`), total: (n: number) => `${n} estrellas en total`, feat: (name: string, level: number) => `${name}, nivel ${'I'.repeat(level)}`, milestone: (name: string) => name },
+    goals: { streak: (n: number) => `${n} días seguidos de reto`, perfect: (n: number) => (n === 1 ? 'Un día de reto con todas las estrellas' : `${n} días de reto con todas las estrellas`), total: (n: number) => `${n} estrellas en total`, feat: (name: string, level: number) => `${name}, nivel ${'I'.repeat(level)}`, milestone: (name: string) => name, gift: (clan: string) => `Regalo: ${clan}` },
     names: {
       felt: { verde: 'Verde', granate: 'Granate', azul: 'Azul', miel: 'Miel', pizarra: 'Pizarra', olivar: 'Olivar', noche: 'Noche' } as Record<PrizeIds['felt'], string>,
       back: { rombos: 'Rombos', olivo: 'Olivo', bellota: 'Bellota', luna: 'Luna', lumbre: 'Lumbre' } as Record<PrizeIds['back'], string>,
-      chinos: { laton: 'Latón', plata: 'Plata', barro: 'Barro', castana: 'Castaña', canto: 'Canto de río' } as Record<PrizeIds['chinos'], string>,
+      chinos: { laton: 'Latón', plata: 'Plata', barro: 'Barro', castana: 'Castaña', canto: 'Canto de río', hierro: 'Hierro forjado' } as Record<PrizeIds['chinos'], string>,
       title: { farol: 'Farolero mayor', ahorrisi: 'Rey del ahorrisi', 'mano-cara': 'Mano de oro', matamatas: 'Azote de las matas', 'con-lo-puesto': 'Maña sin cartas', remontada: 'Quien ríe al final', cazasenas: 'Ojo de lince', 'sena-a-salvo': 'Seña secreta', 'buena-retirada': 'Cabeza fría', 'partida-limpia': 'Pulso firme', 'lugar-bar': 'El rey de la plaza', 'lugar-olivar': 'El amo del olivar', 'lugar-boiga': 'El señor de la boiga', 'lugar-campo': 'El mayoral de la dehesa', 'lugar-campanario': 'El campanero mayor', 'lugar-ermita': 'El ermitaño del Zápiti', 'lugar-ayuntamiento': 'El alcalde del Zápiti' } as Partial<Record<PrizeIds['title'], string>>,
     },
   },

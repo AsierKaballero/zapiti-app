@@ -4,8 +4,8 @@ from multiprocessing import Pool
 from sdf import *
 from empaqueta import guarda
 from types import SimpleNamespace
-import olivar
-FAMILIAS=(olivar,)   # cada familia vive en su fichero y solo hay que sumarla aquí
+import olivar, queseria, fragua
+FAMILIAS=(olivar,queseria,fragua)   # cada familia vive en su fichero y solo hay que sumarla aquí
 BASE=dict(k=.9,skull=(.87,.99,.88),jaw=(.60,.60,.61),jawy=-.48,eye=.235,ex=.33,ey=.07,nose=1.08,cheek=.30,sh=1.08,tri=.85,ear=1.)
 WHO={
  'candela':dict(skin='#c08055',hair='#2e1c14',age=0,fem=1,wide=.96),
@@ -205,7 +205,7 @@ def build(who):
             return d,np.clip(hair[None]*(1+.10*np.sin(P[:,0]*42)[:,None]),0,1)
     parts['hair']=(hairf,(-1.5,-2,-1.2),(1.5,1.95,1.35),.028,5200)
     # ---- cejas
-    bt=(.044 if not age else .05) if fem else {'zacarias':.115,'bernabe':.105,'evaristo':.058}.get(who,W.get('ceja',.078)); by=ey+er*1.28
+    bt=W.get('ceja',.044 if not age else .05) if fem else {'zacarias':.115,'bernabe':.105,'evaristo':.058}.get(who,W.get('ceja',.078)); by=ey+er*1.28
     for sg,nm in ((1,'browR'),(-1,'browL')):
         iy=.035 if fem else -.01; pts=[(sg*(ex-.19),by+iy,zf(ex-.19,by+iy)+.035),(sg*(ex-.02),by+.075,zf(ex-.02,by+.075)+.035),(sg*(ex+.22),by-.05,zf(ex+.22,by-.05)+.03)]
         brc=hair*(.70 if age and not fem else .62 if age else .8)
@@ -225,8 +225,8 @@ def build(who):
         def barba(P):
             d=ell(P,(0,jy-.42,.66),(.15,.24,.13))+.012*np.sin(P[:,0]*40); return d,np.repeat(hair[None],len(P),0)
         parts['beard']=(barba,(-.4,-1.4,.3),(.4,-.6,1.2),.018,500)
-    if who in('fermin','bernabe','zacarias','rey','vcalvo'):
-        largo={'vcalvo':.12,'fermin':0,'bernabe':.75,'zacarias':.32,'rey':.95}[who]
+    if who in('fermin','bernabe','zacarias','rey','vcalvo') or 'barba' in W:
+        largo={'vcalvo':.12,'fermin':0,'bernabe':.75,'zacarias':.32,'rey':.95}.get(who,W.get('barba'))
         def barba(P):
             Q=M(P); d=base(P)-.075-.05*np.clip(-P[:,1]-.45,0,.6)+.018*np.sin(P[:,0]*24+P[:,1]*7)+.014*np.sin(P[:,1]*26+P[:,0]*9)
             top=P[:,1]-(my+.10+.85*np.clip(Q[:,0]-.34,0,1)**1.2); d=smax(d,top,.07); d=smax(d,-ell(P,(0,my-.02,mz),(.27,.155,.6)),.05); d=smax(d,-P[:,2]-.02,.08)
@@ -234,9 +234,10 @@ def build(who):
         def barbaL(P):
             d,c=barba(P); return smax(d,-ell(P,(0,my-.02,mz),(.25,.14,.6)),.04),c
         parts['beard']=(barbaL,(-1.3,-1.5-largo,-.2),(1.3,.35,1.5),.024,2600)
-    if who in('remedios','vrizos'):
+    if who in('remedios','vrizos') or 'gafas' in W:
+        montura=hexc(W.get('gafas','#3a2b28'))
         def gafas(P):
-            Q=M(P); gz=ez+er*1.12; d=tor(Q,(ex,ey-.02,gz),.315,.028,2); d=np.minimum(d,tube(P,[(-.06,ey+.04,gz+.03),(0,ey+.07,gz+.05),(.06,ey+.04,gz+.03)],.026)); d=np.minimum(d,cap(Q,(ex+.31,ey+.03,gz-.01),(sx[0]*w+.09,ey+.02,.0),.024)); return d,np.repeat(hexc('#3a2b28')[None],len(P),0)
+            Q=M(P); gz=ez+er*1.12; d=tor(Q,(ex,ey-.02,gz),.315,.028,2); d=np.minimum(d,tube(P,[(-.06,ey+.04,gz+.03),(0,ey+.07,gz+.05),(.06,ey+.04,gz+.03)],.026)); d=np.minimum(d,cap(Q,(ex+.31,ey+.03,gz-.01),(sx[0]*w+.09,ey+.02,.0),.024)); return d,np.repeat(montura[None],len(P),0)
         parts['glasses']=(gafas,(-1.2,-.5,-.1),(1.2,.6,1.4),.016,1500)
     # ---- bocas
     lip=sk*V(.92,.60,.56) if fem else sk*V(.86,.66,.62); dk=hexc('#4a1712')

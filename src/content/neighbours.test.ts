@@ -54,7 +54,7 @@ describe('personajes por ligas', () => {
   })
 
   it('al bajar de liga no se pierde a nadie', () => {
-    expect(newcomers('bronce', 'plata')).toEqual(['nico', 'zacarias', 'ines', 'tome'].toSorted((a, b) => CHARACTERS.findIndex((c) => c.id === a) - CHARACTERS.findIndex((c) => c.id === b)))
+    expect(newcomers('bronce', 'plata')).toEqual(['nico', 'zacarias', 'ines', 'tome', 'marina', 'mateo'].toSorted((a, b) => CHARACTERS.findIndex((c) => c.id === a) - CHARACTERS.findIndex((c) => c.id === b)))
     expect(newcomers('oro', 'bronce')).toEqual([])
     expect(JOINS.eusebio).toBe('olivo')
   })

@@ -3,17 +3,19 @@ import type { CharacterId } from '../content/characters'
 import type { CardId } from '../engine'
 
 /** Familias de sangre, para distinguirlas de las maneras de jugar de `content/styles.ts`. */
-export type ClanId = 'olivar'
-export type Kin = 'abuela' | 'abuelo' | 'hija' | 'hijo' | 'nieta' | 'nieto'
-export type GiftId = 'tinajas' | 'vareo' | 'cuatro-de-antes'
+export type ClanId = 'olivar' | 'queseria' | 'fragua'
+export type Kin = 'abuela' | 'abuelo' | 'hija' | 'hijo' | 'nuera' | 'yerno' | 'nieta' | 'nieto'
+export type GiftId = 'tinajas' | 'vareo' | 'cuatro-de-antes' | 'tabla' | 'horno' | 'siete-de-antes' | 'chinos-de-hierro' | 'repique' | 'as-de-antes'
 /** Lo que hay que saber de la familia: haber jugado contra la mitad o contra todos, o tener sus fichas completas. */
 export type Milestone = 'mitad' | 'todos' | 'fichas'
 
-export interface Gift { id: GiftId; at: Milestone; /** Carta de la baraja antigua que trae. */ card?: CardId }
+export interface Gift { id: GiftId; at: Milestone; /** Carta de la baraja antigua que trae. */ card?: CardId; /** Se lleva puesto: se elige con los demás premios. */ prize?: boolean }
+/** Alguien de la familia, con su pareja y sus hijos. */
+export interface Branch { id: CharacterId; kin: Kin; with?: { id: CharacterId; kin: Kin }; children?: readonly Branch[] }
 export interface Clan {
   id: ClanId
-  /** El árbol, por generaciones, de los mayores a los pequeños. Cada uno cuenta un trozo de la historia. */
-  tree: readonly (readonly { id: CharacterId; kin: Kin }[])[]
+  /** El árbol, desde los mayores. Cada uno cuenta un trozo de la historia. Lo dibuja `tree.ts`. */
+  tree: Branch
   /** Nunca dan ventaja: cambian cómo se ve la mesa. */
   gifts: readonly Gift[]
 }
@@ -22,16 +24,42 @@ export interface Clan {
 export const CLANS: readonly Clan[] = [
   {
     id: 'olivar',
-    tree: [
-      [{ id: 'vitoria', kin: 'abuela' }, { id: 'bernabe', kin: 'abuelo' }],
-      [{ id: 'amparo', kin: 'hija' }, { id: 'julian', kin: 'hijo' }],
-      [{ id: 'ines', kin: 'nieta' }, { id: 'tome', kin: 'nieto' }],
-    ],
+    tree: {
+      id: 'vitoria', kin: 'abuela', with: { id: 'bernabe', kin: 'abuelo' }, children: [
+        { id: 'amparo', kin: 'hija', children: [{ id: 'ines', kin: 'nieta' }] },
+        { id: 'julian', kin: 'hijo', children: [{ id: 'tome', kin: 'nieto' }] },
+      ],
+    },
     gifts: [{ id: 'tinajas', at: 'mitad' }, { id: 'vareo', at: 'todos' }, { id: 'cuatro-de-antes', at: 'fichas', card: '4-bastos' }],
+  },
+  {
+    id: 'queseria',
+    tree: {
+      id: 'justa', kin: 'abuela', children: [
+        { id: 'remedios', kin: 'hija', with: { id: 'fermin', kin: 'yerno' }, children: [{ id: 'marina', kin: 'nieta' }] },
+        { id: 'ovidio', kin: 'hijo', children: [{ id: 'mateo', kin: 'nieto' }] },
+      ],
+    },
+    gifts: [{ id: 'tabla', at: 'mitad' }, { id: 'horno', at: 'todos' }, { id: 'siete-de-antes', at: 'fichas', card: '7-copas' }],
+  },
+  {
+    id: 'fragua',
+    tree: {
+      id: 'fulgencio', kin: 'abuelo', children: [
+        { id: 'zacarias', kin: 'hijo', with: { id: 'saturnina', kin: 'nuera' }, children: [{ id: 'nico', kin: 'nieto' }] },
+        { id: 'damian', kin: 'hijo', children: [{ id: 'rocio', kin: 'nieta' }] },
+      ],
+    },
+    gifts: [{ id: 'chinos-de-hierro', at: 'mitad', prize: true }, { id: 'repique', at: 'todos' }, { id: 'as-de-antes', at: 'fichas', card: '1-espadas' }],
   },
 ]
 
-export const membersOf = (clan: Clan): CharacterId[] => clan.tree.flat().map((m) => m.id)
+/** Todos, por generaciones: primero los mayores. */
+export const membersOf = ({ tree }: Pick<Clan, 'tree'>): CharacterId[] => {
+  const all: CharacterId[] = []
+  for (let row: readonly Branch[] = [tree]; row.length; row = row.flatMap((b) => b.children ?? [])) all.push(...row.flatMap((b) => (b.with ? [b.id, b.with.id] : [b.id])))
+  return all
+}
 export const clanOf = (id: CharacterId): Clan | undefined => CLANS.find((c) => membersOf(c).includes(id))
 /** Ya se ha acabado una partida en su contra. */
 export const hasMet = (dossier: DossierState, id: CharacterId): boolean => knows(dossier, id, 'estilo')

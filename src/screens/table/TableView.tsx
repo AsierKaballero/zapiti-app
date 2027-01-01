@@ -75,7 +75,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
   const felt = lookOf('felt', settings.felt, progress), back = lookOf('back', settings.back, progress)
   /** Los que había al sentarse: un regalo nuevo no vuelve a montar la mesa. */
   const earned = useGifts(), [gifts] = useState(earned)
-  const hit = useTableSound(snap, scene === 'no')
+  const hit = useTableSound(snap, scene === 'no', gifts)
   const onHit = useRef(hit)
   useEffect(() => { onHit.current = hit })
 

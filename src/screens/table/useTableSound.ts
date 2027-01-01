@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import type { Gift } from '../../clans/clans'
 import { strength } from '../../engine'
 import { play, setSound, vibrate } from '../../sound/sound'
 import { useStored } from '../../storage/useStored'
@@ -8,7 +9,7 @@ import { brilliant, finale, type TableSnapshot } from '../../table'
 export const hitForce = (power: number) => (power / 14) ** 2
 
 /** Pone sonido a lo que pasa en la mesa. En 3D, el golpe lo da la escena cuando la carta llega al tapete. */
-export function useTableSound(snap: TableSnapshot, flat: boolean) {
+export function useTableSound(snap: TableSnapshot, flat: boolean, gifts: readonly Gift[]) {
   const [{ sound, vibration }] = useStored('settings')
   const { view, shownRound, bubbles } = snap
   const on = useRef({ sound, vibration })
@@ -40,6 +41,8 @@ export function useTableSound(snap: TableSnapshot, flat: boolean) {
     const end = finale(view)
     const timers = [setTimeout(() => play('chinos', view.result!.points / 9), 350)]
     if (end?.force) timers.push(setTimeout(() => play(end.winner === 0 ? 'aplauso' : 'lamento', end.force), 500))
+    // Regalo de la Fragua: la pareja que gana una chica oye las campanas.
+    if (view.phase !== 'fin-mano' && end?.winner === 0 && gifts.some((g) => g.id === 'repique')) timers.push(setTimeout(() => play('campana'), 1100))
     return () => timers.forEach(clearTimeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ended])

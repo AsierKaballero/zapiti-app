@@ -73,7 +73,31 @@ def cesta(P):
     a=ang(P); r=rad(P); t=P[:,1]; cu=torno(P,[(0,-1.0),(.78,-1.0),(1.12,.10),(1.02,.10),(.70,-.90),(0,-.90)])-.02; tr=.035*np.sin(a*16)*np.sign(np.sin(t*17)); bo=tor(P,(0,.12,0),1.08,.095,1)+.025*np.sin(a*26); asa=tor(P,(0,.10,0),1.06,.075,2)+.02*np.sin(np.arctan2(P[:,1],P[:,0])*30); asa=smax(asa,.10-P[:,1],.02); O=[]; g=np.random.default_rng(3)
     for i in range(34): u=g.uniform(0,6.283); s=np.sqrt(g.uniform(0,1))*.84; O.append(ell(P,(s*np.cos(u),.16+.22*(1-s)+g.uniform(-.04,.05),s*np.sin(u)),(.15,.17,.15)))
     c=rayas(np.sin(a*16)*np.sign(np.sin(t*17)),hexc('#cf9a55'),hexc('#a87138')); return paint([(cu+tr,c),(np.minimum(bo,asa),hexc('#b57f40')),(np.minimum.reduce(O[::2]),VE),(np.minimum.reduce(O[1::2]),MOR)],0,.01)
-M=dict(vitoria=cesta,eusebio=boina,ovidio=hogaza,candela=calabaza,fermin=cencerro,remedios=queso,evaristo=jamon,saturnina=jarra,bernabe=cayado,nico=tamboril,casilda=miel,zacarias=herradura,amparo=alcuza,julian=ramo,ines=cata,tome=llave)
+def rodillo(P):
+    q=rot(P,(0,0,0),.72,2); cu=smax(np.hypot(q[:,0],q[:,2])-.42,np.abs(q[:,1])-.98,.08); em=np.hypot(q[:,0],q[:,2]); em=np.minimum(smax(em-.15-.05*np.cos((np.abs(q[:,1])-1.3)*5),np.abs(np.abs(q[:,1])-1.32)-.34,.08),smax(em-.24,np.abs(np.abs(q[:,1])-1.02)-.05,.03))
+    ha=(noise(P,5,2)*.5+.5)*np.clip(P[:,1]*.6+.8,0,1); c=hexc('#d6a566')*(1+.06*np.sin(q[:,0]*22+np.sin(q[:,1]*3)*2)[:,None]); return paint([(cu,c+(hexc('#fbf6ea')-c)*(ha>.55)[:,None]*.75),(em,hexc('#b5301f'))])
+def magdalena(P):
+    a=ang(P); r=rad(P); pa=smax(r-.72-.20*(P[:,1]+.5)-.035*np.sin(a*22),np.abs(P[:,1]+.72)-.44,.05); ma=ell(P,(0,-.20,0),(1.02,.42,1.02)); cr=np.minimum.reduce([tor(P,(0,y,0),R,.24,1)+.03*np.sin(a*9+y*9) for y,R in ((.08,.58),(.40,.36))]); cr=smin(cr,ell(P,(0,.62,0),(.36,.34,.36)),.12)
+    f=V(.08,1.14,.10); fr=ell(P,tuple(f),(.27,.34,.27)); q=P-f; pe=(np.sin(np.arctan2(q[:,0],q[:,2])*8)*np.sin(q[:,1]*26)>.62)[:,None]; ho=np.minimum.reduce([cap(P,f+V(0,.30,0),f+V(.26*np.cos(x),.38,.26*np.sin(x)),.06,.03) for x in np.linspace(0,5.2,6)])
+    return paint([(pa,rayas(np.sin(a*22),hexc('#e79aa9'),hexc('#f7e6dc'))),(ma,hexc('#c98a45')),(cr,hexc('#fbf3e4')),(fr,np.where(pe,hexc('#f8e3a8'),hexc('#d62f2d'))),(ho,hexc('#4f8d3a'))],0,.012)
+def timbre(P):
+    q=rot(P,(0,0,0),.35,0); cu=smax(np.abs(ell(q,(0,-.10,0),(1.12,.86,1.12)))-.05,-.12-q[:,1],.04); ba=torno(q,[(0,-.42),(.96,-.42),(1.02,-.30),(1.02,-.16),(0,-.16)])-.02; bo=ell(q,(0,.80,0),(.20,.10,.20)); pa=smin(cap(q,(.95,-.30,.35),(1.42,-.22,.72),.09,.10),ell(q,(1.48,-.20,.78),(.22,.10,.18)),.05)
+    ma=smax(np.abs(np.hypot(q[:,1]+.88,q[:,2])-.34)-.09,np.abs(q[:,0])-.26,.04); ray=smax(np.abs(ell(q,(0,-.10,0),(1.14,.88,1.14)))-.04,np.abs(q[:,1]-.16)-.05,.02); return paint([(cu,hexc('#d8452f')),(ba,HIE),(bo,HIE),(pa,HIE2),(ma,HIE2),(ray,hexc('#f6f0e2'))])
+def yunque(P):
+    Q=P.copy(); Q[:,2]=np.abs(Q[:,2]); cu=box(P,(.10,.42,0),(.86,.26,.42),.05); pi=smax(cap(P,(-.70,.44,0),(-1.58,.56,0),.36,.06),P[:,1]-.68,.04); cin=smax(np.maximum(np.abs(P[:,0]-.05)-.34-.42*np.clip(-P[:,1]-.25,0,1)**1.3,np.abs(P[:,2])-.26-.22*np.clip(-P[:,1]-.25,0,1)),np.abs(P[:,1]+.28)-.58,.06); ba=box(P,(.05,-.92,0),(.92,.16,.52),.06); d=smin(smin(cu,pi,.10),smin(cin,ba,.10),.10)
+    d=smax(d,-box(P,(.72,.70,0),(.08,.2,.08),.01),.02); he=(P[:,1]>.62)[:,None]; ma=smin(box(rot(P,(.15,.95,.10),.5,1),(.15,.92,.10),(.36,.17,.18),.05),-9+99+0*P[:,0],.01); mg=cap(rot(P,(.15,.95,.10),.5,1),(.15,.92,.10),(.15,.98,1.35),.075,.085); return paint([(d,np.where(he,hexc('#a4acb3'),hexc('#4e555c'))),(ma,HIE2),(mg,MAD)])
+def campana(P):
+    cu=torno(P,[(0,.62),(.30,.62),(.48,.42),(.58,-.10),(.72,-.62),(1.02,-.98),(.94,-1.02),(.62,-.66),(.46,-.10),(.34,.36),(0,.46)])-.03; an=np.minimum(smax(np.abs(rad(P)-.63)-.04,np.abs(P[:,1]+.24)-.035,.02),smax(np.abs(rad(P)-.80)-.05,np.abs(P[:,1]+.68)-.04,.02)); ba=smin(cap(P,(0,.3,0),(0,-1.05,0),.06),sph(P,(0,-1.14,0),.17),.05)
+    yu=smax(box(P,(0,1.02,0),(1.18,.24,.26),.06),-(ell(P,(0,1.52,0),(.9,.28,.6))),.05); he=np.minimum.reduce([box(P,(x,.92,0),(.07,.36,.30),.02) for x in (-.34,.34)]); ej=cap(P,(-1.38,.96,0),(1.38,.96,0),.09); cu2=tube(P,[(.02,-1.25,.02),(.10,-1.50,.06),(.02,-1.75,.10)],.045); return paint([(cu,hexc('#c08a35')),(an,hexc('#9a6a22')),(ba,HIE2),(yu,MAD2*(1+.1*np.sin(P[:,0]*9)[:,None])),(np.minimum(he,ej),HIE2),(cu2,hexc('#d8bd86'))])
+def castanuelas(P):
+    L=[]
+    for s in (-1,1):
+        c=V(.62*s,-.35+.12*s,0); q=rot(P,tuple(c),.42*s,2)-c
+        for z in (.20,-.20):
+            d=ell(q,(0,-.10,z),(.60,.66,.20)); d=smin(d,box(q,(0,.52,z*.9),(.30,.14,.11),.05),.12); d=smax(d,-ell(q,(0,-.10,z*.1),(.42,.46,.16)),.04); L.append((d,hexc('#5a2c1c')*(1+.16*np.sin(q[:,0]*14+np.sin(q[:,1]*4)*1.5)[:,None])))
+        L.append((tube(P,[tuple(c+V(0,.56,.20)),tuple(c+V(-.12*s,.95,.10)),(.05*s,1.25,.05)],.055),hexc('#d8452f')))
+    n=V(0,1.28,.06); la=smin(ell(P,tuple(n),(.16,.13,.13)),np.minimum.reduce([tube(P,[tuple(n),tuple(n+V(.42*s,.28,.02)),tuple(n+V(.50*s,.02,.04)),tuple(n)],.06,.03) for s in (-1,1)]+[cap(P,tuple(n),tuple(n+V(.20*s,-.42,.14)),.05,.08) for s in (-1,1)]),.04); return paint([*L,(la,hexc('#f0b93a'))])
+M=dict(vitoria=cesta,eusebio=boina,ovidio=hogaza,candela=calabaza,fermin=cencerro,remedios=queso,evaristo=jamon,saturnina=jarra,bernabe=cayado,nico=tamboril,casilda=miel,zacarias=herradura,amparo=alcuza,julian=ramo,ines=cata,tome=llave,justa=rodillo,marina=magdalena,mateo=timbre,fulgencio=yunque,damian=campana,rocio=castanuelas)
 def haz(n):
     f=M[n]; v,N,C,t=mesh(f,(-1.75,-2.0,-1.6),(1.75,2.0,1.6),.025,50000,lambda P:f(P)[0]); return n,guarda('baraja-recuerdo-'+n,{},{'todo':dict(v=v,N=N,C=C,t=t)},'baraja'),len(v)
 if __name__=='__main__':
