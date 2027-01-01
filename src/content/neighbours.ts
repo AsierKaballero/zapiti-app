@@ -5,25 +5,25 @@ import { CHARACTERS, type CharacterId } from './characters'
 /** Liga en la que cada personaje se sienta a la mesa por primera vez. Las familias van de la más fácil de ganar a la más difícil. */
 export const JOINS: Record<CharacterId, LeagueId> = {
   bernabe: 'bronce', vitoria: 'bronce', ovidio: 'bronce', remedios: 'bronce', fermin: 'bronce', amparo: 'bronce', julian: 'bronce',
-  nico: 'plata', marina: 'plata', mateo: 'plata', zacarias: 'plata', ines: 'plata', tome: 'plata',
-  saturnina: 'oro', justa: 'oro', damian: 'oro', rocio: 'oro',
-  evaristo: 'diamante', casilda: 'diamante', fulgencio: 'diamante', adela: 'diamante',
+  nico: 'plata', marina: 'plata', mateo: 'plata', zacarias: 'plata', ines: 'plata', tome: 'plata', aurelia: 'plata', celso: 'plata',
+  saturnina: 'oro', justa: 'oro', damian: 'oro', rocio: 'oro', hipolito: 'oro', blanca: 'oro', simon: 'oro', pilar: 'oro', quica: 'oro',
+  evaristo: 'diamante', casilda: 'diamante', fulgencio: 'diamante', adela: 'diamante', petra: 'diamante', gervasio: 'diamante', ramiro: 'diamante',
   candela: 'bellota', leonor: 'bellota', alvaro: 'bellota', gabriel: 'bellota', jimena: 'bellota',
   eusebio: 'olivo', diego: 'olivo', hugo: 'olivo', elvira: 'olivo',
-  meliton: 'castano', basilisa: 'castano', lorenzo: 'castano', bruno: 'castano', ramona: 'castano', silvestre: 'castano',
-  vera: 'jalama', martin: 'jalama',
+  meliton: 'castano', basilisa: 'castano', lorenzo: 'castano', bruno: 'castano', ramona: 'castano', silvestre: 'castano', engracia: 'castano', librado: 'castano',
+  vera: 'jalama', martin: 'jalama', severo: 'jalama', telmo: 'jalama', agueda: 'jalama',
 }
 
 /** Contra quién se juega en cada liga: los más fáciles se quedan atrás al subir. */
 export const RIVALS: Record<LeagueId, readonly CharacterId[]> = {
   bronce: ['bernabe', 'vitoria', 'amparo', 'julian', 'ovidio', 'remedios', 'fermin'],
-  plata: ['ines', 'tome', 'remedios', 'fermin', 'marina', 'mateo', 'nico', 'zacarias'],
-  oro: ['justa', 'nico', 'zacarias', 'saturnina', 'damian', 'rocio'],
-  diamante: ['zacarias', 'saturnina', 'fulgencio', 'evaristo', 'casilda', 'adela'],
+  plata: ['ines', 'tome', 'aurelia', 'celso', 'remedios', 'fermin', 'marina', 'mateo', 'nico', 'zacarias'],
+  oro: ['justa', 'nico', 'zacarias', 'saturnina', 'damian', 'rocio', 'hipolito', 'blanca', 'simon', 'pilar', 'quica'],
+  diamante: ['zacarias', 'saturnina', 'fulgencio', 'evaristo', 'casilda', 'adela', 'pilar', 'quica', 'petra', 'gervasio', 'ramiro'],
   bellota: ['evaristo', 'casilda', 'adela', 'leonor', 'alvaro', 'gabriel', 'jimena', 'candela'],
   olivo: ['leonor', 'alvaro', 'gabriel', 'jimena', 'diego', 'hugo', 'candela', 'eusebio', 'elvira'],
-  castano: ['diego', 'hugo', 'meliton', 'candela', 'eusebio', 'elvira', 'basilisa', 'lorenzo', 'bruno', 'ramona', 'silvestre'],
-  jalama: ['meliton', 'eusebio', 'basilisa', 'lorenzo', 'bruno', 'ramona', 'silvestre', 'vera', 'martin'],
+  castano: ['diego', 'hugo', 'meliton', 'candela', 'eusebio', 'elvira', 'basilisa', 'lorenzo', 'bruno', 'ramona', 'silvestre', 'engracia', 'librado'],
+  jalama: ['meliton', 'eusebio', 'basilisa', 'lorenzo', 'bruno', 'ramona', 'silvestre', 'vera', 'martin', 'engracia', 'librado', 'severo', 'telmo', 'agueda'],
 }
 
 /** Si ya se ha llegado a la liga en la que aparece. `best` es la más alta alcanzada: lo desbloqueado no se pierde al bajar. */

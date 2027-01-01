@@ -4,9 +4,9 @@ import { placeOf, type Variant } from '../content/places'
 import { F, lienzo, type Copia, type Taller } from './taller'
 
 /** Regalos de las familias que se ven en la mesa. Cada uno se monta con las herramientas del escenario, en el sitio que sea. */
-export const REGALOS: Partial<Record<GiftId, (t: Taller, lugar: Variant) => void>> = { tinajas, vareo, tabla, horno, jamones, miel, abejas, frutas, huerto, manta, amanecer }
+export const REGALOS: Partial<Record<GiftId, (t: Taller, lugar: Variant) => void>> = { tinajas, vareo, tabla, horno, jamones, miel, abejas, frutas, huerto, manta, amanecer, tarros, huevos, gallinas, farol, luna }
 /** Regalos que se ponen en el mismo sitio, a un lado y a otro de la mesa: se turnan de una partida a otra para no amontonarse. */
-const RINCONES: readonly (readonly GiftId[])[] = [['tabla', 'frutas'], ['miel', 'manta']]
+const RINCONES: readonly (readonly GiftId[])[] = [['tabla', 'frutas', 'huevos'], ['miel', 'manta']]
 export const sinAmontonar = (regalos: readonly GiftId[], turno: number): GiftId[] =>
   RINCONES.reduce<GiftId[]>((lista, rincon) => { const hay = rincon.filter((r) => lista.includes(r)); return lista.filter((r) => !hay.includes(r) || r === hay[turno % hay.length]) }, [...regalos])
 
@@ -201,4 +201,87 @@ function amanecer({ group, N, mat, cada, lathe, inkM }: Taller, lugar: Variant) 
     // Pacen un rato y levantan la cabeza.
     for (const { cuello, n } of manada) { const u = (t / 9 + .46 + n * .37) % 1, baja = u < .45 ? Math.min(1, u * 12) : Math.max(0, 1 - (u - .45) * 12); cuello.rotation.z = -1.75 * baja * baja * (3 - 2 * baja) + .03 * Math.sin(t * 2 + n) }
   })
+}
+
+/** Tarros de loza de la botica, en la barra del bar. */
+function tarros({ many, lathe, mat }: Taller, lugar: Variant) {
+  if (placeOf(lugar) !== 'bar') return
+  const y = F + 3.31, sitios: [number, number, number][] = [[-3.75, -11.05, 1], [-3.2, -11.2, .8], [-1.85, -11.05, 1.1], [-1.25, -11.2, .85], [-.65, -11.0, .95], [.1, -11.1, 1.1], [.75, -11.0, .85]]
+  const rotulo = lienzo(256, 128, (c) => {
+    c.fillStyle = '#fbf6e8'; c.fillRect(0, 0, 256, 128); c.fillStyle = '#31628c'; c.fillRect(0, 6, 256, 9); c.fillRect(0, 113, 256, 9)
+    c.strokeStyle = '#31628c'; c.lineWidth = 5; c.beginPath(); c.ellipse(64, 64, 40, 32, 0, 0, 7); c.stroke(); c.beginPath(); c.moveTo(64, 88); c.quadraticCurveTo(60, 60, 66, 42); c.stroke()
+    c.fillStyle = '#4f9a6a'; for (const [x, g, a] of [[50, 66, .6], [78, 58, -.6], [52, 50, .6], [76, 74, -.6]]) { c.beginPath(); c.ellipse(x, g, 12, 5, a, 0, 7); c.fill() }
+  })
+  rotulo.wrapS = T.RepeatWrapping; rotulo.repeat.x = 2
+  const loza = mat(0xffffff); loza.map = rotulo
+  many(new T.CylinderGeometry(.25, .22, .62, 22), loza, sitios.map(([x, z, s]): Copia => [[x, y + .31 * s, z], [0, Math.PI / 4, 0], [s, s, s]]))
+  many(lathe([[.01, .62], [.20, .62], [.23, .68], [.27, .70], [.27, .76], [.14, .86], [.05, .90], [.08, .97], [.01, 1.02]], 20), mat(0xfbf6e8), sitios.map(([x, z, s]): Copia => [[x, y, z], [0, 0, 0], [s, s, s]]))
+}
+
+/** Un cesto de huevos sobre un tajo, con paja. */
+function huevos({ put, many, lathe, mat, madera, N }: Taller) {
+  const x = -2.15, z = -7.8, alto = 2.75, y = F + alto, mimbre = mat(0xb98443, 'wood')
+  put(lathe([[.01, 0], [1.0, 0], [.88, .5], [.84, 2], [.9, alto], [.01, alto]], 14), madera, x, F, z); put(new T.CylinderGeometry(.84, .84, .03, 20), mat(0xd9b27c, 'wood'), x, y + .01, z, 1, false)
+  put(lathe([[.01, 0], [.48, 0], [.70, .30], [.78, .52], [.70, .52], [.5, .2], [.01, .16]], 26), mimbre, x, y + .02, z); many(new T.TorusGeometry(.75, .06, 8, 30).rotateX(Math.PI / 2), mimbre, [[[x, y + .54, z]]], false); put(new T.TorusGeometry(.73, .05, 8, 28, Math.PI).rotateY(.5), mimbre, x, y + .54, z)
+  many(new T.ConeGeometry(.02, .5, 4), mat(0xe3c267), Array.from({ length: 60 }, (_, i): Copia => { const a = N(i, 1) * 6.283, r = .2 + N(i, 2) * .5; return [[x + Math.cos(a) * r, y + .50, z + Math.sin(a) * r], [N(i, 3) * 3, a, 1.2]] }), false)
+  many(new T.SphereGeometry(.19, 16, 12).scale(1, 1.25, 1), mat(0xffffff, 'skin'), Array.from({ length: 12 }, (_, i): Copia => { const r = i < 1 ? 0 : i < 5 ? .28 : .52, a = i * 2.05; return [[x + Math.cos(a) * r, y + .72 - r * .30, z + Math.sin(a) * r], [N(i, 4) - .5, 0, (N(i, 5) - .5) * 1.4], [1, 1, 1], ['#fbf4e4', '#dfae7e', '#c98f5c', '#f2dcc0'][i % 4]] }))
+}
+
+/** Gallinas sueltas por el campo: andan a saltitos, se paran y picotean. */
+function gallinas({ group, N, mat, cada, inkM }: Taller, lugar: Variant) {
+  if (placeOf(lugar) !== 'campo') return
+  const esfera = new T.SphereGeometry(1, 16, 12), rojo = mat(0xd8352a), pico = mat(0xe9a92e), ojo = mat(0x241612)
+  const crea = (color: number, ala: number) => {
+    const g = new T.Group(), cuello = new T.Group(), pluma = mat(color, 'skin'), alas = mat(ala, 'skin')
+    const pon = (a: T.Object3D, geo: T.BufferGeometry, m: T.Material, en: [number, number, number], s: [number, number, number], giro = 0, linea = false) => { const o = new T.Mesh(geo, m); o.position.set(...en); o.scale.set(...s); o.rotation.z = giro; if (linea) o.add(new T.Mesh(geo, inkM)); a.add(o) }
+    pon(g, esfera, pluma, [0, .62, 0], [.46, .34, .32], 0, true); pon(g, esfera, pluma, [-.42, .86, 0], [.17, .32, .15], .55, true)
+    for (const l of [-1, 1]) { pon(g, esfera, alas, [-.04, .66, l * .28], [.28, .19, .08], .2); pon(g, new T.CylinderGeometry(.025, .025, .36, 6), pico, [.02, .18, l * .12], [1, 1, 1]); pon(g, esfera, pico, [.08, .02, l * .12], [.12, .025, .07]) }
+    cuello.position.set(.30, .74, 0); g.add(cuello)
+    pon(cuello, esfera, pluma, [.08, .18, 0], [.17, .32, .16], -.3, true); pon(cuello, esfera, pluma, [.18, .46, 0], [.16, .15, .14], 0, true); pon(cuello, new T.ConeGeometry(.055, .16, 8), pico, [.38, .44, 0], [1, 1, 1], -Math.PI / 2)
+    for (const [x, y] of [[.10, .60], [.18, .63], [.26, .60]]) pon(cuello, esfera, rojo, [x, y, 0], [.055, .065, .03]); pon(cuello, esfera, rojo, [.30, .33, 0], [.04, .08, .03])
+    for (const l of [-1, 1]) pon(cuello, esfera, ojo, [.24, .49, l * .12], [.025, .03, .02])
+    group.add(g); return { g, cuello }
+  }
+  const corral = ([[0xb5622e, 0x8a4522, -3.2, .4], [0xf4ecda, 0xd9cbb0, 3.1, -.6], [0x3a3234, 0x55484a, -3.6, -11], [0xc98a3c, 0x9c5f26, 3.5, -10.9], [0xf4ecda, 0xd9cbb0, -1.9, -10.6]] as const).map(([a, b, x, z], n) => ({ ...crea(a, b), x, z, n }))
+  let t = 0
+  cada.push((dt) => {
+    t += dt
+    for (const { g, cuello, x, z, n } of corral) {
+      // Cada paseo va de un punto a otro cercano; en la segunda mitad picotea.
+      const u = t / (4.5 + N(n, 1) * 2) + n * .4, k = Math.floor(u), f = u - k, en = (i: number, e: number) => (N(i + n * 31, e) - .5) * 1.7, e = Math.min(1, f * 2.2), dx = en(k + 1, 2) - en(k, 2), dz = en(k + 1, 3) - en(k, 3), anda = e < 1 ? 1 : 0
+      g.position.set(x + en(k, 2) + dx * e, F + anda * Math.abs(Math.sin(t * 9)) * .05, z + en(k, 3) + dz * e); g.scale.setScalar(1.25); g.rotation.y = Math.atan2(-dz, dx)
+      cuello.rotation.z = anda ? Math.sin(t * 9) * .12 : -1.35 * Math.max(0, Math.sin(t * 5 + n)) ** 3
+    }
+  })
+}
+
+/** Dos faroles encendidos en la ermita, con flores al pie. */
+function farol({ put, many, mat, halo, group, cada, N }: Taller, lugar: Variant) {
+  if (placeOf(lugar) !== 'ermita') return
+  const hierro = mat(0x33373d), sitios = [[-1.95, -10.4], [1.95, -10.4]], alto = 4.1, y = F + alto
+  many(new T.CylinderGeometry(.07, .1, alto, 8), hierro, sitios.map(([x, z]): Copia => [[x, F + alto / 2, z]])); many(new T.BoxGeometry(.62, .08, .62), hierro, sitios.flatMap(([x, z]): Copia[] => [[[x, y, z]], [[x, y + .86, z]]]))
+  many(new T.ConeGeometry(.5, .4, 4).rotateY(Math.PI / 4), hierro, sitios.map(([x, z]): Copia => [[x, y + 1.1, z]])); many(new T.BoxGeometry(.05, .84, .05), hierro, sitios.flatMap(([x, z]) => [-1, 1].flatMap((a) => [-1, 1].map((b): Copia => [[x + a * .26, y + .43, z + b * .26]]))), false)
+  many(new T.BoxGeometry(.48, .8, .48), new T.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .55, fog: false, depthWrite: false }), sitios.map(([x, z]): Copia => [[x, y + .43, z]]), false)
+  const llama = new T.ConeGeometry(.09, .34, 8), fuego = new T.MeshBasicMaterial({ color: 0xff9a2e, fog: false }), luces = sitios.map(([x, z]) => { const m = new T.Mesh(llama, fuego), h = halo(x, y + .45, z + .3, 3); m.position.set(x, y + .32, z); group.add(m, h); return { m, h } })
+  put(new T.CylinderGeometry(.34, .25, .45, 16), mat(0xc4683c, 'skin'), sitios[0][0], F + .23, sitios[0][1] + .5); put(new T.CylinderGeometry(.34, .25, .45, 16), mat(0xc4683c, 'skin'), sitios[1][0], F + .23, sitios[1][1] + .5)
+  const tonos = ['#e0607a', '#f6f0e0', '#f0b93a', '#9a7ac0'], ramos = sitios.flatMap(([x, z], k) => Array.from({ length: 26 }, (_, i): [number, number, number, number] => [x + (N(i, k + 1) - .5) * 1.5, F + .5 + N(i, k + 3) * 1.9, z + .5 + (N(i, k + 5) - .5) * .5, i]))
+  many(new T.SphereGeometry(.15, 8, 6).scale(1, .9, 1), mat(0xffffff), ramos.map(([x, h, z, i]): Copia => [[x, h, z], [0, 0, 0], [1, 1, 1], i % 3 ? tonos[i % 4] : '#5f8f4a']))
+  let t = 0; cada.push((dt) => { t += dt; luces.forEach(({ m, h }, i) => { m.scale.y = 1 + .16 * Math.sin(t * 8 + i * 2); h.material.opacity = .55 + .08 * Math.sin(t * 6 + i) }) })
+}
+
+/** Cipreses que se mecen y una luna grande detrás de la ermita, donde además se hace de noche. */
+function luna({ group, N, mat, many, cada }: Taller, lugar: Variant) {
+  if (placeOf(lugar) !== 'ermita') return
+  const cara = lienzo(256, 256, (c, R) => {
+    const g = c.createRadialGradient(128, 128, 60, 128, 128, 127); g.addColorStop(0, 'rgba(255,253,238,1)'); g.addColorStop(.62, 'rgba(255,250,226,1)'); g.addColorStop(.68, 'rgba(255,248,220,.35)'); g.addColorStop(1, 'rgba(255,248,220,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256)
+    for (let i = 0; i < 11; i++) { const a = R() * 6.283, r = R() * 58; c.fillStyle = 'rgba(190,186,170,.38)'; c.beginPath(); c.ellipse(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 6 + R() * 15, 5 + R() * 11, R() * 3, 0, 7); c.fill() }
+  })
+  const disco = new T.Mesh(new T.PlaneGeometry(7, 7), new T.MeshBasicMaterial({ map: cara, transparent: true, fog: false, depthWrite: false })); disco.position.set(-5.3, 1.5, -18.2); disco.scale.setScalar(.52); disco.material.userData.luce = true; group.add(disco)
+  const copa = new T.ConeGeometry(.85, 7, 12, 14), p = copa.attributes.position, v = new T.Vector3()
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const u = (v.y + 3.5) / 7, r = (Math.sin(Math.min(1, u * 1.25 + .18) * Math.PI) ** .6 || 0) / Math.max(.08, 1 - u) * .8, n = 1 + .12 * Math.sin(v.y * 7 + Math.atan2(v.x, v.z) * 5); p.setXYZ(i, v.x * r * n, v.y, v.z * r * n) }
+  copa.computeVertexNormals()
+  const sitios = [[-1.3, -15.5, .8], [-2.5, -14.6, .95], [-10, -15.8, 1.2], [8.3, -14.8, 1.15], [10, -16, 1.05]]
+  many(new T.CylinderGeometry(.16, .22, 1, 8), mat(0x5a4232, 'wood'), sitios.map(([x, z]): Copia => [[x, F + .5, z]]), false)
+  const arboles = sitios.map(([x, z, s], i) => { const g = new T.Group(); g.position.set(x, F + .6, z); const m = new T.Mesh(copa, mat([0x3f6b45, 0x356040, 0x47754c][i % 3])); m.position.y = 3.5; g.scale.setScalar(s); g.add(m); group.add(g); return g })
+  let t = 0; cada.push((dt) => { t += dt; arboles.forEach((g, i) => { g.rotation.z = Math.sin(t * .7 + N(i, 1) * 6) * .018 }) })
 }

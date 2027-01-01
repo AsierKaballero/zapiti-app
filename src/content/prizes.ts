@@ -26,6 +26,7 @@ const FELTS = {
   olivar: { color: '#6b7a3c', dark: '#3b4520', goal: feat('buena-retirada', 2) },
   noche: { color: '#3a3f66', dark: '#1e2140', goal: feat('cazasenas', 2) },
   cuero: { color: '#8f5632', dark: '#4f2c18', tooled: true, goal: { kind: 'gift', id: 'tapete-de-cuero' } },
+  botica: { color: '#3d8f78', dark: '#1f5044', goal: { kind: 'gift', id: 'tapete-de-botica' } },
 } satisfies Record<string, Felt>
 
 /** Reverso de la baraja: fondo, línea y dibujo que se repite, en una casilla de 12 × 12 con el origen en el centro. */

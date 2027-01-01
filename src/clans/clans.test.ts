@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Dossier, DossierState } from '../achievements/dossier'
 import { CHARACTERS, type CharacterId } from '../content/characters'
+import { DECK } from '../engine'
 import { clanNews, CLANS, clanOf, giftsOf, membersOf, relatives } from './clans'
 
 const met: Dossier = { games: 1, won: 0, tells: 0, said: 0, solo: 0 }, done: Dossier = { games: 2, won: 1, tells: 3, said: 1, solo: 1 }
@@ -21,6 +22,11 @@ it('los regalos llegan con la mitad, con todos y con las fichas completas', () =
   expect(names(state(ids, met))).toEqual(['tinajas', 'vareo'])
   expect(names(state(ids, done))).toEqual(['tinajas', 'vareo', 'cuatro-de-antes'])
   expect(clanNews(state(ids.slice(0, 2), met), state(ids.slice(0, 3), met))).toEqual({ met: ['amparo'], gifts: ['tinajas'] })
+})
+
+it('entre todas las familias reúnen la baraja antigua entera, sin repetir', () => {
+  const cards = CLANS.flatMap((c) => c.gifts.flatMap((g) => g.cards ?? []))
+  expect(cards.toSorted()).toEqual(DECK.toSorted())
 })
 
 it('reconoce a los parientes que se sientan juntos', () => {

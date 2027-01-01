@@ -3,11 +3,12 @@ import type { CharacterId } from '../content/characters'
 import type { CardId } from '../engine'
 
 /** Familias de sangre, para distinguirlas de las maneras de jugar de `content/styles.ts`. */
-export type ClanId = 'olivar' | 'queseria' | 'fragua' | 'dehesa' | 'colmenar' | 'huerta' | 'monte'
+export type ClanId = 'olivar' | 'queseria' | 'fragua' | 'dehesa' | 'colmenar' | 'huerta' | 'monte' | 'botica' | 'corral' | 'camposanto'
 export type Kin = 'abuela' | 'abuelo' | 'hija' | 'hijo' | 'nuera' | 'yerno' | 'nieta' | 'nieto'
 export type GiftId = 'tinajas' | 'vareo' | 'cuatro-de-antes' | 'tabla' | 'horno' | 'siete-de-antes' | 'chinos-de-hierro' | 'repique' | 'as-de-antes'
   | 'jamones' | 'tapete-de-cuero' | 'siete-de-oros-de-antes' | 'miel' | 'abejas' | 'treses-de-antes'
   | 'frutas' | 'huerto' | 'doses-de-antes' | 'manta' | 'amanecer' | 'caja-de-castano'
+  | 'tarros' | 'tapete-de-botica' | 'ases-de-antes' | 'huevos' | 'gallinas' | 'caballos-de-antes' | 'farol' | 'luna' | 'sotas-de-antes'
 /** Lo que hay que saber de la familia: haber jugado contra la mitad o contra todos, o tener sus fichas completas. */
 export type Milestone = 'mitad' | 'todos' | 'fichas'
 
@@ -99,6 +100,36 @@ export const CLANS: readonly Clan[] = [
         '6-oros', '6-copas', '6-espadas', '6-bastos', '7-espadas', '7-bastos',
       ],
     }],
+  },
+  {
+    id: 'botica',
+    tree: {
+      id: 'hipolito', kin: 'abuelo', children: [
+        { id: 'aurelia', kin: 'hija', children: [{ id: 'blanca', kin: 'nieta' }] },
+        { id: 'celso', kin: 'hijo', children: [{ id: 'simon', kin: 'nieto' }] },
+      ],
+    },
+    gifts: [{ id: 'tarros', at: 'mitad' }, { id: 'tapete-de-botica', at: 'todos', prize: true }, { id: 'ases-de-antes', at: 'fichas', cards: ['1-oros', '1-copas', '1-bastos'] }],
+  },
+  {
+    id: 'corral',
+    tree: {
+      id: 'petra', kin: 'abuela', children: [
+        { id: 'gervasio', kin: 'hijo', children: [{ id: 'quica', kin: 'nieta' }] },
+        { id: 'pilar', kin: 'hija', children: [{ id: 'ramiro', kin: 'nieto' }] },
+      ],
+    },
+    gifts: [{ id: 'huevos', at: 'mitad' }, { id: 'gallinas', at: 'todos' }, { id: 'caballos-de-antes', at: 'fichas', cards: ['11-oros', '11-copas', '11-espadas', '11-bastos'] }],
+  },
+  {
+    id: 'camposanto',
+    tree: {
+      id: 'severo', kin: 'abuelo', children: [
+        { id: 'engracia', kin: 'hija', children: [{ id: 'telmo', kin: 'nieto' }] },
+        { id: 'librado', kin: 'hijo', children: [{ id: 'agueda', kin: 'nieta' }] },
+      ],
+    },
+    gifts: [{ id: 'farol', at: 'mitad' }, { id: 'luna', at: 'todos' }, { id: 'sotas-de-antes', at: 'fichas', cards: ['10-oros', '10-copas', '10-espadas', '10-bastos'] }],
   },
 ]
 
