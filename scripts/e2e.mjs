@@ -711,7 +711,7 @@ async function achievements(label, viewport) {
   await page.evaluate(() => { location.hash = '#/logros' })
   // Premios: lo ganado se pone con un toque y lo demás no se puede tocar.
   await page.click('.tabs a:last-child')
-  const prize = (name) => page.locator('.prizes li', { hasText: name })
+  const prize = (name) => page.locator('.prizes li', { has: page.locator('strong').getByText(name, { exact: true }) })
   check((await prize('Plata').locator('button').count()) === 0 && (await prize('Plata').textContent()).includes('Mano cara, nivel II'), `${label}: un premio sin ganar dice cómo se consigue`)
   for (const name of ['Noche', 'Bellota', 'Canto de río', 'Farolero mayor']) await prize(name).getByRole('button').click()
   check((await page.locator('.prizes [aria-pressed=true]').count()) === 6, `${label}: se lleva uno de cada`)

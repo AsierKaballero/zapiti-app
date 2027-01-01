@@ -148,7 +148,9 @@ select { min-width: 0; width: 100%; font: inherit; color: inherit; min-height: 4
 .prizes li > * { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; min-height: 64px; padding: 8px 10px; border-radius: var(--r); text-align: left; border: 2px solid var(--linea); } .prizes li > div { border-style: dashed; color: var(--pizarra); }
 .prizes button { background: var(--papel); } .prizes button[aria-pressed='true'] { border-color: var(--oro); }
 .prizes li > * > span { flex: 1; min-width: 0; display: grid; line-height: 1.25; } .prizes li > * > span + .icon { color: var(--bien); width: 20px; flex: none; }
-.felt-sample { width: 34px; height: 34px; border-radius: 9px; flex: none; box-shadow: inset 0 0 0 3px #3b2418; } .prizes .card { width: 32px; border-radius: 4px; flex: none; } .prizes svg:not(.card, .icon) { width: 34px; height: 34px; flex: none; }
+.prizes svg:not(.icon) { width: 46px; height: 46px; flex: none; }
+.prizes.big { grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); } .prizes.big li > * { position: relative; flex-direction: column; text-align: center; padding: 12px 8px; } .prizes.big li > * > span { flex: none; align-content: start; } .prizes.big li > * > span + .icon { position: absolute; top: 8px; right: 8px; }
+.prizes.big img { width: 104px; height: auto; border-radius: 9px; box-shadow: 0 2px 7px #0005; } .prizes.big .felt-sample { border-radius: 14px; outline: 4px solid #4a2c1b; outline-offset: -1px; }
 .prizes li > div > :first-child { opacity: .75; }
 /* Reto diario en Inicio: una tira sobre la partida, con su racha. El botón rojo sigue siendo el de jugar. */
 .daily-card { display: flex; align-items: center; gap: 12px; padding: 9px 14px 9px 10px; border-radius: 18px; background: linear-gradient(100deg, #ffeebf, #fffaf0 70%); box-shadow: 0 0 0 2px var(--oro), 0 6px 18px #17231d2e; color: var(--tinta); text-decoration: none; }

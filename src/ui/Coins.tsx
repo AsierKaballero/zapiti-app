@@ -3,9 +3,10 @@ import { arrayar } from '../engine'
 import { useI18n } from '../i18n/useI18n'
 import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
+import { chinoUrl } from './labrado/chinos'
 
 /** Un chino centrado en el origen. */
-export const Chino = ({ look: { color, edge } }: { look: Chinos }) => <><circle r="11" fill={color} stroke={edge} strokeWidth="1.300" /><circle r="7.500" fill="none" stroke={edge} strokeWidth=".9" /></>
+export const Chino = ({ look }: { look: Chinos }) => <image href={chinoUrl(look)} x="-11.600" y="-11.600" width="23.200" height="23.200" />
 
 /** Los cuatro chinos de arrayar para un marcador de 0 a 30. */
 export function Coins({ points }: { points: number }) {

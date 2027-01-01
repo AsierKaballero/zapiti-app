@@ -22,6 +22,7 @@ import { HandCards } from './HandCards'
 import { RoundDots, SeatView, Status, Trick } from './Seats'
 import { StoryLines } from './StoryLines'
 import { useDossier } from './useDossier'
+import { useFelt } from './useFelt'
 import { useStory, type Story } from './useStory'
 import { useTableSound } from './useTableSound'
 import { boastOf, sayingOf, tellOf } from './voice'
@@ -73,6 +74,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
   const { view } = snap
   const [scene, setScene] = useState<'cargando' | 'lista' | 'no'>(settings.table3d ? 'cargando' : 'no')
   const felt = lookOf('felt', settings.felt, progress), back = lookOf('back', settings.back, progress)
+  const feltRef = useFelt(felt, scene === 'no')
   /** Como los regalos: no cambia en mitad de la partida. */
   const [celebration] = useState(() => worn('celebration', settings.celebration, progress)!)
   /** Los que había al sentarse: un regalo nuevo no vuelve a montar la mesa. */
@@ -130,7 +132,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
         <Score label={t.common.them} points={view.scores[1]} chicas={view.chicas[1]} needed={view.rules.chicasToWin} />
       </header>
 
-      <main className={`felt ${snap.gaze !== null ? 'focused' : ''}`} onClick={() => { if (snap.waiting === 'ronda') active.send({ type: 'hurry' }) }}>
+      <main ref={feltRef} className={`felt ${snap.gaze !== null ? 'focused' : ''}`} onClick={() => { if (snap.waiting === 'ronda') active.send({ type: 'hurry' }) }}>
         {[1, 2, 3].map((seat) => <SeatView key={seat} seat={seat} who={cast[seat - 1]} snap={snap} names={names} bets={bets} cry={cry?.id} read={knows(dossier, cast[seat - 1].id, 'significado')} labels={allowed(settings.senaLabels, skills[seat - 1] === 'aprendiz')} onLook={() => active.send({ type: 'look', at: snap.gaze === seat ? null : seat })} />)}
         <RoundDots snap={snap} />
         {cry && 'bet' in cry && <p key={cry.id} className="cry"><small>{cry.seat === 0 ? t.table.youCall : names[cry.seat]}</small>{bets[cry.bet].call}</p>}
