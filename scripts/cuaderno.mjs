@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { preview } from 'vite'
 import { launch } from './browser.mjs'
+import { photograph } from './foto.mjs'
 
 const OUT = 'src/ui/cuaderno'
 // Con `npm run cuaderno -- oro plata` se rehacen solo esas.
@@ -22,15 +23,8 @@ await Promise.all(Object.entries(LEAGUES).filter(([id]) => !chosen.length || cho
   const tier = await page.textContent('.by-league small')
   await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
   await page.waitForSelector('.table.lista', { timeout: 90000 })
-  await page.addStyleTag({ content: '.table > *:not(canvas) { visibility: hidden !important; } .table *:not(canvas) { visibility: hidden !important; }' })
-  await page.waitForTimeout(800)
-  const png = await page.screenshot({ clip: { x: 0, y: 60, width: 720, height: 405 } })
-  const webp = await page.evaluate(async (b64) => {
-    const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob())
-    const c = document.createElement('canvas'); c.width = 720; c.height = 405; c.getContext('2d').drawImage(img, 0, 0)
-    return c.toDataURL('image/webp', .8).split(',')[1]
-  }, png.toString('base64'))
-  writeFileSync(`${OUT}/${league}.webp`, Buffer.from(webp, 'base64'))
+  const webp = await photograph(page, { x: 0, y: 60, width: 720, height: 405 }, { width: 720, height: 405 })
+  writeFileSync(`${OUT}/${league}.webp`, webp)
   console.log(league, tier)
   await context.close()
 }))

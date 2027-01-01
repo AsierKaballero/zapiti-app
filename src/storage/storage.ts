@@ -50,6 +50,8 @@ export interface Settings {
   partner: CharacterId | null
   /** Logro que se persigue: su avance se ve en Inicio. */
   pinned: FeatId | null
+  /** Modo de prueba. Se lee con `isTesting` (`src/app/testing.ts`), que lo apaga en la versión final. */
+  testing: boolean
 }
 
 /** Todo lo que se guarda. Una clave por apartado, para poder sincronizarlos por separado más adelante. */
@@ -80,7 +82,7 @@ export interface Schema {
 }
 
 export const DEFAULTS: Schema = {
-  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, felt: 'verde', back: 'rombos', chinos: 'laton', title: null, celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, felt: 'verde', back: 'rombos', chinos: 'laton', title: null, celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, testing: true },
   ranking: INITIAL_RANKING,
   lessons: [],
   quiz: [],

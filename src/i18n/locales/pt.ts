@@ -45,6 +45,9 @@ export const pt: Messages = {
   places: { bar: 'Bar da praça', 'bar-fiestas': 'A praça em festa', 'bar-quintos': 'A festa dos quintos', olivar: 'Olival na época', 'olivar-flor': 'Olival em flor', 'olivar-vareo': 'Olival no varejo', boiga: 'Adega', 'boiga-vendimia': 'Adega na vindima', 'boiga-pitarra': 'Adega, a provar a pitarra', campo: 'Campo na montanheira', 'campo-primavera': 'Campo na primavera', 'campo-siega': 'Campo na ceifa', campanario: 'Campanário', 'campanario-nieve': 'Campanário com neve', 'campanario-sanjuan': 'Campanário no São João', ermita: 'Ermida', 'ermita-romeria': 'Ermida em romaria', 'ermita-calbotes': 'Ermida, a assar castanhas', ayuntamiento: 'Câmara municipal', 'ayuntamiento-boda': 'Casamento na câmara', 'ayuntamiento-navidad': 'Câmara no Natal' },
   home: {
     anyPartner: 'Quem calhar', where: 'Cenário', whereLeague: (place) => `Segundo a tua liga: ${place}`,
+    wherePick: 'Escolhe o cenário', whereOpen: (open, all) => `${open} de ${all} variantes`,
+    whereWins: (n) => n === 1 ? 'Falta-te 1 vitória neste cenário' : `Faltam-te ${n} vitórias neste cenário`,
+    whereNew: (names) => `Já podes escolher na rápida: ${names}`,
     byLeague: 'Conforme a tua liga',
     byLeagueHint: (tier) => `${tier}. Os adversários melhoram quando sobes`,
     streak: (n) => `Levas ${n} vitórias seguidas`,
@@ -116,6 +119,7 @@ export const pt: Messages = {
     table: 'Mesa', in3d: 'Em 3D', flat: 'Plana',
     title: 'Definições', language: 'Idioma', deviceLanguage: 'O do dispositivo', name: 'O teu nome', pace: 'Ritmo da mesa', calm: 'Calmo', normal: 'Normal', fast: 'Rápido',
     labels: 'Explicar os sinais que vês', tips: 'Botão de conselho', beginner: 'Com Aprendiz', always: 'Sempre', never: 'Nunca', cantos: 'Cantos na mesa', cantosComun: 'Comuns', cantosAcebo: 'De Acebo',
+    testing: 'Modo de teste', testingHint: 'Podes escolher tudo o que se desbloqueia, mesmo sem o teres ganho. As conquistas continuam a contar na mesma.',
     house: 'Regras da casa', houseHint: 'Mudam de um sítio para outro. Aplicam-se às partidas novas.', alVer: 'Jogar al ver vale', chinos: (n) => `${n} ${n === 1 ? 'chino' : 'chinos'}`,
     allTied: 'Se as três rondas empatarem', manoWins: 'Ganha a mão', nobody: 'Ninguém soma',
   },

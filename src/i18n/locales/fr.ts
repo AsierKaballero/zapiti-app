@@ -46,6 +46,9 @@ export const fr: Messages = {
   places: { bar: 'Le bar de la place', 'bar-fiestas': 'La place en fête', 'bar-quintos': 'La fête des quintos', olivar: 'Oliveraie en saison', 'olivar-flor': 'Oliveraie en fleurs', 'olivar-vareo': 'Récolte des olives', boiga: 'Cave à vin', 'boiga-vendimia': 'Cave pendant les vendanges', 'boiga-pitarra': 'Cave, dégustation de la pitarra', campo: 'Campagne au temps des glands', 'campo-primavera': 'Campagne au printemps', 'campo-siega': 'Campagne à la moisson', campanario: 'Clocher', 'campanario-nieve': 'Clocher sous la neige', 'campanario-sanjuan': 'Clocher à la Saint-Jean', ermita: 'Ermitage', 'ermita-romeria': 'Ermitage en pèlerinage', 'ermita-calbotes': 'Ermitage, châtaignes grillées', ayuntamiento: 'Mairie', 'ayuntamiento-boda': 'Mariage à la mairie', 'ayuntamiento-navidad': 'Mairie à Noël' },
   home: {
     anyPartner: 'Au hasard', where: 'Décor', whereLeague: (place) => `Selon ta ligue: ${place}`,
+    wherePick: 'Choisis le décor', whereOpen: (open, all) => `${open} sur ${all} variantes`,
+    whereWins: (n) => n === 1 ? 'Encore 1 victoire dans ce décor' : `Encore ${n} victoires dans ce décor`,
+    whereNew: (names) => `Désormais au choix en partie rapide : ${names}`,
     byLeague: 'Selon ta ligue',
     byLeagueHint: (tier) => `${tier}. Les adversaires progressent quand tu montes`,
     streak: (n) => `${n} victoires d’affilée`,
@@ -117,6 +120,7 @@ export const fr: Messages = {
     table: 'Table', in3d: 'En 3D', flat: 'À plat',
     title: 'Réglages', language: 'Langue', deviceLanguage: 'Celle de l’appareil', name: 'Ton nom', pace: 'Rythme de la table', calm: 'Tranquille', normal: 'Normal', fast: 'Rapide',
     labels: 'Expliquer les signes que tu vois', tips: 'Bouton de conseil', beginner: 'Avec Apprenti', always: 'Toujours', never: 'Jamais', cantos: 'Annonces à table', cantosComun: 'Courantes', cantosAcebo: 'D’Acebo',
+    testing: 'Mode test', testingHint: 'Tu peux choisir tout ce qui se débloque, même sans l’avoir gagné. Les succès comptent comme d’habitude.',
     house: 'Règles maison', houseHint: 'Elles changent d’un village à l’autre. Elles s’appliquent aux nouvelles parties.', alVer: 'Jouer al ver vaut', chinos: (n) => `${n} ${n > 1 ? 'chinos' : 'chino'}`,
     allTied: 'Si les trois manches sont nulles', manoWins: 'Le premier gagne', nobody: 'Personne ne marque',
   },

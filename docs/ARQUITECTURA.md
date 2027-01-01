@@ -50,6 +50,10 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Dominar un escenario pide ganar en todas sus variantes.** `variantsOf` (`src/content/places.ts`) da las tres variantes de cada sitio; las victorias se guardan por variante en `places` y el logro cuenta la que menos lleva. Un escenario nuevo necesita su fila en `PLACES`, su montaje en `src/escena/lugares`, su fila `lugar-…` en `FEATS` y sus textos.
 
+**Los escenarios se abren jugando.** En la rápida se elige primero el sitio y después la variante (`src/screens/PlacePicker.tsx`). Un sitio se abre al llegar a su primera liga; sus otras dos variantes, con 2 y 5 victorias en él (`OPENS_AT`, en `src/content/places.ts`). Lo que ya se ha ganado no se cierra. No se guarda qué está abierto: se deduce de la liga y de `places`. Las fotos salen de `npm run escenarios`.
+
+**Mientras se desarrolla, todo viene abierto.** `isTesting` (`src/app/testing.ts`) deja elegir y ver lo que se desbloquea sin haberlo ganado, y Ajustes enseña un interruptor para probarlo cerrado. Para la versión final se pone `IN_DEVELOPMENT` en `false`. Los logros cuentan igual. Todo lo que se pueda desbloquear debe respetarlo.
+
 **El Cuaderno de la Sierra se abre jugando.** Tiene cuatro apartados: páginas y leyendas (por liga), pueblos (un sello por familia, al ganar a cualquiera de ella) y palabras de A Fala. Los sellos no se guardan: los deduce `stampsOf` (`src/content/villages.ts`) de las fichas. De las palabras (`src/content/words.ts`) se guarda solo su clave. Las fuentes están juntas en `src/content/sources.ts`. De las páginas, `src/content/notebook.ts` lleva la fuente de cada una, los catálogos de `src/i18n` su texto y `npm run cuaderno` su foto, sacada del propio escenario. Una página sin fuente no compila.
 
 **Cada mano se reconstruye y se valora una vez.** `replayHand` y `judgeHand` recuerdan lo ya calculado de cada registro, porque lo miran el momento clave, los logros y el repaso.
