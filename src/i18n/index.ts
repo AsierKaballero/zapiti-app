@@ -25,6 +25,8 @@ export interface Locale {
   tag: string
   /** Idioma de las fechas: los navegadores no conocen A Fala. */
   dates: string
+  /** Une nombres: «Nico y Zacarías». */
+  list: (items: readonly string[]) => string
   /** Aviso que se enseña al elegir un idioma a medio traducir. */
   notice?: string
   t: Messages
@@ -42,15 +44,17 @@ function translate(lesson: Lesson, text: LessonText | undefined): Lesson {
   return { ...lesson, title: text.title, summary: text.summary, items }
 }
 
+const lister = (tag: string) => { const f = new Intl.ListFormat(tag); return (items: readonly string[]) => f.format(items) }
+
 const locale = (label: string, tag: string, t: Messages, content?: ContentText): Locale => ({
-  label, tag, dates: tag, t,
+  label, tag, dates: tag, list: lister(tag), t,
   lessons: content ? LESSONS.map((l) => translate(l, content.lessons[l.id])) : LESSONS,
   rules: content ? RULES.map((r) => ({ ...r, ...content.rules[r.id] })) : RULES,
 })
 
 const FALA_NOTICE = 'Traducción en marcha: las palabras salen del Diccionariu de A Fala de Miroslav Valeš, y hablantes revisarán las frases más adelante. Lo que no está documentado sigue en castellano, igual que las lecciones y las reglas.'
 /** A Fala es una lengua (código ISO 639-3 `fax`) con tres variedades. */
-const fala = (label: string, own: PartialMessages): Locale => ({ ...locale(label, 'fax', complete(es, own)), dates: 'es-ES', notice: FALA_NOTICE })
+const fala = (label: string, own: PartialMessages): Locale => ({ ...locale(label, 'fax', complete(es, own)), dates: 'es-ES', list: lister('es-ES'), notice: FALA_NOTICE })
 
 export const LOCALES = {
   es: locale('Español', 'es-ES', es),

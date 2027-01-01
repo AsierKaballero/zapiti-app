@@ -24,8 +24,11 @@ const BLUFF = 0.5
 
 const isBet = ({ event }: Step) => event?.type === 'bet' || (event?.type === 'answer' && event.answer === 'subir')
 
+/** Las apuestas y subidas de una mano, en orden. */
+export const betsOf = (steps: readonly Step[]): Step[] => steps.filter(isBet)
+
 /** Si quien apostó en ese paso lo hacía con más cara que cartas. */
-function wasBluff(step: Step, seat: Seat): boolean {
+export function wasBluff(step: Step, seat: Seat): boolean {
   return winChance({ view: viewFor(step.before, seat), senas: [], rivalTrust: 0 }, 200, createRandom(step.before.handNumber * 17 + 3)) < BLUFF && likelyWinner(step.before) !== teamOf(seat)
 }
 

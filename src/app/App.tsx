@@ -12,6 +12,7 @@ import { SettingsScreen } from '../screens/Settings'
 import { Table } from '../screens/Table'
 import { Icon, type IconName } from '../ui/bits'
 import { href, useRoute } from './router'
+import { Achievements } from '../screens/Achievements'
 
 const NAV: readonly { path: string; label: 'play' | 'learn' | 'ranking' | 'scorebook' | 'rules'; icon: IconName }[] = [
   { path: '', label: 'play', icon: 'cartas' },
@@ -44,6 +45,7 @@ function screen(path: string, param: string) {
   switch (path) {
     case 'reto': return <Daily />
     case 'aprender': return <Learn />
+    case 'logros': return <Achievements />
     case 'ranking': return <Ranking />
     case 'anotador': return <Scorebook />
     case 'reglas': return <Reference />

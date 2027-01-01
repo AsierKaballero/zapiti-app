@@ -1,8 +1,10 @@
-import type { CharacterSpec } from '../../content/characters'
+import type { Fact } from '../../achievements/dossier'
+import { characterOf, type CharacterId, type CharacterSpec } from '../../content/characters'
 import { styleOf } from '../../content/styles'
 import { cardWithArticle, type Messages } from '../../i18n'
 import { useI18n } from '../../i18n/useI18n'
 import type { Moment } from '../../history/moment'
+import { Icon } from '../../ui/bits'
 import type { Story } from './useStory'
 
 function tell(t: Messages, m: Moment, cast: readonly CharacterSpec[]): string {
@@ -25,9 +27,10 @@ function tell(t: Messages, m: Moment, cast: readonly CharacterSpec[]): string {
 }
 
 /** El momento clave de la mano, lo que explica tu compañero y quién vio tu seña. */
-export function StoryLines({ story, cast }: { story: Story | null; cast: readonly CharacterSpec[] }) {
-  const { t } = useI18n()
-  if (!story) return null
+export function StoryLines({ story, cast, news }: { story: Story | null; cast: readonly CharacterSpec[]; news: readonly { id: CharacterId; facts: Fact[] }[] }) {
+  const { t, list } = useI18n()
+  const learnt = news.length > 0 && <p className="learnt"><Icon name="libro" />{t.logros.learned(list(news.map((n) => `${characterOf(n.id).name} (${n.facts.map((f) => t.logros.facts[f].toLowerCase()).join(', ')})`)))}</p>
+  if (!story) return learnt ? <div className="story">{learnt}</div> : null
   const { moment, partner, saw } = story
   const bluffer = moment?.kind === 'farol' && styleOf(cast[moment.seat - 1]).shows === 'farol' ? cast[moment.seat - 1] : null
   const others = saw?.filter((s) => s > 0).map((s) => cast[s - 1].name)
@@ -36,6 +39,7 @@ export function StoryLines({ story, cast }: { story: Story | null; cast: readonl
       {moment && <p className="moment"><strong>{tell(t, moment, cast)}</strong>{bluffer && ` ${t.tells[styleOf(bluffer).tell]}…`}</p>}
       {partner && <p>{t.moment.partner(cast[1].name, t.moment.reasons[partner.reason](cardWithArticle(t, partner.card)))}</p>}
       {others && moment?.kind !== 'sena-cazada' && <p>{t.table.senaSeenBy(others)}</p>}
+      {learnt}
     </div>
   )
 }

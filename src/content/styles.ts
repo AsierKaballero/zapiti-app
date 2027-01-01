@@ -11,14 +11,17 @@ export type TellId = 'panuelo' | 'bigote' | 'frente' | 'ala' | 'barba' | 'gafas'
 export interface CharacterStyle extends TableStyle { family: FamilyId; tell: TellId }
 
 const FAMILIES: Record<FamilyId, Style> = {
-  prudente: { ...NEUTRAL, bold: 0.7, raise: 0.5, bluff: 0.15, betAt: 0.04, nerve: -0.05, talk: 0.7, pace: 1.1 },
-  equilibrado: NEUTRAL,
-  lanzado: { ...NEUTRAL, bold: 1.6, raise: 1.4, bluff: 1.2, betAt: -0.08, nerve: 0.05, talk: 1.3, pace: 0.8 },
-  farolero: { ...NEUTRAL, bold: 1.2, raise: 1.2, bluff: 3, betAt: -0.03, nerve: 0.02, tricks: 1.5 },
+  prudente: { ...NEUTRAL, bold: 0.7, raise: 0.5, bluff: 0.15, betAt: 0.04, nerve: -0.05, slip: 0.14, talk: 0.7, pace: 1.1 },
+  equilibrado: { ...NEUTRAL, slip: 0.1 },
+  lanzado: { ...NEUTRAL, bold: 1.6, raise: 1.4, bluff: 1.2, betAt: -0.08, nerve: 0.05, slip: 0.06, talk: 1.3, pace: 0.8 },
+  farolero: { ...NEUTRAL, bold: 1.2, raise: 1.2, bluff: 3, betAt: -0.03, nerve: 0.02, slip: 0.02, tricks: 1.5 },
   cazador: { ...NEUTRAL, bold: 0.95, raise: 1.1, bluff: 0.8, tricks: 2, eye: 0.15 },
 }
 
 const style = (family: FamilyId, tell: TellId, shows: 'farol' | 'juego', own: Partial<Style> = {}): CharacterStyle => ({ family, tell, shows, play: { ...FAMILIES[family], ...own } })
+
+/** Maneras de jugar, de la más fácil de ganar a la más difícil. */
+export const FAMILY_ORDER: readonly FamilyId[] = ['prudente', 'equilibrado', 'lanzado', 'farolero', 'cazador']
 
 /** Un estilo por personaje. La liga pone el nivel; aquí solo se decide su carácter. */
 export const STYLES: Record<CharacterId, CharacterStyle> = {

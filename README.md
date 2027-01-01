@@ -6,9 +6,10 @@ App web para aprender y jugar al **Zápiti**, el juego de cartas tradicional de 
 
 - **Aprender**: ocho lecciones interactivas con ejercicios que cambian cada vez.
 - **Jugar**: partidas 2 contra 2 con bots de cuatro niveles (Aprendiz, Parroquiano, Maestro y Experto), a elegir para cada jugador de la mesa.
-- **Doce personajes, doce maneras de jugar**: prudentes, equilibrados, lanzados, faroleros y cazadores de señas, cada uno con un gesto que le delata. En las ligas bajas se les nota; en las altas, casi nunca.
+- **Doce personajes, doce maneras de jugar**: prudentes, equilibrados, lanzados, faroleros y cazadores de señas, cada uno con un gesto que le delata. En las ligas bajas se les nota; en las altas, casi nunca. En Bronce te enfrentas a los más fáciles y los complicados van apareciendo al subir de liga.
 - **Señas con riesgo**: solo ves las de la persona a la que miras. La tuya dura lo que la mantienes: tu compañero tiene que verla, y te lo confirma, pero los rivales también pueden cazarla.
-- **Reto diario**: tres manos preparadas, las mismas para todo el mundo, con estrellas, racha y tapetes de premio.
+- **Reto diario**: tres manos preparadas, las mismas para todo el mundo, con estrellas, racha y tapetes de premio. El día cuenta si consigues al menos una mano; puedes repetirlas, pero vale la primera puntuación.
+- **Logros**: una ficha por rival que se completa al jugar contra él (estilo, gesto y qué significa) y jugadas con niveles.
 - **Momento clave**: al acabar cada mano se cuenta qué la decidió, tu compañero explica su jugada y puedes repetir la tuya.
 - **Historial** de partidas para repasarlas paso a paso: qué se jugó, qué señas viste, qué decisiones eran mejorables y la opción de volver a intentarlas.
 - **Ranking** local por ligas, de Bronce III a Jálama, con racha de victorias.

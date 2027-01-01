@@ -17,17 +17,17 @@ const GLANCES: Record<Seat, Partial<Record<Seat, Glance>>> = {
   3: { 0: 'frente', 1: 'derecha', 2: 'arriba' },
 }
 
-export function SeatView({ seat, who, snap, names, bets, cry, labels, onLook }: { seat: Seat; who: CharacterSpec; snap: TableSnapshot; names: string[]; bets: readonly BetText[]; cry?: number; labels: boolean; onLook: () => void }) {
+export function SeatView({ seat, who, snap, names, bets, cry, labels, read, onLook }: { seat: Seat; who: CharacterSpec; snap: TableSnapshot; names: string[]; bets: readonly BetText[]; cry?: number; labels: boolean; /** Ya sabes qué significa su gesto. */ read: boolean; onLook: () => void }) {
   const { t } = useI18n()
   const { view, watched } = snap
   const looking = watched?.seat === seat ? watched : null
   const bubble = snap.bubbles.find((b) => b.seat === seat)
   const line = bubble && (cry === bubble.id ? null : 'bet' in bubble ? bets[bubble.bet].call : speechOf(t, bubble.speech, who.id))
   const sena = looking?.sena ? senaById(looking.sena) : null
-  const { tell } = styleOf(who)
+  const { tell, shows } = styleOf(who)
   const lookText = !looking ? '' : looking.lookingAt === null ? t.table.looksTable : looking.lookingAt === 0 ? t.table.looksYou : t.table.looksAt(names[looking.lookingAt])
-  // El gesto se describe sin decir qué significa: eso lo tiene que aprender cada uno.
-  const caption = sena ? <strong>{labels ? t.senas[sena.id] : t.table.sena}</strong> : looking?.nod ? <strong className="nods">{t.table.nods}</strong> : looking?.tell && labels ? <em>{t.tells[tell]}</em> : lookText
+  // El gesto se describe sin decir qué significa hasta que lo has aprendido en su ficha.
+  const caption = sena ? <strong>{labels ? t.senas[sena.id] : t.table.sena}</strong> : looking?.nod ? <strong className="nods">{t.table.nods}</strong> : looking?.tell && (labels || read) ? <em>{t.tells[tell]}{read && `. ${t.logros.hints[shows]}`}</em> : lookText
   return (
     <div data-seat={seat} className={`seat ${PLACES[seat]} ${looking ? 'watched' : ''} ${looking?.nod ? 'nodding' : ''} ${view.turn === seat && view.phase === 'jugar' ? 'turn' : ''}`}>
       <button className="face" onClick={onLook} aria-pressed={!!looking} aria-label={looking ? t.table.stopLooking(who.name) : t.table.look(who.name)}>

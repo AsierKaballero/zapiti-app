@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { sameSkill, SKILL_ORDER, topRival, type SkillId, type TableSkills } from '../ai'
 import { go, href } from '../app/router'
-import { castFor } from '../content/characters'
+import { castOf } from '../content/characters'
+import { seatCast } from '../content/neighbours'
 import { PLACE_IDS, placeFor, type PlaceId } from '../content/places'
-import { createGame, FORMATS, randomSeed, type FormatId } from '../engine'
+import { createGame, createRandom, FORMATS, randomSeed, type FormatId } from '../engine'
 import { archiveGame } from '../history/archive'
 import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
@@ -36,7 +37,9 @@ export function Home() {
   const start = () => {
     const seed = randomSeed()
     const rules = { ...FORMATS[format], alVerStake: settings.alVerStake, allTied: settings.allTied }
-    setGame({ skills, seed, state: createGame({ seed, rules }), ...(format === 'rapida' && place ? { place } : {}) })
+    // Con el nivel elegido a mano, los rivales salen de todos los que ya se han desbloqueado.
+    const cast = seatCast(chosen ? null : tier.league, tierOf({ rating: ranking.rating, tier: ranking.best }).league, createRandom(seed))
+    setGame({ skills, seed, cast, state: createGame({ seed, rules }), ...(format === 'rapida' && place ? { place } : {}) })
     go('mesa')
   }
   const leave = () => {
@@ -44,7 +47,7 @@ export function Home() {
       const { rules, scores, chicas } = game.state
       const result = { at: new Date().toISOString(), skills: game.skills, won: false, chicas }
       setRanking(recordMatch(ranking, { ...result, weight: matchWeight(rules) }))
-      setGames(archiveGame(games, { ...result, abandoned: true, seed: game.seed, rules, scores, hands: game.log ?? [] }))
+      setGames(archiveGame(games, { ...result, abandoned: true, seed: game.seed, cast: game.cast, rules, scores, hands: game.log ?? [] }))
     }
     setGame(null)
     setLeaving(false)
@@ -62,7 +65,7 @@ export function Home() {
         <DailyCard />
         {game ? (
           <section className="panel resume">
-            <div className="cast">{castFor(game.seed).map((c) => <Retrato key={c.id} who={c} />)}</div>
+            <div className="cast">{castOf(game).map((c) => <Retrato key={c.id} who={c} />)}</div>
             <h2>{t.home.waiting}</h2>
             <p>{t.home.standing(game.state.scores[0], game.state.scores[1], t.skills[topRival(game.skills)].name)}</p>
             <a className="btn primary" href={href('mesa')}>{t.home.resume}</a>
@@ -98,6 +101,7 @@ export function Home() {
           </section>
         )}
         {lessons.length === 0 && <a className="invite" href={href('aprender')}><Icon name="libro" /><span><strong>{t.home.never}</strong><small>{t.home.neverHint}</small></span></a>}
+        <a className="invite" href={href('logros')}><Icon name="estrella" /><span><strong>{t.logros.title}</strong><small>{t.logros.hint}</small></span></a>
         {games.length > 0 && <a className="invite" href={href('historial')}><Icon name="historial" /><span><strong>{t.review.invite}</strong><small>{t.review.inviteHint}</small></span></a>}
         <a className="invite" href={href('anotador')}><Icon name="lapiz" /><span><strong>{t.home.realCards}</strong><small>{t.home.realCardsHint}</small></span></a>
       </div>

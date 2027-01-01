@@ -210,6 +210,16 @@ export const en: Messages = {
       'lo-justo': (c) => `${c[0].toUpperCase() + c.slice(1)} was enough to beat them.`, 'no-llegaba': (c) => `I couldn’t win it, so I let go of ${c}.`, abrir: (c) => `I led ${c} to secure the round.`,
     },
   },
+  logros: {
+    title: 'Achievements', hint: 'Plays to pull off and notes on your rivals', lead: 'Some achievements are plays. Others are about knowing who sits across from you: every match fills in a bit more of their file.', count: (n, total) => `${n} of ${total} achievements`,
+    plays: 'Plays', neighbours: 'Your rivals’ files',
+    feats: { farol: { name: 'Winning bluff', how: 'Get away with a bluff and win the match.' }, ahorrisi: { name: 'All in', how: 'Win a hand with ahorrisi in play.' } },
+    toNext: (n, need, level) => `${n} of ${need} ${need === 1 ? 'match' : 'matches'} to level ${'I'.repeat(level)}`, top: (n) => `Top level. Done in ${n} matches`, level: (n) => `Level ${n}`, levelUp: (name, level) => `Achievement! ${name} ${'I'.repeat(level)}`,
+    facts: { estilo: 'Style', gesto: 'Tell', significado: 'What it means', victoria: 'Win' },
+    howTo: { estilo: 'Finish a match against them', gesto: 'Watch them when they bet', victoria: 'Win a match against them' }, seeAgain: (n) => `Spot the tell in ${n} more ${n === 1 ? 'hand' : 'hands'}`,
+    means: { farol: 'Usually bluffing', juego: 'Usually holding good cards' }, hints: { farol: 'Bluffing?', juego: 'Good cards?' }, unknownStyle: 'You don’t know their style yet.', record: (won, games) => `${won} won of ${games}`, notMet: 'No matches yet',
+    locked: (league) => `Appears in the ${league} league`, joins: (names) => `New rivals: ${names}`, joined: (names) => `New rivals! ${names}`, learned: (what) => `File updated: ${what}`,
+  },
   daily: {
     title: 'Daily challenge', done: (stars, total) => `Today: ${stars} of ${total} stars`, lead: 'Three prepared hands, the same for everyone. Two stars for making it and one more for no mistakes.',
     kinds: {

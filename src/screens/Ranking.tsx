@@ -1,4 +1,6 @@
 import { href } from '../app/router'
+import { characterOf } from '../content/characters'
+import { joinedIn } from '../content/neighbours'
 import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
 import { compareTiers, LEAGUES, nextTier, TIERS, tierAt, tierOf, tierProgress } from '../ranking/leagues'
@@ -11,7 +13,7 @@ import { StreakPanel } from './DailyStreak'
 const shortDate = (iso: string, tag: string) => new Date(iso).toLocaleDateString(tag, { day: 'numeric', month: 'short' })
 
 export function Ranking() {
-  const { t, dates } = useI18n()
+  const { t, dates, list } = useI18n()
   const [ranking] = useStored('ranking')
   const [games] = useStored('games')
   const [settings] = useStored('settings')
@@ -37,6 +39,7 @@ export function Ranking() {
       <p className="lead">{ranking.matches.length ? t.ranking.record(won, ranking.matches.length) : t.ranking.none}{compareTiers(best, tier) > 0 && `. ${t.ranking.bestLeague(tierName(t, best))}`}</p>
       {ranking.bestStreak > 0 && <p className={`streak-line ${ranking.streak > 1 ? 'on' : ''}`}><Icon name="racha" /><span>{t.ranking.streak}: <strong>{ranking.streak}</strong>. {t.ranking.bestStreak}: <strong>{ranking.bestStreak}</strong>.</span></p>}
       <StreakPanel />
+      <a className="btn" href={href('logros')}><Icon name="estrella" />{t.logros.title}</a>
       <section>
         <h2>{t.ranking.leagues}</h2>
         <ol className="leagues">
@@ -46,7 +49,7 @@ export function Ranking() {
             return (
               <li key={id} className={here ? 'here' : ''} aria-current={here || undefined}>
                 <LeagueBadge tier={TIERS.find((x) => x.league === id)!} plain />
-                <span><strong>{name}</strong>{about && <small>{about}</small>}</span>
+                <span><strong>{name}</strong>{about && <small>{about}</small>}{joinedIn(id).length > 0 && <small>{t.logros.joins(list(joinedIn(id).map((c) => characterOf(c).name)))}</small>}</span>
                 <b>{from[0] || t.ranking.start}</b>
               </li>
             )

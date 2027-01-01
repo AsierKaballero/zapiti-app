@@ -2,9 +2,11 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { go, href } from '../app/router'
 import { CHALLENGE_KINDS, CHALLENGE_SKILLS, challengesFor, dayOf, MAX_STARS, seedOf, starsFor, stateOf } from '../challenge/daily'
 import { addStars, dailyPoints, FULL_DAY, isDone, liveStreak, openDay, sum, type DailyState } from '../challenge/progress'
-import { castFor } from '../content/characters'
+import { characterOf } from '../content/characters'
+import { seatCast } from '../content/neighbours'
 import { PLACE_IDS } from '../content/places'
-import { earnedFelts, FELT_IDS, FELTS, hasFelt } from '../content/prizes'
+import { earnedFelts } from '../content/prizes'
+import { createRandom } from '../engine'
 import { useI18n } from '../i18n/useI18n'
 import { awardPoints } from '../ranking/ranking'
 import { storage } from '../storage/storage'
@@ -12,9 +14,13 @@ import { useStored } from '../storage/useStored'
 import { LocalTable } from '../table'
 import { Icon, Page } from '../ui/bits'
 import { Retrato } from '../ui/Retrato'
+import { Prizes } from './Prizes'
 import { stylesOf, TableView, type HandEndInfo } from './table/TableView'
 
 export const Stars = ({ n }: { n: number }) => { const { t } = useI18n(); return <span className="stars" role="img" aria-label={t.daily.stars(n)}>{'★'.repeat(n)}{'☆'.repeat(MAX_STARS - n)}</span> }
+
+/** El reto es igual para todo el mundo, así que se juega con quienes todos conocen: los de la primera liga. */
+const castToday = (day: string) => seatCast('bronce', 'bronce', createRandom(seedOf(day))).map(characterOf)
 
 /** Portada del reto: qué toca hoy, cómo ha ido y qué premios hay. */
 export function Daily() {
@@ -40,7 +46,7 @@ export function Daily() {
     <Page title={t.daily.title} back={href()}>
       <p className="lead">{t.daily.lead}</p>
       <p className="note">{t.daily.rule}</p>
-      <div className="cast">{castFor(seedOf(today)).map((c) => <Retrato key={c.id} who={c} />)}</div>
+      <div className="cast">{castToday(today).map((c) => <Retrato key={c.id} who={c} />)}</div>
       <ol className="trials">{CHALLENGE_KINDS.map((kind, i) => <li key={kind} className={i === state.stars.length ? 'next' : ''}><span className="num">{i + 1}</span><span><strong>{t.daily.kinds[kind].name}</strong><small>{t.daily.kinds[kind].goal}</small></span>{i < state.stars.length && <span className="side"><Stars n={state.stars[i]} /><a className="again" href={href('reto', 'repetir', String(i + 1))} aria-label={`${t.daily.repeat}: ${t.daily.kinds[kind].name}`}><Icon name="deshacer" />{t.daily.repeat}</a></span>}</li>)}</ol>
       {state.stars.length > 0 && <p className="hint">{t.daily.repeatHint}</p>}
       {streak > 0 && <p className="streak-line on"><Icon name="racha" /><span>{t.daily.streak(streak)}. {t.daily.best(state.best)}.</span></p>}
@@ -53,14 +59,7 @@ export function Daily() {
           <p role="status">{status}</p>
         </section>
       ) : <a className="btn primary" href={href('reto', 'mesa')}>{state.stars.length || state.current ? t.daily.resume : t.daily.start}</a>}
-      <section>
-        <h2>{t.daily.prizes}</h2>
-        <p>{t.daily.prizeHint}</p>
-        <ul className="prizes">{FELT_IDS.map((id) => {
-          const { goal, need, color } = FELTS[id], won = hasFelt(id, state)
-          return goal && <li key={id} className={won ? 'won' : ''}><i style={{ background: color }} /><span><strong>{t.daily.felts[id]}</strong><small>{won ? t.daily.won : t.daily.goals[goal](need)}</small></span>{won && <Icon name="hecho" />}</li>
-        })}</ul>
-      </section>
+      <Prizes />
     </Page>
   )
 }
@@ -76,7 +75,7 @@ export function DailyTable() {
 /** La mesa de una mano del reto, con lo que hay que hacer y lo que ya has visto. */
 function TrialTable({ day, index, table, intro, end }: { day: string; index: number; table: LocalTable; intro?: string; end: (info: HandEndInfo) => ReactNode }) {
   const { t } = useI18n()
-  const seed = seedOf(day), cast = castFor(seed), { kind, log } = challengesFor(day)[index]
+  const seed = seedOf(day), cast = castToday(day), { kind, log } = challengesFor(day)[index]
   const senas = log.events.flatMap((e) => (e.type === 'sena' ? [`${cast[e.seat - 1].name}, ${t.senas[e.sena].toLowerCase()}`] : []))
   return (
     <TableView
@@ -91,7 +90,7 @@ function TrialTable({ day, index, table, intro, end }: { day: string; index: num
 /** Mesa de una mano del día, desde el principio o desde donde se dejó. */
 function tableFor(day: string, index: number, pace: number, saved?: DailyState['current']): LocalTable {
   const seed = seedOf(day), challenge = challengesFor(day)[index]
-  return new LocalTable({ skills: CHALLENGE_SKILLS, styles: stylesOf(castFor(seed)), seed: seed + index, pace, resume: saved?.state ?? stateOf(challenge), log: saved?.log ?? [challenge.log] })
+  return new LocalTable({ skills: CHALLENGE_SKILLS, styles: stylesOf(castToday(day)), seed: seed + index, pace, resume: saved?.state ?? stateOf(challenge), log: saved?.log ?? [challenge.log] })
 }
 
 /** Repite una mano ya jugada hoy. No guarda nada: vale siempre el primer resultado. */

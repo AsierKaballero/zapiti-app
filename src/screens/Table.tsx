@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { go, href } from '../app/router'
-import { castFor } from '../content/characters'
+import { levelUps, recordFeats, type FeatId } from '../achievements/feats'
+import { recordGame } from '../achievements/dossier'
+import { castOf, characterOf, type CharacterId } from '../content/characters'
+import { isUnlocked, newcomers } from '../content/neighbours'
 import { resolvePlace } from '../content/places'
 import { teamOf } from '../engine'
 import { archiveGame, gameId } from '../history/archive'
@@ -23,7 +26,7 @@ export function Table() {
 
 type SavedGame = NonNullable<Schema['game']>
 /** Lo que cambia en el ranking al acabar. `move`: sube (> 0), baja (< 0) o sigue en su liga. */
-type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number }
+type Outcome = { delta: number; tier: Tier; move: number; streak: number; lostStreak: number; joined: CharacterId[]; feats: { id: FeatId; level: number }[] }
 
 /** Una partida contra bots: se guarda tras cada jugada y al acabar cuenta en el ranking. */
 function Game({ saved }: { saved: SavedGame }) {
@@ -31,7 +34,7 @@ function Game({ saved }: { saved: SavedGame }) {
   const { t } = useI18n()
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [reviewId, setReviewId] = useState<string | null>(null)
-  const cast = useMemo(() => castFor(saved.seed), [saved.seed])
+  const cast = useMemo(() => castOf(saved), [saved])
   const [table] = useState(() => new LocalTable({ skills: saved.skills, styles: stylesOf(cast), seed: saved.seed, pace: settings.pace, resume: saved.state, log: saved.log }))
   const { view } = useSyncExternalStore(table.subscribe, table.getSnapshot)
   // Se fija al sentarse: subir de liga al ganar no cambia de sitio en mitad de la mesa.
@@ -47,13 +50,18 @@ function Game({ saved }: { saved: SavedGame }) {
     const before = storage.get('ranking')
     const result = { at: new Date().toISOString(), skills: saved.skills, won: view.chicas[0] > view.chicas[1], chicas: view.chicas }
     const next = recordMatch(before, { ...result, weight: matchWeight(view.rules) })
-    storage.set('games', archiveGame(storage.get('games'), { ...result, seed: saved.seed, rules: view.rules, scores: view.scores, hands: table.log() }))
+    storage.set('games', archiveGame(storage.get('games'), { ...result, seed: saved.seed, cast: saved.cast, rules: view.rules, scores: view.scores, hands: table.log() }))
     if (table.log().length) setReviewId(gameId(result))
     storage.set('ranking', next)
+    const league = ({ rating, best }: typeof next) => tierOf({ rating, tier: best }).league
+    storage.set('dossier', recordGame(storage.get('dossier'), [cast[0].id, cast[2].id].filter((id) => isUnlocked(id, league(before))), result.won))
+    const feats = storage.get('feats')
+    // Una partida reanudada con un registro incompleto no da logros, pero acaba bien.
+    try { storage.set('feats', recordFeats(feats, view.rules, table.log(), 0, result.won)) } catch { /* registro ilegible */ }
     storage.set('game', null)
     const tier = tierOf(next)
-    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak })
-  }, [progress, saved, table, view.phase, view.chicas, view.scores, view.rules])
+    setOutcome({ delta: next.matches[0].delta, tier, move: compareTiers(tier, tierOf(before)), streak: next.streak, lostStreak: next.streak ? 0 : before.streak, joined: newcomers(league(before), league(next)), feats: levelUps(feats, storage.get('feats')) })
+  }, [progress, saved, cast, table, view.phase, view.chicas, view.scores, view.rules])
 
   const { handLimit } = view.rules
   return (
@@ -66,7 +74,7 @@ function Game({ saved }: { saved: SavedGame }) {
 }
 
 function HandEnd({ info: { snap, lines, retry }, outcome, reviewId, onNext }: { info: HandEndInfo; outcome: Outcome | null; reviewId: string | null; onNext: () => void }) {
-  const { t } = useI18n()
+  const { t, list } = useI18n()
   const { view } = snap
   const { winner, points, reason } = view.result!
   const us = winner === teamOf(view.seat)
@@ -80,6 +88,8 @@ function HandEnd({ info: { snap, lines, retry }, outcome, reviewId, onNext }: { 
         <p>{view.rules.handLimit && `${view.scores[0]}–${view.scores[1]}. `}{outcome && t.table.delta(`${outcome.delta > 0 ? '+' : ''}${outcome.delta}`)}</p>
         {lines}
         {outcome && <p className={`league-move ${outcome.move > 0 ? 'rise' : ''}`}><LeagueBadge tier={outcome.tier} /><strong>{(outcome.move > 0 ? t.table.leagueUp : outcome.move < 0 ? t.table.leagueDown : t.table.leagueSame)(tierName(t, outcome.tier))}</strong></p>}
+        {!!outcome?.joined.length && <p className="moment"><strong>{t.logros.joined(list(outcome.joined.map((id) => characterOf(id).name)))}</strong></p>}
+        {outcome?.feats.map(({ id, level }) => <p key={id} className="moment"><strong>{t.logros.levelUp(t.logros.feats[id].name, level)}</strong></p>)}
         {outcome && (outcome.streak > 1 || outcome.lostStreak > 1) && <p className={`streak-line ${outcome.streak ? 'on' : ''}`}><Icon name="racha" />{outcome.streak ? t.home.streak(outcome.streak) : t.table.streakLost(outcome.lostStreak)}</p>}
         <div className="controls"><a className="act gold" href={href()}>{t.table.home}</a>{reviewId && <a className="act" href={href('repaso', reviewId)}>{t.review.open}</a>}<a className="act" href={href('ranking')}>{t.table.seeRanking}</a></div>
       </div>

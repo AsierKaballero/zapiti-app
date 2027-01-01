@@ -209,6 +209,16 @@ export const fr: Messages = {
       'lo-justo': (c) => `Avec ${c}, ça suffisait pour les battre.`, 'no-llegaba': (c) => `Je ne pouvais pas gagner, alors j’ai lâché ${c}.`, abrir: (c) => `J’ai ouvert avec ${c} pour assurer la manche.`,
     },
   },
+  logros: {
+    title: 'Succès', hint: 'Des coups à réussir et les fiches de tes rivaux', lead: 'Certains succès sont des coups. D’autres, connaître qui tu as en face : chaque partie complète un peu plus sa fiche.', count: (n, total) => `${n} succès sur ${total}`,
+    plays: 'Coups', neighbours: 'Fiches de tes rivaux',
+    feats: { farol: { name: 'Bluff gagnant', how: 'Réussis un bluff et gagne la partie.' }, ahorrisi: { name: 'Le tout pour le tout', how: 'Gagne une donne avec l’ahorrisi en jeu.' } },
+    toNext: (n, need, level) => `${n} ${n === 1 ? 'partie' : 'parties'} sur ${need} pour le niveau ${'I'.repeat(level)}`, top: (n) => `Niveau maximal. Réussi dans ${n} parties`, level: (n) => `Niveau ${n}`, levelUp: (name, level) => `Succès ! ${name} ${'I'.repeat(level)}`,
+    facts: { estilo: 'Style', gesto: 'Geste', significado: 'Ce qu’il veut dire', victoria: 'Victoire' },
+    howTo: { estilo: 'Termine une partie contre ce rival', gesto: 'Observe ce rival quand il mise', victoria: 'Gagne une partie contre ce rival' }, seeAgain: (n) => `Observe le geste dans ${n} ${n === 1 ? 'autre donne' : 'autres donnes'}`,
+    means: { farol: 'C’est souvent un bluff', juego: 'Souvent de bonnes cartes' }, hints: { farol: 'Bluff ?', juego: 'Bonnes cartes ?' }, unknownStyle: 'Tu ne connais pas encore son style.', record: (won, games) => `${won} gagnées sur ${games}`, notMet: 'Pas encore de partie',
+    locked: (league) => `Apparaît en ligue ${league}`, joins: (names) => `Nouveaux rivaux : ${names}`, joined: (names) => `Nouveaux rivaux ! ${names}`, learned: (what) => `Fiche à jour : ${what}`,
+  },
   daily: {
     title: 'Défi du jour', done: (stars, total) => `Aujourd’hui : ${stars} étoiles sur ${total}`, lead: 'Trois donnes préparées, les mêmes pour tout le monde. Deux étoiles si tu réussis et une de plus sans erreur.',
     kinds: {

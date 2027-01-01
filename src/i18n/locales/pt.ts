@@ -208,6 +208,16 @@ export const pt: Messages = {
       'lo-justo': (c) => `Com ${c} chegava para lhes ganhar.`, 'no-llegaba': (c) => `Não chegava, por isso larguei ${c}.`, abrir: (c) => `Abri com ${c} para segurar a ronda.`,
     },
   },
+  logros: {
+    title: 'Conquistas', hint: 'Jogadas por conseguir e fichas dos teus rivais', lead: 'Algumas conquistas são jogadas. Outras, conhecer quem tens à frente: cada partida completa um pouco mais a sua ficha.', count: (n, total) => `${n} de ${total} conquistas`,
+    plays: 'Jogadas', neighbours: 'Fichas dos teus rivais',
+    feats: { farol: { name: 'Bluff vencedor', how: 'Faz passar um bluff e ganha a partida.' }, ahorrisi: { name: 'Tudo ou nada', how: 'Ganha uma mão com o ahorrisi em jogo.' } },
+    toNext: (n, need, level) => `${n} de ${need} ${need === 1 ? 'partida' : 'partidas'} para o nível ${'I'.repeat(level)}`, top: (n) => `Nível máximo. Já o fizeste em ${n} partidas`, level: (n) => `Nível ${n}`, levelUp: (name, level) => `Conquista! ${name} ${'I'.repeat(level)}`,
+    facts: { estilo: 'Estilo', gesto: 'Gesto', significado: 'O que significa', victoria: 'Vitória' },
+    howTo: { estilo: 'Acaba uma partida contra este rival', gesto: 'Observa quando fizer uma aposta', victoria: 'Ganha uma partida a este rival' }, seeAgain: (n) => `Observa o gesto em mais ${n} ${n === 1 ? 'mão' : 'mãos'}`,
+    means: { farol: 'Costuma ser bluff', juego: 'Costuma ter boas cartas' }, hints: { farol: 'Bluff?', juego: 'Boas cartas?' }, unknownStyle: 'Ainda não conheces o seu estilo.', record: (won, games) => `${won} ganhas de ${games}`, notMet: 'Ainda sem partidas',
+    locked: (league) => `Aparece na liga ${league}`, joins: (names) => `Novos rivais: ${names}`, joined: (names) => `Novos rivais! ${names}`, learned: (what) => `Ficha atualizada: ${what}`,
+  },
   daily: {
     title: 'Desafio diário', done: (stars, total) => `Hoje: ${stars} de ${total} estrelas`, lead: 'Três mãos preparadas, as mesmas para toda a gente. Duas estrelas por conseguires e outra por não cometeres falhas.',
     kinds: {

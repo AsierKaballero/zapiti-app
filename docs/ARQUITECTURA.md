@@ -9,6 +9,7 @@
 | `src/table` | Mesa: turnos, tiempos, miradas, señas y voz | `engine`, `ai`, `history` |
 | `src/history` | Registro de cada mano, reconstrucción, valoración y archivo de partidas | `engine`, `ai` |
 | `src/challenge` | Reto diario: manos preparadas, solución y avance | `engine`, `ai`, `history` |
+| `src/achievements` | Fichas de los rivales y logros por jugadas | `engine`, `history`, tipos |
 | `src/sound` | Sonidos generados y vibración | nada |
 | `src/ranking`, `src/scorebook`, `src/learn` | Puntuación, anotador y ejercicios | `engine`, `ai` |
 | `src/content` | Textos, lecciones y personajes, como datos | tipos |
@@ -27,9 +28,13 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **Las señas pasan por `SenaChannel`.** Cada asiento mira a uno como mucho y solo recibe la seña de quien mira, mientras dura. La interfaz no puede mostrar otras porque no le llegan.
 
-**Cada nivel de bot es una fila de `SKILLS`** (`src/ai/skill.ts`): error al valorar, faroles, lectura de las apuestas, duración de la seña, cuánto la retrasa, si se la aguanta al notar que le miran y si engaña. Una seña falsa solo se hace cuando el compañero no mira. Con un jugador simulado de nivel Maestro y compañero Maestro, en partidas rápidas, las victorias son 69 % contra Aprendiz, 59 % contra Parroquiano, 50 % contra Maestro y 46 % contra Experto (80 partidas por nivel, así que cada cifra puede bailar unos 5 puntos). Si se tocan esos números, hay que volver a medir que cada nivel siga siendo más difícil que el anterior.
+**Cada nivel de bot es una fila de `SKILLS`** (`src/ai/skill.ts`): error al valorar, faroles, lectura de las apuestas, duración de la seña, cuánto la retrasa, si se la aguanta al notar que le miran y si engaña. Una seña falsa solo se hace cuando el compañero no mira. Con un jugador simulado de nivel Maestro y compañero Maestro, en partidas rápidas, las victorias son 69 % contra Aprendiz, 59 % contra Parroquiano, 50 % contra Maestro y 46 % contra Experto (80 partidas por nivel, medidas antes de repartir los personajes por ligas; cada cifra puede bailar unos 5 puntos). Si se tocan esos números, hay que volver a medir que cada nivel siga siendo más difícil que el anterior.
 
 **El nivel lo pone la liga; el carácter, el personaje.** `STYLES` (`src/content/styles.ts`) da a cada uno una familia, un gesto delator y retoques propios, y `withStyle` los aplica sobre la fila de `SKILLS`. Un personaje nuevo no compila sin su estilo.
+
+**Cada liga tiene sus rivales.** `src/content/neighbours.ts` dice en qué liga aparece cada personaje (`JOINS`) y quién se sienta enfrente en cada una (`RIVALS`): las familias fáciles abajo y las complejas arriba. El compañero sale de los ya desbloqueados y nadie se pierde al bajar. El carácter por sí solo no hacía más fácil a nadie, así que cada estilo lleva también un despiste (`slip`) que se suma al error del nivel. Con el jugador simulado, en rápidas: 60 % de victorias en Bronce III, 56 % en Plata y Oro, 54 % en Diamante y 53 % en Olivo (260-420 partidas por liga). La diferencia es suave porque una rápida tiene mucha suerte y el compañero también mejora. Quién jugó se guarda con la partida; las anteriores lo deducen de su semilla.
+
+**Los logros son una tabla.** `FEATS` (`src/achievements/feats.ts`) describe cada jugada con sus niveles y una función que la reconoce en el registro de la partida. Añadir una pide una entrada ahí y su texto en cada idioma; la pantalla, el aviso al terminar y el guardado salen solos. `dossier.ts` lleva la ficha de cada rival: el estilo se sabe al acabar una partida, el gesto al verlo y su significado a la tercera mano en que se ve. Solo cuentan las partidas jugadas desde esta versión.
 
 **Los gestos delatores no son señas.** Al apostar, un bot puede hacer el suyo; unos delatan un farol y otros, una buena mano. `tell`, `falseTell`, `tellMs` y `tellTimes` dicen cuánto se le nota en cada nivel. La mesa solo avisa de que hay gesto a quien le está mirando; cuál es, lo pone `content`.
 
@@ -41,7 +46,7 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 
 **El ambiente solo reacciona a lo público.** `src/table/mood.ts` saca la tensión, la carta brillante y el final de la vista del jugador. La escena y el sonido leen de ahí, así que el entorno no puede revelar cartas.
 
-**El reto diario sale de la fecha.** `src/challenge/daily.ts` busca con una semilla del día tres manos con solución y `solver.ts` comprueba que se pueda acertar con lo que se ve. No hace falta servidor y sale igual en todos los móviles. Cambiar el motor o los bots puede cambiar el reto del día. Los premios (`src/content/prizes.ts`) se deducen del avance guardado.
+**El reto diario sale de la fecha.** `src/challenge/daily.ts` busca con una semilla del día tres manos con solución y `solver.ts` comprueba que se pueda acertar con lo que se ve. No hace falta servidor y sale igual en todos los móviles. Cambiar el motor o los bots puede cambiar el reto del día. Los premios (`src/content/prizes.ts`) se deducen del avance guardado. El día suma a la racha con al menos una mano conseguida, y repetirlas (`reto/repetir/N`) no guarda nada.
 
 **El momento clave es un resumen del registro.** `src/history/moment.ts` elige uno por mano y dice desde qué paso se puede repetir. La repetición es otra `LocalTable` y no puntúa.
 
@@ -77,7 +82,8 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 - **Ranking online**: `recordMatch` pasa al servidor; la pantalla sigue pintando `LadderEntry`.
 - **Personajes**: `CharacterSpec` describe el aspecto en la mesa plana y `scripts/modelos/jugadores.py`, en la 3D.
 - **Repaso online**: el servidor guarda el mismo `HandLog` y lo entrega al acabar la partida, nunca antes, porque lleva las cartas de todos.
-- **Logros y recompensas**: se calculan a partir de los registros de partidas y lecciones, sin tocar el motor.
+- **Perfil de usuario**: ranking, historial, fichas, logros y avance del reto son apartados de `src/storage`, JSON con identificadores estables y sin textos. Una cuenta podrá subirlos tal cual y enseñar los logros y personajes que elija el jugador; nivel y desbloqueos se calculan de ahí.
+- **Más logros**: una fila en `FEATS`. Los de lecciones necesitarán leer también el avance de `src/learn`.
 - **Variantes de pueblo**: `RuleSet` para reglas, `SenaSet` para gestos y `CANTOS` para textos, sin mezclar.
 - **Play Store y App Store**: la compilación usa rutas relativas y es instalable; se puede envolver con Capacitor.
 

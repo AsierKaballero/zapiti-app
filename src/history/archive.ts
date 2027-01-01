@@ -1,4 +1,5 @@
 import type { TableSkills } from '../ai'
+import type { CharacterId } from '../content/characters'
 import type { Pair, RuleSet } from '../engine'
 import type { HandLog } from './log'
 import type { Grade } from './review'
@@ -7,8 +8,9 @@ import type { Grade } from './review'
 export interface ArchivedGame {
   /** Fecha ISO, la misma con la que se anota en el ranking. */
   at: string
-  /** Fija quién se sentaba a la mesa. */
   seed: number
+  /** Quién se sentaba a la mesa. Sin él, lo dice la semilla. */
+  cast?: readonly CharacterId[]
   skills: TableSkills
   rules: RuleSet
   won: boolean

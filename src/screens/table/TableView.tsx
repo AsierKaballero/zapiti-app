@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { advise, topRival, type TableSkills } from '../../ai'
+import { knows } from '../../achievements/dossier'
 import { href } from '../../app/router'
 import { betTexts } from '../../content/cantos'
 import type { CharacterSpec } from '../../content/characters'
@@ -18,6 +19,7 @@ import { Controls, type Tray } from './Controls'
 import { HandCards } from './HandCards'
 import { RoundDots, SeatView, Status, Trick } from './Seats'
 import { StoryLines } from './StoryLines'
+import { useDossier } from './useDossier'
 import { useStory, type Story } from './useStory'
 import { useTableSound } from './useTableSound'
 
@@ -102,7 +104,8 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
     setTray(null)
     setPractice({ story: from, table: new LocalTable({ skills, styles: stylesOf(cast), seed: view.handNumber + at + Math.floor(performance.now()), pace: settings.pace, resume: from.steps[at].before, log: [{ ...from.log, events: from.log.events.slice(0, at - 1) }] }) })
   }
-  const lines = <StoryLines story={story} cast={cast} />
+  const { dossier, news } = useDossier(snap, story, cast, !practice)
+  const lines = <StoryLines story={story} cast={cast} news={practice ? [] : news} />
   const ids = useMemo(() => cast.map((c) => ({ id: c.id, tell: styleOf(c).tell })), [cast])
 
   return (
@@ -117,7 +120,7 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
       </header>
 
       <main className={`felt ${snap.gaze !== null ? 'focused' : ''}`} onClick={() => { if (snap.waiting === 'ronda') active.send({ type: 'hurry' }) }}>
-        {[1, 2, 3].map((seat) => <SeatView key={seat} seat={seat} who={cast[seat - 1]} snap={snap} names={names} bets={bets} cry={cry?.id} labels={allowed(settings.senaLabels, skills[seat - 1] === 'aprendiz')} onLook={() => active.send({ type: 'look', at: snap.gaze === seat ? null : seat })} />)}
+        {[1, 2, 3].map((seat) => <SeatView key={seat} seat={seat} who={cast[seat - 1]} snap={snap} names={names} bets={bets} cry={cry?.id} read={knows(dossier, cast[seat - 1].id, 'significado')} labels={allowed(settings.senaLabels, skills[seat - 1] === 'aprendiz')} onLook={() => active.send({ type: 'look', at: snap.gaze === seat ? null : seat })} />)}
         <RoundDots snap={snap} />
         {cry && 'bet' in cry && <p key={cry.id} className="cry"><small>{cry.seat === 0 ? t.table.youCall : names[cry.seat]}</small>{bets[cry.bet].call}</p>}
         <Trick snap={snap} names={names} />
@@ -141,7 +144,7 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
 
       {paused && <Sheet title={t.table.paused} onClose={() => setPaused(false)}>
         <div className="row"><button className="btn primary" onClick={() => setPaused(false)}>{t.table.resume}</button><a className="btn" href={href()}>{t.table.exit}</a></div>
-        <ul className="who">{[1, 0, 2].map((i) => <li key={i}><strong>{i === 1 ? t.table.yourPartner(cast[i].name) : cast[i].name}</strong><span>{t.families[styleOf(cast[i]).family]}, {t.skills[skills[i]].name.toLowerCase()}. {t.styles[cast[i].id]}</span></li>)}</ul>
+        <ul className="who">{[1, 0, 2].map((i) => <li key={i}><strong>{i === 1 ? t.table.yourPartner(cast[i].name) : cast[i].name}</strong><span>{t.skills[skills[i]].name}. {knows(dossier, cast[i].id, 'estilo') ? `${t.families[styleOf(cast[i]).family]}. ${t.styles[cast[i].id]}` : t.logros.unknownStyle}{knows(dossier, cast[i].id, 'gesto') && ` ${t.tells[styleOf(cast[i]).tell]}${knows(dossier, cast[i].id, 'significado') ? `: ${t.logros.means[styleOf(cast[i]).shows].toLowerCase()}` : ''}.`}</span></li>)}</ul>
         <Reference embedded />
       </Sheet>}
     </div>

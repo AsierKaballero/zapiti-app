@@ -158,3 +158,13 @@ select { min-width: 0; width: 100%; font: inherit; color: inherit; min-height: 4
 .daily-streak progress { width: 100%; } .daily-streak .goal { display: grid; gap: 4px; }
 .trials .again { min-height: 44px; display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: .9rem; } .trials .again .icon { width: 19px; height: 19px; }
 .trials .side { display: grid; justify-items: end; }
+
+.tally { display: grid; gap: 6px; } .tally progress { width: 100%; }
+.feats { display: grid; gap: 10px; } .feats li { display: flex; gap: 14px; align-items: center; background: var(--papel); border-radius: var(--r); padding: 12px 14px; } .feats li > span:last-child { display: grid; line-height: 1.35; min-width: 0; }
+.medal { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 2px dashed #a8b0a9; color: #7b877f; } .feats .won .medal { border: 3px solid #94640c; background: radial-gradient(circle at 35% 30%, #fbe3a0, var(--oro) 70%); color: #4a2f06; font: 400 1.15rem/1 var(--display); letter-spacing: .04em; }
+.family { display: grid; gap: 6px; margin-top: 6px; } .family h3 { margin: 0; font-size: 1rem; color: var(--pizarra); }
+.file { background: var(--papel); border-radius: var(--r); } .file summary, .file.locked { display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 8px; min-height: 68px; } .file summary { cursor: pointer; list-style: none; } .file summary::-webkit-details-marker { display: none; }
+.file .portrait { width: 52px; height: auto; flex: none; } .file summary > span:nth-child(2), .file.locked > span { flex: 1; min-width: 0; display: grid; line-height: 1.3; } .file summary > .icon { width: 18px; height: 18px; color: var(--pizarra); transition: transform .2s; } .file[open] summary > .icon { transform: rotate(90deg); }
+.file.locked { background: none; box-shadow: inset 0 0 0 1.5px var(--linea); } .file.locked .portrait { filter: brightness(0); opacity: .28; }
+.file dl { margin: 0; padding: 2px 16px 14px; display: grid; gap: 8px; } .file dl > div { display: grid; line-height: 1.35; } .file dt { font-weight: 600; font-size: .86rem; color: var(--pizarra); } .file dd { margin: 0; color: var(--pizarra); font-style: italic; } .file .known dd { color: var(--tinta); font-style: normal; }
+@media (max-width: 359px) { .file .pips { gap: 3px; } .file .pips i { width: 9px; height: 9px; } }

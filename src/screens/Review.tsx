@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Judgement } from '../ai'
 import { go, href } from '../app/router'
 import { betTexts, type BetText } from '../content/cantos'
-import { castFor, type CharacterSpec } from '../content/characters'
+import { castOf, type CharacterSpec } from '../content/characters'
 import { isHonest, legalActions, senaById, stakeAt, strength, teamOf, type Seat, type SeatAction } from '../engine'
 import { gameId, type ArchivedGame } from '../history/archive'
 import { replayHand, type Step } from '../history/log'
@@ -46,7 +46,7 @@ function Player({ game, hands }: { game: ArchivedGame; hands: Step[][] }) {
   const { t } = useI18n()
   const [settings] = useStored('settings')
   const bets = betTexts(settings.cantos, t)
-  const cast = useMemo(() => castFor(game.seed), [game.seed])
+  const cast = useMemo(() => castOf(game), [game])
   const [{ hand, at }, setPlace] = useState({ hand: 0, at: 0 })
   const [open, setOpen] = useState(false)
   /** Respuesta al reto del paso actual: lo elegido, o `ver` si se pide la solución. */

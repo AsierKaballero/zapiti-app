@@ -1,6 +1,9 @@
 import { sameSkill, type SkillId, type TableSkills } from '../ai'
+import type { DossierState } from '../achievements/dossier'
+import type { FeatState } from '../achievements/feats'
 import { NO_DAILY, type DailyState } from '../challenge/progress'
 import type { CantosId } from '../content/cantos'
+import type { CharacterId } from '../content/characters'
 import type { PlaceId } from '../content/places'
 import type { FeltId } from '../content/prizes'
 import type { GameState } from '../engine'
@@ -38,12 +41,15 @@ export interface Schema {
   settings: Settings
   ranking: RankingState
   lessons: string[]
-  /** Partida en curso. `seed` fija también quién se sienta a la mesa; sin `place`, el escenario es el de la liga. */
-  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[]; place?: PlaceId } | null
+  /** Partida en curso. Sin `cast`, quién se sienta lo dice la semilla; sin `place`, el escenario es el de la liga. */
+  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[]; place?: PlaceId; cast?: readonly CharacterId[] } | null
   /** Partidas acabadas contra bots, para repasarlas. */
   games: ArchivedGame[]
   /** Reto diario: avance, racha y mano a medias. */
   daily: DailyState
+  /** Lo averiguado de cada personaje y los logros por jugadas. */
+  dossier: DossierState
+  feats: FeatState
   match: Match | null
   history: Match[]
 }
@@ -55,6 +61,8 @@ export const DEFAULTS: Schema = {
   game: null,
   games: [],
   daily: NO_DAILY,
+  dossier: {},
+  feats: {},
   match: null,
   history: [],
 }

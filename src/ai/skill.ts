@@ -67,7 +67,7 @@ export const SKILL_ORDER: readonly SkillId[] = ['aprendiz', 'parroquiano', 'maes
 
 /**
  * Manera de jugar de un personaje. El nivel dice lo bien que juega; el estilo, cómo.
- * Son ajustes sobre el nivel, así que un mismo personaje sirve en todas las ligas.
+ * Son ajustes sobre el nivel, así que un mismo personaje sirve en varias ligas.
  */
 export interface Style {
   /** Multiplica las ganas de cantar y de subir con buena mano. */
@@ -81,15 +81,18 @@ export interface Style {
   /** Multiplica las señas falsas y se suma a lo que capta de las ajenas. */
   tricks: number
   eye: number
+  /** Se suma al error al valorar: los de familias fáciles se equivocan más que otro de su mismo nivel. */
+  slip: number
   talk: number
   pace: number
 }
 
-export const NEUTRAL: Style = { bold: 1, raise: 1, bluff: 1, betAt: 0, nerve: 0, tricks: 1, eye: 0, talk: 1, pace: 1 }
+export const NEUTRAL: Style = { bold: 1, raise: 1, bluff: 1, betAt: 0, nerve: 0, tricks: 1, eye: 0, slip: 0, talk: 1, pace: 1 }
 
 const chance = (x: number) => Math.min(0.98, Math.max(0, x))
 export const withStyle = (skill: Skill, style: Style): Skill => ({
   ...skill,
+  noise: skill.noise + style.slip,
   aggression: chance(skill.aggression * style.bold),
   raise: chance(skill.raise * style.raise),
   bluff: chance(skill.bluff * style.bluff),

@@ -49,7 +49,7 @@ async function lessons() {
 async function pages() {
   for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }]]) {
     const page = await open(viewport, label)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'logros']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${label}: /${path} no desborda`)
@@ -66,7 +66,7 @@ async function languages() {
   for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
     const page = await open({ width: 320, height: 640 }, id, tag)
     check((await page.getAttribute('html', 'lang')) === tag, `${id}: se elige solo según el dispositivo`)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'logros']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${id}: /${path} no desborda`)
@@ -194,7 +194,11 @@ async function game(label, viewport) {
 
 async function quick(label, viewport) {
   const page = await open(viewport, `rápida ${label}`)
-  await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.3, table3d: false })))
+  await page.evaluate(() => {
+    localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.3, table3d: false }))
+    // A un paso de Plata: si se gana, el final es el que más cosas cuenta.
+    localStorage.setItem('zapiti.v1.ranking', JSON.stringify({ rating: 949, tier: 'bronce-1', best: 'bronce-1', streak: 2, bestStreak: 2, matches: [] }))
+  })
   await page.reload()
   await page.getByRole('button', { name: 'Rápida' }).click()
   await shot(page, `rapida-${label}-inicio`)
@@ -214,7 +218,10 @@ async function quick(label, viewport) {
   check(!!(await page.$(over)), `${label}: la partida rápida termina`)
   const m = await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.ranking'))?.matches[0])
   check(!!m && m.won === ((await page.textContent(over)).includes('ganada')), `${label}: el resultado coincide con el ranking`)
+  const files = await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.dossier')))
+  check(Object.values(files).filter((d) => d.games === 1 && d.won === Number(m.won)).length === 2, `${label}: la partida se apunta en la ficha de los dos rivales`)
   await shot(page, `rapida-${label}-final`)
+  check(await page.evaluate(() => document.querySelector('.hand-end').getBoundingClientRect().bottom <= innerHeight), `${label}: el final cabe a lo alto`)
   check(!(await overflow(page)), `${label}: caben los botones del final`)
   await page.getByRole('link', { name: 'Repasar' }).click()
   await page.waitForSelector('.review')
@@ -505,6 +512,32 @@ async function daily(label, viewport) {
   await page.context().close()
 }
 
+/** Fichas y logros: lo bloqueado, lo que se ve al subir de liga y que una partida rellena la ficha. */
+async function achievements(label, viewport) {
+  const page = await open(viewport, `logros ${label}`)
+  const put = (key, value) => page.evaluate(([k, v]) => localStorage.setItem(`zapiti.v1.${k}`, JSON.stringify(v)), [key, value])
+  await page.goto(`${url}#/logros`)
+  await page.waitForSelector('.file')
+  check((await page.locator('.file.locked').count()) === 7 && (await page.locator('details.file').count()) === 5, `${label}: en Bronce hay cinco fichas abiertas y siete por desbloquear`)
+  await put('ranking', { rating: 1180, tier: 'oro-3', best: 'oro-3', streak: 0, bestStreak: 3, matches: [] })
+  await put('dossier', { ovidio: { games: 4, won: 2, tells: 5 }, nico: { games: 1, won: 0, tells: 1 } })
+  await put('feats', { farol: 6, ahorrisi: 0 })
+  await page.reload()
+  await page.waitForSelector('.file')
+  check((await page.locator('.file.locked').count()) === 4, `${label}: en Oro quedan cuatro`)
+  await shot(page, `logros-${label}`)
+  await page.locator('details.file', { hasText: 'Ovidio' }).locator('summary').click()
+  check((await page.locator('details.file', { hasText: 'Ovidio' }).textContent()).includes('Suele ir de farol'), `${label}: la ficha dice lo aprendido`)
+  await page.locator('details.file', { hasText: 'Nico' }).locator('summary').click()
+  check((await page.locator('details.file', { hasText: 'Nico' }).textContent()).includes('2 manos más'), `${label}: y cómo averiguar lo que falta`)
+  await page.locator('details.file', { hasText: 'Nico' }).scrollIntoViewIfNeeded()
+  check(!(await overflow(page)), `${label}: los logros no desbordan`)
+  await shot(page, `logros-${label}-fichas`)
+  await page.goto(`${url}#/ranking`)
+  check((await page.textContent('.leagues')).includes('Don Evaristo'), `${label}: el Ranking dice quién aparece en cada liga`)
+  await page.context().close()
+}
+
 /** Señas mantenidas, cartas arrastradas y respuesta del compañero. */
 async function gestures() {
   const page = await open(sizes.movil, 'gestos')
@@ -556,6 +589,7 @@ const suites = {
   'repaso-idiomas': reviewLanguages, 'repaso-movil': () => review('movil', sizes.movil), 'repaso-pequeno': () => review('pequeno', sizes.pequeno), 'repaso-escritorio': () => review('escritorio', sizes.escritorio), 'repaso-estrecho': () => review('estrecho', { width: 360, height: 800 }),
   actualiza: updates, escena: scene, lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook, ligas: leagues,
   'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
+  'logros-movil': () => achievements('movil', sizes.movil), 'logros-pequeno': () => achievements('pequeno', sizes.pequeno),
   gestos: gestures, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }

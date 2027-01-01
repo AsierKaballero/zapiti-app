@@ -32,7 +32,15 @@ export const CHARACTERS: readonly CharacterSpec[] = [
   { id: 'zacarias', name: 'Zacarías', trade: 'Herrero', skin: '#ab6d4c', hair: '#241a18', hairStyle: 'calvo', hat: 'ninguno', hatColor: '#000', top: 'delantal', topColor: '#6b4128', shirt: '#5b6470', beard: 'barba' },
 ]
 
-/** Compañero y rivales de una partida, distintos según la semilla. Asientos 1, 2 y 3. */
+export const characterOf = (id: CharacterId): CharacterSpec => CHARACTERS.find((c) => c.id === id)!
+
+/** Quién se sentaba a una partida guardada, en los asientos 1, 2 y 3. Las de antes de repartir a los personajes por ligas solo tienen la semilla. */
+export const castOf = ({ cast, seed }: { cast?: readonly CharacterId[]; seed: number }): readonly CharacterSpec[] => {
+  const who = cast?.map(characterOf)
+  return who?.length === 3 && who.every(Boolean) ? who : castFor(seed)
+}
+
+/** Reparto de las partidas antiguas: sale solo de la semilla. */
 export function castFor(seed: number): [CharacterSpec, CharacterSpec, CharacterSpec] {
   // Avanzar un paso primo con el total mezcla la cuadrilla sin repetir a nadie.
   const n = CHARACTERS.length, s = Math.abs(Math.trunc(seed)), paso = [1, 5, 7, 11][Math.floor(s / n) % 4]

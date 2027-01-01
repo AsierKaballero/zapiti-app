@@ -72,10 +72,10 @@ export function completeRanking(saved: Pick<RankingState, 'rating' | 'matches'> 
 
 export interface LadderEntry { name: string; rating: number; you: boolean }
 
-/** Vecinos ficticios de la clasificación local. Online se sustituyen por jugadores reales. */
+/** Vecinos ficticios de la clasificación local, en el orden en que aparecen en las ligas. Online se sustituyen por jugadores reales. */
 const NEIGHBOURS: readonly [string, number][] = [
-  ['Tía Vitoria', 1870], ['Eusebio', 1790], ['Candela', 1715], ['Ovidio', 1640], ['Remedios', 1560], ['Fermín', 1450],
-  ['Nazaria', 1340], ['Quico', 1230], ['Lucía', 1120], ['Anselmo', 1010], ['Pilar', 930], ['Jacinto', 860], ['Rufino', 760],
+  ['Eusebio', 1870], ['Candela', 1790], ['Don Evaristo', 1700], ['Casilda', 1600], ['Saturnina', 1480], ['Zacarías', 1340], ['Nazaria', 1230],
+  ['Nico', 1130], ['Fermín', 1050], ['Remedios', 960], ['Ovidio', 910], ['Vitoria', 860], ['Tío Bernabé', 760],
 ]
 
 export function ladder(name: string, rating: number): LadderEntry[] {

@@ -1,3 +1,5 @@
+import type { Fact } from '../../achievements/dossier'
+import type { FeatId } from '../../achievements/feats'
 import type { SkillId } from '../../ai'
 import type { CharacterId } from '../../content/characters'
 import type { PlaceId } from '../../content/places'
@@ -276,6 +278,16 @@ export const es = {
       consigna: (card) => `Tiré ${card} porque me lo pediste.`, 'tu-sena': (card) => `Tiré ${card} y me fié de tu seña.`, 'ya-ganabas': (card) => `Ya ganabas tú, así que tiré ${card}.`,
       'lo-justo': (card) => `Con ${card} me bastaba para ganarles.`, 'no-llegaba': (card) => `No llegaba, así que solté ${card}.`, abrir: (card) => `Salí con ${card} para asegurar la ronda.`,
     } as Record<Reason, (card: string) => string>,
+  },
+  logros: {
+    title: 'Logros', hint: 'Jugadas por conseguir y fichas de tus rivales', lead: 'Algunos logros son jugadas. Otros, conocer a quien tienes enfrente: cada partida completa un poco más su ficha.', count: (n: number, total: number) => `${n} de ${total} logros`,
+    plays: 'Jugadas', neighbours: 'Fichas de tus rivales',
+    feats: { farol: { name: 'Farol ganador', how: 'Cuela un farol y gana la partida.' }, ahorrisi: { name: 'A por todas', how: 'Gana una mano con el ahorrisi en juego.' } } as Record<FeatId, { name: string; how: string }>,
+    toNext: (n: number, need: number, level: number) => `${n} de ${need} ${need === 1 ? 'partida' : 'partidas'} para el nivel ${'I'.repeat(level)}`, top: (n: number) => `Nivel máximo. Lo has hecho en ${n} partidas`, level: (n: number) => `Nivel ${n}`, levelUp: (name: string, level: number) => `¡Logro! ${name} ${'I'.repeat(level)}`,
+    facts: { estilo: 'Estilo', gesto: 'Gesto', significado: 'Qué significa', victoria: 'Victoria' } as Record<Fact, string>,
+    howTo: { estilo: 'Acaba una partida en su contra', gesto: 'Obsérvale cuando haga una apuesta', victoria: 'Gánale una partida' } as Record<Exclude<Fact, 'significado'>, string>, seeAgain: (n: number) => `Obsérvale el gesto en ${n} ${n === 1 ? 'mano' : 'manos'} más`,
+    means: { farol: 'Suele ir de farol', juego: 'Suele llevar buenas cartas' }, hints: { farol: '¿Farol?', juego: '¿Buenas cartas?' }, unknownStyle: 'Aún no conoces su estilo.', record: (won: number, games: number) => `${won} ganadas de ${games}`, notMet: 'Sin partidas todavía',
+    locked: (league: string) => `Aparece en la liga ${league}`, joins: (names: string) => `Nuevos rivales: ${names}`, joined: (names: string) => `¡Nuevos rivales! ${names}`, learned: (what: string) => `Ficha al día: ${what}`,
   },
   daily: {
     title: 'Reto diario', done: (stars: number, total: number) => `Hoy: ${stars} de ${total} estrellas`, lead: 'Tres manos preparadas, las mismas para todo el mundo. Dos estrellas por conseguirlo y otra por no cometer fallos.',
