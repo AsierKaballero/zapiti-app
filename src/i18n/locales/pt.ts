@@ -89,7 +89,7 @@ export const pt: Messages = {
     title: 'O teu perfil', edit: 'Mudar nome e personagem', editShort: 'Editar', character: 'A tua personagem', characterHint: 'Quanto mais alta for a tua liga, mais personagens podes escolher.', noCharacter: 'Escolhe a tua personagem',
     record: 'As tuas partidas', winRate: 'de vitórias', won: 'Ganhas', lost: 'Perdidas', abandoned: 'Abandonadas', abandonedNote: 'Abandonar conta como derrota na percentagem.', score: 'Pontuação',
     framed: 'Conquistas emolduradas', frame: 'Emoldurar uma conquista', change: (name) => `Mudar ${name}`, unframe: 'Tirar da moldura', nothing: 'Ainda não tens conquistas para emoldurar. Consegue uma à mesa e volta.',
-    wearing: 'O que estás a usar', changePrizes: 'Mudar prémios', collection: 'A tua coleção',
+    wearing: 'O que estás a usar', changePrizes: 'Mudar prémios', collection: 'A tua coleção', wardrobe: 'Guarda-roupa', turn: 'Arrasta para rodar.', figure: (name) => `${name}, em 3D`,
   },
   ranking: {
     toward: (tier) => `Caminho para ${tier}`,
@@ -525,16 +525,18 @@ export const pt: Messages = {
   },
   prizes: {
     title: 'Prémios', wearing: 'Em uso', wear: 'Ganho. Toca para usar', titleHint: (n) => (n ? 'Aparece sob o teu nome no Ranking. Toca outra vez para o tirar.' : 'Vai aparecer sob o teu nome no Ranking.'),
-    hints: { deck: 'O da Serra só muda as cartas que as famílias te deram.', celebration: 'Vê-se na mesa em 3D quando a vossa dupla ganha algo grande.', phrase: 'Dizes isto quando a vossa dupla ganha algo grande. As de A Fala são palavras que apontaste no caderno.' },
-    slots: { felt: 'Panos', deck: 'Baralho', back: 'Versos do baralho', chinos: 'Chinos', celebration: 'Celebrações', phrase: 'O que dizes ao ganhar', title: 'Títulos' }, earned: { deck: (name) => `Prémio! ${name}`, felt: (name) => `Prémio! Pano «${name}»`, back: (name) => `Prémio! Verso «${name}»`, chinos: (name) => `Prémio! Chinos: ${name.toLowerCase()}`, celebration: (name) => `Prémio! Celebração: ${name.toLowerCase()}`, phrase: (name) => `Prémio! Frase: ${name}`, title: (name) => `Título! ${name}` },
+    hints: { outfit: 'Quem o veste é a tua personagem do perfil. Cada traje ganha-se com uma conquista.', deck: 'O da Serra só muda as cartas que as famílias te deram.', celebration: 'Vê-se na mesa em 3D quando a vossa dupla ganha algo grande.', phrase: 'Dizes isto quando a vossa dupla ganha algo grande. As de A Fala são palavras que apontaste no caderno.' },
+    slots: { outfit: 'Trajes', felt: 'Panos', deck: 'Baralho', back: 'Versos do baralho', chinos: 'Chinos', celebration: 'Celebrações', phrase: 'O que dizes ao ganhar', title: 'Títulos' }, earned: { outfit: (name) => `Traje novo! ${name}`, deck: (name) => `Prémio! ${name}`, felt: (name) => `Prémio! Pano «${name}»`, back: (name) => `Prémio! Verso «${name}»`, chinos: (name) => `Prémio! Chinos: ${name.toLowerCase()}`, celebration: (name) => `Prémio! Celebração: ${name.toLowerCase()}`, phrase: (name) => `Prémio! Frase: ${name}`, title: (name) => `Título! ${name}` },
     goals: { cards: 'Uma carta do baralho antigo. São as famílias que as dão', streak: (n) => `${n} dias seguidos de desafio`, perfect: (n) => (n === 1 ? 'Um dia de desafio com todas as estrelas' : `${n} dias de desafio com todas as estrelas`), total: (n) => `${n} estrelas no total`, feat: (name, level) => `${name}, nível ${'I'.repeat(level)}`, milestone: (name) => name, stamps: (n) => `${n} carimbos do mapa`, words: (n) => `${n} palavras de A Fala`, gift: (clan) => `Presente: ${clan}` },
     motifs: {
+      outfit: { propio: 'O que sempre vestiu', vareador: 'Camisa cor de telha, colete e boné com um raminho de oliveira', fiesta: 'Colete bordado, faixa vermelha e fitas no chapéu', vendimia: 'Avental cor de vinho, lenço e chapéu com uvas', pastor: 'Samarra de borrego, bornal e uma pena', alcalde: 'Faixa, medalha e cartola', ganster: 'Fato escuro, cravo e gravata vermelha', aceite: 'Fato de linho e alfinete em gota de azeite', jamon: 'Gola de pelo, relógio de bolota e chapéu de coco' },
       felt: { verde: 'Pano com cercadura de espigas', granate: 'Renda de bilros, como a de Acebo', azul: 'A água dos regatos, com trutas', miel: 'Favo com abelhas', pizarra: 'Muro de lajes e mó de moinho', olivar: 'Ramos de oliveira com azeitonas', noche: 'A serra e a lua, bordadas a prata', manton: 'Flores bordadas, como nos xailes de San Martín de Trevejo', cuero: 'Azinheira e bolotas lavradas', botica: 'Esteva, alecrim e rosmaninho' },
       deck: { comun: 'Trajes de sempre e moldura simples', sierra: 'Trajes da Serra e cercaduras bordadas' },
       back: { rombos: 'Treliça e cachos de uvas', olivo: 'Ramos de oliveira', bellota: 'Azinheira e bolotas', luna: 'Lua e estrelas', lumbre: 'Chamas da lareira', encaje: 'Renda de bilros', jara: 'Flores de esteva e abelhas' },
       chinos: { laton: 'Cacho de uvas', plata: 'Ramo de oliveira', barro: 'Folhas de azinheira', castana: 'Castanha com as suas folhas', canto: 'Truta', hierro: 'Ferradura' },
     },
     names: {
+      outfit: { propio: 'A sua roupa', vareador: 'Varejador', fiesta: 'Dia de festa', vendimia: 'Vindima', pastor: 'Pastor', alcalde: 'Presidência da câmara', ganster: 'Gângster', aceite: 'Magnata do azeite', jamon: 'Magnata do presunto' },
       felt: { verde: 'Verde', granate: 'Grená', azul: 'Azul', miel: 'Mel', pizarra: 'Ardósia', olivar: 'Olival', noche: 'Noite', cuero: 'Couro lavrado', botica: 'Verde botica', manton: 'Xaile' },
       deck: { comun: 'Baralho normal', sierra: 'Baralho da Serra' },
       back: { rombos: 'Losangos', olivo: 'Oliveira', bellota: 'Bolota', luna: 'Lua', lumbre: 'Lume', encaje: 'Renda', jara: 'Esteva' },

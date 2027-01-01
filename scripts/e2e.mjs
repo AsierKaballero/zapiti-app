@@ -784,6 +784,23 @@ async function profile(label, viewport) {
   await page.screenshot({ path: `${SHOTS}/perfil-${label}.png`, fullPage: true })
   await page.goto(`${url}#/`); check((await page.locator('.hero .me .portrait').count()) === 1, `${label}: Inicio enseña tu personaje`)
   await shot(page, `perfil-${label}-inicio`)
+  // Un atuendo: se prueba en 3D, se queda puesto y la foto se guarda.
+  const settings = async (change) => { await page.evaluate((c) => { const k = 'zapiti.v1.settings'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), ...c })) }, change); await page.reload() }
+  await page.goto(`${url}#/perfil`); await settings({ table3d: true, testing: true })
+  await page.getByRole('button', { name: 'Vestuario' }).click(); await page.waitForSelector('.figura[data-lista="ovidio"]', { timeout: 30000 })
+  const plain = await page.locator('.me-card > .frame .portrait').getAttribute('src')
+  await page.locator('dialog .prizes button', { hasText: 'Pastor' }).click(); await page.waitForSelector('.figura[data-lista="ovidio pastor"]', { timeout: 30000 })
+  await page.waitForFunction((src) => document.querySelector('.me-card > .frame .portrait').getAttribute('src') !== src, plain, { timeout: 30000 })
+  check((await page.locator('dialog .prizes li').count()) === 9, `${label}: el vestuario enseña los ocho atuendos y su ropa`)
+  check(!(await overflow(page)), `${label}: el vestuario cabe`); await shot(page, `perfil-${label}-vestuario`)
+  await page.getByRole('button', { name: 'Cerrar' }).click()
+  await page.goto(`${url}#/`); await page.reload(); await page.waitForSelector('.hero .me .portrait')
+  check((await page.locator('.hero .me .portrait').getAttribute('src')).startsWith('data:') && !(await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /retrato-|jugador-/.test(r.name) && r.name.endsWith('.js')))), `${label}: Inicio lo enseña con su atuendo, sin cargar la escena`)
+  await shot(page, `perfil-${label}-inicio-atuendo`)
+  // Sin el modo de prueba, lo que no se ha ganado no se lleva puesto.
+  await page.goto(`${url}#/logros/premios`); await settings({ testing: false }); await page.waitForSelector('.prizes')
+  check((await page.locator('.prizes').first().locator('button').count()) === 1, `${label}: los atuendos sin ganar dicen cómo se consiguen`)
+  await shot(page, `perfil-${label}-atuendos`)
   await page.context().close()
 }
 

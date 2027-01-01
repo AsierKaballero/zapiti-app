@@ -21,6 +21,22 @@ interface Prize { goal?: Goal }
 
 const feat = (id: FeatId, level: number): Goal => ({ kind: 'feat', feat: id, level })
 
+/**
+ * Atuendos del personaje del perfil: cada uno es una malla que le vale a cualquier cuerpo (`escena/atuendo.ts`). `propio` es su ropa de siempre.
+ * La meta es un `Goal` como la de los demás premios: otra forma de conseguirlos sería otra clase de `Goal`.
+ */
+const OUTFITS = {
+  propio: {},
+  vareador: { goal: { kind: 'milestone', id: 'diploma' } },
+  fiesta: { goal: feat('lugar-bar', 1) },
+  vendimia: { goal: feat('lugar-boiga', 1) },
+  pastor: { goal: feat('lugar-campo', 1) },
+  alcalde: { goal: feat('lugar-ayuntamiento', 1) },
+  ganster: { goal: feat('farol', 3) },
+  aceite: { goal: feat('mano-cara', 3) },
+  jamon: { goal: feat('ahorrisi', 3) },
+} satisfies Record<string, Prize>
+
 /** Dibujo en relieve de cada tapete. Se labran en `ui/labrado/tapetes.ts`. */
 export type FeltArt = 'pano' | 'encaje' | 'regatos' | 'panal' | 'pizarra' | 'olivar' | 'noche' | 'cuero' | 'botica' | 'manton'
 export interface Felt extends Prize { color: string; dark: string; art: FeltArt }
@@ -88,15 +104,15 @@ const PHRASES = {
 /** El título que va bajo tu nombre lo da el último nivel de cada logro con niveles. Se llama como él. */
 const TITLES = Object.fromEntries(FEAT_IDS.filter((id) => featOf(id).levels.length > 1).map((id) => [id, { goal: feat(id, featOf(id).levels.length) }])) as Partial<Record<FeatId, { goal: Goal }>>
 
-export interface PrizeIds { felt: keyof typeof FELTS; deck: keyof typeof DECKS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; celebration: keyof typeof CELEBRATIONS; phrase: keyof typeof PHRASES; title: FeatId }
+export interface PrizeIds { outfit: keyof typeof OUTFITS; felt: keyof typeof FELTS; deck: keyof typeof DECKS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; celebration: keyof typeof CELEBRATIONS; phrase: keyof typeof PHRASES; title: FeatId }
 export type Slot = keyof PrizeIds
-interface Looks { felt: Felt; deck: Prize; back: Back; chinos: Chinos; celebration: Prize; phrase: Prize; title: Prize }
+interface Looks { outfit: Prize; felt: Felt; deck: Prize; back: Back; chinos: Chinos; celebration: Prize; phrase: Prize; title: Prize }
 
 /**
  * Todos los premios, por el sitio donde se llevan puestos. Se guardan por su nombre: se pueden añadir, no renombrar.
  * La pantalla de premios, los ajustes y los avisos salen de aquí.
  */
-export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { felt: FELTS, deck: DECKS, back: BACKS, chinos: CHINOS, celebration: CELEBRATIONS, phrase: PHRASES, title: TITLES }
+export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { outfit: OUTFITS, felt: FELTS, deck: DECKS, back: BACKS, chinos: CHINOS, celebration: CELEBRATIONS, phrase: PHRASES, title: TITLES }
 export const SLOTS = Object.keys(PRIZES) as Slot[]
 export const idsOf = <S extends Slot>(slot: S): PrizeIds[S][] => Object.keys(PRIZES[slot]) as PrizeIds[S][]
 export const prizeOf = <S extends Slot>(slot: S, id: PrizeIds[S]): Looks[S] => PRIZES[slot][id]!

@@ -19,6 +19,7 @@ import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
 import { Icon, Segmented, Sheet } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
 import { PlayingCard } from '../ui/PlayingCard'
+import { MyPortrait } from '../ui/MyPortrait'
 import { Retrato } from '../ui/Retrato'
 import { isPursued, pinnedLine } from './pinned'
 import { DailyCard } from './DailyStreak'
@@ -72,7 +73,7 @@ export function Home({ invited }: { invited?: string }) {
   return (
     <div className="home">
       <header className="hero">
-        <a className="icon-btn me" href={href('perfil')} aria-label={t.profile.title}>{me ? <Retrato who={me} label="" /> : <Icon name="perfil" />}</a>
+        <a className="icon-btn me" href={href('perfil')} aria-label={t.profile.title}>{me ? <MyPortrait who={me} /> : <Icon name="perfil" />}</a>
         <a className="icon-btn settings" href={href('ajustes')} aria-label={t.settings.title}><Icon name="ajustes" /></a>
         <div className="hero-cards" aria-hidden="true"><PlayingCard card="1-espadas" /><PlayingCard card="7-oros" /><PlayingCard card="7-copas" /><PlayingCard card="4-bastos" /></div>
         <h1>{t.home.game}</h1>

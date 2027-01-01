@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { FEAT_IDS, featOf } from '../achievements/feats'
 import { withEverything } from '../achievements/everything'
@@ -9,12 +10,12 @@ import { DEFAULTS } from '../storage/storage'
 import { recordGame } from '../achievements/dossier'
 import { LESSONS } from './lessons'
 import { WORD_IDS } from './words'
-import { earned, idsOf, newPrizes, SLOTS, worn } from './prizes'
+import { earned, idsOf, newPrizes, prizeOf, SLOTS, worn } from './prizes'
 
 const none: Progress = { feats: {}, lessons: [], quiz: [], deeds: NO_DEEDS, daily: NO_DAILY, dossier: {}, words: [] }
 
 it('se empieza con lo sencillo puesto y sin título', () => {
-  expect(SLOTS.map((slot) => earned(slot, none))).toEqual([['verde'], ['comun'], ['rombos'], ['laton'], ['aplauso'], ['nuestra'], []])
+  expect(SLOTS.map((slot) => earned(slot, none))).toEqual([['propio'], ['verde'], ['comun'], ['rombos'], ['laton'], ['aplauso'], ['nuestra'], []])
   expect(worn('title', 'farol', none)).toBeNull()
 })
 
@@ -39,14 +40,21 @@ it('la baraja de la Sierra se gana con las familias y hay que elegirla', () => {
 it('un logro puede dar varios premios y se avisan una vez', () => {
   const two = { ...none, feats: { farol: 5 } }, three = { ...none, feats: { farol: 15 } }
   expect(newPrizes(none, two)).toEqual([{ slot: 'back', id: 'bellota' }, { slot: 'celebration', id: 'chinos' }])
-  expect(newPrizes(two, three)).toEqual([{ slot: 'title', id: 'farol' }])
+  expect(newPrizes(two, three)).toEqual([{ slot: 'outfit', id: 'ganster' }, { slot: 'title', id: 'farol' }])
   expect(newPrizes(three, three)).toEqual([])
-  expect(newPrizes(none, { ...none, lessons: LESSONS.map((l) => l.id) })).toEqual([{ slot: 'back', id: 'olivo' }])
+  expect(newPrizes(none, { ...none, lessons: LESSONS.map((l) => l.id) })).toEqual([{ slot: 'outfit', id: 'vareador' }, { slot: 'back', id: 'olivo' }])
 })
 
 it('todo premio y todo logro con niveles tiene su nombre en cada idioma', () => {
   for (const { t } of Object.values(LOCALES)) for (const slot of SLOTS) for (const id of idsOf(slot)) expect((t.prizes.names[slot] as Record<string, string>)[id], `${slot} ${id}`).toBeTruthy()
   expect(idsOf('title')).toEqual(FEAT_IDS.filter((id) => featOf(id).levels.length > 1))
+})
+
+it('cada atuendo tiene su malla y su muestra, y se gana con un logro', () => {
+  for (const id of idsOf('outfit').slice(1)) {
+    expect(existsSync(`src/escena/modelos/atuendo-${id}.bin`) && existsSync(`src/ui/atuendos/${id}.webp`), id).toBe(true)
+    expect(['feat', 'milestone'], id).toContain(prizeOf('outfit', id).goal?.kind)
+  }
 })
 
 it('los sellos dan celebraciones y las palabras, frases', () => {

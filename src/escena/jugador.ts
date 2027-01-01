@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { TellId } from '../content/styles'
 import type { GestureId } from '../engine'
+import { cuerpoDe, viste, type MetaAtuendo } from './atuendo'
 import { Brazo, type Agarre, type Postura, type Trio } from './brazo'
 import { cargaModelo, geometria, junta } from './malla'
 import { softRamp, textura, type Materiales } from './materiales'
@@ -88,6 +89,7 @@ export class Jugador {
   private abeja?: T.Group
   /** Cuánto levanta la cara, para que se le vea desde arriba. */
   alza = 0
+  private piernas!: T.Mesh
   private brows: T.Mesh[] = []
   private eyes: { spin: T.Group; lid: T.Group; low: T.Mesh; open: number; x: number; y: number }[]
   private gesture: GestureId | null = null
@@ -103,8 +105,10 @@ export class Jugador {
   private gana = 0
   private pierde = 0
 
-  static async crea(id: string, mats: Materiales, url?: string) {
-    return new Jugador(id, await cargaModelo<Meta>(`jugador-${id}`, url), mats)
+  /** `atuendo`: lo que se pone encima de su cuerpo; sin él, su propia ropa. */
+  static async crea(id: string, mats: Materiales, { url, atuendo = null }: { url?: string; atuendo?: string | null } = {}) {
+    const [cuerpo, ropa] = await Promise.all([cargaModelo<Meta>(`jugador-${id}`, url), atuendo ? cargaModelo<MetaAtuendo>(`atuendo-${atuendo}`) : null])
+    return new Jugador(id, ropa ? viste(cuerpo, ropa, cuerpoDe(id)) : cuerpo, mats)
   }
 
   private constructor(id: string, modelo: Awaited<ReturnType<typeof cargaModelo<Meta>>>, mats: Materiales) {
@@ -124,7 +128,7 @@ export class Jugador {
       return mesh
     }
     this.body.add(monta(junta(ropa), mats.cloth, false))
-    this.root.add(monta(pieza('legs').g, mats.cloth, false))
+    this.root.add(this.piernas = monta(pieza('legs').g, mats.cloth, false))
     this.brazos = {} as Record<1 | -1, Brazo>
     const manos = nombres.filter((n) => n.startsWith('h_'))
     for (const lado of [1, -1] as const) {
@@ -165,6 +169,12 @@ export class Jugador {
   asiente() { this.nod = 1 }
   /** Deja la postura ya hecha, para una foto. */
   posa() { this.reposo = true; this.t = 0; this.blink = 99; for (let i = 0; i < 90; i++) { this.sac = { x: 0, y: 0, n: 9 }; this.update(.04) } }
+  /** Las piernas van sentadas: en un plano corto, las rodillas asoman por abajo. */
+  sinPiernas() { this.piernas.visible = false }
+  /** Vuelve a parpadear después de posar. */
+  parpadea() { this.blink = 1.5 }
+  /** Libera la memoria de la gráfica. Los materiales son de quien lo creó, menos los de los ojos. */
+  suelta() { this.root.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose() }); for (const e of this.eyes) { const m = (e.spin.children[0] as T.Mesh).material as T.MeshStandardMaterial; m.map?.dispose(); m.dispose() } }
   /** Su gesto delator, o `null` cuando se contiene. */
   delata(tell: TellId | null) { this.tell = tell }
   /** Celebra o protesta; `fuerza`, de 0 a 1. */

@@ -3,6 +3,8 @@ import { isUnlocked } from '../content/neighbours'
 import { LEAGUES, tierOf, type LeagueId } from '../ranking/leagues'
 import { storage } from '../storage/storage'
 
+/** Atuendos del personaje del perfil. Se descargan al ponérselos. */
+const OUTFITS = import.meta.glob<string>('../escena/modelos/atuendo-*.bin', { query: '?url', import: 'default', eager: true })
 const FILES = { ...import.meta.glob<string>('../escena/modelos/jugador-*.bin', { query: '?url', import: 'default', eager: true }), ...import.meta.glob<string>('../ui/retratos/*.webp', { query: '?url', import: 'default', eager: true }) }
 
 /** Con quién se puede jugar ahora o al subir una liga. */
@@ -12,6 +14,9 @@ export function nearby(best: LeagueId): CharacterId[] {
 }
 /** Modelo y retratos de un personaje. */
 export const filesOf = (id: CharacterId): string[] => Object.entries(FILES).flatMap(([path, url]) => (path.endsWith(`/jugador-${id}.bin`) || path.includes(`/${id}-`) ? [url] : []))
+
+/** Distingue a un personaje con su atuendo. Cambia también si se rehacen sus modelos, porque sus ficheros llevan la huella del contenido. */
+export const lookKey = (id: CharacterId, outfit: string): string => `${FILES[`../escena/modelos/jugador-${id}.bin`]} ${OUTFITS[`../escena/modelos/atuendo-${outfit}.bin`]}`
 
 /**
  * Guarda para jugar sin conexión a los personajes que están cerca, en vez de
