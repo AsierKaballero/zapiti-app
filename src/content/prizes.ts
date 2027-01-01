@@ -1,5 +1,6 @@
 import { FEAT_IDS, featOf, levelOf, type FeatId } from '../achievements/feats'
 import { isReached, type MilestoneId } from '../achievements/milestones'
+import { giftsOf, type GiftId } from '../clans/clans'
 import type { Progress } from '../achievements/progress'
 
 /** Lo que hay que hacer para ganar un premio. Lo ganado no se pierde. */
@@ -8,6 +9,8 @@ export type Goal =
   | { kind: 'streak' | 'perfect' | 'total'; need: number }
   | { kind: 'feat'; feat: FeatId; level: number }
   | { kind: 'milestone'; id: MilestoneId }
+  /** Regalo de una familia. */
+  | { kind: 'gift'; id: GiftId }
 /** Sin `goal`, está disponible desde el principio. */
 interface Prize { goal?: Goal }
 
@@ -42,6 +45,7 @@ const CHINOS = {
   barro: { color: '#c26a43', edge: '#5f2a16', goal: feat('partida-limpia', 1) },
   castana: { color: '#8a4a29', edge: '#ecc79c', goal: feat('con-lo-puesto', 2) },
   canto: { color: '#a3aea9', edge: '#3f4a47', goal: feat('ganar-al-ver', 1) },
+  hierro: { color: '#5d666e', edge: '#1f2429', goal: { kind: 'gift', id: 'chinos-de-hierro' } },
 } satisfies Record<string, Chinos>
 
 /** El título que va bajo tu nombre lo da el último nivel de cada logro con niveles. Se llama como él. */
@@ -67,6 +71,7 @@ export function isMet(goal: Goal | undefined, { daily, feats, ...rest }: Progres
     case 'perfect': case 'total': return daily[goal.kind] >= goal.need
     case 'feat': return levelOf(goal.feat, feats[goal.feat]) >= goal.level
     case 'milestone': return isReached(goal.id, { daily, feats, ...rest })
+    case 'gift': return giftsOf(rest.dossier).some((g) => g.id === goal.id)
   }
 }
 
@@ -78,9 +83,9 @@ export const worn = <S extends Slot>(slot: S, chosen: string | null, p: Progress
 export const lookOf = <S extends Exclude<Slot, 'title'>>(slot: S, chosen: string, p: Progress): Looks[S] => prizeOf(slot, worn(slot, chosen, p)!)
 
 export interface Won { slot: Slot; id: PrizeIds[Slot] }
-/** Los premios ganados entre dos momentos. */
+/** Los premios ganados entre dos momentos. De los regalos ya avisa la familia que los da. */
 export const newPrizes = (before: Progress, after: Progress): Won[] =>
-  SLOTS.flatMap((slot) => { const old = earned(slot, before); return earned(slot, after).filter((id) => !old.includes(id)).map((id) => ({ slot, id })) })
+  SLOTS.flatMap((slot) => { const old = earned(slot, before); return earned(slot, after).filter((id) => !old.includes(id) && prizeOf(slot, id).goal?.kind !== 'gift').map((id) => ({ slot, id })) })
 /** El próximo tapete que da la racha de retos, si queda alguno. */
 export function nextStreakFelt(p: Progress): { id: PrizeIds['felt']; need: number } | null {
   for (const id of idsOf('felt')) { const { goal } = prizeOf('felt', id); if (goal?.kind === 'streak' && !isMet(goal, p)) return { id, need: goal.need } }

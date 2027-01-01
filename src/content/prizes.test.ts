@@ -7,7 +7,7 @@ import { LOCALES } from '../i18n'
 import { LESSONS } from './lessons'
 import { earned, idsOf, newPrizes, SLOTS, worn } from './prizes'
 
-const none: Progress = { feats: {}, lessons: [], quiz: [], deeds: NO_DEEDS, daily: NO_DAILY }
+const none: Progress = { feats: {}, lessons: [], quiz: [], deeds: NO_DEEDS, daily: NO_DAILY, dossier: {} }
 
 it('se empieza con un tapete, un reverso y unos chinos, y sin título', () => {
   expect(SLOTS.map((slot) => earned(slot, none))).toEqual([['verde'], ['rombos'], ['laton'], []])

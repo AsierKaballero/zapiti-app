@@ -1,3 +1,4 @@
+import { CLANS } from '../clans/clans'
 import { earned, idsOf, isMet, prizeOf, SLOTS, worn, type Back, type Chinos, type Felt, type Goal, type PrizeIds, type Slot, type Won } from '../content/prizes'
 import type { Messages } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
@@ -12,6 +13,7 @@ function goalText(t: Messages, goal: Goal): string {
   switch (goal.kind) {
     case 'feat': return t.prizes.goals.feat(t.logros.feats[goal.feat].name, goal.level)
     case 'milestone': return t.prizes.goals.milestone(t.logros.milestones[goal.id].name)
+    case 'gift': return t.prizes.goals.gift(t.clans.names[CLANS.find((c) => c.gifts.some((g) => g.id === goal.id))!.id].name)
     default: return t.prizes.goals[goal.kind](goal.need)
   }
 }
