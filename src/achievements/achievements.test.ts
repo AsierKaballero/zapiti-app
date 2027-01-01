@@ -164,6 +164,7 @@ it('dominar un escenario pide ganar en todas sus variantes', () => {
   expect(placeFeats({}, { bar: 5, olivar: 9 })).toMatchObject({ 'lugar-bar': 5, 'lugar-olivar': 0 })
   const after = placeFeats({ farol: 2 }, { olivar: 9, 'olivar-tarde': 1 })
   expect(after).toMatchObject({ farol: 2, 'lugar-olivar': 1 })
+  expect(placeFeats({ 'lugar-olivar': 5 }, { olivar: 9 }), 'estrenar una variante no quita niveles').toMatchObject({ 'lugar-olivar': 5 })
   expect(levelUps({}, { 'lugar-olivar': 1 })).toEqual([{ id: 'lugar-olivar', level: 1 }])
   for (const id of PLACE_IDS) expect(FEAT_IDS.filter((f) => featOf(f).place === id), id).toHaveLength(1)
 })

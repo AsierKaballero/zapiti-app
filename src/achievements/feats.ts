@@ -124,9 +124,9 @@ export const addFeats = (state: FeatState, ids: readonly FeatId[]): FeatState =>
 
 export const recordFeats = (state: FeatState, rules: RuleSet, log: readonly HandLog[], me: Seat, won: boolean): FeatState => addFeats(state, featsIn(rules, log, me, won))
 
-/** Pone al día los logros de escenario tras una victoria. */
+/** Pone al día los logros de escenario tras una victoria. Si un sitio estrena variantes, no se pierde lo ya ganado. */
 export const placeFeats = (state: FeatState, wins: PlaceWins): FeatState =>
-  FEAT_IDS.reduce<FeatState>((s, id) => { const { place } = featOf(id); return place ? { ...s, [id]: Math.min(...variantsOf(place).map((v) => wins[v] ?? 0)) } : s }, state)
+  FEAT_IDS.reduce<FeatState>((s, id) => { const { place } = featOf(id); return place ? { ...s, [id]: Math.max(s[id] ?? 0, Math.min(...variantsOf(place).map((v) => wins[v] ?? 0))) } : s }, state)
 
 /** Los que han subido de nivel entre dos momentos. */
 export const levelUps = (before: FeatState, after: FeatState): { id: FeatId; level: number }[] =>
