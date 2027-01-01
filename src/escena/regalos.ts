@@ -20,8 +20,8 @@ function tinajas({ many, lathe, mat, barro }: Taller) {
 function vareo({ group, N, mat, alGanar, cada }: Taller, lugar: PlaceId) {
   if (lugar !== 'olivar') return
   const manto = new T.MeshBasicMaterial({ color: 0x5d7a4c, transparent: true, opacity: .8 })
-  for (const s of [-1, 1]) { const m = new T.Mesh(new T.CircleGeometry(2.7, 28), manto); m.rotation.x = -Math.PI / 2; m.position.set(s * 4.4, F + .035, -5.6); group.add(m) }
-  const n = 90, aceitunas = new T.InstancedMesh(new T.SphereGeometry(.085, 8, 6).scale(1, 1.35, 1), mat(0xffffff), n), o = new T.Object3D(), color = new T.Color()
+  for (const s of [-1, 1]) { const m = new T.Mesh(new T.CircleGeometry(2.3, 28), manto); m.rotation.x = -Math.PI / 2; m.position.set(s * 2.9, F + .035, -6.2); group.add(m) }
+  const n = 120, aceitunas = new T.InstancedMesh(new T.SphereGeometry(.11, 8, 6).scale(1, 1.35, 1), mat(0xffffff), n), o = new T.Object3D(), color = new T.Color()
   for (let i = 0; i < n; i++) aceitunas.setColorAt(i, color.set(['#5b6b2a', '#3a2a3e', '#7d8f3a'][i % 3]))
   aceitunas.frustumCulled = false; aceitunas.visible = false; group.add(aceitunas)
   let t = 0
@@ -31,7 +31,7 @@ function vareo({ group, N, mat, alGanar, cada }: Taller, lugar: PlaceId) {
     t += dt
     for (let i = 0; i < n; i++) {
       const cae = Math.max(0, t - N(i, 1) * 1.6), alto = 7 + N(i, 2) * 2, y = alto - 7 * cae * cae, suelo = F + .1, bote = y < suelo ? Math.max(0, Math.sin((cae - Math.sqrt((alto - suelo) / 7)) * 9)) * .3 * Math.exp(-(cae - 1.2) * 3) : 0
-      const a = N(i, 3) * 6.283, r = Math.sqrt(N(i, 4)) * 2.5; o.position.set((i % 2 ? 4.4 : -4.4) + Math.cos(a) * r, Math.max(y, suelo + bote), -5.6 + Math.sin(a) * r); o.rotation.set(cae * 4 + i, i, 0); o.scale.setScalar(t > 7 ? Math.max(.001, 1 - (t - 7)) : 1); o.updateMatrix(); aceitunas.setMatrixAt(i, o.matrix)
+      const a = N(i, 3) * 6.283, r = Math.sqrt(N(i, 4)) * 2.2; o.position.set((i % 2 ? 2.9 : -2.9) + Math.cos(a) * r, Math.max(y, suelo + bote), -6.2 + Math.sin(a) * r); o.rotation.set(cae * 4 + i, i, 0); o.scale.setScalar(t > 7 ? Math.max(.001, 1 - (t - 7)) : 1); o.updateMatrix(); aceitunas.setMatrixAt(i, o.matrix)
     }
     aceitunas.instanceMatrix.needsUpdate = true
     if (t > 8) aceitunas.visible = false

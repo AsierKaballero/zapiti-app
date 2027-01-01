@@ -260,7 +260,7 @@ export const en: Messages = {
     met: (n, total) => `You know ${n} of ${total}`, notPlayed: 'You haven’t played against them yet', file: (n, total) => `File: ${n} of ${total}`,
     invite: 'Invite', invited: (name) => `${name} will sit down as your rival.`, uninvite: 'Cancel the invitation',
     story: 'Their story', untold: (n) => (n === 1 ? 'One piece is still to be told.' : `${n} pieces are still to be told.`), told: (name, clan) => `${name} told you something: ${clan}`,
-    gifts: 'Gifts', gift: (name) => `Gift! ${name}`, putAway: 'Put away', takeOut: 'Take out', together: (names, clan) => `${names} are related. ${clan}.`,
+    gifts: 'Gifts', gift: (name) => `Gift! ${name}`, putAway: 'Put away', takeOut: 'Take out', together: (names, clan) => `${clan}: ${names} are related.`,
     goals: { mitad: 'Play against half the family', todos: 'Play against the whole family', fichas: 'Complete everyone’s file' },
     kin: { abuela: 'Grandmother', abuelo: 'Grandfather', hija: 'Daughter', hijo: 'Son', nieta: 'Granddaughter', nieto: 'Grandson' },
     giftNames: {

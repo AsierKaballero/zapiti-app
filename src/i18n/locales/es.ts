@@ -332,7 +332,7 @@ export const es = {
     met: (n: number, total: number) => `Conoces a ${n} de ${total}`, notPlayed: 'Aún no has jugado en su contra', file: (n: number, total: number) => `Ficha: ${n} de ${total}`,
     invite: 'Invitar', invited: (name: string) => `${name} se sentará enfrente, como rival.`, uninvite: 'Quitar la invitación',
     story: 'Su historia', untold: (n: number) => (n === 1 ? 'Falta un trozo por oír.' : `Faltan ${n} trozos por oír.`), told: (name: string, clan: string) => `${name} te ha contado algo: ${clan}`,
-    gifts: 'Regalos', gift: (name: string) => `¡Regalo! ${name}`, putAway: 'Guardar', takeOut: 'Sacar', together: (names: string, clan: string) => `${names} son parientes. ${clan}.`,
+    gifts: 'Regalos', gift: (name: string) => `¡Regalo! ${name}`, putAway: 'Guardar', takeOut: 'Sacar', together: (names: string, clan: string) => `${clan}: ${names} son parientes.`,
     goals: { mitad: 'Juega contra la mitad de la familia', todos: 'Juega contra toda la familia', fichas: 'Completa las fichas de todos' } as Record<Milestone, string>,
     kin: { abuela: 'Abuela', abuelo: 'Abuelo', hija: 'Hija', hijo: 'Hijo', nieta: 'Nieta', nieto: 'Nieto' } as Record<Kin, string>,
     giftNames: {
