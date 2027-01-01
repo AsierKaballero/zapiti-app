@@ -795,7 +795,7 @@ async function profile(label, viewport) {
   const plain = await page.locator('.me-card > .frame .portrait').getAttribute('src')
   await page.locator('dialog .prizes button', { hasText: 'Pastor' }).click(); await page.waitForSelector('.figura[data-lista="ovidio pastor"]', { timeout: 30000 })
   await page.waitForFunction((src) => document.querySelector('.me-card > .frame .portrait').getAttribute('src') !== src, plain, { timeout: 30000 })
-  check((await page.locator('dialog .prizes li').count()) === 9, `${label}: el vestuario enseña los ocho atuendos y su ropa`)
+  check((await page.locator('dialog .prizes li').count()) === 11, `${label}: el vestuario enseña los atuendos y su ropa`)
   check(!(await overflow(page)), `${label}: el vestuario cabe`); await shot(page, `perfil-${label}-vestuario`)
   // Sus rasgos: se ven encima del atuendo y se recuerdan.
   await page.getByRole('tab', { name: 'Rasgos' }).click()

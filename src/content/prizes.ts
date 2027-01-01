@@ -31,6 +31,8 @@ const OUTFITS = {
   fiesta: { goal: feat('lugar-bar', 1) },
   vendimia: { goal: feat('lugar-boiga', 1) },
   pastor: { goal: feat('lugar-campo', 1) },
+  agricultor: { goal: feat('lugar-olivar', 1) },
+  panadero: { goal: feat('partida-limpia', 1) },
   alcalde: { goal: feat('lugar-ayuntamiento', 1) },
   ganster: { goal: feat('farol', 3) },
   aceite: { goal: feat('mano-cara', 3) },

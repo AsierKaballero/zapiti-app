@@ -709,7 +709,7 @@ export const manegu: PartialMessages = {
       gift: (clan) => `Regalu: ${clan}`,
     },
     names: {
-      outfit: { propio: 'A súa roipa', vareador: 'Variaol', fiesta: 'Día de festa', vendimia: 'Vindima', pastor: 'Pastol', alcalde: 'Alcaldi' },
+      outfit: { propio: 'A súa roipa', vareador: 'Variaol', fiesta: 'Día de festa', vendimia: 'Vindima', pastor: 'Pastol', agricultor: 'Labraol', panadero: 'Paneiru', alcalde: 'Alcaldi' },
       felt: { verde: 'Verdi', azul: 'Azul', miel: 'Mel', pizarra: 'Pizarra', olivar: 'Olival', noche: 'Noiti' },
       deck: { comun: 'Baralla normal', sierra: 'Baralla da Serra' },
       back: { bellota: 'Bellota', luna: 'Luna', lumbre: 'Lumi' },

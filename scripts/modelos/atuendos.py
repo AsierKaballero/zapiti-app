@@ -148,6 +148,38 @@ def aceite_tocado(c):
         q=_eje(P,-.04,.09); d,ci=sombrero(c,q,1.52,.64,y=.68,curva=.07,boca=.12,hundido=.08); return [(d,hexc('#f4ecd6'),4200),(ci,hexc('#55652a'),900)]
     return f,((-1.85,.1,-1.75),(1.85,1.7,1.75))
 
+# ---- Agricultor: camisa de cuadros, peto de faena, pañuelo rojo y sombrero de paja con espigas de trigo
+def _espiga(P,n,giro=0.,k=1.):
+    q=rot(P,n,giro,2)-V(*n); g=[ell(q,(.045*k*s,(.10+.085*i)*k,.01),(.038*k,.070*k,.036*k)) for i in range(4) for s in (1,-1)]+[ell(q,(0,.46*k,0),(.036*k,.085*k,.036*k))]
+    return np.minimum.reduce([*g,cap(q,(0,-.26*k,0),(0,.10*k,0),.016*k,.016*k)])
+def agricultor_ropa(c):
+    A,B,T=hexc('#efe3c6'),hexc('#b4492f'),hexc('#46617d')
+    def f(P):
+        ca=camisa(c,P); pe,ti=peto(c,P,.60,-2.06)
+        po=smax(np.abs(c.torso(P,.16))-.03,np.maximum(np.abs(P[:,0])-.27,np.abs(P[:,1]+2.62)-.17),.04); po=smax(po,-P[:,2],.03); z=delante(c,.1,-2.4,.18)
+        return [(ca,B,2600),(cuadros(c,P,ca),A,2600),(pe,T,2000),(ti,T*.84,900),(po,T*.76,700),(np.minimum(_espiga(P,(.10,-2.48,z),-.25,.8),_espiga(P,(-.06,-2.50,z),.22,.8)),hexc('#e3b04b'),900),(panuelo(c,P),hexc('#c8362c'),1700),botones(c,P,((.46,-2.16),(-.46,-2.16)),'#e5bd52',.17,.06)]
+    return f
+def agricultor_tocado(c):
+    def f(P):
+        q=_eje(P,.05,-.07); r=np.hypot(q[:,0],q[:,2]); d,ci=sombrero(c,q,1.62,.64,y=.68,curva=.10,boca=.10,hundido=.06); s=1+.10*np.sin(r*58)*(r>1)+.08*np.sin(q[:,1]*60)*(r<=1)
+        e=np.minimum.reduce([_espiga(q,(x,.86,z),g,1.05) for x,z,g in ((.74,.78,-.55),(.62,.90,-.15),(.84,.62,-.95))])
+        return [(d,hexc('#dcb25c')[None]*np.clip(s,0,1.2)[:,None],4800),(ci,hexc('#46617d'),900),(e,hexc('#f0cf7a'),1100)]
+    return f,((-1.95,.1,-1.95),(1.95,1.75,1.95))
+
+# ---- Panadero: blusa blanca, mandil azul, una barra de pan en el bolsillo y gorro blando de obrador
+def panadero_ropa(c):
+    W,B=hexc('#fbf7ec'),hexc('#5d7f93')
+    def f(P):
+        ma,ti=peto(c,P,.64,-2.04); bo=smax(np.abs(c.torso(P,.165))-.035,np.maximum(np.abs(P[:,0]-.18)-.25,np.abs(P[:,1]+2.68)-.17),.04); bo=smax(bo,-P[:,2],.03); z=delante(c,.18,-2.45,.16)
+        a,b=V(.10,-2.72,z-.02),V(.34,-2.08,z+.05); pa=cap(P,tuple(a),tuple(b),.100,.085); u=(P-a)@((b-a)/np.linalg.norm(b-a)); co=np.sin(u*30+P[:,0]*14)>.72
+        return [(camisa(c,P),W,3200),(ma,B,1900),(ti,B*.84,800),(pa,np.where(co[:,None],hexc('#f3d9a0'),hexc('#c98440')),1200),(bo,B*.80,700),(panuelo(c,P),hexc('#c8362c'),1700)]
+    return f
+def panadero_tocado(c):
+    def f(P):
+        q=_eje(P,-.05,.07); a=np.arctan2(q[:,0],q[:,2]); d=ell(q,(.06,1.06,-.06),(1.10,.50,1.12))+.022*np.sin(a*11)*np.clip(q[:,1]-.75,0,.4)*2.5; d=smax(d,-ell(q,(0,.40,-.02),(c.sx[0]+.02,.62,c.sx[2]+.02)),.05)
+        ci=smax(np.abs(np.hypot(q[:,0]/c.sx[0],(q[:,2]+.02)/c.sx[2])-1.03)-.055,np.abs(q[:,1]-.70)-.15,.04); return [(d,hexc('#fdfaf1'),3600),(ci,hexc('#e8dfca'),1500)]
+    return f,((-1.5,.2,-1.5),(1.5,1.85,1.5))
+
 ALA=(.66,.84,1.16)
 ATUENDOS={
  'vareador':dict(ropa=vareador_ropa,tocado=vareador_tocado,manga='#93402c',recoge=(.62,.84,1.02)),
@@ -157,6 +189,8 @@ ATUENDOS={
  'alcalde':dict(ropa=alcalde_ropa,tocado=alcalde_tocado,manga='#2b3350',recoge=(.66,.86,1.45)),
  'ganster':dict(ropa=ganster_ropa,tocado=ganster_tocado,manga='#2c2c36',recoge=(.66,.78,1.10)),
  'aceite':dict(ropa=aceite_ropa,tocado=aceite_tocado,manga='#eadfc4',recoge=(.66,.80,1.10)),
+ 'agricultor':dict(ropa=agricultor_ropa,tocado=agricultor_tocado,manga='#b4492f',recoge=(.66,.80,1.10),paja=1),
+ 'panadero':dict(ropa=panadero_ropa,tocado=panadero_tocado,manga='#fbf7ec',recoge=(.60,.84,1.10)),
  'jamon':dict(ropa=jamon_ropa,tocado=jamon_tocado,manga='#6a2030',recoge=(.66,.82,1.16)),
 }
 def _calvo(c): return lambda P:(c.sc(P,-.25),np.repeat(c.hair[None],len(P),0))
