@@ -11,7 +11,7 @@ const HUMAN: Seat = 0
 const PARTNER: Seat = 2
 
 /** Ritmo de la mesa en ms, antes de aplicar la velocidad elegida. */
-const TIMING = { deal: 800, senaWindow: 4200, roundPause: 1500, bubble: 2100, senaGap: 450, partnerDelay: 1500, holdBack: [900, 1000], reply: 450, replyShown: 2400, nod: 1100, remark: 500 } as const
+const TIMING = { deal: 800, senaWindow: 4200, roundPause: 1500, bubble: 2100, senaGap: 450, partnerDelay: 1500, holdBack: [900, 1000], reply: 450, replyShown: 2400, nod: 1100, remark: 500, aloud: 900 } as const
 /** Cuánto se lo piensa un bot: lo evidente sale solo; lo dudoso, no. */
 const THINK = { obvio: [350, 300], normal: [650, 550], dudoso: [1200, 900] } as const
 /** Señas del humano. Un toque breve dura `tap`; con un compañero aprendiz, `easyTap`, para que baste con tocar. */
@@ -296,7 +296,8 @@ export class LocalTable implements TableClient {
   }
 
   private say(seat: Seat, what: { speech: Speech } | { bet: number } | { about: SeenSena }): void {
-    this.bubbles = [...this.bubbles.filter((b) => b.seat !== seat), { id: ++this.bubbleId, seat, ...what, until: this.clock + TIMING.bubble }]
+    // Lo que se dice no tapa el grito de la apuesta.
+    this.bubbles = [...this.bubbles.filter((b) => b.seat !== seat || ('bet' in b && !('bet' in what))), { id: ++this.bubbleId, seat, ...what, until: this.clock + TIMING.bubble }]
   }
 
   private soon(ms: number, run: () => void): void {
@@ -393,13 +394,18 @@ export class LocalTable implements TableClient {
     return p < 0.12 || p > 0.95 ? 'obvio' : 'normal'
   }
 
-  /** Al apostar, a cada uno se le puede escapar su gesto. Los mejores lo dominan, y a veces lo hacen sin motivo. */
+  /** Al apostar, a cada uno se le puede escapar su gesto o su frase. Los mejores lo dominan, y a veces lo hacen sin motivo. */
   private giveAway(seat: Seat): void {
     if (seat === HUMAN) return
-    const { tell, falseTell, tellTimes, tellMs } = this.skillOf(seat)
+    const { tell, falseTell, tellTimes, tellMs, tellAloud } = this.skillOf(seat)
     const p = winChance(this.knowledge(seat), 120, this.random)
     const reason = this.styles[seat - 1].shows === 'farol' ? p < BLUFFING : p > STRONG
     if (this.random() >= (reason ? tell : falseTell)) return
+    if (this.random() < tellAloud) {
+      const { handNumber } = this.state
+      this.soon(TIMING.aloud, () => { if (this.state.phase === 'responder' && this.state.handNumber === handNumber && this.state.hand.pending!.by === seat) this.say(seat, { speech: 'delata' }) })
+      return
+    }
     const from = this.clock + TELL.from[0] + this.random() * TELL.from[1]
     this.minds[seat].tell = { from, until: from + tellMs, times: tellTimes }
   }

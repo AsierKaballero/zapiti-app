@@ -22,7 +22,7 @@ import { StoryLines } from './StoryLines'
 import { useDossier } from './useDossier'
 import { useStory, type Story } from './useStory'
 import { useTableSound } from './useTableSound'
-import { tellOf } from './voice'
+import { sayingOf, tellOf } from './voice'
 
 const Escena = lazy(() => import('../../escena/Escena'))
 /** Si la mesa en 3D no se puede descargar o falla, se juega en la plana. */
@@ -145,7 +145,7 @@ export function TableView({ table, skills, cast, place, note, brief, end }: Prop
 
       {paused && <Sheet title={t.table.paused} onClose={() => setPaused(false)}>
         <div className="row"><button className="btn primary" onClick={() => setPaused(false)}>{t.table.resume}</button><a className="btn" href={href()}>{t.table.exit}</a></div>
-        <ul className="who">{[1, 0, 2].map((i) => <li key={i}><strong>{i === 1 ? t.table.yourPartner(cast[i].name) : cast[i].name}</strong><span>{t.skills[skills[i]].name}. {knows(dossier, cast[i].id, 'estilo') ? `${t.families[styleOf(cast[i]).family]}. ${t.styles[cast[i].id]}` : t.logros.unknownStyle}{knows(dossier, cast[i].id, 'gesto') && ` ${t.tells[styleOf(cast[i]).tell]}${knows(dossier, cast[i].id, 'significado') ? `: ${t.logros.means[styleOf(cast[i]).shows].toLowerCase()}` : ''}.`}</span></li>)}</ul>
+        <ul className="who">{[1, 0, 2].map((i) => <li key={i}><strong>{i === 1 ? t.table.yourPartner(cast[i].name) : cast[i].name}</strong><span>{t.skills[skills[i]].name}. {knows(dossier, cast[i].id, 'estilo') ? `${t.families[styleOf(cast[i]).family]}. ${t.styles[cast[i].id]}` : t.logros.unknownStyle}{knows(dossier, cast[i].id, 'gesto') && ` ${t.tells[styleOf(cast[i]).tell]}${knows(dossier, cast[i].id, 'significado') ? `: ${t.logros.means[styleOf(cast[i]).shows].toLowerCase()}` : ''}.`}{knows(dossier, cast[i].id, 'frase') && ` ${sayingOf(t, cast[i].id)}`}</span></li>)}</ul>
         <Reference embedded />
       </Sheet>}
     </div>

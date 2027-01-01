@@ -16,6 +16,13 @@ describe('fichas', () => {
     expect(factsOf(s, 'vitoria')).toEqual(['estilo'])
   })
 
+  it('la frase cuenta como el gesto para saber qué significa', () => {
+    const s = recordTell(recordTell(recordTell({}, 'nico', 'said'), 'nico'), 'nico', 'said')
+    expect(factsOf(s, 'nico')).toEqual(['gesto', 'frase', 'significado'])
+    // Las fichas guardadas antes de que hubiera frases siguen valiendo.
+    expect(factsOf({ nico: { games: 1, won: 0, tells: 3 } as never }, 'nico')).toEqual(['estilo', 'gesto', 'significado'])
+  })
+
   it('cuenta solo lo nuevo', () => {
     const before = recordGame({}, ['ovidio'], false)
     expect(learned(before, recordGame(before, ['ovidio', 'nico'], true), ['ovidio', 'vitoria', 'nico'])).toEqual([{ id: 'ovidio', facts: ['victoria'] }, { id: 'nico', facts: ['estilo', 'victoria'] }])

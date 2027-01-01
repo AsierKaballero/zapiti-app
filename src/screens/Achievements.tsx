@@ -9,6 +9,7 @@ import { LEAGUES, tierOf } from '../ranking/leagues'
 import { useStored } from '../storage/useStored'
 import { Icon, Page } from '../ui/bits'
 import { Retrato } from '../ui/Retrato'
+import { sayingOf } from './table/voice'
 import { Prizes } from './Prizes'
 
 const Pips = ({ n, of }: { n: number; of: number }) => <span className="pips" aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} className={i < n ? 'won' : ''} />)}</span>
@@ -56,9 +57,9 @@ function File({ who }: { who: CharacterSpec }) {
   if (!isUnlocked(who.id, tierOf({ rating, tier: best }).league)) {
     return <div className="file locked"><Retrato who={who} label="" /><span><strong>{who.name}</strong><small>{t.logros.locked(t.leagues[JOINS[who.id]].name)}</small></span></div>
   }
-  const known = factsOf(dossier, who.id), { games, won, tells } = dossierOf(dossier, who.id), { tell, shows } = styleOf(who)
-  const text: Record<Fact, string> = { estilo: t.styles[who.id], gesto: `${t.tells[tell]}.`, significado: `${t.logros.means[shows]}.`, victoria: `${t.logros.record(won, games)}.` }
-  const how = (fact: Fact) => (fact === 'significado' ? t.logros.seeAgain(TELLS_TO_READ - tells) : t.logros.howTo[fact])
+  const known = factsOf(dossier, who.id), { games, won, tells, said } = dossierOf(dossier, who.id), { tell, shows } = styleOf(who)
+  const text: Record<Fact, string> = { estilo: t.styles[who.id], gesto: `${t.tells[tell]}.`, frase: sayingOf(t, who.id), significado: `${t.logros.means[shows]}.`, victoria: `${t.logros.record(won, games)}.` }
+  const how = (fact: Fact) => (fact === 'significado' ? t.logros.seeAgain(TELLS_TO_READ - tells - said) : t.logros.howTo[fact])
   return (
     <details className="file">
       <summary><Retrato who={who} label="" /><span><strong>{who.name}</strong><small>{games ? t.logros.record(won, games) : t.logros.notMet}</small></span><Pips n={known.length} of={FACTS.length} /><Icon name="adelante" /></summary>

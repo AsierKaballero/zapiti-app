@@ -16,7 +16,7 @@ export interface Watched {
 /** Carácter de quien ocupa un asiento, sin nombre ni aspecto. */
 export interface TableStyle {
   play: Style
-  /** Qué delata su gesto: que va de farol o que lleva buena mano. */
+  /** Qué delatan su gesto y su frase: que va de farol o que lleva buena mano. */
   shows: 'farol' | 'juego'
 }
 
@@ -24,8 +24,8 @@ export interface TableStyle {
 export type Speech = Phrase | 'quieres' | 'quiero' | 'no-quiero' | 'jugamos' | 'a-casa' | Reply | Remark
 /** Lo que contesta tu compañero a una consigna o a una seña. */
 export type Reply = 'voy' | 'vale' | 'ya-la-vi' | 'no-puedo' | 'ya-he-tirado' | 'visto'
-/** Comentarios al acabar una ronda o una mano. Los de `gana`, `pierde` y `farol` los dice cada uno a su manera. */
-export type Remark = 'bien' | 'buena-retirada' | 'gana' | 'pierde' | 'farol'
+/** Comentarios al acabar una ronda o una mano, y `delata`, la frase que se le escapa al apostar. Los de `gana`, `pierde`, `farol` y `delata` los dice cada uno a su manera. */
+export type Remark = 'bien' | 'buena-retirada' | 'gana' | 'pierde' | 'farol' | 'delata'
 /** Una frase, el nivel de apuesta que se grita o una seña que se cuenta. */
 export type Bubble = { id: number; seat: Seat } & ({ speech: Speech } | { bet: number } | { about: SeenSena })
 
