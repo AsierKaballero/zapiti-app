@@ -116,3 +116,6 @@
 .tells { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; } .tells .chip { min-height: 44px; border-radius: 22px; padding-inline: 12px; gap: 6px; flex: initial; text-align: left; line-height: 1.2; }
 .act { position: relative; } .badge { position: absolute; top: -6px; right: -4px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--oro); color: #2a1a10; display: grid; place-items: center; font-size: .82rem; font-weight: 700; }
 .bubble small { display: block; font: 600 .78rem/1.2 var(--body); opacity: .8; }
+/* Con los nombres largos (Ahorrisi) o muchos chinos, las filas se encogen en vez de ensanchar la mesa. */
+.mine { grid-template-columns: minmax(0, 1fr); } .score { grid-template-columns: 44px minmax(0, 1fr) auto minmax(0, 1fr); }
+@media (max-width: 359px) { .controls.answering .act { font-size: .8rem; white-space: normal; flex-shrink: 1; } .controls.answering .act.square { flex: 0 0 40px; } .team .coins { width: 46px; } .team > div { gap: 2px; } }
