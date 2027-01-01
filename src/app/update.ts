@@ -1,3 +1,5 @@
+import { keepCast } from './cast'
+
 /** Pantallas sin nada a medias: recargar en ellas no interrumpe a nadie. */
 const QUIET = ['', 'aprender', 'ranking', 'reglas', 'historial', 'reto', 'logros', 'cuaderno', 'familias', 'alacena']
 /** Lo que se guarda solo: se puede recargar mientras la app no está a la vista. */
@@ -62,6 +64,8 @@ export function keepUpdated(): void {
       }
       // El navegador puede aplazar su propia comprobación mientras la mesa está en marcha.
       void look()
+      // Cuando la app ya está instalada, los personajes que se pueden encontrar.
+      void serviceWorker.ready.then(async ({ active }) => { await settled(active); if (!serviceWorker.controller) await new Promise((r) => serviceWorker.addEventListener('controllerchange', r, { once: true })); await keepCast() })
       // En el móvil la app se reanuda sin volver a cargarse: se mira al volver a ella.
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') void look()

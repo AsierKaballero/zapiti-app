@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import { factsOf, FACTS, type DossierState } from '../achievements/dossier'
 import { href } from '../app/router'
 import { CLANS, giftProgress, hasMet, membersOf, type Clan } from '../clans/clans'
+import { grow, LEAVES, WIDTH } from '../clans/olive'
 import { draw, type Spot } from '../clans/tree'
 import { characterOf } from '../content/characters'
 import { isUnlocked, JOINS } from '../content/neighbours'
@@ -38,26 +39,28 @@ function Family({ clan, open }: { clan: Clan; open: boolean }) {
   )
 }
 
-/** Alto de cada generación, y dónde quedan en ella el centro del retrato y el final del texto. */
-const ROW = 188, FACE = 82, FOOT = 184, BUS = 8
-/** El árbol en franjas de abuelos, hijos y nietos. Cada rama tiene su color y se toca a alguien para saber más. */
+/** La familia, en retratos enmarcados que cuelgan de un olivo. Se toca a alguien para saber más. */
 function Tree({ clan, dossier }: { clan: Clan; dossier: DossierState }) {
   const { t } = useI18n()
   const [chosen, setChosen] = useState<Spot | null>(null)
-  const { spots, couples, links, rows, columns } = useMemo(() => draw(clan), [clan])
+  const [{ spots, couples }, olive] = useMemo(() => { const drawing = draw(clan); return [drawing, grow(drawing)] }, [clan])
+  const at = (x: number, row: number, down = 0) => { const p = olive.spotAt(x, row); return { left: `${(p.x / WIDTH) * 100}%`, top: `${((p.y + down) / olive.height) * 100}%` } }
   return (
     <>
-      <div className="tree" style={{ height: rows * ROW, '--columns': columns } as CSSProperties}>
-        {t.clans.rows.slice(0, rows).map((label, i) => <div key={label} className="band" style={{ top: i * ROW, height: ROW }}>{label}</div>)}
-        <svg viewBox={`0 0 100 ${rows * ROW}`} preserveAspectRatio="none" aria-hidden="true">
-          {couples.map(({ from, to, row, line }) => <path key={`${row}${from}`} data-line={line ?? undefined} d={`M${from * 100} ${row * ROW + FACE}H${to * 100}`} />)}
-          {links.map(({ from, to, line }) => { const top = from.row * ROW + (from.couple ? FACE : FOOT), bus = (from.row + 1) * ROW + BUS; return <path key={to + from.row} data-line={line} d={`M${from.x * 100} ${top}V${bus}H${to * 100}V${bus + FACE - BUS}`} /> })}
+      <div className="tree" style={{ aspectRatio: `${WIDTH} / ${olive.height}`, '--frame': `${(olive.frame / WIDTH) * 100}%` } as CSSProperties}>
+        <svg viewBox={`0 0 ${WIDTH} ${olive.height}`} aria-hidden="true">
+          <path className="ground" d={`M0 ${olive.height - 34}Q${WIDTH / 2} ${olive.height - 62} ${WIDTH} ${olive.height - 34}V${olive.height}H0Z`} />
+          {olive.crown.map(({ x, y, rx, ry }) => <ellipse key={`${x} ${y}`} cx={x} cy={y} rx={rx} ry={ry} />)}
+          {olive.leaves.map((d, i) => <path key={LEAVES[i]} d={d} fill={LEAVES[i]} />)}
+          <path className="fruit" d={olive.olives} />
+          <path className="wood" d={olive.trunk} />
+          {olive.branches.map(({ d, thick }) => <path key={d} className="branch" d={d} strokeWidth={thick} />)}
         </svg>
-        {couples.map(({ from, to, row, line }) => <i key={`${row}${from}`} className="ring" data-line={line ?? undefined} style={{ left: `${(from + to) * 50}%`, top: row * ROW + FACE }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 3 12 3 8.700 3 6 5 4 7.500 4 9.300 4 11 5 12 6.700 13 5 14.700 4 16.500 4 19 4 21 6 21 8.700c0 3.300-2 6.800-9 11.800z" /></svg></i>)}
         <ul>{spots.map((s) => {
           const who = characterOf(s.id)
-          return <li key={s.id} style={{ left: `${s.x * 100}%`, top: s.row * ROW }}><button className={hasMet(dossier, s.id) ? 'met' : 'unmet'} data-line={s.line ?? undefined} onClick={() => setChosen(s)}><span className="face"><Retrato who={who} label="" /></span><strong>{who.name}</strong><small>{t.clans.kin[s.kin]}</small></button></li>
+          return <li key={s.id} style={at(s.x, s.row)}><button className={hasMet(dossier, s.id) ? 'met' : 'unmet'} onClick={() => setChosen(s)}><span className="frame"><Retrato who={who} label="" /></span><span className="plate"><strong>{who.name}</strong><small>{t.clans.kin[s.kin]}</small></span></button></li>
         })}</ul>
+        {couples.map(({ from, to, row }) => <i key={`${row} ${from}`} className="ring" style={at((from + to) / 2, row, 56)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 3 12 3 8.700 3 6 5 4 7.500 4 9.300 4 11 5 12 6.700 13 5 14.700 4 16.500 4 19 4 21 6 21 8.700c0 3.300-2 6.800-9 11.800z" /></svg></i>)}
       </div>
       <p className="hint">{t.clans.hint}</p>
       {chosen && <Relative {...chosen} dossier={dossier} onClose={() => setChosen(null)} />}

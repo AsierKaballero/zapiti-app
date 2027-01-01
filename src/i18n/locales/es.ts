@@ -345,7 +345,7 @@ export const es = {
     title: 'Familias', lead: 'Juega contra cada pariente para completar el árbol. Todos te cuentan un trozo de su historia.',
     met: (n: number, total: number) => `Conoces a ${n} de ${total}`, notPlayed: 'Aún no has jugado en su contra', file: (n: number, total: number) => `Ficha: ${n} de ${total}`,
     invite: 'Invitar', invited: (name: string) => `${name} se sentará enfrente, como rival.`, uninvite: 'Quitar la invitación',
-    rows: ['Abuelos', 'Hijos', 'Nietos'], hint: 'Toca a alguien para ver su ficha o invitarle.', wear: 'Ponértelos', rival: 'Ver su ficha',
+    hint: 'Toca a alguien para ver su ficha o invitarle.', wear: 'Ponértelos', rival: 'Ver su ficha',
     story: 'Su historia', untold: (n: number) => (n === 1 ? 'Falta un trozo por oír.' : `Faltan ${n} trozos por oír.`), told: (name: string, clan: string) => `${name} te ha contado algo: ${clan}`,
     gifts: 'Regalos', gift: (name: string) => `¡Regalo! ${name}`, putAway: 'Guardar', takeOut: 'Sacar', together: (names: string, clan: string) => `${clan}: ${names} son parientes.`,
     goals: { mitad: 'Juega contra la mitad de la familia', todos: 'Juega contra toda la familia', fichas: 'Completa las fichas de todos' } as Record<Milestone, string>,

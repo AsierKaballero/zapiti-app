@@ -1,0 +1,30 @@
+import { CHARACTERS, type CharacterId } from '../content/characters'
+import { isUnlocked } from '../content/neighbours'
+import { LEAGUES, tierOf, type LeagueId } from '../ranking/leagues'
+import { storage } from '../storage/storage'
+
+const FILES = { ...import.meta.glob<string>('../escena/modelos/jugador-*.bin', { query: '?url', import: 'default', eager: true }), ...import.meta.glob<string>('../ui/retratos/*.webp', { query: '?url', import: 'default', eager: true }) }
+
+/** Con quién se puede jugar ahora o al subir una liga. */
+export function nearby(best: LeagueId): CharacterId[] {
+  const next = LEAGUES[Math.min(LEAGUES.findIndex((l) => l.id === best) + 1, LEAGUES.length - 1)].id
+  return CHARACTERS.flatMap(({ id }) => (isUnlocked(id, next) ? [id] : []))
+}
+/** Modelo y retratos de un personaje. */
+export const filesOf = (id: CharacterId): string[] => Object.entries(FILES).flatMap(([path, url]) => (path.endsWith(`/jugador-${id}.bin`) || path.includes(`/${id}-`) ? [url] : []))
+
+/**
+ * Guarda para jugar sin conexión a los personajes que están cerca, en vez de
+ * instalarlos todos: así la app no pesa más por cada familia nueva. Basta con
+ * pedir sus ficheros, porque el service worker se queda con ellos (`vite.config.ts`).
+ */
+export async function keepCast(): Promise<void> {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } }
+  if (connection?.saveData) return
+  const { rating, best } = storage.get('ranking')
+  for (const url of nearby(tierOf({ rating, tier: best }).league).flatMap(filesOf)) {
+    if (!navigator.onLine) return
+    if (await caches.match(url)) continue
+    try { await (await fetch(url, { priority: 'low' })).arrayBuffer() } catch { return } // Sin conexión: se sigue la próxima vez.
+  }
+}

@@ -2,6 +2,10 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
+/** Lo que pesa de cada personaje. No se descarga al instalar: se guarda al usarlo o cuando se acerca su liga (`src/app/cast.ts`). */
+const GESTURES = 'beso|cejas|guino|indice|lengua|menique|ojos|pulgar'
+const CAST = new RegExp(`/assets/(jugador-[^/]+\\.bin|[a-z]+-(${GESTURES})-[^/]+\\.webp)$`)
+
 // Rutas relativas: la misma compilación sirve para GitHub Pages, un dominio
 // propio o un contenedor nativo (Capacitor).
 export default defineConfig({
@@ -14,7 +18,11 @@ export default defineConfig({
       injectRegister: false, // Lo registra src/app/update.ts
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       // Al registrar a mano hay que pedir que la versión nueva entre sin esperar.
-      workbox: { importScripts: ['sw-al-dia.js'], globIgnores: ['sw-al-dia.js'], skipWaiting: true, clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,bin}'] },
+      workbox: {
+        importScripts: ['sw-al-dia.js'], globIgnores: ['sw-al-dia.js', 'assets/jugador-*.bin', `assets/*-{${GESTURES.replaceAll('|', ',')}}-*.webp`], skipWaiting: true, clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,bin}'],
+        // Sus nombres llevan la huella del contenido: una vez guardados no cambian.
+        runtimeCaching: [{ urlPattern: CAST, handler: 'CacheFirst', options: { cacheName: 'personajes', expiration: { maxEntries: 600, purgeOnQuotaError: true }, cacheableResponse: { statuses: [200] } } }],
+      },
       manifest: {
         name: 'Zápiti',
         short_name: 'Zápiti',
