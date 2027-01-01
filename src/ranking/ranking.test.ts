@@ -5,7 +5,7 @@ import { tierName } from '../i18n'
 import { DEFAULT_RULES, FORMATS } from '../engine'
 import { DEFAULTS, Storage } from '../storage/storage'
 import { moveTier, nextTier, skillsFor, TIERS, tierAt, tierOf, tierProgress } from './leagues'
-import { awardPoints, challenge, completeRanking, eloDelta, INITIAL_RANKING, ladder, matchWeight, recordMatch, START_RATING, type RankingState } from './ranking'
+import { awardPoints, challenge, completeRanking, eloDelta, INITIAL_RANKING, ladder, matchWeight, playedIn, recordMatch, START_RATING, winRate, type RankingState } from './ranking'
 
 const play = (skills: Parameters<typeof recordMatch>[1]['skills'], won: boolean) => recordMatch(INITIAL_RANKING, { at: '', won, chicas: [1, 0], skills }).matches[0]
 
@@ -45,7 +45,7 @@ describe('racha', () => {
 
 describe('ligas', () => {
   const after = (state: RankingState, won: boolean) => recordMatch(state, { at: '', won, chicas: [0, 0], skills: sameSkill('parroquiano') })
-  const at = (rating: number): RankingState => ({ rating, tier: tierAt(rating).id, best: tierAt(rating).id, streak: 0, bestStreak: 0, matches: [] })
+  const at = (rating: number): RankingState => ({ rating, tier: tierAt(rating).id, best: tierAt(rating).id, streak: 0, bestStreak: 0, peak: rating, totals: INITIAL_RANKING.totals, matches: [] })
 
   it('se empieza en Bronce III y los escalones suben siempre', () => {
     expect(tierName(es, tierOf(INITIAL_RANKING))).toBe('Bronce III')
@@ -97,4 +97,34 @@ it('los puntos del reto suman sin contar como partida, y pueden ascender', () =>
   expect(next.matches).toEqual(INITIAL_RANKING.matches)
   expect(awardPoints(INITIAL_RANKING, 400).tier).not.toBe(INITIAL_RANKING.tier)
   expect(awardPoints(INITIAL_RANKING, -5).rating).toBe(INITIAL_RANKING.rating)
+})
+
+describe('recuento de partidas', () => {
+  const skills = sameSkill('aprendiz')
+  const play = (s: RankingState, how: 'G' | 'P' | 'A') => recordMatch(s, { at: '', won: how === 'G', chicas: [0, 0], skills, ...(how === 'A' && { abandoned: true }) })
+
+  it('separa los abandonos de las derrotas, que puntúan igual', () => {
+    const s = (['G', 'G', 'P', 'A'] as const).reduce(play, INITIAL_RANKING)
+    expect(s.totals).toEqual({ won: 2, lost: 1, abandoned: 1 })
+    expect(winRate(s.totals)).toBe(0.5)
+    expect(play(INITIAL_RANKING, 'A').rating).toBe(play(INITIAL_RANKING, 'P').rating)
+  })
+  it('sigue contando cuando el historial se recorta', () => {
+    let s = INITIAL_RANKING
+    for (let i = 0; i < 250; i++) s = play(s, 'G')
+    expect(s.matches.length).toBeLessThan(250)
+    expect(playedIn(s.totals)).toBe(250)
+  })
+  it('sin partidas no hay porcentaje', () => expect(winRate(INITIAL_RANKING.totals)).toBeNull())
+  it('recuerda la puntuación más alta aunque se pierda después', () => {
+    const top = play(INITIAL_RANKING, 'G')
+    expect(play(top, 'P').peak).toBe(top.rating)
+  })
+  it('cuenta las partidas de antes y reconoce las abandonadas por el historial', () => {
+    const match = (at: string, won: boolean) => ({ at, won, skill: 'aprendiz', chicas: [0, 0], delta: 0, rating: 820 })
+    const data: Record<string, unknown> = { ranking: { rating: 800, matches: [match('c', false), match('b', false), match('a', true)] }, games: [{ at: 'c', abandoned: true }, { at: 'b' }, { at: 'a' }] }
+    const { totals, peak } = new Storage({ read: (k) => (k in data ? JSON.stringify(data[k]) : null), write: () => {} }).get('ranking')
+    expect(totals).toEqual({ won: 1, lost: 1, abandoned: 1 })
+    expect(peak).toBe(820)
+  })
 })

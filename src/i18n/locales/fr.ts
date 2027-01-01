@@ -62,7 +62,7 @@ export const fr: Messages = {
       chica: 'La première équipe à 30 chinos gagne.', dos: 'La première équipe qui remporte deux chicas gagne.',
     },
     never: 'Tu n’as jamais joué ?', neverHint: 'Commence par la première leçon', realCards: 'Vous jouez avec de vraies cartes ?', realCardsHint: 'Note ici le score de la partie',
-    leaveTitle: 'Abandonner la partie ?', leaveBody: 'Elle comptera comme une défaite au classement.', stay: 'Continuer à jouer',
+    leaveTitle: 'Abandonner la partie ?', leaveBody: 'Elle comptera comme une défaite au classement et comme un abandon dans ton profil.', stay: 'Continuer à jouer',
   },
   learn: {
     lead: 'Huit leçons de deux minutes environ. À la fin, tu pourras t’asseoir à n’importe quelle table.',
@@ -85,6 +85,12 @@ export const fr: Messages = {
     olivo: { name: 'Olivier', about: 'Les terrasses de manzanilla cacereña, l’olive de l’huile Gata-Hurdes.' },
     castano: { name: 'Châtaignier', about: 'Les châtaigneraies de San Martín de Trevejo, au pied du Jálama.' },
     jalama: { name: 'Jálama', about: 'L’un des plus hauts sommets de la sierra : Xálima en A Fala.' },
+  },
+  profile: {
+    title: 'Ton profil', edit: 'Changer de nom et de personnage', editShort: 'Modifier', character: 'Ton personnage', characterHint: 'Plus ta ligue est élevée, plus tu as de personnages au choix.', noCharacter: 'Choisis ton personnage',
+    record: 'Tes parties', winRate: 'de victoires', won: 'Gagnées', lost: 'Perdues', abandoned: 'Abandonnées', abandonedNote: 'Un abandon compte comme une défaite dans le pourcentage.', score: 'Score',
+    framed: 'Succès encadrés', frame: 'Encadrer un succès', change: (name) => `Changer ${name}`, unframe: 'Retirer du cadre', nothing: 'Tu n’as pas encore de succès à encadrer. Gagnes-en un à la table et reviens.',
+    wearing: 'Ce que tu utilises', changePrizes: 'Changer les prix', collection: 'Ta collection',
   },
   ranking: {
     toward: (tier) => `Progression vers ${tier}`,
@@ -268,7 +274,7 @@ export const fr: Messages = {
     groups: { jugadas: 'Coups', senas: 'Signes', juicio: 'Bon jeu', lugares: 'Lieux', hazanas: 'Exploits' },
     got: 'Réussi', missing: 'À réussir', secret: 'Succès surprise', secretHint: 'Tu le sauras quand ça t’arrivera.', pin: (name) => `Épingler ${name}`, of: (n, need) => `${n} sur ${need}`, reached: (name) => `Succès ! ${name}`, beyond: 'Hors de la table',
     canPartner: 'Fiche complète : vous pouvez jouer ensemble. À choisir dans l’accueil.', newPartner: (name) => `Fiche complète ! ${name} peut jouer avec toi`,
-    marks: { title: 'Records personnels', hand: 'chinos dans ta donne la plus chère', streak: 'victoires de suite', daily: 'jours de défi de suite', league: 'ta meilleure ligue' },
+    marks: { title: 'Records personnels', played: 'parties jouées', peak: 'ton meilleur score', hand: 'chinos dans ta donne la plus chère', streak: 'victoires de suite', daily: 'jours de défi de suite', league: 'ta meilleure ligue' },
     feats: {
       farol: { name: 'Bluff gagnant', how: 'Réussis un bluff et gagne la partie.' },
       ahorrisi: { name: 'Le tout pour le tout', how: 'Gagne une donne avec l’ahorrisi en jeu. C’est plus facile dans les parties à chicas.' },

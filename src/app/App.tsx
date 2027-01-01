@@ -8,6 +8,7 @@ import { History } from '../screens/History'
 import { Home } from '../screens/Home'
 import { Learn, LessonScreen } from '../screens/Learn'
 import { Notebook } from '../screens/Notebook'
+import { ProfileScreen } from '../screens/Profile'
 import { Ranking } from '../screens/Ranking'
 import { Reference } from '../screens/Reference'
 import { Review } from '../screens/Review'
@@ -56,6 +57,7 @@ function screen(path: string, param: string, extra: string) {
     case 'alacena': return <Cupboard />
     case 'familias': return <Families clan={param} person={extra} />
     case 'invitar': return <Home invited={param} />
+    case 'perfil': return <ProfileScreen />
     case 'ranking': return <Ranking />
     case 'anotador': return <Scorebook />
     case 'reglas': return <Reference />

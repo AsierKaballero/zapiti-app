@@ -106,7 +106,7 @@ export const es = {
     } as Record<FormatId, string>,
     never: '¿No has jugado nunca?', neverHint: 'Empieza por la primera lección',
     realCards: '¿Jugáis con cartas de verdad?', realCardsHint: 'Lleva aquí la cuenta de la partida',
-    leaveTitle: '¿Abandonar la partida?', leaveBody: 'Contará como derrota en el ranking.', stay: 'Seguir jugando',
+    leaveTitle: '¿Abandonar la partida?', leaveBody: 'Contará como derrota en el ranking y como abandono en tu perfil.', stay: 'Seguir jugando',
   },
   learn: {
     lead: 'Ocho lecciones de un par de minutos. Al terminar podrás sentarte en cualquier mesa.',
@@ -137,6 +137,12 @@ export const es = {
     castano: { name: 'Castaño', about: 'Los castañares de San Martín de Trevejo, a los pies del Jálama.' },
     jalama: { name: 'Jálama', about: 'Una de las cumbres más altas de la sierra: Xálima en A Fala.' },
   } as Record<LeagueId, { name: string; about: string }>,
+  profile: {
+    title: 'Tu perfil', edit: 'Cambiar nombre y personaje', editShort: 'Editar', character: 'Tu personaje', characterHint: 'Cuanto más alta sea tu liga, más personajes tendrás para elegir.', noCharacter: 'Elige tu personaje',
+    record: 'Tus partidas', winRate: 'de victorias', won: 'Ganadas', lost: 'Perdidas', abandoned: 'Abandonadas', abandonedNote: 'Abandonar cuenta como derrota en el porcentaje.', score: 'Puntuación',
+    framed: 'Logros enmarcados', frame: 'Enmarcar un logro', change: (name: string) => `Cambiar ${name}`, unframe: 'Quitar del marco', nothing: 'Aún no tienes logros para enmarcar. Consigue uno en la mesa y vuelve.',
+    wearing: 'Lo que llevas puesto', changePrizes: 'Cambiar premios', collection: 'Tu colección',
+  },
   ranking: {
     toward: (tier: string) => `Camino hacia ${tier}`,
     missing: (points: number, tier: string) => `Te faltan ${points} para ${tier}`,
@@ -342,7 +348,7 @@ export const es = {
     groups: { jugadas: 'Jugadas', senas: 'Señas', juicio: 'Buen juego', lugares: 'Lugares', hazanas: 'Hazañas' } as Record<FeatGroup, string>,
     got: 'Conseguido', missing: 'Por conseguir', secret: 'Logro sorpresa', secretHint: 'Lo sabrás cuando te pase.', pin: (name: string) => `Perseguir ${name}`, of: (n: number, need: number) => `${n} de ${need}`, reached: (name: string) => `¡Logro! ${name}`, beyond: 'Fuera de la mesa',
     canPartner: 'Ficha completa: ya puede ser tu pareja. Se elige en Inicio.', newPartner: (name: string) => `¡Ficha completa! ${name} ya puede ser tu pareja`,
-    marks: { title: 'Marcas personales', hand: 'chinos en tu mano más cara', streak: 'victorias seguidas', daily: 'días de reto seguidos', league: 'tu mejor liga' },
+    marks: { title: 'Marcas personales', played: 'partidas jugadas', peak: 'tu puntuación más alta', hand: 'chinos en tu mano más cara', streak: 'victorias seguidas', daily: 'días de reto seguidos', league: 'tu mejor liga' },
     feats: {
       farol: { name: 'Farol ganador', how: 'Cuela un farol y gana la partida.' },
       ahorrisi: { name: 'A por todas', how: 'Gana una mano con el ahorrisi en juego. Es más fácil en partidas a chicas.' },

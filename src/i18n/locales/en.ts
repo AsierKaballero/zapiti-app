@@ -62,7 +62,7 @@ export const en: Messages = {
       chica: 'The first pair to reach 30 chinos wins.', dos: 'The first pair to win two chicas wins.',
     },
     never: 'Never played before?', neverHint: 'Start with the first lesson', realCards: 'Playing with real cards?', realCardsHint: 'Keep the score here',
-    leaveTitle: 'Give up this game?', leaveBody: 'It will count as a loss in the ranking.', stay: 'Keep playing',
+    leaveTitle: 'Give up this game?', leaveBody: 'It will count as a loss in the ranking and as an abandoned game in your profile.', stay: 'Keep playing',
   },
   learn: {
     lead: 'Eight lessons of a couple of minutes each. By the end you can join any table.',
@@ -85,6 +85,12 @@ export const en: Messages = {
     olivo: { name: 'Olive Tree', about: 'The terraces of manzanilla cacereña, the olive behind Gata-Hurdes oil.' },
     castano: { name: 'Chestnut', about: 'The chestnut woods of San Martín de Trevejo, at the foot of Jálama.' },
     jalama: { name: 'Jálama', about: 'One of the highest peaks in the sierra: Xálima in A Fala.' },
+  },
+  profile: {
+    title: 'Your profile', edit: 'Change name and character', editShort: 'Edit', character: 'Your character', characterHint: 'The higher your league, the more characters you can choose from.', noCharacter: 'Choose your character',
+    record: 'Your games', winRate: 'win rate', won: 'Won', lost: 'Lost', abandoned: 'Abandoned', abandonedNote: 'Abandoned games count as losses in the win rate.', score: 'Score',
+    framed: 'Framed achievements', frame: 'Frame an achievement', change: (name) => `Change ${name}`, unframe: 'Take out of the frame', nothing: 'You have no achievements to frame yet. Earn one at the table and come back.',
+    wearing: 'What you are using', changePrizes: 'Change prizes', collection: 'Your collection',
   },
   ranking: {
     toward: (tier) => `Progress to ${tier}`,
@@ -269,7 +275,7 @@ export const en: Messages = {
     groups: { jugadas: 'Plays', senas: 'Signals', juicio: 'Good judgement', lugares: 'Places', hazanas: 'Feats' },
     got: 'Done', missing: 'Not yet', secret: 'Surprise achievement', secretHint: 'You’ll know it when it happens.', pin: (name) => `Pin ${name}`, of: (n, need) => `${n} of ${need}`, reached: (name) => `Achievement! ${name}`, beyond: 'Away from the table',
     canPartner: 'File complete: you can now play as partners. Choose on the home screen.', newPartner: (name) => `File complete! ${name} can now be your partner`,
-    marks: { title: 'Personal bests', hand: 'chinos in your priciest hand', streak: 'wins in a row', daily: 'challenge days in a row', league: 'your best league' },
+    marks: { title: 'Personal bests', played: 'games played', peak: 'your highest score', hand: 'chinos in your priciest hand', streak: 'wins in a row', daily: 'challenge days in a row', league: 'your best league' },
     feats: {
       farol: { name: 'Winning bluff', how: 'Get away with a bluff and win the match.' },
       ahorrisi: { name: 'All in', how: 'Win a hand with ahorrisi in play. It’s easier in full-length matches.' },

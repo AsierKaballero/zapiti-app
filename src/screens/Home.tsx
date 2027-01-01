@@ -13,6 +13,7 @@ import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
 import { skillsFor, tierOf } from '../ranking/leagues'
 import { matchWeight, recordMatch } from '../ranking/ranking'
+import { useAvatar } from '../storage/useAvatar'
 import { useStored } from '../storage/useStored'
 import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
 import { Icon, Segmented, Sheet } from '../ui/bits'
@@ -41,6 +42,7 @@ export function Home({ invited }: { invited?: string }) {
   const tier = tierOf(ranking), best = tierOf({ rating: ranking.rating, tier: ranking.best }).league
   const guest = CHARACTERS.find((c) => c.id === invited && isUnlocked(c.id, openLeague))
   const mates = CHARACTERS.filter((c) => isComplete(open.dossier, c.id) && isUnlocked(c.id, openLeague) && c.id !== guest?.id)
+  const me = useAvatar()
   const partner = mates.find((c) => c.id === settings.partner)
   /** Sin elegir nada, la mesa la pone la liga. */
   const skills = chosen ?? skillsFor(tier)
@@ -60,7 +62,7 @@ export function Home({ invited }: { invited?: string }) {
     if (game) {
       const { rules, scores, chicas } = game.state
       const result = { at: new Date().toISOString(), skills: game.skills, won: false, chicas }
-      setRanking(recordMatch(ranking, { ...result, weight: matchWeight(rules) }))
+      setRanking(recordMatch(ranking, { ...result, abandoned: true, weight: matchWeight(rules) }))
       setGames(archiveGame(games, { ...result, abandoned: true, seed: game.seed, cast: game.cast, rules, scores, hands: game.log ?? [] }))
     }
     setGame(null)
@@ -70,6 +72,7 @@ export function Home({ invited }: { invited?: string }) {
   return (
     <div className="home">
       <header className="hero">
+        <a className="icon-btn me" href={href('perfil')} aria-label={t.profile.title}>{me ? <Retrato who={me} label="" /> : <Icon name="perfil" />}</a>
         <a className="icon-btn settings" href={href('ajustes')} aria-label={t.settings.title}><Icon name="ajustes" /></a>
         <div className="hero-cards" aria-hidden="true"><PlayingCard card="1-espadas" /><PlayingCard card="7-oros" /><PlayingCard card="7-copas" /><PlayingCard card="4-bastos" /></div>
         <h1>{t.home.game}</h1>
