@@ -10,7 +10,7 @@ export interface DailyState {
   stars: readonly number[]
   /** Mano a medias, para seguir donde estaba. */
   current: { state: GameState; log: readonly HandLog[] } | null
-  /** Último día completado, días seguidos y mejor racha. */
+  /** Último día que sumó a la racha, días seguidos y mejor racha. */
   last: string | null
   streak: number
   best: number
@@ -29,16 +29,24 @@ export const openDay = (s: DailyState, day: string): DailyState => (s.day === da
 export const isDone = (s: DailyState): boolean => s.stars.length === CHALLENGE_KINDS.length
 export const sum = (stars: readonly number[]): number => stars.reduce((a, b) => a + b, 0)
 
-/** Racha que sigue viva hoy: se pierde al saltarse un día. */
-export const liveStreak = (s: DailyState, day: string): number => (s.last === day || s.last === dayBefore(day) ? s.streak : 0)
+/** Si hoy ya no queda ninguna mano y no se consiguió ninguna. */
+const failed = (s: DailyState, day: string): boolean => s.day === day && isDone(s) && s.last !== day
 
-/** Anota una mano. Al completar el día cuenta la racha. */
+/** Racha que sigue viva hoy: se pierde al saltarse un día o al fallarlo entero. */
+export const liveStreak = (s: DailyState, day: string): number => (!failed(s, day) && (s.last === day || s.last === dayBefore(day)) ? s.streak : 0)
+
+/** `empezar`: no hay racha. `en-juego`: hay, y hoy falta sumar. `sumado`: hoy ya cuenta. `fallado`: hoy ya no puede contar. */
+export type DayStatus = 'empezar' | 'en-juego' | 'sumado' | 'fallado'
+export const dayStatus = (s: DailyState, day: string): DayStatus => (s.last === day ? 'sumado' : failed(s, day) ? 'fallado' : liveStreak(s, day) ? 'en-juego' : 'empezar')
+
+/** Anota una mano. El día suma a la racha con la primera que se consigue: jugar sin conseguir ninguna no vale. */
 export function addStars(s: DailyState, earned: number): DailyState {
   if (isDone(s) || !s.day) return s
   const next: DailyState = { ...s, stars: [...s.stars, earned], current: null, total: s.total + earned }
-  if (!isDone(next)) return next
+  if (sum(next.stars) === FULL_DAY) next.perfect++
+  if (!sum(next.stars) || s.last === s.day) return next
   const streak = liveStreak(s, s.day) + 1
-  return { ...next, last: s.day, streak, best: Math.max(s.best, streak), perfect: s.perfect + (sum(next.stars) === FULL_DAY ? 1 : 0) }
+  return { ...next, last: s.day, streak, best: Math.max(s.best, streak) }
 }
 
 /** Puntos de ranking al completar el día: uno por estrella y hasta siete por la racha. */

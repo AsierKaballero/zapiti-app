@@ -110,3 +110,4 @@
 /* En pantallas bajas, al acabar la mano la mesa se queda con el sitio de las cartas ya jugadas. */
 @media (max-height: 620px) { .table:not(.en3d) .mine:has(.hand-end) > .hand { display: none; } }
 @media (max-width: 359px) { .controls.answering { flex-wrap: nowrap; gap: 4px; } .controls.answering .act { font-size: .84rem; padding-inline: 3px; min-width: 0; } }
+.table:not(.en3d) .felt:has(.arriba .bubble) .derecha .bubble { top: 74px; }

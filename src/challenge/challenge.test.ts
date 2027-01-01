@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { LocalTable } from '../table'
 import { advise } from '../ai'
 import { CHALLENGE_KINDS, CHALLENGE_RULES, CHALLENGE_SKILLS, challengesFor, seedOf, starsFor, stateOf } from './daily'
-import { addStars, dailyPoints, isDone, liveStreak, NO_DAILY, openDay } from './progress'
+import { addStars, dailyPoints, dayStatus, isDone, liveStreak, NO_DAILY, openDay } from './progress'
 
 const DAYS = Array.from({ length: 12 }, (_, i) => `2027-01-${String(i + 1).padStart(2, '0')}`)
 
@@ -49,7 +49,20 @@ describe('reto diario', () => {
     expect(addStars(s, 3)).toBe(s)
     expect(liveStreak(s, '2027-01-02')).toBe(2)
     expect(liveStreak(s, '2027-01-03')).toBe(0)
-    s = play(s, '2027-01-03', [0, 0, 0])
-    expect([s.streak, s.best, dailyPoints(s)]).toEqual([1, 2, 0])
+  })
+
+  it('el día suma con la primera mano conseguida, y perderlas todas no vale y corta la racha', () => {
+    const play = (s: typeof NO_DAILY, day: string, stars: number[]) => stars.reduce(addStars, openDay(s, day))
+    const first = play(NO_DAILY, '2027-01-01', [0])
+    expect(dayStatus(first, '2027-01-01')).toBe('empezar')
+    const counted = addStars(first, 2)
+    expect([isDone(counted), counted.streak, dayStatus(counted, '2027-01-01')]).toEqual([false, 1, 'sumado'])
+    const full = addStars(counted, 3)
+    expect([full.streak, dailyPoints(full)]).toEqual([1, 5])
+    expect(dayStatus(full, '2027-01-02')).toBe('en-juego')
+    const lost = play(full, '2027-01-02', [0, 0, 0])
+    expect([lost.last, liveStreak(lost, '2027-01-02'), dayStatus(lost, '2027-01-02'), dailyPoints(lost)]).toEqual(['2027-01-01', 0, 'fallado', 0])
+    const back = play(lost, '2027-01-03', [2])
+    expect([back.streak, back.best]).toEqual([1, 1])
   })
 })

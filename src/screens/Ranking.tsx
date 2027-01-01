@@ -6,6 +6,7 @@ import { ladder, START_RATING } from '../ranking/ranking'
 import { useStored } from '../storage/useStored'
 import { Icon, Page } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
+import { StreakPanel } from './DailyStreak'
 
 const shortDate = (iso: string, tag: string) => new Date(iso).toLocaleDateString(tag, { day: 'numeric', month: 'short' })
 
@@ -35,6 +36,7 @@ export function Ranking() {
       </section>
       <p className="lead">{ranking.matches.length ? t.ranking.record(won, ranking.matches.length) : t.ranking.none}{compareTiers(best, tier) > 0 && `. ${t.ranking.bestLeague(tierName(t, best))}`}</p>
       {ranking.bestStreak > 0 && <p className={`streak-line ${ranking.streak > 1 ? 'on' : ''}`}><Icon name="racha" /><span>{t.ranking.streak}: <strong>{ranking.streak}</strong>. {t.ranking.bestStreak}: <strong>{ranking.bestStreak}</strong>.</span></p>}
+      <StreakPanel />
       <section>
         <h2>{t.ranking.leagues}</h2>
         <ol className="leagues">

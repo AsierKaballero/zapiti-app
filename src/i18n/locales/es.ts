@@ -5,6 +5,7 @@ import type { FeltId } from '../../content/prizes'
 import type { FamilyId, TellId } from '../../content/styles'
 import type { Reason } from '../../history/moment'
 import type { ChallengeKind } from '../../challenge/daily'
+import type { DayStatus } from '../../challenge/progress'
 import type { LeagueId } from '../../ranking/leagues'
 import type { FormatId, GestureId, Rank, SenaId, Suit } from '../../engine'
 import type { Speech } from '../../table'
@@ -131,7 +132,7 @@ export const es = {
     missing: (points: number, tier: string) => `Te faltan ${points} para ${tier}`,
     summit: 'Has llegado a la cumbre',
     bestLeague: (tier: string) => `Tu mejor liga: ${tier}`,
-    streak: 'Racha',
+    streak: 'Racha de victorias',
     bestStreak: 'Tu mejor racha',
     leagues: 'Las ligas',
     start: 'Salida',
@@ -277,13 +278,16 @@ export const es = {
     } as Record<Reason, (card: string) => string>,
   },
   daily: {
-    title: 'Reto diario', hint: 'Tres manos, las mismas para todos', done: (stars: number, total: number) => `Hoy: ${stars} de ${total} estrellas`, lead: 'Tres manos preparadas, las mismas para todo el mundo. Dos estrellas por conseguirlo y otra por no cometer fallos.',
+    title: 'Reto diario', done: (stars: number, total: number) => `Hoy: ${stars} de ${total} estrellas`, lead: 'Tres manos preparadas, las mismas para todo el mundo. Dos estrellas por conseguirlo y otra por no cometer fallos.',
     kinds: {
       abre: { name: 'Sales tú', goal: 'Gana la mano. Fíjate en las señas que ya has visto.' }, responde: { name: 'Te cantan truco', goal: 'Decide si quieres. A veces, acertar es retirarse a tiempo.' }, cierra: { name: 'Juegas el tercero', goal: 'Gana la mano ayudando a tu compañero.' },
     } as Record<ChallengeKind, { name: string; goal: string }>,
     start: 'Empezar el reto', resume: 'Seguir el reto', next: 'Mano siguiente', finish: 'Ver el resultado', handOf: (n: number, total: number) => `Mano ${n} de ${total}`, youSaw: (list: string) => `Has visto: ${list}.`,
     success: '¡Conseguido!', fail: 'Esta vez no', wasFold: 'Lo acertado era retirarse.', stars: (n: number) => `${n} ${n === 1 ? 'estrella' : 'estrellas'}`,
     streak: (n: number) => (n === 1 ? 'Llevas 1 día seguido' : `Llevas ${n} días seguidos`), best: (n: number) => `Tu mejor racha: ${n}`, bonus: (n: number) => `+${n} puntos en el ranking`, tomorrow: 'Mañana hay otro reto.',
+    rule: 'Consigue al menos uno de los tres y el día suma a tu racha.', repeat: 'Repetir', repeatHint: 'Puedes repetir las manos ya jugadas. Siempre cuenta tu primer resultado.', repeating: 'Repetición: no cambia tu resultado.', kept: 'Cuenta tu primer resultado', backToDaily: 'Volver al reto',
+    dayCounts: (n: number) => (n === 1 ? '¡Empiezas una racha!' : `¡Racha de ${n} días!`), streakTitle: 'Racha de retos diarios', days: (n: number): string => (n === 1 ? 'día seguido' : 'días seguidos'), toPrize: (n: number, name: string) => `${n === 1 ? 'Falta 1 día' : `Faltan ${n} días`} para el tapete ${name.toLowerCase()}`, go: 'Ir al reto',
+    status: { empezar: 'Consigue una mano y empieza una racha', 'en-juego': 'Consigue una mano hoy para no perder la racha', sumado: 'Hoy ya suma a tu racha', fallado: 'Hoy no ha salido. Mañana, otra oportunidad' } as Record<DayStatus, string>,
     prizes: 'Premios', prizeHint: 'Tapetes para tu mesa. Se eligen en Ajustes.', won: 'Ganado', newPrize: (name: string) => `¡Has ganado el tapete ${name.toLowerCase()}!`,
     goals: { streak: (n: number) => `${n} días seguidos`, perfect: (n: number) => (n === 1 ? 'Un día con todas las estrellas' : `${n} días con todas las estrellas`), total: (n: number) => `${n} estrellas en total` },
     felts: { verde: 'Verde', granate: 'Granate', azul: 'Azul', miel: 'Miel', pizarra: 'Pizarra' } as Record<FeltId, string>,

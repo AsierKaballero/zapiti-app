@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { sameSkill, SKILL_ORDER, topRival, type SkillId, type TableSkills } from '../ai'
 import { go, href } from '../app/router'
-import { dayOf } from '../challenge/daily'
-import { FULL_DAY, isDone, liveStreak, openDay, sum } from '../challenge/progress'
 import { castFor } from '../content/characters'
 import { PLACE_IDS, placeFor, type PlaceId } from '../content/places'
 import { createGame, FORMATS, randomSeed, type FormatId } from '../engine'
@@ -16,6 +14,7 @@ import { Icon, Segmented, Sheet } from '../ui/bits'
 import { LeagueBadge } from '../ui/LeagueBadge'
 import { PlayingCard } from '../ui/PlayingCard'
 import { Retrato } from '../ui/Retrato'
+import { DailyCard } from './DailyStreak'
 
 const SEATS = [[1, 'partner'], [0, 'right'], [2, 'left']] as const
 
@@ -26,9 +25,6 @@ export function Home() {
   const [ranking, setRanking] = useStored('ranking')
   const [settings] = useStored('settings')
   const [lessons] = useStored('lessons')
-  const [saved] = useStored('daily')
-  const today = dayOf(new Date())
-  const daily = openDay(saved, today)
   const [chosen, setChosen] = useState<TableSkills | null>(null)
   const tier = tierOf(ranking)
   /** Sin elegir nada, la mesa la pone la liga. */
@@ -63,6 +59,7 @@ export function Home() {
         <p>{t.home.tagline}</p>
       </header>
       <div className="page">
+        <DailyCard />
         {game ? (
           <section className="panel resume">
             <div className="cast">{castFor(game.seed).map((c) => <Retrato key={c.id} who={c} />)}</div>
@@ -100,7 +97,6 @@ export function Home() {
             <button className="btn primary" onClick={start}>{t.home.sit}</button>
           </section>
         )}
-        <a className="invite daily" href={href('reto')}><Icon name="estrella" /><span><strong>{t.daily.title}</strong><small>{isDone(daily) ? t.daily.done(sum(daily.stars), FULL_DAY) : t.daily.hint}{liveStreak(daily, today) > 0 && `. ${t.daily.streak(liveStreak(daily, today))}`}</small></span></a>
         {lessons.length === 0 && <a className="invite" href={href('aprender')}><Icon name="libro" /><span><strong>{t.home.never}</strong><small>{t.home.neverHint}</small></span></a>}
         {games.length > 0 && <a className="invite" href={href('historial')}><Icon name="historial" /><span><strong>{t.review.invite}</strong><small>{t.review.inviteHint}</small></span></a>}
         <a className="invite" href={href('anotador')}><Icon name="lapiz" /><span><strong>{t.home.realCards}</strong><small>{t.home.realCardsHint}</small></span></a>

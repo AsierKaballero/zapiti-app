@@ -2,8 +2,8 @@
 const QUIET = ['', 'aprender', 'ranking', 'reglas', 'historial', 'reto']
 /** Lo que se guarda solo: se puede recargar mientras la app no está a la vista. */
 const SAVED = [...QUIET, 'mesa', 'ajustes']
-/** La mesa del reto (`reto/mesa`) es una partida como otra cualquiera. */
-const screen = () => { const [name, inner] = window.location.hash.replace(/^#\/?/, '').split('/'); return inner === 'mesa' ? inner : name }
+/** La mesa del reto (`reto/mesa`) es una partida como otra cualquiera. Repetir una mano no se guarda: ahí no se recarga. */
+const screen = () => { const [name, inner] = window.location.hash.replace(/^#\/?/, '').split('/'); return name === 'reto' && inner ? inner : name }
 const canReload = () => (document.visibilityState === 'hidden' ? SAVED : QUIET).includes(screen())
 
 /** Código y estilos con los que se abrió esta página: identifican su versión. */

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { go, href } from '../app/router'
 import { CHALLENGE_KINDS, CHALLENGE_SKILLS, challengesFor, dayOf, MAX_STARS, seedOf, starsFor, stateOf } from '../challenge/daily'
-import { addStars, dailyPoints, FULL_DAY, isDone, liveStreak, openDay, sum } from '../challenge/progress'
+import { addStars, dailyPoints, FULL_DAY, isDone, liveStreak, openDay, sum, type DailyState } from '../challenge/progress'
 import { castFor } from '../content/characters'
 import { PLACE_IDS } from '../content/places'
 import { earnedFelts, FELT_IDS, FELTS, hasFelt } from '../content/prizes'
@@ -39,14 +39,16 @@ export function Daily() {
   return (
     <Page title={t.daily.title} back={href()}>
       <p className="lead">{t.daily.lead}</p>
+      <p className="note">{t.daily.rule}</p>
       <div className="cast">{castFor(seedOf(today)).map((c) => <Retrato key={c.id} who={c} />)}</div>
-      <ol className="trials">{CHALLENGE_KINDS.map((kind, i) => <li key={kind} className={i === state.stars.length ? 'next' : ''}><span className="num">{i + 1}</span><span><strong>{t.daily.kinds[kind].name}</strong><small>{t.daily.kinds[kind].goal}</small></span>{i < state.stars.length && <Stars n={state.stars[i]} />}</li>)}</ol>
+      <ol className="trials">{CHALLENGE_KINDS.map((kind, i) => <li key={kind} className={i === state.stars.length ? 'next' : ''}><span className="num">{i + 1}</span><span><strong>{t.daily.kinds[kind].name}</strong><small>{t.daily.kinds[kind].goal}</small></span>{i < state.stars.length && <span className="side"><Stars n={state.stars[i]} /><a className="again" href={href('reto', 'repetir', String(i + 1))} aria-label={`${t.daily.repeat}: ${t.daily.kinds[kind].name}`}><Icon name="deshacer" />{t.daily.repeat}</a></span>}</li>)}</ol>
+      {state.stars.length > 0 && <p className="hint">{t.daily.repeatHint}</p>}
       {streak > 0 && <p className="streak-line on"><Icon name="racha" /><span>{t.daily.streak(streak)}. {t.daily.best(state.best)}.</span></p>}
       {done ? (
         <section className="panel result">
           <h2>{t.daily.done(total, FULL_DAY)}</h2>
           {dailyPoints(state) > 0 && <p><strong>{t.daily.bonus(dailyPoints(state))}</strong></p>}
-          <p>{t.daily.tomorrow}</p>
+          <p>{total ? t.daily.tomorrow : `${t.daily.status.fallado}.`}</p>
           <button className="btn primary" onClick={share}><Icon name="compartir" />{t.daily.share}</button>
           <p role="status">{status}</p>
         </section>
@@ -71,20 +73,65 @@ export function DailyTable() {
   return isDone(first) ? null : <Trials day={day} start={first.stars.length} />
 }
 
+/** La mesa de una mano del reto, con lo que hay que hacer y lo que ya has visto. */
+function TrialTable({ day, index, table, intro, end }: { day: string; index: number; table: LocalTable; intro?: string; end: (info: HandEndInfo) => ReactNode }) {
+  const { t } = useI18n()
+  const seed = seedOf(day), cast = castFor(seed), { kind, log } = challengesFor(day)[index]
+  const senas = log.events.flatMap((e) => (e.type === 'sena' ? [`${cast[e.seat - 1].name}, ${t.senas[e.sena].toLowerCase()}`] : []))
+  return (
+    <TableView
+      table={table} skills={CHALLENGE_SKILLS} cast={cast} place={{ id: PLACE_IDS[seed % PLACE_IDS.length] }}
+      note={t.daily.handOf(index + 1, CHALLENGE_KINDS.length)}
+      brief={`${intro ? `${intro} ` : ''}${t.daily.kinds[kind].goal} ${t.daily.youSaw(senas.join('; '))}`}
+      end={end}
+    />
+  )
+}
+
+/** Mesa de una mano del día, desde el principio o desde donde se dejó. */
+function tableFor(day: string, index: number, pace: number, saved?: DailyState['current']): LocalTable {
+  const seed = seedOf(day), challenge = challengesFor(day)[index]
+  return new LocalTable({ skills: CHALLENGE_SKILLS, styles: stylesOf(castFor(seed)), seed: seed + index, pace, resume: saved?.state ?? stateOf(challenge), log: saved?.log ?? [challenge.log] })
+}
+
+/** Repite una mano ya jugada hoy. No guarda nada: vale siempre el primer resultado. */
+export function DailyRepeat({ index }: { index: number }) {
+  const { t } = useI18n()
+  const [settings] = useStored('settings')
+  const [day] = useState(() => dayOf(new Date()))
+  const first = openDay(storage.get('daily'), day).stars[index] as number | undefined
+  const [table, setTable] = useState(() => (first === undefined ? null : tableFor(day, index, settings.pace)))
+  useEffect(() => { if (!table) go('reto') }, [table])
+  if (!table || first === undefined) return null
+  return <TrialTable day={day} index={index} table={table} intro={t.daily.repeating} end={({ lines }) => <RepeatEnd stars={() => starsFor(challengesFor(day)[index], table.log().at(-1)!)} first={first} lines={lines} onAgain={() => setTable(tableFor(day, index, settings.pace))} />} />
+}
+
+function RepeatEnd({ stars: count, first, lines, onAgain }: { stars: () => number; first: number; lines: ReactNode; onAgain: () => void }) {
+  const { t } = useI18n()
+  const [stars] = useState(count)
+  return (
+    <div className={`hand-end ${stars ? 'us' : 'them'}`} role="status">
+      <h2>{stars ? t.daily.success : t.daily.fail}</h2>
+      <Stars n={stars} />
+      <p>{t.daily.kept}</p>
+      <Stars n={first} />
+      {lines}
+      <div className="controls"><button className="act gold" onClick={() => go('reto')} autoFocus>{t.daily.backToDaily}</button><button className="act" onClick={onAgain}><Icon name="deshacer" />{t.moment.again}</button></div>
+    </div>
+  )
+}
+
+interface Earned { stars: number; points: number; prizes: string[]; streak: number }
+
 function Trials({ day, start }: { day: string; start: number }) {
   const { t } = useI18n()
   const [settings] = useStored('settings')
-  const seed = seedOf(day)
-  const cast = useMemo(() => castFor(seed), [seed])
   const [index, setIndex] = useState(start)
   const challenge = challengesFor(day)[index]
-  const make = (i: number) => {
-    const c = challengesFor(day)[i], { current } = storage.get('daily')
-    return new LocalTable({ skills: CHALLENGE_SKILLS, styles: stylesOf(cast), seed: seed + i, pace: settings.pace, resume: current?.state ?? stateOf(c), log: current?.log ?? [c.log] })
-  }
+  const make = (i: number) => tableFor(day, i, settings.pace, storage.get('daily').current)
   const [table, setTable] = useState(() => make(start))
   /** Lo ganado en la mano que acaba de terminar. */
-  const [earned, setEarned] = useState<{ stars: number; points: number; prizes: string[] } | null>(null)
+  const [earned, setEarned] = useState<Earned | null>(null)
 
   useEffect(() => {
     let last = ''
@@ -103,7 +150,7 @@ function Trials({ day, start }: { day: string; start: number }) {
       storage.set('daily', after)
       if (points) storage.set('ranking', awardPoints(storage.get('ranking'), points))
       const old = earnedFelts(before)
-      setEarned({ stars, points, prizes: earnedFelts(after).filter((id) => !old.includes(id)).map((id) => t.daily.felts[id]) })
+      setEarned({ stars, points, streak: after.last === before.last ? 0 : after.streak, prizes: earnedFelts(after).filter((id) => !old.includes(id)).map((id) => t.daily.felts[id]) })
     })
   }, [table, day, index, challenge, t])
 
@@ -112,18 +159,10 @@ function Trials({ day, start }: { day: string; start: number }) {
     if (last) { go('reto'); return }
     setEarned(null); setIndex(index + 1); setTable(make(index + 1))
   }
-  const senas = challenge.log.events.flatMap((e) => (e.type === 'sena' ? [`${cast[e.seat - 1].name}, ${t.senas[e.sena].toLowerCase()}`] : []))
-  return (
-    <TableView
-      table={table} skills={CHALLENGE_SKILLS} cast={cast} place={{ id: PLACE_IDS[seed % PLACE_IDS.length] }}
-      note={t.daily.handOf(index + 1, CHALLENGE_KINDS.length)}
-      brief={`${t.daily.kinds[challenge.kind].goal} ${t.daily.youSaw(senas.join('; '))}`}
-      end={(info) => <TrialEnd info={info} earned={earned} fold={challenge.solution === 'retirarse'} last={last} onNext={next} />}
-    />
-  )
+  return <TrialTable day={day} index={index} table={table} end={(info) => <TrialEnd info={info} earned={earned} fold={challenge.solution === 'retirarse'} last={last} onNext={next} />} />
 }
 
-function TrialEnd({ info: { lines, retry }, earned, fold, last, onNext }: { info: HandEndInfo; earned: { stars: number; points: number; prizes: string[] } | null; fold: boolean; last: boolean; onNext: () => void }) {
+function TrialEnd({ info: { lines, retry }, earned, fold, last, onNext }: { info: HandEndInfo; earned: Earned | null; fold: boolean; last: boolean; onNext: () => void }) {
   const { t } = useI18n()
   const stars = earned?.stars ?? 0
   return (
@@ -132,6 +171,7 @@ function TrialEnd({ info: { lines, retry }, earned, fold, last, onNext }: { info
       <Stars n={stars} />
       {!stars && fold && <p>{t.daily.wasFold}</p>}
       {lines}
+      {!!earned?.streak && <p className="moment streak-line on"><Icon name="racha" /><strong>{t.daily.dayCounts(earned.streak)}</strong></p>}
       {!!earned?.points && <p className="moment"><strong>{t.daily.bonus(earned.points)}</strong></p>}
       {earned?.prizes.map((name) => <p key={name} className="moment"><strong>{t.daily.newPrize(name)}</strong></p>)}
       <div className="controls"><button className="act gold" onClick={onNext} autoFocus>{last ? t.daily.finish : t.daily.next}</button>{retry && <button className="act" onClick={retry}><Icon name="deshacer" />{t.moment.retry}</button>}</div>

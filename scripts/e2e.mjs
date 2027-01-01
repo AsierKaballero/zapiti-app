@@ -469,12 +469,39 @@ async function daily(label, viewport) {
   }
   await page.waitForSelector('.result')
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.daily')))
-  check(saved.streak === 1 && saved.stars.length === 3 && saved.current === null, `${label}: el reto cuenta la racha`)
+  check(saved.streak === (saved.total ? 1 : 0) && saved.stars.length === 3 && saved.current === null, `${label}: la racha solo cuenta si se consigue alguna mano`)
   check(!(await overflow(page)), `${label}: el resultado del reto no desborda`)
   await shot(page, `reto-${label}-resultado`)
   await page.goto(`${url}#/reto/mesa`)
   await page.waitForSelector('.trials')
-  check(true, `${label}: el reto de hoy no se puede repetir`)
+  check(true, `${label}: el reto de hoy no se puede volver a puntuar`)
+
+  const kept = () => page.evaluate(() => ['daily', 'ranking'].map((k) => localStorage.getItem(`zapiti.v1.${k}`)).join())
+  const before = await kept()
+  await page.getByRole('link', { name: /^Repetir/ }).first().click()
+  check(await playUntil(page, async () => !!(await page.$('.hand-end'))), `${label}: se repite una mano del reto`)
+  await page.waitForTimeout(400)
+  await shot(page, `reto-${label}-repetida`)
+  check(!(await overflow(page)) && (await page.textContent('.hand-end')).includes('Cuenta tu primer resultado'), `${label}: se avisa de que cuenta el primer resultado`)
+  check(await kept() === before, `${label}: repetir no cambia estrellas, racha ni puntos`)
+  await page.getByRole('button', { name: 'Volver al reto' }).click()
+  await page.waitForSelector('.trials')
+
+  // Ayer se sumó: hoy la racha está en juego, y se ve en Inicio y en el Ranking.
+  await page.evaluate(() => {
+    const d = new Date(); d.setDate(d.getDate() - 1)
+    const last = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+    localStorage.setItem('zapiti.v1.daily', JSON.stringify({ day: last, stars: [3, 2, 0], current: null, last, streak: 5, best: 5, total: 31, perfect: 1 }))
+  })
+  await page.goto(`${url}#/`); await page.reload()
+  const card = page.locator('.daily-card')
+  check((await card.textContent()).includes('para no perder la racha') && (await card.boundingBox()).y + 80 < viewport.height, `${label}: Inicio avisa de la racha sin bajar`)
+  check(!(await overflow(page)), `${label}: Inicio con racha no desborda`)
+  await shot(page, `reto-${label}-racha-inicio`)
+  await page.goto(`${url}#/ranking`)
+  check((await page.textContent('.daily-streak')).includes('Faltan 2 días para el tapete azul'), `${label}: el Ranking dice la racha de retos y el próximo premio`)
+  check(!(await overflow(page)), `${label}: el Ranking con racha no desborda`)
+  await shot(page, `reto-${label}-racha-ranking`)
   await page.context().close()
 }
 

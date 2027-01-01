@@ -18,5 +18,7 @@ export const hasFelt = (id: FeltId, { best, perfect, total }: DailyState): boole
   return !goal || { streak: best, perfect, total }[goal] >= need
 }
 export const earnedFelts = (daily: DailyState): FeltId[] => FELT_IDS.filter((id) => hasFelt(id, daily))
+/** El próximo tapete que da la racha, si queda alguno. */
+export const nextStreakFelt = (daily: DailyState): FeltId | null => FELT_IDS.find((id) => FELTS[id].goal === 'streak' && !hasFelt(id, daily)) ?? null
 /** El elegido, si existe y se ha ganado. */
 export const feltFor = (chosen: string, daily: DailyState): FeltId => earnedFelts(daily).find((id) => id === chosen) ?? 'verde'

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useI18n } from '../i18n/useI18n'
-import { Daily, DailyTable } from '../screens/Daily'
+import { Daily, DailyRepeat, DailyTable } from '../screens/Daily'
 import { History } from '../screens/History'
 import { Home } from '../screens/Home'
 import { Learn, LessonScreen } from '../screens/Learn'
@@ -22,13 +22,14 @@ const NAV: readonly { path: string; label: 'play' | 'learn' | 'ranking' | 'score
 ]
 
 export function App() {
-  const [path = '', param = ''] = useRoute()
+  const [path = '', param = '', extra = ''] = useRoute()
   const { t, tag } = useI18n()
   useEffect(() => { document.documentElement.lang = tag }, [tag])
   useEffect(() => { window.scrollTo(0, 0) }, [path, param])
   // La mesa y las lecciones ocupan toda la pantalla.
   if (path === 'mesa') return <Table />
   if (path === 'reto' && param === 'mesa') return <DailyTable />
+  if (path === 'reto' && param === 'repetir') return <DailyRepeat key={extra} index={Number(extra) - 1} />
   if (path === 'leccion') return <LessonScreen key={param} id={param} />
   if (path === 'repaso') return <Review key={param} id={param} />
   return (
