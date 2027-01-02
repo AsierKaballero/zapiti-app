@@ -2,7 +2,7 @@
  * Sonidos de la mesa. Se fabrican con el sintetizador del navegador: no hay archivos que descargar
  * y funcionan sin conexión. Solo suena lo que pasa: no hay ruido de fondo. Grabaciones de verdad pueden sustituirlos uno a uno sin tocar a quien los pide.
  */
-export type SoundId = 'baraja' | 'roce' | 'golpe' | 'nudillos' | 'chinos' | 'murmullo' | 'aplauso' | 'lamento' | 'campana' | 'loza'
+export type SoundId = 'baraja' | 'roce' | 'golpe' | 'nudillos' | 'chinos' | 'murmullo' | 'aplauso' | 'lamento' | 'campana' | 'loza' | 'tamboril' | 'maullido'
 
 let ctx: AudioContext | null = null
 let noise: AudioBuffer | null = null
@@ -52,6 +52,12 @@ const MAKE: Record<SoundId, (a: AudioContext, force: number) => void> = {
   aplauso: (a, k) => { for (let i = 0; i < 10 + k * 26; i++) hiss(a, { at: 0.05 + Math.random() * (0.6 + k * 0.7), dur: 0.035, gain: 0.03 + Math.random() * 0.05, freq: 1000 + Math.random() * 1100, q: 1.4 }) },
   campana: (a) => { for (const [i, base] of [392, 494, 392, 587].entries()) for (const [f, g] of [[.5, .05], [1, .09], [1.19, .045], [1.5, .03], [2, .035], [2.74, .015]]) tone(a, { at: i * .42, dur: 1.9 / f ** .5, gain: g, freq: base * f }) },
   loza: (a) => { tone(a, { dur: 0.10, gain: 0.16, freq: 190, to: 120 }); for (const f of [1150, 1840]) tone(a, { at: 0.01, dur: 0.14, gain: 0.035, freq: f, to: f * 0.97 }) },
+  /** Cuatro compases de flauta y tamboril. */
+  tamboril: (a) => {
+    for (let i = 0; i < 8; i++) { const at = i * .26, k = i % 2 ? .6 : 1; tone(a, { at, dur: .14, gain: .26 * k, freq: 175, to: 105 }); hiss(a, { at, dur: .06, gain: .10 * k, freq: 1900, q: .7 }) }
+    for (const [i, f] of [784, 880, 988, 784, 1047, 988, 880, 784].entries()) { tone(a, { at: i * .26, dur: .25, gain: .05, freq: f }, 'triangle'); hiss(a, { at: i * .26, dur: .2, gain: .012, freq: f * 2, q: 6 }, .03) }
+  },
+  maullido: (a) => { tone(a, { dur: .18, gain: .05, freq: 520, to: 860 }, 'triangle'); tone(a, { at: .16, dur: .34, gain: .06, freq: 860, to: 430 }, 'triangle') },
   lamento: (a, k) => { for (const f of [330, 262, 392]) hiss(a, { at: Math.random() * 0.1, dur: 0.75, gain: 0.05 + k * 0.05, freq: f * 1.25, to: f * 0.8, q: 9 }, 0.15) },
 }
 

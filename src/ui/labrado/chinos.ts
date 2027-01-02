@@ -32,4 +32,4 @@ export function chino({ color, edge, art }: Chinos, lado: number): HTMLCanvasEle
 /** La pirrita: una perra de cobre, la moneda del mercado. */
 const PIRRITA: Chinos = { color: '#c8763c', edge: '#6a3313', art: 'perrita' }
 export const pirritaUrl = () => chinoUrl(PIRRITA)
-export const chinoUrl = (look: Chinos) => direccion(`chino ${look.art}`, () => chino(look, 144))
+export const chinoUrl = (look: Chinos, lado = 144) => direccion(`chino ${look.art} ${lado}`, () => chino(look, lado))

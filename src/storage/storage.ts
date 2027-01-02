@@ -64,6 +64,8 @@ export interface Settings {
   pinned: FeatId | null
   /** Artículo del mercado para el que se ahorra: lo que falta se ve en Inicio. */
   wish: GoodId | null
+  /** El mercado, en lista en vez de paseando por la plaza. */
+  marketList: boolean
   /** Modo de prueba. Se lee con `isTesting` (`src/app/testing.ts`), que lo apaga en la versión final. */
   testing: boolean
 }
@@ -110,7 +112,7 @@ export interface Schema {
 }
 
 export const DEFAULTS: Schema = {
-  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, outfit: 'propio', felt: 'verde', deck: 'comun', back: 'rombos', chinos: 'laton', title: null, emblem: null, frame: 'madera', celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, wish: null, testing: true },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, outfit: 'propio', felt: 'verde', deck: 'comun', back: 'rombos', chinos: 'laton', title: null, emblem: null, frame: 'madera', celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, wish: null, marketList: false, testing: true },
   ranking: INITIAL_RANKING,
   lessons: [],
   quiz: [],

@@ -633,6 +633,12 @@ export const en: Messages = {
     rule: 'Pirritas are earned by playing, never with money, and what you buy only changes how you look.', once: 'Each league and each achievement pays only once. A single game gives no pirritas, win or lose.',
     testing: (n) => `Test mode: you have ${n} extra pirritas to try everything. These purchases don’t spend yours and vanish when you turn it off in Settings.`, emptyTrial: 'Return test purchases',
     upTo: (a, b) => `${a} to ${b}`, manyReasons: (n) => `For ${n} things you had already achieved`,
+    /** Paseando por la plaza. Lo que dicen el tendero (`pick`, `short`, `later`, `sold`) y la gente se va turnando. */
+    live: {
+      walk: 'Stroll around the square', list: 'View as a list', loading: 'Setting up the stalls…', hint: 'Swipe to stroll. Tap a stall, or anyone you want to greet.', touch: 'Tap anything to see it up close', turn: 'Drag to turn it', leave: 'Put it back', previous: 'Previous stall', next: 'Next stall',
+      pick: ['You have a good eye!', 'Go on, pick it up.', 'I sell a lot of those.', 'Have a good look at both sides.'], short: ['I’ll keep it for you.', 'A couple of challenges and it’s yours.'], later: ['That one isn’t in for you yet.', 'Move up a league and I’ll bring it out.'], sold: ['Enjoy it!', 'It’s a deal!', 'It suits you perfectly!'],
+      folk: ['Good morning!', 'Have you tried the cheese?', 'There’s a game at the bar tonight.', 'The square smells wonderful today!', 'I only came to look…', 'I know a 4 of clubs when I see one.', 'We should play some Zápiti!', 'I’ll take some olives and go.'], kids: ['Will you buy me a sweet?', 'Tag, you’re it!'], cat: 'Meow!', music: 'Come on, dance!',
+    },
     ways: { title: 'How to earn them', daily: 'Daily challenge', dailyHint: 'The three hands of the day, with at least one won', league: 'Climb a league', leagueHint: (tier) => `Next: ${tier}`, feats: 'Completed achievements', milestones: 'Map, words, tour and quizzes', lessons: 'Lessons', lessonsHint: 'Finish every one in Learn' },
   },
   guide: {

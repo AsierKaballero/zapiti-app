@@ -718,6 +718,12 @@ export const es = {
     rule: 'Las pirritas se ganan jugando, nunca con dinero, y lo que compras solo cambia tu aspecto.', once: 'Cada liga y cada logro pagan una sola vez. Una partida suelta no da pirritas, se gane o se pierda.',
     testing: (n: number) => `Modo de prueba: tienes ${n} pirritas de más para probarlo todo. Estas compras no gastan las tuyas y desaparecen al apagarlo en Ajustes.`, emptyTrial: 'Devolver lo comprado de prueba',
     upTo: (a: number, b: number) => `De ${a} a ${b}`, manyReasons: (n: number) => `Por ${n} cosas que ya habías conseguido`,
+    /** Paseando por la plaza. Lo que dicen el tendero (`pick`, `short`, `later`, `sold`) y la gente se va turnando. */
+    live: {
+      walk: 'Pasear por la plaza', list: 'Ver en lista', loading: 'Montando los puestos…', hint: 'Desliza para pasear. Toca un puesto, o a quien quieras saludar.', touch: 'Toca lo que quieras ver de cerca', turn: 'Arrástralo para girarlo', leave: 'Dejarlo en el mostrador', previous: 'Puesto anterior', next: 'Puesto siguiente',
+      pick: ['¡Buen ojo tienes!', 'Cógelo, cógelo sin miedo.', 'De eso vendo mucho.', 'Míralo bien por los dos lados.'] as readonly string[], short: ['Te lo guardo hasta que juntes.', 'Un par de retos y es tuyo.'] as readonly string[], later: ['Ese aún no me ha llegado para ti.', 'Sube de liga y te lo saco.'] as readonly string[], sold: ['¡Que lo disfrutes!', '¡Trato hecho!', '¡Te va que ni pintado!'] as readonly string[],
+      folk: ['¡Buenos días nos dé Dios!', '¿Has probado el queso?', 'Esta tarde, partida en el bar.', '¡Qué bien huele hoy la plaza!', 'Yo venía solo a mirar…', 'El 4 de bastos me lo sé yo.', '¡A ver si nos echamos un zápiti!', 'Me llevo aceitunas y me voy.'] as readonly string[], kids: ['¿Me compras un dulce?', '¡Tú la llevas!'] as readonly string[], cat: '¡Miau!', music: '¡Venga, a bailar!',
+    },
     ways: { title: 'Cómo se ganan', daily: 'Reto diario', dailyHint: 'Las tres manos del día, con al menos una conseguida', league: 'Subir de liga', leagueHint: (tier: string) => `La siguiente: ${tier}`, feats: 'Logros completos', milestones: 'Mapa, palabras, gira y preguntas', lessons: 'Lecciones', lessonsHint: 'Acaba todas las de Aprender' },
   },
   /** Primera partida guiada. `mate` es el nombre de la compañera. */

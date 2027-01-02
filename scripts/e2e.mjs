@@ -430,6 +430,8 @@ async function scene() {
   await old.getByRole('button', { name: 'Sentarse a la mesa' }).click()
   await old.waitForSelector('.table:not(.en3d) .seat svg.portrait', { timeout: 30000 })
   check(true, 'escena: sin WebGL se juega en la mesa plana')
+  await old.goto(`${url}#/mercado`)
+  check(await appears(old.locator('.stalls')) && !(await old.getByRole('button', { name: 'Pasear por la plaza' }).count()), 'escena: y el mercado va en lista')
   await old.context().close()
 }
 
@@ -879,6 +881,50 @@ async function market(label, viewport) {
   await page.context().close()
 }
 
+/** Pasear por el mercado en 3D: la plaza, los puestos, lo que se coge y el camino de vuelta con el botón del teléfono. */
+async function stroll(label, viewport) {
+  const page = await open(viewport, `paseo ${label}`, 'es-ES', { flat: false }), at = async (hash) => page.waitForFunction((h) => location.hash === h, hash, { timeout: 5000 }).then(() => true, () => false)
+  const paseo = (f) => page.evaluate(`(${f})(window.zapitiPaseo)`), { width, height } = viewport
+  page.setDefaultTimeout(30000)
+  await page.click('a[href="#/mercado"]')
+  await page.waitForSelector('.plaza.lista', { timeout: 60000 })
+  check((await page.locator('.sign').count()) === 4 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: la plaza se abre con sus cuatro puestos`)
+  await shot(page, `paseo-${label}-plaza`)
+  const start = await paseo((p) => p.s)
+  const slide = async (from, to) => { await page.mouse.move(width * from, height * .6); await page.mouse.down(); await page.mouse.move(width * to, height * .6, { steps: 4 }); await page.mouse.up() }
+  await slide(.8, .2)
+  check((await paseo((p) => p.s)) > start + .3 && await at('#/mercado'), `${label}: deslizando se anda por la plaza`)
+  await slide(.2, .8); await slide(.2, .8); await page.waitForTimeout(3000)
+  // Se toca el toldo, no el rótulo.
+  const sign = await page.getByRole('button', { name: 'Ropa de domingo' }).boundingBox()
+  await page.mouse.click(Math.min(width - 10, Math.max(10, sign.x + sign.width / 2)), sign.y + sign.height + 12)
+  check(await at('#/mercado/ropa') && await appears(page.locator('.plaza-says span')), `${label}: al acercarse, el tendero saluda`)
+  await page.getByRole('button', { name: 'Puesto siguiente' }).click()
+  check(await at('#/mercado/forja'), `${label}: se pasa de un puesto al de al lado`)
+  await page.waitForTimeout(4000)
+  check((await page.locator('.ticket:not(.fuera)').count()) === 10 && await page.evaluate(() => [...document.querySelectorAll('.ticket > span')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight })), `${label}: todo lo del puesto se ve, con su precio`)
+  await shot(page, `paseo-${label}-puesto`)
+  // Se toca el artículo, no un botón: lo que recibe el dedo es su etiqueta, pegada a él.
+  await page.getByRole('button', { name: /^Trucha/ }).click()
+  check(await at('#/mercado/forja/emblem-trucha') && await appears(page.locator('.spoken')), `${label}: se coge del mostrador y el tendero lo comenta`)
+  await page.waitForTimeout(1500)
+  const before = await paseo((p) => p.giro.y)
+  await page.mouse.move(width * .3, height * .35); await page.mouse.down(); await page.mouse.move(width * .45, height * .35, { steps: 3 }); await page.mouse.up()
+  check((await paseo((p) => p.giro.y)) !== before, `${label}: lo que se tiene en la mano se gira`)
+  await page.getByRole('button', { name: 'Comprar' }).click()
+  await page.getByRole('button', { name: 'Ponérmelo' }).click()
+  check(await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.settings')).emblem === 'trucha'), `${label}: se compra y se pone sin salir de la plaza`)
+  await shot(page, `paseo-${label}-en-la-mano`)
+  await page.goBack(); const stall = await at('#/mercado/forja')
+  await page.goBack(); const square = await at('#/mercado')
+  check(stall && square, `${label}: atrás deja el artículo y luego se aparta del puesto`)
+  await page.getByRole('button', { name: 'Ver en lista' }).click()
+  check(await appears(page.locator('.stalls')), `${label}: se puede ver en lista`)
+  await page.getByRole('button', { name: 'Pasear por la plaza' }).click()
+  check(await appears(page.locator('.plaza')), `${label}: y volver a pasear`)
+  await page.context().close()
+}
+
 /** La gira: qué está abierto, quién se sienta, lo que se gana y cómo se acaba. */
 async function tour(label, viewport) {
   const page = await open(viewport, `gira ${label}`)
@@ -1115,6 +1161,7 @@ const suites = {
   'perfil-movil': () => profile('movil', sizes.movil), 'perfil-pequeno': () => profile('pequeno', sizes.pequeno),
   'expresiones-movil': () => expressions('movil', sizes.movil), 'expresiones-pequeno': () => expressions('pequeno', sizes.pequeno),
   'mercado-movil': () => market('movil', sizes.movil), 'mercado-pequeno': () => market('pequeno', sizes.pequeno),
+  'paseo-movil': () => stroll('movil', sizes.movil), 'paseo-horizontal': () => stroll('horizontal', sizes.horizontal),
   'gira-movil': () => tour('movil', sizes.movil), 'gira-pequeno': () => tour('pequeno', sizes.pequeno),
   guardado: oldSaves, prueba: testing, gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'guiada-movil': () => guided('movil', sizes.movil), 'guiada-pequeno': () => guided('pequeno', sizes.pequeno),
@@ -1130,11 +1177,13 @@ const run = async (names) => {
   await Promise.all(Array.from({ length: TOGETHER }, worker))
 }
 // Las partidas van contra reloj: los idiomas esperan para no quitarles CPU.
-await run(Object.keys(suites).filter((name) => !['idiomas', 'escena', 'actualiza'].includes(name)))
+await run(Object.keys(suites).filter((name) => !['idiomas', 'escena', 'actualiza'].includes(name) && !name.startsWith('paseo')))
 // Descarga la app entera varias veces con plazo: junto a las partidas no le daba tiempo.
 await run(['actualiza'])
 await run(['idiomas'])
 await run(['escena'])
+await run(['paseo-movil'])
+await run(['paseo-horizontal'])
 await browser.close()
 await server.close()
 if (errors.length) { console.error('\nFallos:\n' + [...new Set(errors)].join('\n')); process.exit(1) }

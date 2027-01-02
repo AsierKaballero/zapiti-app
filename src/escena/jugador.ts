@@ -96,6 +96,8 @@ export class Jugador {
   alcanza: T.Vector3 | null = null
   /** Con los brazos caídos, para las fotos. */
   private reposo = false
+  /** De pie, con las manos vacías: los brazos cuelgan salvo cuando hace algo. */
+  private suelto = false
   private inclina = 0
   /** A la colmenera siempre la ronda una abeja. */
   private abeja?: T.Group
@@ -188,6 +190,8 @@ export class Jugador {
   asiente() { this.nod = 1 }
   /** Deja la postura ya hecha, para una foto. */
   posa() { this.reposo = true; this.t = 0; this.blink = 99; for (let i = 0; i < 90; i++) { this.sac = { x: 0, y: 0, n: 9 }; this.update(.04) } }
+  /** Está de pie, sin cartas: atiende un puesto o se prueba ropa. */
+  dePie() { this.sinPiernas(); this.suelto = true }
   /** Las piernas van sentadas: en un plano corto, las rodillas asoman por abajo. */
   sinPiernas() { this.piernas.visible = false }
   /** Lo deja en un maniquí de madera, sin cara ni pelo, para enseñar la ropa. */
@@ -252,7 +256,7 @@ export class Jugador {
     const libre = this.brazos[1], carta = this.brazos[-1], hace = g && libre.tiene(g) ? g : null, vaiven = Math.sin(t * 1.7) * .012
     if (this.reposo) { carta.ve(REPOSO, dt); libre.ve(hace ? { ...GESTO, agarre: hace } : REPOSO, dt); return }
     const tell = !g && this.tell ? DELATA[this.tell] : null, alza = this.tell === 'cartas' && !g ? .34 : 0
-    carta.ve({ ...ABANICO, en: [ABANICO.en[0], ABANICO.en[1] + vaiven + alza, ABANICO.en[2] - alza * .3] }, dt)
+    if (this.suelto) { carta.ve(REPOSO, dt); if (!m) { libre.ve(REPOSO, dt); return } } else carta.ve({ ...ABANICO, en: [ABANICO.en[0], ABANICO.en[1] + vaiven + alza, ABANICO.en[2] - alza * .3] }, dt)
     if (this.alcanza) { const p = this.body.parent!.worldToLocal(this.alcanza.clone()); libre.ve({ en: [p.x, p.y, p.z], punta: [-.25, -.25, 1], palma: [0, -1, -.25], codo: [.8, -.2, 0], agarre: 'plana', prisa: 26 }, dt) }
     else if ((tell || m) && !hace) { const p = (m ?? tell)!, u = Math.sin(t * p.ritmo), v = p.va; libre.ve({ ...p, en: [p.en[0] + v[0] * u, p.en[1] + v[1] * (p.ritmo > 12 ? Math.abs(u) : u), p.en[2] + v[2] * u], prisa: m?.prisa ?? (p.ritmo > 12 ? 24 : 12) }, dt) }
     else libre.ve(hace ? { ...GESTO, giro: Math.sin(t * 5) * .035, agarre: hace } : MESA, dt)

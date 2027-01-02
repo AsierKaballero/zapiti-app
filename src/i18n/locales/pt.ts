@@ -631,6 +631,12 @@ export const pt: Messages = {
     rule: 'As pirritas ganham-se a jogar, nunca com dinheiro, e o que compras só muda o teu aspeto.', once: 'Cada liga e cada conquista pagam uma só vez. Um jogo isolado não dá pirritas, quer se ganhe quer se perca.',
     testing: (n) => `Modo de teste: tens mais ${n} pirritas para experimentar tudo. Estas compras não gastam as tuas e desaparecem ao desligá-lo nas Definições.`, emptyTrial: 'Devolver as compras de teste',
     upTo: (a, b) => `De ${a} a ${b}`, manyReasons: (n) => `Por ${n} coisas que já tinhas conseguido`,
+    /** Paseando por la plaza. Lo que dicen el tendero (`pick`, `short`, `later`, `sold`) y la gente se va turnando. */
+    live: {
+      walk: 'Passear pela praça', list: 'Ver em lista', loading: 'A montar as bancas…', hint: 'Desliza para passear. Toca numa banca ou em quem queiras cumprimentar.', touch: 'Toca no que quiseres ver de perto', turn: 'Arrasta para rodar', leave: 'Deixar na banca', previous: 'Banca anterior', next: 'Banca seguinte',
+      pick: ['Tens bom olho!', 'Pega, pega sem medo.', 'Disso vendo muito.', 'Vê bem dos dois lados.'], short: ['Guardo-to até juntares.', 'Mais uns desafios e é teu.'], later: ['Esse ainda não chegou para ti.', 'Sobe de liga e eu trago-o.'], sold: ['Bom proveito!', 'Negócio fechado!', 'Fica-te mesmo bem!'],
+      folk: ['Muito bom dia!', 'Já provaste o queijo?', 'Logo há jogo no bar.', 'Que bem cheira hoje a praça!', 'Eu só vinha ver…', 'O 4 de paus conheço-o eu.', 'Temos de jogar um zápiti!', 'Levo azeitonas e vou andando.'], kids: ['Compras-me um doce?', 'Estás tu!'], cat: 'Miau!', music: 'Vá, toca a dançar!',
+    },
     ways: { title: 'Como se ganham', daily: 'Desafio diário', dailyHint: 'As três mãos do dia, com pelo menos uma conseguida', league: 'Subir de liga', leagueHint: (tier) => `A seguinte: ${tier}`, feats: 'Conquistas completas', milestones: 'Mapa, palavras, volta e perguntas', lessons: 'Lições', lessonsHint: 'Acaba todas as de Aprender' },
   },
   guide: {

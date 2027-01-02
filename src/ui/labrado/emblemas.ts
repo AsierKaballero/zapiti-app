@@ -30,4 +30,4 @@ function emblema({ color, rim, art }: Emblem, lado: number): HTMLCanvasElement {
   x.globalCompositeOperation = 'destination-in'; x.beginPath(); x.arc(lado / 2, lado / 2, lado / 2 - .5, 0, 6.2832); x.fill()
   return c
 }
-export const emblemaUrl = (e: Emblem) => direccion(`emblema ${e.art}`, () => emblema(e, 192))
+export const emblemaUrl = (e: Emblem, lado = 192) => direccion(`emblema ${e.art} ${lado}`, () => emblema(e, lado))
