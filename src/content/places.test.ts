@@ -39,7 +39,7 @@ describe('escenarios', () => {
   })
   it('lo jugado al atardecer no se pierde', () => {
     expect(resolvePlace('campo-tarde', 'bronce')).toBe('campo-siega')
-    expect(completeWins({ olivar: 3, 'olivar-tarde': 2, 'olivar-vareo': 1, luna: 9 })).toEqual({ olivar: 3, 'olivar-vareo': 3 })
+    expect(completeWins({ olivar: 3, 'olivar-tarde': 2, 'olivar-vareo': 1, luna: 9 })).toEqual({ olivar: 3, 'olivar-vareo': 3, luna: 9 })
   })
 })
 

@@ -27,8 +27,9 @@ export type PlaceWins = Partial<Record<Variant, number>>
 /** Hasta enero de 2027 cuatro sitios tenían una variante al atardecer. Lo jugado en ella pasa a la que más se le parece. */
 const LEGACY: Readonly<Record<string, Variant>> = { 'olivar-tarde': 'olivar-vareo', 'campo-tarde': 'campo-siega', 'campanario-tarde': 'campanario-sanjuan', 'ermita-tarde': 'ermita-romeria' }
 const known = (id: string | undefined): Variant | undefined => VARIANTS.find((v) => v === id) ?? (id ? LEGACY[id] : undefined)
+/** Lo que no se reconoce se conserva: puede ser de una versión más nueva. */
 export const completeWins = (saved: Readonly<Record<string, number>>): PlaceWins =>
-  Object.entries(saved).reduce<PlaceWins>((wins, [id, n]) => { const v = known(id); return v ? { ...wins, [v]: (wins[v] ?? 0) + n } : wins }, {})
+  Object.entries(saved).reduce<PlaceWins>((wins, [id, n]) => { const v = known(id) ?? (id as Variant); return { ...wins, [v]: (wins[v] ?? 0) + n } }, {})
 
 /** Dónde se juega en cada liga: cada ascenso de liga estrena escenario. */
 const LEAGUE_PLACES: Record<LeagueId, Variant> = {

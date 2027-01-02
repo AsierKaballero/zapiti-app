@@ -1,4 +1,4 @@
-import { sameSkill, type SkillId, type TableSkills } from '../ai'
+import { sameSkill, SKILLS, type SkillId, type TableSkills } from '../ai'
 import type { GiftId } from '../clans/clans'
 import type { DossierState } from '../achievements/dossier'
 import type { FeatId, FeatState } from '../achievements/feats'
@@ -10,7 +10,7 @@ import type { CharacterId } from '../content/characters'
 import { completeWins, type PlaceWins, type Variant } from '../content/places'
 import type { PrizeIds } from '../content/prizes'
 import type { WordId } from '../content/words'
-import type { GameState } from '../engine'
+import { DEFAULT_RULES, viewFor, type GameState } from '../engine'
 import type { ArchivedGame } from '../history/archive'
 import type { HandLog } from '../history/log'
 import type { LocaleId } from '../i18n'
@@ -57,6 +57,8 @@ export interface Settings {
   /** Modo de prueba. Se lee con `isTesting` (`src/app/testing.ts`), que lo apaga en la versión final. */
   testing: boolean
 }
+
+type SavedGame = NonNullable<Schema['game']>
 
 /** Todo lo que se guarda. Una clave por apartado, para poder sincronizarlos por separado más adelante. */
 export interface Schema {
@@ -112,15 +114,19 @@ export const DEFAULTS: Schema = {
 /** Persistencia mínima: hoy `localStorage`; mañana, almacenamiento nativo o una cuenta. */
 export interface Backend {
   read(key: string): string | null
-  write(key: string, value: string): void
+  /** `false`: no cabe. */
+  write(key: string, value: string): boolean | void
 }
 
 const PREFIX = 'zapiti.v1.'
 
 const browser: Backend = {
   read: (key) => { try { return localStorage.getItem(PREFIX + key) } catch { return null } },
-  write: (key, value) => { try { localStorage.setItem(PREFIX + key, value) } catch { /* modo privado o sin espacio: se sigue sin guardar */ } },
+  write: (key, value) => { try { localStorage.setItem(PREFIX + key, value); return true } catch (e) { return !(e instanceof DOMException && e.name === 'QuotaExceededError') /* en modo privado se sigue sin guardar */ } },
 }
+
+/** Donde se aparta lo que esta versión no sabe leer, para no escribir encima y que otra pueda recuperarlo. */
+export const RESCUE = 'rescate.'
 
 export class Storage {
   private cache: Partial<Schema> = {}
@@ -138,7 +144,15 @@ export class Storage {
 
   set<K extends keyof Schema>(key: K, value: Schema[K]): void {
     this.cache[key] = value
-    this.backend.write(key, JSON.stringify(value))
+    // La foto del personaje se puede volver a hacer: no quita sitio a lo demás.
+    while (this.backend.write(key, JSON.stringify(this.cache[key])) === false && key !== 'portrait' && this.makeRoom());
+    this.listeners.forEach((l) => l())
+  }
+
+  /** Otra pestaña ha guardado algo: se vuelve a leer, para no escribir encima con lo de antes. */
+  refresh(key: string): void {
+    if (!(key in this.cache)) return
+    delete this.cache[key as keyof Schema]
     this.listeners.forEach((l) => l())
   }
 
@@ -147,21 +161,41 @@ export class Storage {
     return () => this.listeners.delete(listener)
   }
 
+  /** Deja sitio a la partida en curso y a los premios a costa de la foto y de las partidas más antiguas del historial. */
+  private makeRoom(): boolean {
+    const games = this.get('games')
+    if (this.get('portrait')) this.cache.portrait = null
+    else if (games.length > 1) this.cache.games = games.slice(0, Math.ceil(games.length / 2))
+    else return false
+    this.backend.write('portrait', JSON.stringify(this.cache.portrait))
+    this.backend.write('games', JSON.stringify(this.cache.games))
+    return true
+  }
+
   private load<K extends keyof Schema>(key: K): Schema[K] {
     const raw = this.backend.read(key)
     const fallback = DEFAULTS[key]
     if (raw === null) return fallback
     try {
       const value = migrate(key, JSON.parse(raw), () => this.get('games')) as Schema[K]
+      if (fallback !== null && (value === null || typeof value !== typeof fallback || Array.isArray(value) !== Array.isArray(fallback))) throw new Error(`${key}: ilegible`)
       // Los ajustes nuevos toman su valor por defecto en datos antiguos.
       return fallback && value && typeof fallback === 'object' && !Array.isArray(fallback) ? { ...fallback, ...value } : value
     } catch {
+      this.backend.write(RESCUE + key, raw)
       return fallback
     }
   }
 }
 
-/** Adapta lo guardado por versiones anteriores. */
+/** Una mano guardada, lista para seguir: las reglas nuevas toman su valor por defecto. Si no se puede seguir, lanza un error, porque bloquearía la mesa. */
+function playable(saved: GameState): GameState {
+  const state = { ...saved, rules: { ...DEFAULT_RULES, ...saved.rules } }
+  viewFor(state, 0)
+  return state
+}
+
+/** Adapta lo guardado por versiones anteriores. Si lanza un error, lo guardado se aparta y ese apartado empieza de cero. */
 function migrate(key: keyof Schema, value: unknown, games: () => readonly ArchivedGame[]): unknown {
   // «Tú» era el nombre por defecto; ahora depende del idioma.
   if (key === 'settings' && (value as Settings | null)?.name === 'Tú') return { ...(value as Settings), name: '' }
@@ -169,10 +203,18 @@ function migrate(key: keyof Schema, value: unknown, games: () => readonly Archiv
   if (key === 'ranking' && value) return completeRanking(value as RankingState, (value as RankingState).totals ? [] : games().filter((g) => g.abandoned).map((g) => g.at))
   // Victorias de cuando había variantes al atardecer.
   if (key === 'places' && value) return completeWins(value as Record<string, number>)
+  if (key === 'daily' && (value as DailyState | null)?.current) {
+    const daily = value as DailyState, { current } = daily
+    // Si la mano a medias no se puede seguir, se repite; la racha y las estrellas no se tocan.
+    try { return { ...daily, current: { ...current, state: playable(current!.state) } } } catch { return { ...daily, current: null } }
+  }
   // Partidas de cuando toda la mesa tenía el mismo nivel.
   if (key !== 'game' || !value) return value
-  const { skill, ...game } = value as { skill?: SkillId }
-  return skill ? { ...game, skills: sameSkill(skill) } : value
+  const { skill, ...game } = value as SavedGame & { skill?: SkillId }
+  const skills = skill ? sameSkill(skill) : game.skills
+  if (skills.length !== 3 || !skills.every((s) => Object.hasOwn(SKILLS, s))) throw new Error('game: nivel desconocido')
+  return { ...game, skills, state: playable(game.state) }
 }
 
 export const storage = new Storage()
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key?.startsWith(PREFIX)) storage.refresh(e.key.slice(PREFIX.length)) })
