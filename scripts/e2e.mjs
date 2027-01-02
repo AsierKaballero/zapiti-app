@@ -192,6 +192,8 @@ async function game(label, viewport) {
   check(!(await overflow(page)), `${label}: la mesa no desborda`)
   await shot(page, `mesa-${label}-final`)
   if (!(await page.$('.hand-end h2:has-text("artida")'))) {
+    // En pausa: si no, entre leer el marcador y recargar un rival puede subir la apuesta.
+    await page.click('.score .icon-btn')
     const before = await page.textContent('.score')
     await page.reload()
     await page.waitForSelector('.score')
@@ -353,11 +355,11 @@ async function reviewLanguages() {
   }))
 }
 
-/** Echa una carta en cuanto toca. Si antes un rival apuesta, hay que contestarle o la partida no sigue. */
+/** Echa una carta en cuanto toca. Sin tarjeta gráfica la mesa en 3D va varias veces más despacio que el reloj: se espera con holgura. Si antes un rival apuesta, hay que contestarle o la partida no sigue. */
 async function playCard(page) {
   const card = page.locator('.mine > .hand button:enabled').first()
   const pending = page.locator('.hand-end button, .controls button.act.gold').first()
-  for (const end = Date.now() + 60000; Date.now() < end; await page.waitForTimeout(250)) {
+  for (const end = Date.now() + 150000; Date.now() < end; await page.waitForTimeout(250)) {
     if (await card.isVisible()) return card.click({ timeout: 15000 })
     if (await pending.isVisible()) await pending.click({ timeout: 2000 }).catch(() => {})
   }
