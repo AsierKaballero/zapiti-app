@@ -5,7 +5,7 @@ import type { Variant } from '../content/places'
 import { senaById, strength, type CardId, type Seat } from '../engine'
 import type { FamilyId, TellId } from '../content/styles'
 import { brilliant, finale, tension, type TableSnapshot } from '../table'
-import { Mesa, type EstadoMesa } from './mesa'
+import { Mesa, type EstadoMesa, type Propio } from './mesa'
 
 type Reparto = readonly { id: string; tell: TellId; humor: FamilyId }[]
 
@@ -24,9 +24,10 @@ function estado({ view, watched, gaze, shownRound, bubbles, treats }: TableSnaps
 }
 
 /** La mesa en 3D. Se descarga aparte: el resto de la app no carga three.js. */
-export default function Escena({ snap, cast, place, felt, back, sierra, gifts, celebration, paused, onHit, onReady, onFail }: { snap: TableSnapshot; cast: Reparto; place: Variant; felt: Felt; back: Back; sierra: readonly CardId[]; gifts: readonly Gift[]; celebration: PrizeIds['celebration']; paused: boolean; onHit: (power: number, seat: Seat) => void; onReady: () => void; onFail: () => void }) {
+export default function Escena({ snap, cast, propio = null, presenta = false, place, felt, back, sierra, gifts, celebration, paused, onHit, onReady, onFail }: { snap: TableSnapshot; cast: Reparto; /** Tu personaje, si se sienta contigo. */ propio?: Propio | null; /** Empezar enseñándolo de frente. */ presenta?: boolean; place: Variant; felt: Felt; back: Back; sierra: readonly CardId[]; gifts: readonly Gift[]; celebration: PrizeIds['celebration']; paused: boolean; onHit: (power: number, seat: Seat) => void; onReady: () => void; onFail: () => void }) {
   const ancla = useRef<HTMLSpanElement>(null)
   const mesa = useRef<Mesa | null>(null)
+  const abre = useRef(presenta)
   const ultimo = useRef({ snap, cast })
   const avisa = useRef({ onHit, onReady, onFail })
   /** La mesa se vuelve a montar solo si cambia quién se sienta. */
@@ -47,15 +48,15 @@ export default function Escena({ snap, cast, place, felt, back, sierra, gifts, c
     try {
       m = new Mesa(host, c)
       const nueva = m
-      nueva.carga(sentados.current, place, felt, back, sierra, gifts, celebration).then(() => {
+      nueva.carga(sentados.current, place, felt, back, sierra, gifts, celebration, propio, abre.current).then(() => {
         if (!vivo) return
         mesa.current = nueva
         nueva.alGolpear = (fuerza, seat) => avisa.current.onHit(fuerza, seat)
         Object.assign(window, { zapitiMesa: nueva })
-        nueva.pon(estado(ultimo.current.snap, ultimo.current.cast)); nueva.arranca(); avisa.current.onReady()
+        nueva.pon(estado(ultimo.current.snap, ultimo.current.cast)); nueva.arranca(); avisa.current.onReady(); abre.current = false
       }).catch(falla)
     } catch (e) { falla(e) }
     return () => { vivo = false; mesa.current = null; m?.destruye(); c.remove() }
-  }, [ids, place, felt, back, sierra, gifts, celebration])
+  }, [ids, place, felt, back, sierra, gifts, celebration, propio])
   return <span ref={ancla} hidden />
 }

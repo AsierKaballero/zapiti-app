@@ -13,6 +13,7 @@ import type { HandLog } from '../../history/log'
 import { cardWithArticle } from '../../i18n'
 import { useI18n } from '../../i18n/useI18n'
 import { useSierraCards } from '../../storage/useDeck'
+import { useAvatar, useOutfit, useTraits } from '../../storage/useAvatar'
 import { useGifts } from '../../storage/useGifts'
 import { useStored } from '../../storage/useStored'
 import { useUnlocked } from '../../storage/useUnlocked'
@@ -31,6 +32,7 @@ import { useTableSound } from './useTableSound'
 import { TreatArt } from '../../ui/TreatArt'
 import { boastOf, expressionOf, sayingOf, tellOf } from './voice'
 
+const NOBODY = { id: 'propio', name: '' } as const
 const Escena = lazy(() => import('../../escena/Escena'))
 /** Si la mesa en 3D no se puede descargar o falla, se juega en la plana. */
 class SinEscena extends Component<{ onFail: () => void; children: ReactNode }> {
@@ -84,6 +86,11 @@ export function TableView({ table, skills, cast, place, note, brief, controls, c
   const { view } = snap
   const [scene, setScene] = useState<'cargando' | 'lista' | 'no'>(settings.table3d ? 'cargando' : 'no')
   const felt = lookOf('felt', settings.felt, progress), back = lookOf('back', settings.back, progress)
+  const me = useAvatar(), outfit = useOutfit(), traits = useTraits(me ?? NOBODY)
+  const propio = useMemo(() => (me ? { id: me.id, atuendo: outfit, rasgos: traits } : null), [me, outfit, traits])
+  /** Al empezar una partida se te ve de frente; el reloj espera a que la cámara vuelva a su sitio. */
+  const [opening, setOpening] = useState(() => !!me && settings.table3d && view.handNumber <= 1 && view.cardCounts.every((n) => n === 3) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => { if (!opening || scene === 'cargando') return; const id = setTimeout(() => setOpening(false), scene === 'no' ? 0 : 2400); return () => clearTimeout(id) }, [opening, scene])
   const feltRef = useFelt(felt, scene === 'no')
   /** Como los regalos: no cambia en mitad de la partida. */
   const [celebration] = useState(() => worn('celebration', settings.celebration, progress)!)
@@ -94,7 +101,7 @@ export function TableView({ table, skills, cast, place, note, brief, controls, c
   useEffect(() => { onHit.current = hit })
 
   useEffect(() => {
-    if (paused || scene === 'cargando') return
+    if (paused || scene === 'cargando' || opening) return
     let last = performance.now()
     const timer = setInterval(() => {
       const now = performance.now()
@@ -103,7 +110,7 @@ export function TableView({ table, skills, cast, place, note, brief, controls, c
       last = now
     }, 60)
     return () => clearInterval(timer)
-  }, [active, paused, scene])
+  }, [active, paused, scene, opening])
 
   const names = [settings.name || t.common.you, ...cast.map((c) => c.name)]
   const allowed = (when: typeof settings.tips, easy: boolean) => when === 'siempre' || (when === 'aprendiz' && easy)
@@ -132,8 +139,8 @@ export function TableView({ table, skills, cast, place, note, brief, controls, c
   const ids = useMemo(() => cast.map((c) => ({ id: c.id, tell: styleOf(c).tell, humor: styleOf(c).family })), [cast])
 
   return (
-    <div className={`table ${scene === 'no' ? '' : `en3d ${scene}`}`} style={{ '--felt': felt.color, '--felt-2': felt.dark } as React.CSSProperties}>
-      {scene !== 'no' && <SinEscena onFail={() => setScene('no')}><Suspense fallback={null}><Escena snap={snap} cast={ids} place={place} felt={felt} back={back} sierra={sierra} gifts={gifts} celebration={celebration} paused={paused} onHit={(power, seat) => onHit.current(power, seat === 0)} onReady={() => setScene('lista')} onFail={() => setScene('no')} /></Suspense></SinEscena>}
+    <div className={`table ${scene === 'no' ? '' : `en3d ${scene}`} ${opening ? 'abriendo' : ''}`} style={{ '--felt': felt.color, '--felt-2': felt.dark } as React.CSSProperties}>
+      {scene !== 'no' && <SinEscena onFail={() => setScene('no')}><Suspense fallback={null}><Escena snap={snap} cast={ids} propio={propio} presenta={opening} place={place} felt={felt} back={back} sierra={sierra} gifts={gifts} celebration={celebration} paused={paused} onHit={(power, seat) => onHit.current(power, seat === 0)} onReady={() => setScene('lista')} onFail={() => setScene('no')} /></Suspense></SinEscena>}
       {scene === 'cargando' && <p className="preparando" role="status">{t.places[place]}</p>}
       <header className="score">
         <button className="icon-btn" onClick={() => setPaused(true)} aria-label={t.table.pause}><Icon name="reglas" /></button>

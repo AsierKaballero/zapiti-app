@@ -7,6 +7,7 @@ import type { Back, Felt, PrizeIds } from '../content/prizes'
 import { ALTO_CARTA, Baraja, posa, rectangulo } from './carta'
 import { sinAmontonar } from './regalos'
 import type { ExpressionId, Treat } from '../table'
+import type { Traits } from '../profile/traits'
 import { Convites } from './convites'
 import { Jugador } from './jugador'
 import { montaLugar } from './lugares'
@@ -55,10 +56,17 @@ export interface EstadoMesa {
 /** Quién ocupa un asiento: su modelo y su carácter. */
 export interface Sentado { id: string; humor: FamilyId }
 
+/** Quien representa al jugador, con lo que lleva puesto. */
+export interface Propio { id: string; atuendo: string | null; rasgos: Traits | null }
+
 type Rival = 1 | 2 | 3
 const RIVALES: readonly Rival[] = [1, 2, 3]
 /** Sitio de cada uno: x, z, giro y tamaño. */
 const SITIO: Record<Rival, { x: number; z: number; giro: number; s: number }> = { 1: { x: 3.14, z: .30, giro: -.92, s: .80 }, 2: { x: 0, z: -3.78, giro: 0, s: .92 }, 3: { x: -3.14, z: .30, giro: .92, s: .80 } }
+/** El tuyo: de espaldas a la cámara y hacia una esquina, para que no tape las cartas. */
+const MIO = { x: -1.95, z: 6.3, giro: Math.PI - .32, s: .74 }
+/** Al abrir la mesa se te ve de frente unos segundos y luego la cámara pasa a tu espalda. */
+const APERTURA = { p: new T.Vector3(1.6, 3.4, -2.2), t: new T.Vector3(-1.5, 1.35, 6), quieta: 1.6 }
 /** Tablero: ancho, fondo y centro. Cada uno se sienta fuera de su borde. */
 const TABLA = { w: 4.6, d: 8.2, z: 1.0 }
 /** Dónde cae la carta de cada uno sobre el tapete: x, z y giro. */
@@ -87,7 +95,11 @@ export class Mesa {
   private scene = new T.Scene()
   private camera = new T.PerspectiveCamera(30, 1, 2, 130)
   private jugadores = {} as Record<Rival, Jugador>
+  private yo: Jugador | null = null
   private abanicos = {} as Record<Rival, T.Group[]>
+  /** Segundos que le quedan al plano de apertura. */
+  private apertura = 0
+  private misCartas: T.Group[] = []
   private baraja = new Baraja()
   private lugar!: Escenario
   private key = new T.DirectionalLight()
@@ -137,20 +149,21 @@ export class Mesa {
   }
 
   /** Descarga y monta todo. Si algo falla, quien la usa vuelve a la mesa plana. */
-  async carga(reparto: readonly Sentado[], place: Variant, felt: Felt, reverso: Back, sierra: readonly CardId[], regalos: readonly Gift[], celebracion: PrizeIds['celebration']) {
+  async carga(reparto: readonly Sentado[], place: Variant, felt: Felt, reverso: Back, sierra: readonly CardId[], regalos: readonly Gift[], celebracion: PrizeIds['celebration'], propio: Propio | null = null, presenta = false) {
     const mats = materiales()
-    const [gente] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1].id, mats))), this.baraja.prepara(reverso, sierra), cargaVecinos()])
+    const [gente, yo] = await Promise.all([Promise.all(RIVALES.map((s) => Jugador.crea(reparto[s - 1].id, mats))), propio && Jugador.crea(propio.id, mats, propio), this.baraja.prepara(reverso, sierra), cargaVecinos()])
     // El turno sale de quién se sienta: no cambia si la mesa se vuelve a montar a mitad de partida.
     const turno = reparto.map((c) => c.id).join('').split('').reduce((n, l) => n + l.charCodeAt(0), 0)
     this.reparto = reparto; this.scene.add(this.convites.group)
     this.entorno(); this.luces(place, sinAmontonar(regalos.map((g) => g.id), turno), celebracion); this.tablero(felt)
-    RIVALES.forEach((s, i) => {
-      const ch = this.jugadores[s] = gente[i], p = SITIO[s]
-      ch.alza = .17
+    const sienta = (ch: Jugador, p: { x: number; z: number; giro: number; s: number }) => {
       ch.root.position.set(p.x, ALTO * p.s, p.z); ch.root.rotation.y = p.giro; ch.root.scale.setScalar(p.s); ch.root.add(silla((F - ALTO * p.s) / p.s)); this.scene.add(ch.root)
-      this.abanicos[s] = [0, 1, 2].map((k) => { const c = this.baraja.tapada(); c.position.set(-.42 + (k - 1) * .22, 2.16 - Math.abs(k - 1) * .04, 1.20 + k * .025); c.rotation.set(-.20, 0, (1 - k) * .24); c.scale.setScalar(.62); ch.busto.add(c); return c })
-    })
+      return [0, 1, 2].map((k) => { const c = this.baraja.tapada(); c.position.set(-.42 + (k - 1) * .22, 2.16 - Math.abs(k - 1) * .04, 1.20 + k * .025); c.rotation.set(-.20, 0, (1 - k) * .24); c.scale.setScalar(.62); ch.busto.add(c); return c })
+    }
+    RIVALES.forEach((s, i) => { const ch = this.jugadores[s] = gente[i]; ch.alza = .17; this.abanicos[s] = sienta(ch, SITIO[s]) })
+    if (yo) { this.yo = yo; this.misCartas = sienta(yo, MIO) }
     this.escucha(); this.mide(); this.pose.p.copy(this.casa.p); this.pose.t.copy(this.casa.t)
+    if (yo && presenta && !this.quieto) { this.apertura = APERTURA.quieta; this.pose.p.copy(APERTURA.p); this.pose.t.copy(APERTURA.t) }
     await this.renderer.compileAsync(this.scene, this.camera)
   }
 
@@ -209,12 +222,14 @@ export class Mesa {
       if (nuevo.hablan.includes(s) && !antes.hablan.includes(s)) ch.habla()
       this.abanicos[s].forEach((c, i) => { c.visible = i < nuevo.cuantas[s] })
     }
+    this.misCartas.forEach((c, i) => { c.visible = i < nuevo.cuantas[0] })
+    if (nuevo.hablan.includes(0) && !antes.hablan.includes(0)) this.yo?.habla()
     if (nuevo.mira !== null && antes.mira === null) { this.yaw = 0; this.encuadra() }
     if (nuevo.ganador !== null && antes.ganador === null) for (const s of RIVALES) if ((s % 2) === nuevo.ganador) this.jugadores[s].asiente()
     if (nuevo.tension !== antes.tension) this.lugar.atiende(nuevo.tension)
     // La sorpresa llega cuando la carta cae, no cuando sale de la mano.
     if (nuevo.brilla && nuevo.brilla !== antes.brilla) this.luego(() => { for (const s of RIVALES) this.jugadores[s].asiente(); this.lugar.celebra(.4) }, 900)
-    if (nuevo.final && !antes.final) { const { winner, force } = nuevo.final; if (force) this.luego(() => { for (const s of RIVALES) this.vive(s, s % 2 === winner, force, nuevo.mano); this.lugar.celebra(force); if (winner === 0) this.lugar.gana() }, 700) }
+    if (nuevo.final && !antes.final) { const { winner, force } = nuevo.final; if (force) this.luego(() => { for (const s of RIVALES) this.vive(s, s % 2 === winner, force, nuevo.mano); this.yo?.reacciona(winner === 0 ? 'puno' : 'hombros', .9 + force * 1.3); this.lugar.celebra(force); if (winner === 0) this.lugar.gana() }, 700) }
     for (const { id, seat, que } of nuevo.expresan) if (seat && !antes.expresan.some((x) => x.id === id)) this.expresa(seat as Rival, que)
     if (nuevo.convites !== antes.convites) this.convites.pon(nuevo.convites.map((x) => ({ ...x, de: this.manos(x.from) })))
     const quedan = new Set(nuevo.ronda.map((p) => p.card))
@@ -273,6 +288,7 @@ export class Mesa {
   /** Mueve las cartas en juego. La mano del rival persigue a su carta hasta que la suelta. */
   private mueveCartas(dt: number) {
     for (const s of RIVALES) this.jugadores[s].alcanza = null
+    if (this.yo) this.yo.alcanza = null
     this.echadas = this.echadas.filter((v) => {
       v.t = this.quieto ? 1 : Math.min(1, v.t + dt / v.dura)
       const w = Math.max(0, (v.t - v.coge) / (1 - v.coge)), b = this.sitio(v.f), h = suave(0, .94, w), { c, a } = v
@@ -282,6 +298,8 @@ export class Mesa {
       c.position.y = w < .58 ? T.MathUtils.lerp(a.p.y, alto, 1 - (1 - w / .58) ** 2) : T.MathUtils.lerp(alto, b.p.y, ((w - .58) / .42) ** 2.4)
       c.quaternion.slerpQuaternions(a.q, b.q, suave(.12, .96, w)); c.scale.setScalar(T.MathUtils.lerp(a.s, b.s, h))
       if (v.f.seat && w < .93) { const o = SITIO[v.f.seat as Rival], atras = new T.Vector3(o.x - c.position.x, 0, o.z - c.position.z).normalize().multiplyScalar(.34 + h * .5); this.jugadores[v.f.seat as Rival].alcanza = c.position.clone().add(atras).setY(Math.max(.16, c.position.y + .10)) }
+      // La tuya llega desde tu mano en pantalla: tu personaje solo alarga el brazo para plantarla.
+      if (!v.f.seat && this.yo && w > .2) this.yo.alcanza = new T.Vector3(MIO.x - b.p.x, 0, MIO.z - b.p.z).normalize().multiplyScalar(.9).add(b.p).setY(Math.max(.2, Math.min(1.1, c.position.y)))
       if (v.t < 1) return true
       posa(v.c, true); v.f.posada = 0; v.f.fuerza = 1; this.golpe(b.p, v.f)
       return false
@@ -342,11 +360,17 @@ export class Mesa {
       const s = SITIO[mira as Rival], d = Math.max(this.alBorde ? 10.2 : 8.6, 2.15 / (Math.tan(Math.PI / 12) * this.aspecto)) * s.s / .85, h = new T.Vector3(s.x, (ALTO - .62) * s.s, s.z)
       P = h.clone().add(new T.Vector3(Math.sin(s.giro * .55) * d, d * .16, Math.cos(s.giro * .55) * d)); L = h.clone().add(new T.Vector3(0, this.alBorde ? -.75 : -.45, 0))
     }
+    if (this.apertura > 0 && !mira) { this.apertura -= dt; P = APERTURA.p; L = APERTURA.t }
     const k = this.quieto ? 1 : 1 - Math.exp(-5.5 * dt); this.pose.p.lerp(P, k); this.pose.t.lerp(L, k); this.camera.position.copy(this.pose.p); if (this.temblor) this.camera.position.y += Math.sin(this.temblor * 14) * this.temblor * .022; this.camera.lookAt(this.pose.t); this.camera.updateMatrixWorld()
     for (const s of RIVALES) {
       // De quien no miras no se sabe qué hace: solo se le ve atento a la mesa.
       const v = this.mirada(s, mira === s && miraA !== null ? miraA : 'mesa'), ch = this.jugadores[s]
       ch.gaze = { x: v[0] + (mira === s ? 0 : Math.sin(ahora / 2600 + s * 2) * .12), y: v[1] }; ch.update(dt)
+    }
+    if (this.yo) {
+      // Mira la mesa y, de reojo, a unos y a otros. Al acercarse a alguien se quita de delante.
+      this.yo.root.visible = this.foco < .2
+      this.yo.gaze = { x: this.apertura > 0 ? .1 : Math.sin(ahora / 2100) * .3, y: .06 }; this.yo.update(dt)
     }
     // El entorno sigue vivo, pero se calma cuando miras a alguien.
     this.calma += ((this.quieto ? 0 : mira ? .4 : 1) - this.calma) * Math.min(1, dt * 2); this.lugar.update(dt * this.calma)
@@ -424,7 +448,7 @@ export class Mesa {
       this.raf = requestAnimationFrame(loop)
       if (this.pausa || document.hidden) { last = ahora; this.q.n = 0; return }
       const dt = Math.max(0, Math.min(.05, (ahora - last) / 1000)); last = ahora
-      this.actualiza(dt); this.rotula(); this.dibuja(); this.ajusta(ahora)
+      this.ajusta(ahora); this.actualiza(dt); this.rotula(); this.dibuja()
     }
     this.raf = requestAnimationFrame(loop)
   }

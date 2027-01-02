@@ -76,6 +76,8 @@
 .en3d .seat .portrait { display: none; }
 .en3d .seat .name { position: absolute; left: var(--n, 0); top: calc(var(--r, 50px) * -1 - 4px); transform: translate(-50%, -100%); margin: 0; white-space: nowrap; pointer-events: none; }
 .en3d .seat.watched .name { display: none; }
+/* Mientras se te ve de frente, solo quedan el marcador y tus cartas. */
+.en3d .seat, .en3d .mine > :not(.hand) { transition: opacity .35s; } .abriendo .seat, .abriendo .mine > :not(.hand) { opacity: 0; pointer-events: none; }
 .en3d .seat .caption { position: absolute; left: var(--n, 0); right: auto; top: calc(var(--r, 50px) * -1 - 6px); transform: translate(-50%, -100%); margin: 0; font-size: 1.05rem; padding: 4px 13px; pointer-events: none; }
 .en3d .seat .bubble { inset: auto auto calc(var(--r, 50px) * .62) 0; translate: -50% 0; pointer-events: none; }
 .en3d .seat.watched .bubble { bottom: calc(var(--r, 50px) * .3); }
