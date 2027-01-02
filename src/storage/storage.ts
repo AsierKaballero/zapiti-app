@@ -2,6 +2,7 @@ import { sameSkill, SKILLS, type SkillId, type TableSkills } from '../ai'
 import type { GiftId } from '../clans/clans'
 import type { DossierState } from '../achievements/dossier'
 import type { FeatId, FeatState } from '../achievements/feats'
+import type { MateState } from '../achievements/mates'
 import { NO_DEEDS, type Deeds } from '../achievements/milestones'
 import { NO_RECORDS, type Records } from '../achievements/records'
 import { NO_DAILY, type DailyState } from '../challenge/progress'
@@ -80,6 +81,8 @@ export interface Schema {
   /** Lo averiguado de cada personaje y los logros por jugadas. */
   dossier: DossierState
   feats: FeatState
+  /** Lo jugado de pareja con cada uno. */
+  mates: MateState
   /** Palabras de A Fala apuntadas en el cuaderno. */
   words: WordId[]
   /** Partidas ganadas en cada variante de cada escenario. */
@@ -108,6 +111,7 @@ export const DEFAULTS: Schema = {
   guide: NO_GUIDE,
   dossier: {},
   feats: {},
+  mates: {},
   words: [],
   places: {},
   tour: {},

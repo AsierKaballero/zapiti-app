@@ -707,9 +707,14 @@ async function achievements(label, viewport) {
   // Con una ficha completa se elige pareja en Inicio.
   await put('dossier', { ovidio: { games: 4, won: 2, tells: 5, said: 1, solo: 1 }, nico: { games: 1, won: 0, tells: 0, said: 1 } })
   await page.goto(`${url}#/`); await page.reload()
-  const mate = page.locator('.where', { hasText: 'Tu compañero' }).locator('select')
-  check((await mate.locator('option').allTextContents()).join() === 'Quien toque,Ovidio', `${label}: solo se elige de pareja a quien tiene la ficha completa`)
-  await mate.selectOption('ovidio')
+  const mate = page.locator('.mate-now')
+  await mate.click(); await page.waitForSelector('.mates')
+  check((await page.locator('.mates button strong').allTextContents()).join() === 'Quien toque,Ovidio', `${label}: solo se elige de pareja a quien tiene la ficha completa`)
+  check((await page.locator('.mates .far').allTextContents()).some((x) => x.includes('Nico') && x.includes('Le faltan')) && (await page.textContent('dialog')).includes('vecinos por conocer'), `${label}: y se ve a quién le falta poco`)
+  check((await page.locator('.mates .eye').count()) === 2 && !(await overflow(page)), `${label}: cada compañero enseña su ojo para las señas`)
+  await shot(page, `logros-${label}-companeros`)
+  await page.locator('.mates button', { hasText: 'Ovidio' }).click()
+  check((await mate.textContent()).includes('Ovidio'), `${label}: la pareja elegida queda a la vista`)
   check(!(await overflow(page)), `${label}: elegir pareja no desborda`)
   await mate.scrollIntoViewIfNeeded(); await shot(page, `logros-${label}-pareja`)
   await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
@@ -949,7 +954,7 @@ async function testing() {
     await visit('#/logros/rivales'); const files = await page.locator('.file.locked').count()
     await visit('#/logros/premios'); await page.waitForSelector('.prizes'); const prizes = await page.locator('.prizes li > div:not(.won)').count()
     await visit('#/cuaderno/leyendas'); await page.waitForSelector('.notebook, .stamps, .page li'); const pages = await page.locator('.page li.locked').count()
-    await visit('#/'); return { unmet, files, prizes, pages, mates: await page.locator('.where select').count() }
+    await visit('#/'); return { unmet, files, prizes, pages, mates: await page.locator('.mate-now').count() }
   }
   await turn('Sí')
   const all = await look()

@@ -308,3 +308,58 @@ describe('expresiones', () => {
     expect(said(new LocalTable({ skills: sameSkill('maestro'), seed: 4, greeting, resume: t.save(), log: t.log() }))).toBe(false)
   })
 })
+
+describe('tu compañero cuenta lo que cree ver', () => {
+  const avisos = (t: LocalTable) => t.log().flatMap((h) => h.events.filter((e) => e.type === 'aviso' && e.seat === 2))
+  const table = (seed: number, eye: number, skill: SkillId = 'aprendiz') => {
+    const style = { play: NEUTRAL, shows: 'farol' as const, sight: { eye, boast: 0 } }
+    return new LocalTable({ skills: sameSkill(skill), styles: [style, style, style], seed })
+  }
+  /** Avisos en los primeros segundos de muchas manos. */
+  const heard = (eye: number, skill?: SkillId) => Array.from({ length: 60 }, (_, seed) => { const t = table(seed, eye, skill); run(t, 7000); return avisos(t).length }).reduce((a, b) => a + b, 0)
+  const spoken = (eye: number) => {
+    for (let seed = 0; ; seed++) {
+      const t = table(seed, eye)
+      for (let i = 0; i < 90 && !avisos(t).length; i++) t.tick(100)
+      if (avisos(t).length) return t
+    }
+  }
+
+  it('habla de los rivales, diciendo lo seguro que está, y tú lo sabes desde entonces', () => {
+    const t = spoken(1), [event] = avisos(t)
+    if (event.type !== 'aviso') throw new Error('no es un aviso')
+    expect([1, 3]).toContain(event.about.from)
+    expect(event.about.sure).toBeDefined()
+    const { bubbles, seen, tellable } = t.getSnapshot()
+    expect(bubbles).toContainEqual(expect.objectContaining({ seat: 2, about: event.about }))
+    expect(seen).toContainEqual({ ...event.about, told: true })
+    expect(tellable).toEqual([])
+  })
+
+  it('con mejor ojo cuenta más, y contra expertos cualquiera cuenta menos', () => {
+    expect(heard(1)).toBeGreaterThan(heard(0.25))
+    expect(heard(0.25)).toBeGreaterThan(heard(0.25, 'experto'))
+  })
+
+  it('si le convidas mientras cuenta una seña, te lo agradece al acabar', () => {
+    const t = spoken(1)
+    t.send({ type: 'express', id: 'pitarra' })
+    let thanked = false
+    run(t, 5500, () => { thanked ||= t.getSnapshot().bubbles.some((b) => b.seat === 2 && 'express' in b) })
+    expect(thanked).toBe(true)
+  })
+
+  it('en la partida guiada se calla', () => {
+    const style = { play: NEUTRAL, shows: 'farol' as const, sight: null }
+    for (let seed = 0; seed < 20; seed++) { const t = new LocalTable({ skills: sameSkill('aprendiz'), styles: [style, style, style], seed }); run(t, 7000); expect(avisos(t)).toEqual([]) }
+  })
+
+  it('al reanudar se acuerda de lo que contó, sin repetirlo', () => {
+    const t = spoken(1)
+    const again = new LocalTable({ skills: sameSkill('aprendiz'), seed: 1, resume: t.save(), log: t.log() })
+    expect(again.getSnapshot().seen).toEqual(t.getSnapshot().seen)
+    run(again, 3000)
+    const said = avisos(again).map((e) => e.type === 'aviso' && `${e.about.from}${e.about.sena}`)
+    expect(new Set(said).size).toBe(said.length)
+  })
+})

@@ -56,6 +56,15 @@ export const fr: Messages = {
   },
   placeNames: { bar: 'La place', olivar: 'L’oliveraie', boiga: 'La cave à vin', campo: 'La campagne', campanario: 'Le clocher', ermita: 'L’ermitage', ayuntamiento: 'La mairie' },
   places: { bar: 'Le bar de la place', 'bar-fiestas': 'La place en fête', 'bar-quintos': 'La fête des quintos', olivar: 'Oliveraie en saison', 'olivar-flor': 'Oliveraie en fleurs', 'olivar-vareo': 'Récolte des olives', boiga: 'Cave à vin', 'boiga-vendimia': 'Cave pendant les vendanges', 'boiga-pitarra': 'Cave, dégustation de la pitarra', campo: 'Campagne au temps des glands', 'campo-primavera': 'Campagne au printemps', 'campo-siega': 'Campagne à la moisson', campanario: 'Clocher', 'campanario-nieve': 'Clocher sous la neige', 'campanario-sanjuan': 'Clocher à la Saint-Jean', ermita: 'Ermitage', 'ermita-romeria': 'Ermitage en pèlerinage', 'ermita-calbotes': 'Ermitage, châtaignes grillées', ayuntamiento: 'Mairie', 'ayuntamiento-boda': 'Mariage à la mairie', 'ayuntamiento-navidad': 'Mairie à Noël' },
+  mates: {
+    pick: 'Choisis ton partenaire', lead: 'Il annoncera à voix haute les signes qu’il croit voir chez tes adversaires. Meilleur est son œil, plus il en voit et moins il se trompe. Aux niveaux élevés, ils durent moins et se voient moins bien.',
+    eye: ['Œil faible', 'Œil moyen', 'Bon œil', 'Très bon œil', 'Œil de lynx'], eyeLabel: (n, max) => `Œil pour les signes : ${n} sur ${max}`,
+    temper: { cauto: 'Reste prudent : en sait plus qu’il ne dit.', justo: 'Dit ce qu’il voit, ni plus ni moins.', echado: 'S’emballe : peut être sûr de lui et se tromper.' },
+    hits: (right, calls) => `Avec toi : ${right} signes justes sur ${calls}`,
+    left: (n) => (n === 1 ? 'Il manque 1 élément à sa fiche' : `Il manque ${n} éléments à sa fiche`), unmet: (n) => (n === 1 ? 'Il te reste 1 voisin à rencontrer.' : `Il te reste ${n} voisins à rencontrer.`),
+    verdict: { acierto: (mate, who) => `${mate} a bien lu le signe de ${who}.`, confusion: (mate, who) => `${mate} a mal lu le signe de ${who}.`, engano: (mate, who) => `${mate} avait bien vu le signe, mais ${who} vous trompait.` },
+    doubt: { right: (mate, who) => `${mate} a bien fait de se méfier de ${who}.`, wrong: (mate, who) => `${mate} se méfiait, mais le signe de ${who} était vrai.` },
+  },
   home: {
     anyPartner: 'Au hasard', where: 'Décor', whereLeague: (place) => `Selon ta ligue: ${place}`,
     wherePick: 'Choisis le décor', whereOpen: (open, all) => `${open} sur ${all} variantes`,
@@ -169,6 +178,7 @@ export const fr: Messages = {
     rounds: 'Manches', toPlay: 'À jouer', ours: 'Pour nous', theirs: 'Pour eux', signing: (g) => `Ton signe : ${g.toLowerCase()}`, alVer: 'Vous êtes al ver. Vous jouez ?',
     decides: (name) => `${name} décide`, calls: (name, bet) => `${name} annonce ${bet.toLowerCase()}`, thinking: 'Ils réfléchissent',
     roundTied: 'Manche nulle', roundUs: 'Manche pour nous', roundThem: 'Manche pour eux', senaTime: 'C’est l’heure des signes. Qui regardes-tu ?', youOpen: 'À toi d’ouvrir, tranquille', yourTurn: 'À toi', turnOf: (name) => `À ${name} de jouer`,
+    spotted: { seguro: (who, what) => `C’est sûr ! ${who} : ${what}`, creo: (who, what) => `Je crois que ${who} : ${what}`, quiza: (who, what) => `${who} : ${what} ? Je me méfie` },
     alVerPlay: 'Jouer', alVerFold: (n) => `Rentrer (−${n})`, tell: (who, what) => `J’ai vu ${who} : ${what}`, tellHint: (partner) => `Dis-le à ${partner}. Toute la table entend`, askSena: 'Demander un signe', askSenaHint: (name) => `Tu regardes ${name}`,
     venHint: 'Joue bas, je la gagne', voyHint: 'Je te laisse la manche', mataHint: 'Joue ta meilleure carte', quiero: 'Je suis', noQuiero: 'Je passe', quieres: 'Tu suis ?', senaButton: 'Signe', talk: 'Parler', tip: 'Demander conseil',
     byCards: 'Avec les cartes', theyDeclined: 'Ils ont passé', weDeclined: 'Vous avez passé', theyFolded: 'Ils sont rentrés', weFolded: 'Vous êtes rentrés', threeTies: 'Trois égalités : personne ne marque',

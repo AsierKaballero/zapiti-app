@@ -12,6 +12,7 @@ App web para aprender y jugar al **Zápiti**, el juego de cartas tradicional de 
 - **Conversación en la mesa**: frases, gestos y convites (aceitunas, queso, castañas…) que no cambian el juego. Cada personaje contesta según su carácter y algunos se ganan jugando.
 - **Reto diario**: tres manos preparadas, las mismas para todo el mundo, con estrellas, racha y tapetes de premio. El día cuenta si consigues al menos una mano; puedes repetirlas, pero vale la primera puntuación.
 - **Logros**: una ficha por rival que se completa al jugar contra él (estilo, gesto y qué significa) y jugadas con niveles.
+- **Compañeros con ojo**: cada uno comenta las señas que cree haber visto a los rivales. Los de más experiencia ven más, se equivocan menos y lo dicen más seguros.
 - **Momento clave**: al acabar cada mano se cuenta qué la decidió, tu compañero explica su jugada y puedes repetir la tuya.
 - **Historial** de partidas para repasarlas paso a paso: qué se jugó, qué señas viste, qué decisiones eran mejorables y la opción de volver a intentarlas.
 - **Ranking** local por ligas, de Bronce III a Jálama, con racha de victorias.

@@ -5,6 +5,7 @@ import { progressFrom } from '../achievements/progress'
 import { stampsOf } from '../content/villages'
 import { isVariety, learnWord, missing, WORDS, type WordId } from '../content/words'
 import { isLegend } from '../content/notebook'
+import { recordMate } from '../achievements/mates'
 import { recordMarks } from '../achievements/records'
 import { isComplete, knows, recordGame } from '../achievements/dossier'
 import { CLANS, clanNews, clanOf, relatives, type ClanId, type GiftId } from '../clans/clans'
@@ -71,6 +72,7 @@ function Game({ saved }: { saved: SavedGame }) {
     storage.set('ranking', next)
     const league = ({ rating, best }: typeof next) => tierOf({ rating, tier: best }).league
     storage.set('dossier', recordGame(storage.get('dossier'), [cast[0].id, cast[2].id].filter((id) => saved.tour || isUnlocked(id, league(before), storage.get('dossier'))), result.won, helped.current))
+    storage.set('mates', recordMate(storage.get('mates'), cast[1].id, table.log(), result.won))
     const progress = { ...progressFrom((key) => storage.get(key)), dossier: known }, { feats } = progress
     // Una partida reanudada con un registro incompleto no da logros, pero acaba bien.
     try {

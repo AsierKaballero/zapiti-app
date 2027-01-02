@@ -1,7 +1,7 @@
 import type { Fact, Grade } from '../../achievements/dossier'
 import type { MilestoneId } from '../../achievements/milestones'
 import type { FeatGroup, FeatId } from '../../achievements/feats'
-import type { SkillId } from '../../ai'
+import type { SkillId, Sureness } from '../../ai'
 import type { CharacterId } from '../../content/characters'
 import type { TableId } from '../../tour/tour'
 import type { ClanId, GiftId, Kin, Milestone } from '../../clans/clans'
@@ -10,6 +10,8 @@ import type { LegendId } from '../../content/notebook'
 import type { PrizeIds } from '../../content/prizes'
 import type { WordId } from '../../content/words'
 import type { FamilyId, TellId } from '../../content/styles'
+import type { Temper } from '../../content/partners'
+import type { Verdict } from '../../history/callouts'
 import type { Reason } from '../../history/moment'
 import type { GuideHandId, LineId } from '../../guide/hands'
 import type { ChallengeKind } from '../../challenge/daily'
@@ -99,6 +101,17 @@ export const es = {
   },
   placeNames: { bar: 'La plaza', olivar: 'El olivar', boiga: 'La boiga', campo: 'El campo', campanario: 'El campanario', ermita: 'La ermita', ayuntamiento: 'El Ayuntamiento' } as Record<PlaceId, string>,
   places: { bar: 'Bar de la plaza', 'bar-fiestas': 'La plaza en fiestas', 'bar-quintos': 'La fiesta de los quintos', olivar: 'Olivar en época', 'olivar-flor': 'Olivar en flor', 'olivar-vareo': 'Olivar de vareo', boiga: 'Boiga', 'boiga-vendimia': 'Boiga en vendimia', 'boiga-pitarra': 'Boiga, a probar la pitarra', campo: 'Campo en montanera', 'campo-primavera': 'Campo en primavera', 'campo-siega': 'Campo en la siega', campanario: 'Campanario', 'campanario-nieve': 'Campanario nevado', 'campanario-sanjuan': 'Campanario en San Juan', ermita: 'Ermita', 'ermita-romeria': 'Ermita de romería', 'ermita-calbotes': 'Ermita, asando castañas', ayuntamiento: 'Ayuntamiento', 'ayuntamiento-boda': 'Ayuntamiento de boda', 'ayuntamiento-navidad': 'Ayuntamiento en Navidad' } as Record<Variant, string>,
+  /** Lo que se sabe de un compañero: su ojo para las señas, de peor a mejor, y cómo lo cuenta. */
+  mates: {
+    pick: 'Elige compañero', lead: 'Te contará en voz alta las señas que crea ver a los rivales. Cuanto mejor ojo, más ve y menos se confunde. Al subir de nivel duran menos y cuesta más.',
+    eye: ['Poco ojo', 'Ojo regular', 'Buen ojo', 'Muy buen ojo', 'Ojo de lince'] as readonly string[], eyeLabel: (n: number, max: number) => `Ojo para las señas: ${n} de ${max}`,
+    temper: { cauto: 'Se queda corto: sabe más de lo que dice.', justo: 'Dice lo que ve, ni más ni menos.', echado: 'Se viene arriba: puede estar seguro y confundirse.' } as Record<Temper, string>,
+    hits: (right: number, calls: number) => `Contigo: ${right} de ${calls} señas acertadas`,
+    left: (n: number) => (n === 1 ? 'Le falta 1 dato a su ficha' : `Le faltan ${n} datos a su ficha`), unmet: (n: number) => (n === 1 ? 'Te queda 1 vecino por conocer.' : `Te quedan ${n} vecinos por conocer.`),
+    /** Al acabar la mano: en qué quedó la seña que contó. */
+    verdict: { acierto: (mate: string, who: string) => `${mate} acertó con la seña de ${who}.`, confusion: (mate: string, who: string) => `${mate} se confundió con la seña de ${who}.`, engano: (mate: string, who: string) => `${mate} vio bien la seña, pero ${who} os engañaba.` } as Record<Verdict, (mate: string, who: string) => string>,
+    doubt: { right: (mate: string, who: string) => `${mate} hizo bien en no fiarse de ${who}.`, wrong: (mate: string, who: string) => `${mate} no se fiaba, pero la seña de ${who} era cierta.` },
+  },
   home: {
     anyPartner: 'Quien toque', where: 'Escenario', whereLeague: (place: string) => `Según tu liga: ${place}`,
     wherePick: 'Elige el escenario', whereOpen: (open: number, all: number) => `${open} de ${all} variantes`,
@@ -240,6 +253,7 @@ export const es = {
     roundTied: 'Ronda empatada', roundUs: 'Ronda para nosotros', roundThem: 'Ronda para ellos',
     senaTime: 'Momento de señas. ¿A quién miras?', youOpen: 'Abres tú, sin prisa', yourTurn: 'Te toca', turnOf: (name: string) => `Juega ${name}`,
     alVerPlay: 'Jugar', alVerFold: (n: number) => `Irse a casa (−${n})`,
+    spotted: { seguro: (who: string, what: string) => `¡Seguro! ${who}: ${what}`, creo: (who: string, what: string) => `Creo que ${who}: ${what}`, quiza: (who: string, what: string) => `${who}: ¿${what}? No me fío` } as Record<Sureness, (who: string, what: string) => string>,
     tell: (who: string, what: string) => `He visto a ${who}: ${what}`, tellHint: (partner: string) => `Díselo a ${partner}. Os oye toda la mesa`, askSena: 'Pedir seña', askSenaHint: (name: string) => `Miras a ${name}`,
     venHint: 'Juega bajo, la gano yo', voyHint: 'Te dejo la ronda', mataHint: 'Tira tu mejor carta',
     quiero: 'Quiero', noQuiero: 'No quiero', quieres: '¿Quieres?', senaButton: 'Seña', talk: 'Hablar', tip: 'Pedir consejo',

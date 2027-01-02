@@ -6,6 +6,7 @@ import { betTexts } from '../../content/cantos'
 import type { CharacterSpec } from '../../content/characters'
 import type { Variant } from '../../content/places'
 import { lookOf, worn } from '../../content/prizes'
+import { sightOf } from '../../content/partners'
 import { styleOf } from '../../content/styles'
 import type { ControlId } from '../../guide/hands'
 import type { HandLog } from '../../history/log'
@@ -39,7 +40,7 @@ class SinEscena extends Component<{ onFail: () => void; children: ReactNode }> {
   render() { return this.state.failed ? null : this.props.children }
 }
 
-export const stylesOf = (cast: readonly CharacterSpec[]): TableStyles => [styleOf(cast[0]), styleOf(cast[1]), styleOf(cast[2])]
+export const stylesOf = (cast: readonly CharacterSpec[]): TableStyles => cast.map((who) => ({ ...styleOf(who), sight: sightOf(who.id) })) as unknown as TableStyles
 
 export interface HandEndInfo { snap: TableSnapshot; story: Story | null; lines: ReactNode; retry: (() => void) | null }
 

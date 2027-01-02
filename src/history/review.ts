@@ -22,6 +22,8 @@ export function judgeStep(steps: readonly Step[], at: number, seat: Seat, instea
   let phrase: Phrase | null = null
   for (const { event, before } of steps.slice(0, at)) {
     if (event?.type === 'sena' && event.seat !== seat && event.seenBy.includes(seat) && !senas.some((s) => s.from === event.seat && s.sena === event.sena)) senas.push({ from: event.seat, sena: event.sena })
+    // Lo que tú ves con tus ojos pesa más que lo que te cuentan.
+    if (event?.type === 'aviso' && event.seat === partnerOf(seat, view.rules.players) && !senas.some((s) => s.from === event.about.from && s.sena === event.about.sena)) senas.push({ ...event.about, told: true })
     // Una consigna solo vale para la ronda en que se dice.
     if (event?.type === 'say' && event.speech !== 'quieres' && event.seat === partnerOf(seat, view.rules.players) && before.hand.rounds.length === view.rounds.length) phrase = event.speech
   }

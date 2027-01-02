@@ -1,4 +1,4 @@
-import type { Phrase, SeenSena, Style } from '../ai'
+import type { Phrase, SeenSena, Sight, Style } from '../ai'
 import type { CardId, PlayerView, Round, Seat, SenaId } from '../engine'
 import type { ExpressionId, TreatId } from './expressions'
 
@@ -19,6 +19,8 @@ export interface TableStyle {
   play: Style
   /** Qué delatan su gesto y su frase: que va de farol o que lleva buena mano. */
   shows: 'farol' | 'juego'
+  /** Cómo lee las señas de los rivales cuando juega contigo; `null`, si no las comenta. */
+  sight?: Sight | null
 }
 
 /** Lo que se dice en voz alta. Viaja como dato: cada jugador lo lee en su idioma. */

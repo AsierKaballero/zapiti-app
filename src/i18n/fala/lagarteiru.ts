@@ -97,6 +97,25 @@ export const lagarteiru: PartialMessages = {
     play: (withArticle) => `Ei tiraría ${withArticle}.`,
     chance: (n) => `Esta mano a gañamus unhas ${n} de ca 10 vedis.`,
   },
+  mates: {
+    pick: 'Iligi compañeiru',
+    lead: 'Te conta as señas que ve. Cuantu millol ollu, menus falla.',
+    eye: ['Poicu ollu', 'Ollu rigulal', 'Bo ollu', 'Mui bo ollu', 'Ollu de linci'],
+    eyeLabel: (n, max) => `Ollu pa as señas: ${n} de ${max}`,
+    temper: { cauto: 'Ve máis que u que conta.', justo: 'Conta u que ve, sin máis.', echado: 'Sempris istá seguru, pero tamén falla.' },
+    hits: (right, calls) => `Cuntigu: ${right} de ${calls} señas ben vistas`,
+    left: (n) => (n === 1 ? 'Falta 1 datu na súa ficha' : `Faltan ${n} datus na súa ficha`),
+    unmet: (n) => (n === 1 ? 'Te falta 1 vidiñu pur coñocel.' : `Te faltan ${n} vidiñus pur coñocel.`),
+    verdict: {
+      acierto: (mate, who) => `${mate} víu ben a seña de ${who}.`,
+      confusion: (mate, who) => `${mate} falló cun a seña de ${who}.`,
+      engano: (mate, who) => `${mate} víu ben a seña, pero ${who} mintía.`,
+    },
+    doubt: {
+      right: (mate, who) => `${mate} dudaba de ${who} cun radón.`,
+      wrong: (mate, who) => `${mate} dudaba, pero a seña de ${who} era de verdai.`,
+    },
+  },
   home: {
     game: 'Zápiti',
     tagline: 'U ixhogu de cartas da Serra de Gata',
@@ -356,6 +375,11 @@ export const lagarteiru: PartialMessages = {
     tapHint: 'Toca unha seña. U tei compañeiru te ten que miral.',
     senaSeenBy: (names) => (names.length ? `A tu seña a ${names.length > 1 ? 'vieran' : 'víu'} ${names.join(' i ')}.` : 'A tu seña nun a víu naidi.'),
     alVer: 'Isteis al ver. ¿Ixhugueis?',
+    spotted: {
+      seguro: (who, what) => `¡Seguru! ${who}: ${what}`,
+      creo: (who, what) => `Creu que ${who}: ${what}`,
+      quiza: (who, what) => `${who}: ¿${what}? Nun me fiu`,
+    },
     tell: (who, what) => `Vi a ${who}: ${what}`,
     tellHint: (partner) => `Pa ${partner}. U oivi toa a mesha`,
   },

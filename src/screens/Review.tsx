@@ -11,6 +11,7 @@ import { cardName, cardWithArticle, type Messages } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
 import { useStored } from '../storage/useStored'
 import { Icon, Page } from '../ui/bits'
+import { tellOf } from './table/voice'
 import { CardBack, PlayingCard } from '../ui/PlayingCard'
 import { Retrato } from '../ui/Retrato'
 
@@ -217,7 +218,7 @@ function describe(t: Messages, { event, before, after }: Step, open: boolean, na
     case 'answer': text.push(event.answer === 'subir' ? E.raise(who, bets[after.hand.pending!.level].name) : event.answer === 'quiero' ? E.quiero(who) : E.noQuiero(who)); break
     case 'al-ver': text.push(event.play ? E.alVerPlay(who) : E.alVerFold(who)); break
     case 'say': text.push(E.say(who, t.speech[event.speech])); break
-    case 'aviso': text.push(E.say(who, t.table.tell(names[event.about.from], t.senas[event.about.sena].toLowerCase()))); break
+    case 'aviso': text.push(E.say(who, tellOf(t, event.about, names))); break
     case 'sena': {
       const seen = event.seenBy.includes(ME)
       if (who && !seen && !open) { text.push(E.senaMissed(who)); break }

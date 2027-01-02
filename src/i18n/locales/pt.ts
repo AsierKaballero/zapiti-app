@@ -55,6 +55,15 @@ export const pt: Messages = {
   },
   placeNames: { bar: 'A praça', olivar: 'O olival', boiga: 'A adega', campo: 'O campo', campanario: 'O campanário', ermita: 'A ermida', ayuntamiento: 'A câmara municipal' },
   places: { bar: 'Bar da praça', 'bar-fiestas': 'A praça em festa', 'bar-quintos': 'A festa dos quintos', olivar: 'Olival na época', 'olivar-flor': 'Olival em flor', 'olivar-vareo': 'Olival no varejo', boiga: 'Adega', 'boiga-vendimia': 'Adega na vindima', 'boiga-pitarra': 'Adega, a provar a pitarra', campo: 'Campo na montanheira', 'campo-primavera': 'Campo na primavera', 'campo-siega': 'Campo na ceifa', campanario: 'Campanário', 'campanario-nieve': 'Campanário com neve', 'campanario-sanjuan': 'Campanário no São João', ermita: 'Ermida', 'ermita-romeria': 'Ermida em romaria', 'ermita-calbotes': 'Ermida, a assar castanhas', ayuntamiento: 'Câmara municipal', 'ayuntamiento-boda': 'Casamento na câmara', 'ayuntamiento-navidad': 'Câmara no Natal' },
+  mates: {
+    pick: 'Escolhe o parceiro', lead: 'Vai dizer em voz alta os sinais que achar que vê aos rivais. Quanto melhor o olho, mais vê e menos se engana. Ao subir de nível duram menos e custam mais a ver.',
+    eye: ['Pouco olho', 'Olho razoável', 'Bom olho', 'Muito bom olho', 'Olho de lince'], eyeLabel: (n, max) => `Olho para os sinais: ${n} de ${max}`,
+    temper: { cauto: 'Fica aquém: sabe mais do que diz.', justo: 'Diz o que vê, nem mais nem menos.', echado: 'Entusiasma-se: pode ter a certeza e enganar-se.' },
+    hits: (right, calls) => `Contigo: ${right} de ${calls} sinais certos`,
+    left: (n) => (n === 1 ? 'Falta 1 dado na ficha' : `Faltam ${n} dados na ficha`), unmet: (n) => (n === 1 ? 'Falta-te conhecer 1 vizinho.' : `Falta-te conhecer ${n} vizinhos.`),
+    verdict: { acierto: (mate, who) => `${mate} acertou no sinal de ${who}.`, confusion: (mate, who) => `${mate} confundiu o sinal de ${who}.`, engano: (mate, who) => `${mate} viu bem o sinal, mas ${who} estava a enganar-vos.` },
+    doubt: { right: (mate, who) => `${mate} fez bem em não confiar em ${who}.`, wrong: (mate, who) => `${mate} não confiava, mas o sinal de ${who} era verdadeiro.` },
+  },
   home: {
     anyPartner: 'Quem calhar', where: 'Cenário', whereLeague: (place) => `Segundo a tua liga: ${place}`,
     wherePick: 'Escolhe o cenário', whereOpen: (open, all) => `${open} de ${all} variantes`,
@@ -168,6 +177,7 @@ export const pt: Messages = {
     rounds: 'Rondas', toPlay: 'Por jogar', ours: 'Nossa', theirs: 'Deles', signing: (g) => `Fazes o sinal: ${g.toLowerCase()}`, alVer: 'Estão al ver. Jogam?',
     decides: (name) => `${name} decide`, calls: (name, bet) => `${name} canta ${bet.toLowerCase()}`, thinking: 'Estão a pensar',
     roundTied: 'Ronda empatada', roundUs: 'Ronda para nós', roundThem: 'Ronda para eles', senaTime: 'Hora dos sinais. Para quem olhas?', youOpen: 'Abres tu, sem pressa', yourTurn: 'É a tua vez', turnOf: (name) => `Joga ${name}`,
+    spotted: { seguro: (who, what) => `Certeza! ${who}: ${what}`, creo: (who, what) => `Acho que ${who}: ${what}`, quiza: (who, what) => `${who}: ${what}? Não me fio` },
     alVerPlay: 'Jogar', alVerFold: (n) => `Ir para casa (−${n})`, tell: (who, what) => `Vi ${who}: ${what}`, tellHint: (partner) => `Diz a ${partner}. Toda a mesa ouve`, askSena: 'Pedir sinal', askSenaHint: (name) => `Olhas para ${name}`,
     venHint: 'Joga baixo, ganho-a eu', voyHint: 'Deixo-te a ronda', mataHint: 'Joga a tua melhor carta', quiero: 'Quero', noQuiero: 'Não quero', quieres: 'Queres?', senaButton: 'Sinal', talk: 'Falar', tip: 'Pedir conselho',
     byCards: 'Com as cartas', theyDeclined: 'Não quiseram', weDeclined: 'Vocês não quiseram', theyFolded: 'Foram para casa', weFolded: 'Vocês foram para casa', threeTies: 'Três empates: ninguém soma',

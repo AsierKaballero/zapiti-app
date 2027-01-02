@@ -7,7 +7,7 @@ export type LogEvent =
   /** `seenBy`: quiénes la captaron. */
   | { type: 'sena'; seat: Seat; sena: SenaId; seenBy: readonly Seat[] }
   | { type: 'say'; seat: Seat; speech: Phrase | 'quieres' }
-  /** Cuenta en voz alta a su compañero una seña que ha visto a un rival. */
+  /** Cuenta en voz alta a su compañero una seña que ha visto, o cree haber visto, a un rival. */
   | { type: 'aviso'; seat: Seat; about: SeenSena }
 
 /** Lo que mueve la partida, a diferencia de señas y palabras. */

@@ -16,7 +16,7 @@ import { TableView } from './table/TableView'
 /** Vitoria, que ya enseña las señas en las lecciones, es la pareja. */
 const CAST = (['bernabe', 'vitoria', 'amparo'] as const).map(characterOf)
 const MATE = CAST[1].name
-const STYLES = CAST.map((c, i) => ({ ...styleOf(c), play: GUIDE_STYLES[i] })) as unknown as TableStyles
+const STYLES = CAST.map((c, i) => ({ ...styleOf(c), play: GUIDE_STYLES[i], sight: null })) as unknown as TableStyles
 
 /** Acceso desde Inicio, mientras no se haya jugado, y desde Aprender. */
 export function GuideInvite() {

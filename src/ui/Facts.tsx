@@ -5,6 +5,7 @@ import { styleOf } from '../content/styles'
 import { useI18n } from '../i18n/useI18n'
 import { sayingOf } from '../screens/table/voice'
 import { useUnlocked } from '../storage/useUnlocked'
+import { Eye } from './Eye'
 
 /** Lo que has averiguado de un personaje y cómo averiguar el resto. */
 export function Facts({ who }: { who: CharacterSpec }) {
@@ -16,6 +17,7 @@ export function Facts({ who }: { who: CharacterSpec }) {
   return (
     <div className="facts">
       <dl>{FACTS.map((fact) => <div key={fact} className={known.includes(fact) ? 'known' : ''}><dt>{t.logros.facts[fact]}</dt><dd>{known.includes(fact) ? text[fact] : `${how(fact)}.`}</dd></div>)}</dl>
+      {known.length > 0 && <p className="sight"><Eye who={who.id} /></p>}
       {isComplete(dossier, who.id) && <p className="mate"><a href={href()}>{t.logros.canPartner}</a></p>}
     </div>
   )

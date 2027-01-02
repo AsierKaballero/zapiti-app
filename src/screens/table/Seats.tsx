@@ -41,7 +41,7 @@ export function SeatView({ seat, who, snap, names, bets, cry, labels, read, onLo
       <div className="backs" aria-label={t.table.cards(view.cardCounts[seat])}>{Array.from({ length: view.cardCounts[seat] }, (_, i) => <CardBack key={i} />)}</div>
       {treat && <TreatArt key={treat.id} item={treat.item} />}
       {looking && <p className="caption" role="status">{caption}</p>}
-      {bubble && line && <p key={bubble.id} className={`bubble ${express && EXPRESSIONS[express].kind !== 'frase' ? 'deed' : ''}`}>{line}{read && 'speech' in bubble && bubble.speech === 'delata' && <small>{t.logros.hints[shows]}</small>}</p>}
+      {bubble && line && <p key={bubble.id} className={`bubble ${'about' in bubble ? 'callout' : express && EXPRESSIONS[express].kind !== 'frase' ? 'deed' : ''}`}>{line}{read && 'speech' in bubble && bubble.speech === 'delata' && <small>{t.logros.hints[shows]}</small>}</p>}
     </div>
   )
 }

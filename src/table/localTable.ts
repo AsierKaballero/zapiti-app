@@ -1,4 +1,4 @@
-import { decide, likelyWinner, NEUTRAL, SKILLS, winChance, withStyle, type Knowledge, type Phrase, type SeenSena, type Skill, type TableSkills } from '../ai'
+import { decide, likelyWinner, NEUTRAL, PLAIN_SIGHT, possible, readSena, SKILLS, winChance, withStyle, type Knowledge, type Phrase, type SeenSena, type Sight, type Skill, type TableSkills } from '../ai'
 import {
   applyAction, createGame, createRandom, honestSenas, isHonest, partnerOf, SENAS, strength, teamOf, viewFor,
   type GameState, type Random, type Round, type RuleSet, type Seat, type SeatAction, type SenaId,
@@ -12,7 +12,7 @@ const HUMAN: Seat = 0
 const PARTNER: Seat = 2
 
 /** Ritmo de la mesa en ms, antes de aplicar la velocidad elegida. */
-const TIMING = { deal: 800, senaWindow: 4200, roundPause: 1500, bubble: 2100, senaGap: 450, partnerDelay: 1500, holdBack: [900, 1000], reply: 450, replyShown: 2400, nod: 1100, remark: 500, aloud: 900 } as const
+const TIMING = { deal: 800, senaWindow: 4200, roundPause: 1500, bubble: 2100, callout: 3400, senaGap: 450, partnerDelay: 1500, holdBack: [900, 1000], reply: 450, replyShown: 2400, nod: 1100, remark: 500, aloud: 900, comment: [600, 700], commentAgain: 900, turn: [120, 260] } as const
 /** Cuánto se lo piensa un bot: lo evidente sale solo; lo dudoso, no. */
 const THINK = { obvio: [350, 300], normal: [650, 550], dudoso: [1200, 900] } as const
 /** Señas del humano. Un toque breve dura `tap`; con un compañero aprendiz, `easyTap`, para que baste con tocar. */
@@ -96,6 +96,8 @@ export class LocalTable implements TableClient {
   /** Lo convidado en esta mano y desde cuándo puedes volver a expresar algo. */
   private treats: readonly Treat[] = []
   private expressAt = 0
+  /** Azar aparte para lo que tu compañero cree ver. */
+  private glance: Random
   /** Azar aparte para las expresiones: así no cambian ni una jugada. */
   private chat: Random
   private senaReply: { state: 'vista' | 'perdida'; until: number } | null = null
@@ -105,6 +107,7 @@ export class LocalTable implements TableClient {
     this.skills = options.skills.map((id, i) => withStyle(SKILLS[id], styles[i].play))
     this.pace = options.pace ?? 1
     this.random = createRandom(options.seed ^ 0x5eed)
+    this.glance = createRandom(options.seed ^ 0x0e0e)
     this.chat = createRandom(options.seed ^ 0xc4a7)
     this.state = options.resume ?? createGame({ seed: options.seed, rules: { ...options.rules, players: 4 } })
     this.hands = options.log ?? []
@@ -267,7 +270,7 @@ export class LocalTable implements TableClient {
     this.treats = []
     this.offerTreat()
     this.told = []
-    if (this.recording) this.hands.at(-1)!.events.forEach((e) => { if (e.type === 'aviso') this.hear(e.seat, e.about) })
+    if (this.recording) this.hands.at(-1)!.events.forEach((e) => { if (e.type === 'aviso') { this.hear(e.seat, e.about); if (e.seat === PARTNER) this.believe(e.about) } })
     this.senaTimeOpen = this.state.hand.rounds[0].plays.length === 0
     this.holdUntil = this.clock + TIMING.deal
     // Si abre un bot, deja un momento para las señas antes de la primera carta.
@@ -319,9 +322,9 @@ export class LocalTable implements TableClient {
     if (action.type === 'al-ver') this.say(action.seat, { speech: action.play ? 'jugamos' : 'a-casa' })
   }
 
-  private say(seat: Seat, what: { speech: Speech } | { bet: number } | { about: SeenSena } | { express: ExpressionId; to: Seat | null }): void {
+  private say(seat: Seat, what: { speech: Speech } | { bet: number } | { about: SeenSena } | { express: ExpressionId; to: Seat | null }, ms: number = TIMING.bubble): void {
     // Lo que se dice no tapa el grito de la apuesta.
-    this.bubbles = [...this.bubbles.filter((b) => b.seat !== seat || ('bet' in b && !('bet' in what))), { id: ++this.bubbleId, seat, ...what, until: this.clock + TIMING.bubble }]
+    this.bubbles = [...this.bubbles.filter((b) => b.seat !== seat || ('bet' in b && !('bet' in what))), { id: ++this.bubbleId, seat, ...what, until: this.clock + ms }]
   }
 
   private soon(ms: number, run: () => void): void {
@@ -349,11 +352,56 @@ export class LocalTable implements TableClient {
   }
 
   /** Lo dicho en voz alta llega a tu compañero, pero también al del rival, que se entera si era verdad. */
-  private hear(speaker: Seat, { from, sena }: SeenSena): void {
+  private hear(speaker: Seat, { from, sena, sure }: SeenSena): void {
     this.told = [...this.told, { from, sena }]
-    const mate = this.minds[partnerOf(speaker, 4)]
-    mate.seen = [...mate.seen.filter((s) => s.from !== from || s.sena !== sena), { from, sena, told: true }]
+    const mate = this.minds[partnerOf(speaker, 4)], same = (s: SeenSena) => s.from === from && s.sena === sena
+    // Lo que ya vio con sus ojos no lo cambia; lo que solo creía haber visto de ese rival, sí.
+    if (sure ? !mate.seen.some(same) : true) mate.seen = [...mate.seen.filter((s) => !same(s) && (sure || s.from !== from || !s.sure || s.sure === 'seguro')), { from, sena, told: true, ...(sure && { sure }) }]
     if (isHonest(sena, this.state.hand.cards[from])) this.remember(partnerOf(from, 4), { from, sena })
+  }
+
+  private get sight(): Sight | null { const { sight } = this.styles[PARTNER - 1]; return sight === undefined ? PLAIN_SIGHT : sight }
+  /** Lo pendiente que está tu compañero de los rivales. Es suyo: se nota en cualquier liga. */
+  private get alert(): number { return this.sight ? 0.5 + 0.48 * this.sight.eye : this.skillOf(PARTNER).attention }
+
+  /** A tu compañero le llama la atención un movimiento y se gira: si no te está mirando a ti, llega a ver el final de la seña. */
+  private catchEye(from: Seat, until: number): void {
+    const busy = this.channel.isMutual(PARTNER, HUMAN) || this.channel.gazeOf(PARTNER) === from
+    if (!this.sight || busy || this.glance() >= this.alert) return
+    const [min, spread] = TIMING.turn
+    this.soon(min + this.glance() * spread, () => {
+      if (this.channel.isMutual(PARTNER, HUMAN)) return
+      this.channel.look(PARTNER, from)
+      this.minds[PARTNER].nextGazeAt = Math.max(this.minds[PARTNER].nextGazeAt, until)
+    })
+  }
+
+  /** Lo que tu compañero cree haberle visto a un rival: según su ojo y lo que dure la seña, acierta o se confunde. */
+  private glimpse(id: number, { from, sena }: SeenSena, ms: number, sight: Sight): void {
+    const read = readSena(sena, ms, this.channel.gazeOf(partnerOf(from, 4)) !== from, sight, possible(viewFor(this.state, PARTNER)), this.glance)
+    if (!read) return
+    if (read.sena === sena) this.markSeen(id, PARTNER)
+    const about = { from, ...read }
+    if (!this.believe(about)) return
+    const { handNumber } = this.state, [min, spread] = TIMING.comment
+    const comment = () => {
+      // Lo que ya se ha dicho o ya se ha jugado no hace falta contarlo.
+      if (this.handOver() || this.state.handNumber !== handNumber || this.told.some((x) => x.from === from && x.sena === about.sena) || !possible(viewFor(this.state, HUMAN)).includes(about.sena)) return
+      // No se pisa a sí mismo, salvo que solo estuviera saludando o convidando.
+      if (this.bubbles.some((b) => b.seat === PARTNER && !('express' in b))) return this.soon(TIMING.commentAgain, comment)
+      this.say(PARTNER, { about }, TIMING.callout)
+      this.record({ type: 'aviso', seat: PARTNER, about })
+      this.hear(PARTNER, about)
+    }
+    this.soon(min + this.glance() * spread, comment)
+  }
+
+  /** Falso si tu compañero ya lo sabía. */
+  private believe(about: SeenSena): boolean {
+    const { seen } = this.minds[PARTNER]
+    if (seen.some((s) => s.from === about.from && s.sena === about.sena)) return false
+    seen.push(about)
+    return true
   }
 
   private remark(seat: Seat, speech: Remark, likely: number): void {
@@ -393,7 +441,11 @@ export class LocalTable implements TableClient {
 
   /** Un bot se expresa si no está hablando ya ni se le está escapando un gesto delator, que no se debe tapar. */
   private botExpress(seat: Seat, id: ExpressionId, to: Seat): void {
-    if (!this.handOver() && !this.minds[seat].tell && !this.bubbles.some((b) => b.seat === seat)) this.express(seat, id, to)
+    if (this.handOver() || this.minds[seat].tell) return
+    const mine = this.bubbles.find((b) => b.seat === seat)
+    if (!mine) this.express(seat, id, to)
+    // Si está contando una seña, primero la acaba: un convite se agradece aunque sea un poco más tarde.
+    else if ('about' in mine) this.soon(mine.until - this.clock, () => this.botExpress(seat, id, to))
   }
 
   /** Contesta aquel a quien miras; si no miras a nadie, tu compañero y a veces un rival. Los más habladores, más. */
@@ -600,6 +652,7 @@ export class LocalTable implements TableClient {
         sena = mind.plan.shift()!
       }
       this.makeSena(seat, sena, senaMs)
+      if (teamOf(seat) !== teamOf(PARTNER)) this.catchEye(seat, this.clock + senaMs)
       // La segunda seña también puede esperar.
       mind.nextSenaAt = this.clock + senaMs + TIMING.senaGap + (this.random() * this.senaDelay(seat)) / 2
       // Mantiene la mirada mientras hace la seña.
@@ -618,6 +671,7 @@ export class LocalTable implements TableClient {
       if (mind.watching.left < 0) continue
       mind.watching.left -= ms
       if (mind.watching.left >= 0) continue
+      if (seat === PARTNER && this.sight && teamOf(seen.from) !== teamOf(PARTNER)) { this.glimpse(seen.id, seen, seen.until - this.clock, this.sight); continue }
       this.markSeen(seen.id, seat)
       this.remember(seat, seen)
       if (seat === PARTNER && seen.from === HUMAN) this.confirmSena()
@@ -626,13 +680,16 @@ export class LocalTable implements TableClient {
 
   private remember(seat: Seat, { from, sena }: SeenSena): void {
     const { seen } = this.minds[seat]
-    if (!seen.some((s) => s.from === from && s.sena === sena)) seen.push({ from, sena })
+    const known = seen.findIndex((s) => s.from === from && s.sena === sena)
+    if (known < 0) seen.push({ from, sena })
+    // Verla quita las dudas de lo que solo se había oído.
+    else if (seen[known].told) seen[known] = { from, sena }
   }
 
   /** Tiempo que `seat` tiene que ver una seña de `from` para captarla. Las del humano duran lo que él quiera, así que cuentan. */
   private effort(seat: Seat, from: Seat): number {
-    const { attention } = this.skillOf(seat)
     const friend = teamOf(from) === teamOf(seat)
+    const attention = seat === PARTNER && !friend ? this.alert : this.skillOf(seat).attention
     if (this.random() >= (friend ? Math.max(0.95, attention) : attention)) return Infinity
     if (from !== HUMAN) return 0
     return friend ? 150 + this.random() * 450 : 300 + this.random() * 900 * (1.3 - attention)

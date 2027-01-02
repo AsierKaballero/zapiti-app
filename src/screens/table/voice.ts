@@ -10,8 +10,8 @@ import { isTreat, type ExpressionId, type Speech } from '../../table'
 export const speechOf = (t: Messages, speech: Speech, who?: CharacterId): string =>
   who && speech === 'delata' ? SAYINGS[who]?.text ?? t.voices[who].delata : who && (speech === 'gana' || speech === 'pierde' || speech === 'farol') ? t.voices[who][speech] : t.speech[speech]
 
-/** Una seña contada: a quién se le ha visto y qué significa. */
-export const tellOf = (t: Messages, { from, sena }: SeenSena, names: readonly string[]): string => t.table.tell(names[from], t.senas[sena].toLowerCase())
+/** Una seña contada: a quién se le ha visto, qué significa y, si la cuenta tu compañero, lo seguro que está. */
+export const tellOf = (t: Messages, { from, sena, sure }: SeenSena, names: readonly string[]): string => (sure ? t.table.spotted[sure] : t.table.tell)(names[from], t.senas[sena].toLowerCase())
 
 /** La frase que delata a un personaje, para su ficha: si la dice en A Fala, con lo que quiere decir. */
 export const sayingOf = (t: Messages, who: CharacterId): string => {

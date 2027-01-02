@@ -56,6 +56,15 @@ export const en: Messages = {
   },
   placeNames: { bar: 'The square', olivar: 'The olive grove', boiga: 'The wine cellar', campo: 'The countryside', campanario: 'The bell tower', ermita: 'The hermitage', ayuntamiento: 'The town hall' },
   places: { bar: 'The bar on the square', 'bar-fiestas': 'The square during the fiestas', 'bar-quintos': 'The quintos’ party', olivar: 'Olive grove in season', 'olivar-flor': 'Olive grove in bloom', 'olivar-vareo': 'Olive harvest', boiga: 'Wine cellar', 'boiga-vendimia': 'Wine cellar at grape harvest', 'boiga-pitarra': 'Wine cellar, tasting the pitarra', campo: 'Countryside at acorn time', 'campo-primavera': 'Countryside in spring', 'campo-siega': 'Countryside at reaping time', campanario: 'Bell tower', 'campanario-nieve': 'Bell tower in the snow', 'campanario-sanjuan': 'Bell tower on St John’s Eve', ermita: 'Hermitage', 'ermita-romeria': 'Hermitage on pilgrimage day', 'ermita-calbotes': 'Hermitage, roasting chestnuts', ayuntamiento: 'Town hall', 'ayuntamiento-boda': 'Wedding at the town hall', 'ayuntamiento-navidad': 'Town hall at Christmas' },
+  mates: {
+    pick: 'Choose a partner', lead: 'They will call out any signals they think they see from your rivals. The sharper the eye, the more they spot and the less they mix up. At higher levels signals are shorter and harder to read.',
+    eye: ['Poor eye', 'Fair eye', 'Good eye', 'Very good eye', 'Eagle eye'], eyeLabel: (n, max) => `Eye for signals: ${n} out of ${max}`,
+    temper: { cauto: 'Plays it down: knows more than they let on.', justo: 'Says what they see, no more, no less.', echado: 'Gets carried away: can sound certain and be wrong.' },
+    hits: (right, calls) => `With you: ${right} of ${calls} signals right`,
+    left: (n) => (n === 1 ? '1 fact missing from their file' : `${n} facts missing from their file`), unmet: (n) => (n === 1 ? '1 neighbour left to meet.' : `${n} neighbours left to meet.`),
+    verdict: { acierto: (mate, who) => `${mate} read ${who}’s signal right.`, confusion: (mate, who) => `${mate} misread ${who}’s signal.`, engano: (mate, who) => `${mate} saw the signal right, but ${who} was lying.` },
+    doubt: { right: (mate, who) => `${mate} was right not to trust ${who}.`, wrong: (mate, who) => `${mate} had doubts, but ${who}’s signal was true.` },
+  },
   home: {
     anyPartner: 'Anyone', where: 'Setting', whereLeague: (place) => `By league: ${place}`,
     wherePick: 'Choose the setting', whereOpen: (open, all) => `${open} of ${all} versions`,
@@ -170,6 +179,7 @@ export const en: Messages = {
     rounds: 'Rounds', toPlay: 'To be played', ours: 'Ours', theirs: 'Theirs', signing: (g) => `You signal: ${g.toLowerCase()}`, alVer: 'You are al ver. Do you play?',
     decides: (name) => `${name} decides`, calls: (name, bet) => `${name} calls ${bet.toLowerCase()}`, thinking: 'They are thinking it over',
     roundTied: 'Round tied', roundUs: 'Round for us', roundThem: 'Round for them', senaTime: 'Time to signal. Who will you watch?', youOpen: 'You lead, no rush', yourTurn: 'Your turn', turnOf: (name) => `${name} to play`,
+    spotted: { seguro: (who, what) => `Certain! ${who}: ${what}`, creo: (who, what) => `I think ${who}: ${what}`, quiza: (who, what) => `${who}: ${what}? Not so sure` },
     alVerPlay: 'Play', alVerFold: (n) => `Go home (−${n})`, tell: (who, what) => `I saw ${who}: ${what}`, tellHint: (partner) => `Tell ${partner}. The whole table can hear`, askSena: 'Ask for a signal', askSenaHint: (name) => `You look at ${name}`,
     venHint: 'Play low, I’ll win it', voyHint: 'I leave you the round', mataHint: 'Play your best card', quiero: 'I’m in', noQuiero: 'I’m out', quieres: 'You in?', senaButton: 'Signal', talk: 'Talk', tip: 'Ask for advice',
     byCards: 'On the cards', theyDeclined: 'They declined', weDeclined: 'You declined', theyFolded: 'They went home', weFolded: 'You went home', threeTies: 'Three ties: nobody scores',

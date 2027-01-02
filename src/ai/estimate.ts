@@ -1,6 +1,7 @@
+import { RELIANCE, type Sureness } from './sight'
 import { DECK, handWinner, partnerOf, senaById, shuffle, strength, teamOf, viewFor, type CardId, type GameState, type PlayerView, type Random, type Seat, type SenaId, type Team } from '../engine'
 
-export interface SeenSena { from: Seat; sena: SenaId; /** No la vio: se la ha contado su compañero. */ told?: true }
+export interface SeenSena { from: Seat; sena: SenaId; /** No la vio: se la ha contado su compañero. */ told?: true; /** Lo seguro que está quien la vio. Sin ello, la vio bien. */ sure?: Sureness }
 
 /** Confianza en la seña de un rival que te cuenta tu compañero: te fías de él, pero al rival le pudo engañar. */
 const TOLD_TRUST = 0.9
@@ -81,9 +82,9 @@ function imagineHands(k: Knowledge, unseen: readonly CardId[], random: Random): 
   const pool = shuffle(unseen, random)
   const hands: number[][] = view.cardCounts.map(() => [])
   const weak = new Set<Seat>()
-  for (const { from, sena, told } of k.senas) {
+  for (const { from, sena, told, sure } of k.senas) {
     if (from === view.seat) continue
-    const trust = teamOf(from) === teamOf(view.seat) ? 0.96 : told ? TOLD_TRUST : k.rivalTrust
+    const trust = teamOf(from) === teamOf(view.seat) ? 0.96 : sure ? RELIANCE[sure] * k.rivalTrust : told ? TOLD_TRUST : k.rivalTrust
     if (random() > trust) continue
     const target = senaById(sena).strength
     if (target === null) { weak.add(from); continue }

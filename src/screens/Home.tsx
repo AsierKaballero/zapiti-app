@@ -26,6 +26,7 @@ import { Retrato } from '../ui/Retrato'
 import { isPursued, pinnedLine } from './pinned'
 import { DailyCard } from './DailyStreak'
 import { GuideInvite } from './Guide'
+import { MatePicker } from './MatePicker'
 import { PlacePicker } from './PlacePicker'
 
 const SEATS = [[1, 'partner'], [0, 'right'], [2, 'left']] as const
@@ -117,13 +118,7 @@ export function Home({ invited }: { invited?: string }) {
             <Segmented label={t.home.length} value={format} onChange={setFormat} options={[{ value: 'rapida', label: t.home.quick }, { value: 'chica', label: t.home.oneChica }, { value: 'dos', label: t.home.twoChicas }]} />
             <p className="hint" role="status">{t.home.formatHints[format]}</p>
             {format === 'rapida' && settings.table3d && <PlacePicker value={place} onChange={setPlace} byLeague={placeFor(tier.league)} access={{ best, wins, testing: isTesting(settings) }} />}
-            {mates.length > 0 && <label className="where">{t.home.partner}
-              <select value={partner?.id ?? ''} onChange={(e) => setSettings({ ...settings, partner: mates.find((c) => c.id === e.target.value)?.id ?? null })}>
-                <option value="">{t.home.anyPartner}</option>
-                {mates.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              {partner && <small>{t.styles[partner.id]}</small>}
-            </label>}
+            <MatePicker mates={mates} value={partner} onChange={(id) => setSettings({ ...settings, partner: id })} />
             <button className="btn primary" onClick={start}>{t.home.sit}</button>
           </section>
         )}
