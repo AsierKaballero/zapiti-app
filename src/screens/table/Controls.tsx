@@ -27,26 +27,28 @@ export function Controls({ snap, bets, table, tray, setTray, partner, names, eas
   const next = Math.min(view.bet + 1, MAX_BET)
   return (
     <>
-      {tip && <p className="tip">{tip}</p>}
-      {tray === 'senas' && <SenaTray table={table} mine={(s) => isHonest(s, view.cards)} easy={easy} onDone={() => setTray(null)} />}
-      {tray === 'hablar' && <TalkTray snap={snap} table={table} partner={partner} names={names} onDone={() => setTray(null)} />}
+      {tip && <p className="tip" role="status">{tip}</p>}
       {answering && latest && <div className="tells"><button className="chip" title={t.table.tellHint(partner.name)} onClick={() => tell(latest)}><Icon name="voz" />{tellOf(t, latest, names)}</button></div>}
-      <div className={`controls ${answering ? 'answering' : ''}`}>
-        {answering && pending ? (
-          <>
-            <button className="act gold" onClick={() => table.send({ type: 'answer', answer: 'quiero' })}>{t.table.quiero}<small>{t.table.atStake(BETS[pending.level])}</small></button>
-            <button className="act" onClick={() => table.send({ type: 'answer', answer: 'no-quiero' })}>{t.table.noQuiero}<small>{t.table.giveUp(stakeAt(view, pending.level - 1))}</small></button>
-            {legal.raise && <button className="act red" onClick={() => table.send({ type: 'answer', answer: 'subir' })}>{bets[pending.level + 1].name}<small>{t.table.atStake(BETS[pending.level + 1])}</small></button>}
-            <button className="act" onClick={() => table.send({ type: 'delegate' })}>{t.table.quieres}<small>{partner.name}</small></button>
-          </>
-        ) : (
-          <>
-            <button className="act red" title={t.table.betHint(BETS[next], view.stake)} disabled={!legal.bet || !snap.canAct} onClick={() => table.send({ type: 'bet' })}>{bets[next].name}</button>
-            <button className="act" aria-expanded={tray === 'senas'} onClick={() => setTray(tray === 'senas' ? null : 'senas')}><Icon name="ojo" />{t.table.senaButton}</button>
-            <button className="act" aria-expanded={tray === 'hablar'} onClick={() => setTray(tray === 'hablar' ? null : 'hablar')}><Icon name="voz" />{t.table.talk}{snap.tellable.length > 0 && <span className="badge" role="img" aria-label={t.table.tellHint(partner.name)}>{snap.tellable.length}</span>}</button>
-          </>
-        )}
-        {onTip && <button className="act square" aria-label={t.table.tip} disabled={!(answering || (legal.play && snap.canAct))} onClick={onTip}><Icon name="idea" /></button>}
+      <div className="deck">
+        {!answering && tray === 'senas' && <SenaTray table={table} mine={(s) => isHonest(s, view.cards)} easy={easy} onDone={() => setTray(null)} />}
+        {!answering && tray === 'hablar' && <TalkTray snap={snap} table={table} partner={partner} names={names} onDone={() => setTray(null)} />}
+        <div className={`controls ${answering ? 'answering' : ''}`}>
+          {answering && pending ? (
+            <>
+              <button className="act gold" onClick={() => table.send({ type: 'answer', answer: 'quiero' })}>{t.table.quiero}<small>{t.table.atStake(BETS[pending.level])}</small></button>
+              <button className="act" onClick={() => table.send({ type: 'answer', answer: 'no-quiero' })}>{t.table.noQuiero}<small>{t.table.giveUp(stakeAt(view, pending.level - 1))}</small></button>
+              {legal.raise && <button className="act red" onClick={() => table.send({ type: 'answer', answer: 'subir' })}>{bets[pending.level + 1].name}<small>{t.table.atStake(BETS[pending.level + 1])}</small></button>}
+              <button className="act" onClick={() => table.send({ type: 'delegate' })}>{t.table.quieres}<small>{partner.name}</small></button>
+            </>
+          ) : (
+            <>
+              <button className="act red" title={t.table.betHint(BETS[next], view.stake)} disabled={!legal.bet || !snap.canAct} onClick={() => table.send({ type: 'bet' })}>{bets[next].name}</button>
+              <button className="act" aria-expanded={tray === 'senas'} onClick={() => setTray(tray === 'senas' ? null : 'senas')}><Icon name="ojo" />{t.table.senaButton}</button>
+              <button className="act" aria-expanded={tray === 'hablar'} onClick={() => setTray(tray === 'hablar' ? null : 'hablar')}><Icon name="voz" />{t.table.talk}{snap.tellable.length > 0 && <span className="badge" role="img" aria-label={t.table.tellHint(partner.name)}>{snap.tellable.length}</span>}</button>
+            </>
+          )}
+          {onTip && <button className="act square" aria-label={t.table.tip} disabled={!(answering || (legal.play && snap.canAct))} onClick={onTip}><Icon name="idea" /></button>}
+        </div>
       </div>
     </>
   )
@@ -58,8 +60,11 @@ function SenaTray({ table, mine, easy, onDone }: { table: TableClient; mine: (s:
   const holding = useRef(false)
   const start = (sena: SenaId) => { if (!holding.current) { holding.current = true; table.send({ type: 'sena', sena }) } }
   const end = () => { if (holding.current) { holding.current = false; table.send({ type: 'sena-end' }); onDone() } }
+  // El lector de pantalla activa el botón sin pulsarlo: la seña dura un instante fijo.
+  const timer = useRef(0)
+  const tap = (sena: SenaId) => { start(sena); clearTimeout(timer.current); timer.current = window.setTimeout(end, 900) }
   // Si la bandeja desaparece con el dedo puesto, la seña también acaba.
-  useEffect(() => () => { if (holding.current) { holding.current = false; table.send({ type: 'sena-end' }) } }, [table])
+  useEffect(() => () => { clearTimeout(timer.current); if (holding.current) { holding.current = false; table.send({ type: 'sena-end' }) } }, [table])
   const press = (sena: SenaId) => (e: PointerEvent<HTMLButtonElement>) => { if (e.isPrimary && e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); start(sena) } }
   return (
     <div className="tray senas" onContextMenu={(e) => e.preventDefault()}>
@@ -67,6 +72,7 @@ function SenaTray({ table, mine, easy, onDone }: { table: TableClient; mine: (s:
       {SENAS.map((s) => (
         <button
           key={s.id} className={mine(s.id) ? 'mine-too' : ''} onPointerDown={press(s.id)} onPointerUp={end} onPointerCancel={end}
+          onClick={(e) => { if (e.detail === 0 && !holding.current) tap(s.id) }}
           onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); start(s.id) } }}
           onKeyUp={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); end() } }} onBlur={end}
         ><strong>{t.senas[s.id]}</strong><small>{t.gestures[s.gestureId]}</small></button>

@@ -51,7 +51,7 @@ async function lessons() {
 }
 
 async function pages() {
-  for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }]]) {
+  for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }], ['horizontal', sizes.horizontal]]) {
     const page = await open(viewport, label)
     for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena', 'gira']) {
       await page.goto(`${url}#/${path}`)
@@ -170,6 +170,8 @@ async function game(label, viewport) {
   check((await page.$$('.seat.watched')).length === 1, `${label}: solo se mira a un jugador`)
   await page.getByRole('button', { name: 'Seña', exact: true }).click().catch(() => {})
   await shot(page, `mesa-${label}-bandeja`)
+  check(await page.evaluate(() => [...document.querySelectorAll('.tray button, .controls button, .mine > .hand button')].every((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 })), `${label}: la mano, los botones y la bandeja de señas quedan a la vista`)
+  check(await page.evaluate(() => [...document.querySelectorAll('.controls .act:enabled')].every((e) => { const r = e.getBoundingClientRect(); let n = 0; for (let y = r.top - 12; y < r.bottom + 12; y++) if (e.contains(document.elementFromPoint(r.left + r.width / 2, y))) n++; return n >= 44 })), `${label}: los botones se aciertan en 44 puntos de alto`)
   await page.locator('.tray button').first().click().catch(() => {})
   const seen = new Set()
   const end = Date.now() + 45000
@@ -989,11 +991,12 @@ async function expressions(label, viewport) {
   await page.context().close()
 }
 
-const sizes = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 }, pequeno: { width: 320, height: 568 } }
+const sizes = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 }, pequeno: { width: 320, height: 568 }, horizontal: { width: 740, height: 360 } }
 const suites = {
   'repaso-idiomas': reviewLanguages, 'repaso-movil': () => review('movil', sizes.movil), 'repaso-pequeno': () => review('pequeno', sizes.pequeno), 'repaso-escritorio': () => review('escritorio', sizes.escritorio), 'repaso-estrecho': () => review('estrecho', { width: 360, height: 800 }),
   actualiza: updates, escena: scene, lecciones: lessons, paginas: pages, idiomas: languages, anotador: scorebook, ligas: leagues,
   'mesa-movil': () => game('movil', sizes.movil), 'mesa-escritorio': () => game('escritorio', sizes.escritorio), 'mesa-pequeno': () => game('pequeno', sizes.pequeno),
+  'mesa-horizontal': () => game('horizontal', sizes.horizontal), 'rapida-horizontal': () => quick('horizontal', sizes.horizontal), 'repaso-horizontal': () => review('horizontal', sizes.horizontal),
   'aviso-movil': () => telling('movil', sizes.movil), 'aviso-pequeno': () => telling('pequeno', sizes.pequeno),
   'logros-movil': () => achievements('movil', sizes.movil), 'logros-pequeno': () => achievements('pequeno', sizes.pequeno),
   'perfil-movil': () => profile('movil', sizes.movil), 'perfil-pequeno': () => profile('pequeno', sizes.pequeno),

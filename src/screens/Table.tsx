@@ -96,7 +96,8 @@ function Game({ saved }: { saved: SavedGame }) {
   }, [progress, saved, cast, known, place, table, settings.language, view.phase, view.chicas, view.scores, view.rules])
 
   const { handLimit } = view.rules
-  const kin = view.handNumber === 1 ? relatives(cast.map((c) => c.id)) : null
+  // Se cuenta al sentarse; con la primera carta en la mesa deja de ocupar sitio.
+  const kin = view.handNumber === 1 && !view.rounds.some((r) => r.plays.length) ? relatives(cast.map((c) => c.id)) : null
   return (
     <TableView
       table={table} skills={saved.skills} cast={cast} place={place}
