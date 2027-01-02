@@ -1,7 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>Retratos</title><body><script type="module">
 import { Estudio, retrata } from '/src/escena/retrato.ts'
 import { Jugador } from '/src/escena/jugador.ts'
-window.retrato = (id, gesto, atuendo) => retrata(id, atuendo ?? null, gesto)
+import { optionsOf, randomTraits, START, SWATCHES, TRAITS } from '/src/profile/traits.ts'
+window.retrato = (id, gesto, atuendo, rasgos) => retrata(id, atuendo ?? null, gesto, rasgos ?? null)
 /** El atuendo en un maniquí de madera: un cuerpo sin cara ni pelo. */
 window.maniqui = async (atuendo) => {
   const e = new Estudio(320, 352, 'medio'), j = await Jugador.crea('ovidio', e.mats, { atuendo }), madera = [.62, .40, .22]
@@ -13,5 +14,24 @@ window.maniqui = async (atuendo) => {
     if (m.material === e.mats.skin) { const c = m.geometry.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, ...madera); c.needsUpdate = true }
   })
   const url = e.foto(320, 352); e.cierra(); return url
+}
+/** La cara de partida con un solo rasgo cambiado, de cerca. */
+const estudios = {}
+window.muestra = async (rasgos, encuadre, ancho = 160, alto = 160, id = 'propio') => {
+  const e = estudios[encuadre] ??= new Estudio(ancho, alto, encuadre), j = await Jugador.crea(id, e.mats, { rasgos: id === 'propio' ? { ...START, ...rasgos } : rasgos })
+  e.escena.add(j.root); j.sinPiernas(); j.gaze = { x: .03, y: .02 }; j.posa(); const url = e.foto(ancho, alto); e.escena.remove(j.root); j.suelta(); return url
+}
+window.rasgos = { TRAITS, optionsOf, SWATCHES, START, randomTraits }
+/** Cómo se enseña cada rasgo: encuadre y con qué peinado, para que no tape lo que se elige. */
+const MUESTRA = { build: ['medio'], face: ['rostro', 'mono'], ears: ['cabeza', 'mono'], marks: ['rostro'], eyes: ['ojos'], lashes: ['ojos'], brows: ['ojos', 'mono'], nose: ['nariz'], mouth: ['boca'], hair: ['cabeza'], fringe: ['cabeza', 'recogido'], streaks: ['cabeza', 'capas'], beard: ['rostro'], glasses: ['rostro'] }
+/** Una tira por rasgo, con una casilla por opción en su orden. */
+window.tiras = async () => {
+  const L = 144, o = {}
+  for (const kind of Object.keys(TRAITS).filter((k) => !SWATCHES[k])) {
+    const [encuadre, hair = START.hair] = MUESTRA[kind], ids = optionsOf(kind), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = L * ids.length; c.height = L
+    for (const [i, id] of ids.entries()) { const im = new Image(); im.src = await window.muestra({ hair, [kind]: id }, encuadre, L, L); await im.decode(); x.drawImage(im, i * L, 0) }
+    o[kind] = { ids, url: c.toDataURL('image/webp', .82) }
+  }
+  return o
 }
 </script>

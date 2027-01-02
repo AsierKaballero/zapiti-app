@@ -111,7 +111,8 @@ describe('cuando algo va mal', () => {
   })
   it('sin sitio, la partida en curso se guarda a costa de la foto y del historial más antiguo', () => {
     const [game] = latest.games as ArchivedGame[], games = Array.from({ length: 8 }, (_, i) => ({ ...game, at: new Date(2027, 0, 9 - i).toISOString() }))
-    const data = { ...latest, games }, full = Object.values(data).reduce((n, v) => n + JSON.stringify(v).length, 0)
+    // La foto es pequeña: quitarla no basta y hay que recortar también el historial.
+    const data = { ...latest, games, portrait: { of: 'ovidio', src: 'data:,' } }, full = Object.values(data).reduce((n, v) => n + JSON.stringify(v).length, 0)
     const { raw, storage } = memory(data, full)
     const current = storage.get('game')!, longer = { ...current, log: [...current.log!, ...game.hands, ...game.hands] }
     storage.set('game', longer)

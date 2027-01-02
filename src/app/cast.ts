@@ -3,6 +3,7 @@ import { isUnlocked } from '../content/neighbours'
 import { LEAGUES, tierOf, type LeagueId } from '../ranking/leagues'
 import { nextStop } from '../tour/tour'
 import { CLANS, membersOf } from '../clans/clans'
+import type { AvatarId } from '../profile/profile'
 import type { Traits } from '../profile/traits'
 import { storage } from '../storage/storage'
 
@@ -19,7 +20,7 @@ export function nearby(best: LeagueId): CharacterId[] {
 export const filesOf = (id: CharacterId): string[] => Object.entries(FILES).flatMap(([path, url]) => (path.endsWith(`/jugador-${id}.bin`) || path.includes(`/${id}-`) ? [url] : []))
 
 /** Distingue a un personaje con su atuendo y sus rasgos. Cambia también si se rehacen sus modelos, porque sus ficheros llevan la huella del contenido. */
-export const lookKey = (id: CharacterId, outfit: string | null, traits: Traits | null): string =>
+export const lookKey = (id: AvatarId, outfit: string | null, traits: Traits | null): string =>
   [FILES[`../escena/modelos/jugador-${id}.bin`], outfit && OUTFITS[`../escena/modelos/atuendo-${outfit}.bin`], traits && JSON.stringify(traits)].filter(Boolean).join(' ')
 
 /**

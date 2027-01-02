@@ -1,0 +1,16 @@
+{
+  "build": ["delgada","media","corpulenta"],
+  "face": ["ovalada","redonda","cuadrada","alargada","corazon","diamante"],
+  "ears": ["normales","pequenas","grandes","despegadas"],
+  "marks": ["ninguna","pecas","lunar","coloretes","pecas-y-coloretes"],
+  "eyes": ["redondos","grandes","pequenos","almendrados","rasgados","caidos","entornados"],
+  "lashes": ["cortas","medias","largas"],
+  "brows": ["rectas","arqueadas","finas","pobladas","en-angulo","caidas","juntas"],
+  "nose": ["recta","pequena","respingona","aguilena","ancha","chata","larga"],
+  "mouth": ["normal","fina","carnosa","ancha","pequena","risuena","seria"],
+  "hair": ["corto","degradado","de-lado","tupe","punta","flequillo","duende","rizado","afro","rastas","recto","melena","ondas","capas","rizos-largos","largo","media-coleta","coleta","trenza","trenzas","corona","mono","recogido","calvo"],
+  "fringe": ["ninguno","recto","ladeado","cortina","rizado"],
+  "streaks": ["ninguna","canas","rubias","cobrizas","puntas"],
+  "beard": ["ninguna","bigote","fino","perilla","candado","corta","barba","larga"],
+  "glasses": ["ninguna","redondas","rojas","finas"]
+}

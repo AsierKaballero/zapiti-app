@@ -6,12 +6,12 @@ import { Brazo, type Agarre, type Postura, type Trio } from './brazo'
 import type { Traits } from '../profile/traits'
 import { cargaModelo, geometria, junta } from './malla'
 import { softRamp, textura, type Materiales } from './materiales'
-import { retoca } from './rasgos'
+import { complexion, PELO, retoca, type Mirada } from './rasgos'
 import { MOVIMIENTO, type Movimiento, type Reaccion } from './reacciones'
 
-interface Meta { eye: [number, number, number, number]; mouth: [number, number, number]; skin: string; iris: [string, string]; tocado: 'straw' | 'scarf' | null; hombro: [number, number, number] }
+interface Meta { eye: [number, number, number, number]; mouth: [number, number, number]; skin: string; iris: readonly [string, string]; tocado: 'straw' | 'scarf' | null; hombro: [number, number, number]; /** Solo si se le han cambiado los ojos. */ mirada?: Mirada }
 
-const HAIR = ['hair', 'must', 'beard', 'browL', 'browR']
+const HAIR = [...PELO, 'browL', 'browR']
 const MOUTH: Partial<Record<GestureId, string>> = { beso: 'mKiss', lengua: 'mTongue', guino: 'mGrin' }
 /** Altura de la cadera: de ahí para arriba se inclina el cuerpo. */
 const CADERA = -3.9, CUELLO = -1.25
@@ -53,7 +53,7 @@ function espejo(g: T.BufferGeometry) {
 }
 const ease = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
 
-function ojo(iris: [string, string]) {
+function ojo(iris: readonly [string, string]) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256
   const x = c.getContext('2d')!, cx = 128, cy = 128, R = 49
   const disc = (r: number, f: string | CanvasGradient) => { x.fillStyle = f; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill() }
@@ -65,6 +65,17 @@ function ojo(iris: [string, string]) {
   x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(cx + 17, cy - 19, 11, 0, 7); x.fill()
   x.fillStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.arc(cx - 16, cy + 20, 6, 0, 7); x.fill()
   return textura(c)
+}
+
+/** Pestañas largas en el borde del párpado, más hacia fuera. */
+function pestanasDe(er: number, lado: number, largo: number) {
+  const v: number[] = [], R = er * 1.07
+  for (let i = 0; i < 9; i++) {
+    const a = Math.PI * (.14 + i * .088), f = lado > 0 ? 1 - i / 8 : i / 8, l = er * largo * (.16 + .34 * f), x = Math.cos(a), z = Math.sin(a), g = .045, p = (b: number, r: number, y: number) => v.push(Math.cos(b) * r, y, Math.sin(b) * r)
+    const punta = [x * (R + l) + lado * f * l * .5, l * .75, z * (R + l * .8)] as const
+    for (const [b, c] of [[a - g, a + g], [a + g, a - g]]) { p(b, R, .008); p(c, R, .008); v.push(...punta) }
+  }
+  const m = new T.BufferGeometry(); m.setAttribute('position', new T.Float32BufferAttribute(v, 3)); return m
 }
 
 /** Jugador en 3D: parpadea, respira, mira y hace señas. */
@@ -92,6 +103,7 @@ export class Jugador {
   alza = 0
   private piernas!: T.Mesh
   private brows: T.Mesh[] = []
+  private mirada: Mirada
   private eyes: { spin: T.Group; lid: T.Group; low: T.Mesh; open: number; x: number; y: number }[]
   private gesture: GestureId | null = null
   private t = Math.random() * 20
@@ -111,7 +123,8 @@ export class Jugador {
   static async crea(id: string, mats: Materiales, { url, atuendo = null, rasgos = null }: { url?: string; atuendo?: string | null; rasgos?: Traits | null } = {}) {
     const [suyo, ropa] = await Promise.all([cargaModelo<Meta>(`jugador-${id}`, url), atuendo ? cargaModelo<MetaAtuendo>(`atuendo-${atuendo}`) : null])
     const cuerpo = rasgos ? await retoca(id, suyo, rasgos) : suyo
-    return new Jugador(id, ropa ? viste(cuerpo, ropa, cuerpoDe(id)) : cuerpo, mats)
+    const vestido = ropa ? viste(cuerpo, ropa, cuerpoDe(id)) : cuerpo
+    return new Jugador(id, rasgos ? complexion(id, vestido, rasgos) : vestido, mats)
   }
 
   private constructor(id: string, modelo: Awaited<ReturnType<typeof cargaModelo<Meta>>>, mats: Materiales) {
@@ -146,8 +159,8 @@ export class Jugador {
         g.translate(-meta.mouth[0], -meta.mouth[1], -meta.mouth[2])
         const mesh = monta(g, mats.mouth, menor, false); mesh.position.fromArray(meta.mouth); mesh.visible = false; this.mouths[nombre] = mesh; this.face.add(mesh)
       } else {
-        const ceja = nombre.startsWith('brow')
-        const mesh = monta(g, nombre === 'glasses' ? mats.mouth : HAIR.includes(nombre) ? mats.hair : nombre === 'skin' ? mats.skin : nombre === 'hat0' ? mats[meta.tocado ?? 'cloth'] : mats.cloth, menor, !ceja && nombre !== 'glasses')
+        const ceja = nombre.startsWith('brow'), plana = ceja || nombre === 'glasses' || nombre === 'marcas'
+        const mesh = monta(g, nombre === 'glasses' ? mats.mouth : HAIR.includes(nombre) ? mats.hair : nombre === 'skin' || nombre === 'marcas' ? mats.skin : nombre === 'hat0' ? mats[meta.tocado ?? 'cloth'] : mats.cloth, menor, !plana)
         if (ceja) this.brows.push(mesh)
         this.face.add(mesh)
       }
@@ -155,13 +168,16 @@ export class Jugador {
     const eyeMat = new T.MeshStandardMaterial({ map: ojo(meta.iris), roughness: .12 })
     const lidMat = new T.MeshToonMaterial({ color: new T.Color(meta.skin).multiply(new T.Color('#eed3c4')), gradientMap: softRamp, side: T.DoubleSide })
     const lash = new T.MeshBasicMaterial({ color: 0x24140d }), seg = 28
+    const { inclina, pestanas } = this.mirada = meta.mirada ?? { abre: 1, sube: 0, inclina: 0, pestanas: 0 }
     this.eyes = [1, -1].map((s) => {
       const e = new T.Group(); e.position.set(s * ex, ey, ez); this.face.add(e)
       const spin = new T.Group(); spin.add(new T.Mesh(new T.SphereGeometry(er, 28, 20), eyeMat)); e.add(spin)
+      // Los párpados giran juntos para inclinar el ojo sin torcer el iris.
+      const parpados = new T.Group(); parpados.rotation.z = s * inclina; e.add(parpados)
       const lid = new T.Group(); lid.add(new T.Mesh(new T.SphereGeometry(er * 1.07, seg, seg / 2, 0, Math.PI * 2, 0, Math.PI / 2), lidMat))
-      const edge = new T.Mesh(new T.TorusGeometry(er * 1.075, er * .075, 6, 36, Math.PI), lash); edge.rotation.x = Math.PI / 2; lid.add(edge)
-      const low = new T.Mesh(new T.SphereGeometry(er * 1.05, seg, seg / 2, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidMat); low.rotation.x = .78
-      e.add(lid, low); return { spin, lid, low, open: 1, x: 0, y: 0 }
+      const edge = new T.Mesh(new T.TorusGeometry(er * 1.075, er * .075, 6, 36, Math.PI), lash); edge.rotation.x = Math.PI / 2; lid.add(edge); if (pestanas) lid.add(new T.Mesh(pestanasDe(er, s, pestanas), lash))
+      const low = new T.Mesh(new T.SphereGeometry(er * 1.05, seg, seg / 2, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidMat); low.rotation.x = .78 - this.mirada.sube
+      parpados.add(lid, low); return { spin, lid, low, open: 1, x: 0, y: 0 }
     })
     this.mouths.mNeutral.visible = true
     if (id === 'casilda') this.root.add(this.abeja = abeja())
@@ -201,8 +217,8 @@ export class Jugador {
     this.blink -= dt; if (this.blink < 0) this.blink = 1.8 + Math.random() * 3.5
     const bl = this.blink < .13 && !g ? 0 : 1
     this.eyes.forEach((e, i) => {
-      const shut = g === 'ojos' || (g === 'guino' && i === 1), want = shut ? 0 : g === 'cejas' ? 1.28 : g === 'guino' ? .86 : g === 'lengua' ? .92 : .98
-      e.open = ease(e.open, want * bl, bl ? 16 : 45, dt); e.lid.rotation.x = .80 - e.open * 1.46; e.low.rotation.x = e.open > .5 ? .78 : .55
+      const shut = g === 'ojos' || (g === 'guino' && i === 1), want = shut ? 0 : g === 'cejas' ? 1.28 : g === 'guino' ? .86 : g === 'lengua' ? .92 : .98, { abre, sube } = this.mirada
+      e.open = ease(e.open, want * bl * (g === 'cejas' ? 1 : abre), bl ? 16 : 45, dt); e.lid.rotation.x = .80 - e.open * 1.46; e.low.rotation.x = e.open > .3 ? .78 - sube : .55 - Math.min(sube, .1)
       e.x = ease(e.x, T.MathUtils.clamp(gx - r.y, -.55, .55), 18, dt); e.y = ease(e.y, T.MathUtils.clamp(gy - r.x + mira, -.35, .45), 18, dt); e.spin.rotation.set(e.y, e.x, 0)
     })
     this.brow = ease(this.brow, g === 'cejas' ? .17 : g === 'beso' ? .05 : m ? (m.sonrie ? .08 : -.05) : 0, k, dt)

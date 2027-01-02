@@ -465,8 +465,8 @@ export const lagarteiru: PartialMessages = {
     'ayuntamiento-navidad': 'Aixhuntamentu in navidai',
   },
   traits: {
-    title: 'Aspectu', tabs: { clothes: 'Roipa' }, own: (name) => `Comu ${name}`,
-    kinds: { skin: 'Piel', hair: 'Pelu', color: 'Colol du pelu', beard: 'Balba i bigoti' },
+    title: 'Aspectu', tabs: { clothes: 'Roipa', face: 'Cara', eyes: 'Ollus', hair: 'Pelu' }, own: (name) => `Comu ${name}`,
+    kinds: { skin: 'Piel', face: 'Cara', eyes: 'Ollus', brows: 'Ceixhas', hair: 'Pelu', color: 'Colol du pelu', beard: 'Balba i bigoti' },
     names: {
       skin: { clara: 'Clara' },
       hair: { corto: 'Cortu', flequillo: 'Cun friquillu', rizado: 'Rizau', melena: 'Melena', largo: 'Mui lalgu', trenza: 'Trenza', mono: 'Moñu', calvo: 'Calvu' },

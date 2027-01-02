@@ -90,10 +90,10 @@ def build(who):
     def skin(P):
         d=skin_d(P); Q=M(P); c=np.repeat(sk[None],len(P),0)
         for ctr,r,a in (((.46*w,-.24,.80),.30,.55),((0,ny,nz+.2),.20,.50),((sx[0]*w+.1,-.06,0),.22,.45)):
-            t=np.exp(-((Q-V(*ctr))**2).sum(1)/r**2)*a; c=c+(blush-c)*t[:,None]
+            t=np.exp(-((Q-V(*ctr))**2).sum(1)/r**2)*a*(.45 if 'neutro' in W else 1); c=c+(blush-c)*t[:,None]
         if fem:
             mm=np.exp(-((P[:,0]/(.24))**4+((P[:,1]-my+.02)/(.10 if not age else .07))**4))*(P[:,2]>.5)*(.75 if not age else .4); c=c+(hexc('#a8443a')-c)*mm[:,None]
-        if not fem:
+        if not fem and 'neutro' not in W:
             t=np.clip(1-np.abs(ell(P,(0,jy-.12,.25),(.62,.42,.62)))/.25,0,1)*(.26 if age else .34); c=c+(sk*V(.62,.62,.66)-c)*t[:,None]
         if who=='zacarias':  # tizne de la fragua
             t=np.clip(noise(P*V(1,1.3,1),5,3)*2.2-.55,0,1)*.26*(P[:,2]>.2)*(P[:,1]<.6); c=c+(hexc('#3a302e')-c)*t[:,None]
@@ -203,7 +203,7 @@ def build(who):
             Q=M(P); d=sc(P,.075)+locks(P,26,.016)
             d=smax(d,.24-P[:,2]+.0*P[:,1],.06); arch=ell(P,(0,-.02,.9),(.70*w,.68,1.2)); d=smax(d,-arch,.08); d=smax(d,-(P[:,1]+.05),.1)
             return d,np.clip(hair[None]*(1+.10*np.sin(P[:,0]*42)[:,None]),0,1)
-    parts['hair']=(hairf,(-1.5,-2,-1.2),(1.5,1.95,1.35),.028,5200)
+    parts['hair']=(hairf,*W.get('caja',((-1.5,-2,-1.2),(1.5,1.95,1.35))),*W.get('finura',(.028,5200)))
     # ---- cejas
     bt=W.get('ceja',.044 if not age else .05) if fem else {'zacarias':.115,'bernabe':.105,'evaristo':.058}.get(who,W.get('ceja',.078)); by=ey+er*1.28
     for sg,nm in ((1,'browR'),(-1,'browL')):
@@ -234,6 +234,7 @@ def build(who):
         def barbaL(P):
             d,c=barba(P); return smax(d,-ell(P,(0,my-.02,mz),(.25,.14,.6)),.04),c
         parts['beard']=(barbaL,(-1.3,-1.5-largo,-.2),(1.3,.35,1.5),.024,2600)
+    if 'vello' in W: parts['beard']=(W['vello'](SimpleNamespace(**locals())),(-1.2,-1.6,-.2),(1.2,.35,1.5),.020,2600)
     if who in('remedios','vrizos') or 'gafas' in W:
         montura=hexc(W.get('gafas','#3a2b28'))
         def gafas(P):

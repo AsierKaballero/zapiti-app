@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { lookKey } from '../app/cast'
-import type { CharacterSpec } from '../content/characters'
+import type { Avatar } from '../profile/profile'
 import { useOutfit, useTraits } from '../storage/useAvatar'
 import { useStored } from '../storage/useStored'
 import { Retrato } from './Retrato'
@@ -12,7 +12,7 @@ const failed = new Set<string>()
  * Tu personaje con su atuendo y sus rasgos. Con 53 vecinos y varios atuendos no caben fotos hechas de antemano: se hace una al cambiarse
  * y se guarda, así que la escena en 3D solo se descarga entonces. Mientras tanto se le ve con su ropa.
  */
-export function MyPortrait({ who }: { who: CharacterSpec }) {
+export function MyPortrait({ who }: { who: Avatar }) {
   const outfit = useOutfit(), traits = useTraits(who), [portrait, save] = useStored('portrait')
   const key = outfit || traits ? lookKey(who.id, outfit, traits) : null, ready = key !== null && portrait?.of === key
   useEffect(() => {

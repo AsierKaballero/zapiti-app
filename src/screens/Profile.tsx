@@ -8,9 +8,9 @@ import { CHARACTERS } from '../content/characters'
 import { isUnlocked } from '../content/neighbours'
 import { earned, idsOf, SLOTS, worn, type PrizeIds, type Slot } from '../content/prizes'
 import { useI18n } from '../i18n/useI18n'
-import { frameable, framedIn, FRAMES, isFeat, putInFrame, type FrameId } from '../profile/profile'
+import { frameable, framedIn, FRAMES, isFeat, putInFrame, type Avatar, type FrameId } from '../profile/profile'
 import { playedIn, winRate } from '../ranking/ranking'
-import { useAvatar } from '../storage/useAvatar'
+import { useAvatar, useOwn } from '../storage/useAvatar'
 import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
 import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
@@ -42,7 +42,7 @@ function Me() {
   const { t } = useI18n()
   const [settings, set] = useStored('settings'), [profile, setProfile] = useStored('profile')
   const [editing, setEditing] = useState(false), [dressing, setDressing] = useState(false)
-  const me = useAvatar(), league = useOpenLeague(), open = useUnlocked(), title = worn('title', settings.title, open)
+  const me = useAvatar(), own = useOwn(), league = useOpenLeague(), open = useUnlocked(), title = worn('title', settings.title, open)
   return (
     <section className="me-card">
       <button className="frame" onClick={() => setEditing(true)} aria-label={t.profile.edit}>{me ? <MyPortrait who={me} /> : <Icon name="perfil" />}</button>
@@ -56,6 +56,8 @@ function Me() {
         <Sheet title={t.profile.edit} onClose={() => setEditing(false)}>
           <div className="form"><label>{t.settings.name}<input value={settings.name} maxLength={16} placeholder={t.common.you} onChange={(e) => set({ ...settings, name: e.target.value })} onBlur={() => set({ ...settings, name: settings.name.trim() })} /></label></div>
           <h3 className="tight">{t.profile.character}</h3>
+          <button className="btn own" aria-pressed={me?.id === 'propio'} onClick={() => { setProfile({ ...profile, avatar: 'propio' }); setEditing(false); setDressing(true) }}><span className="face"><MyOwnFace who={own} on={me?.id === 'propio'} /></span><span><strong>{profile.looks.propio ? t.traits.mine : t.traits.create}</strong><small>{t.traits.createHint}</small></span></button>
+          <h3 className="tight">{t.traits.neighbours}</h3>
           <p className="note">{t.profile.characterHint}</p>
           <ul className="faces">{CHARACTERS.filter((c) => isUnlocked(c.id, league, open.dossier)).map((c) => (
             <li key={c.id}><button aria-pressed={c.id === me?.id} onClick={() => setProfile({ ...profile, avatar: c.id })}><Retrato who={c} label="" /><strong>{c.name}</strong></button></li>
@@ -65,6 +67,9 @@ function Me() {
     </section>
   )
 }
+
+/** Solo se guarda la foto de quien te representa: si no es el tuyo, sale el de partida. */
+const MyOwnFace = ({ who, on }: { who: Avatar; on: boolean }) => (on ? <MyPortrait who={who} /> : <Retrato who={who} label="" />)
 
 const RESULTS = ['won', 'lost', 'abandoned'] as const
 

@@ -927,15 +927,33 @@ async function profile(label, viewport) {
   check((await page.locator('dialog .prizes li').count()) === 11, `${label}: el vestuario enseña los atuendos y su ropa`)
   check(!(await overflow(page)), `${label}: el vestuario cabe`); await shot(page, `perfil-${label}-vestuario`)
   // Sus rasgos: se ven encima del atuendo y se recuerdan.
-  await page.getByRole('tab', { name: 'Rasgos' }).click()
-  for (const name of ['Morena', 'Rizado', 'Pelirrojo', 'Barba', 'Redondas']) await page.locator('.traits').getByRole('button', { name, exact: true }).click()
-  await page.waitForSelector('.figura[data-lista="ovidio pastor morena rizado pelirrojo barba redondas"]', { timeout: 30000 })
+  const trait = async (tab, group, name) => { await page.getByRole('tab', { name: tab }).click(); await page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click() }
+  for (const choice of [['Cara', 'Piel', 'Morena'], ['Pelo', 'Peinado', 'Rizado'], ['Pelo', 'Color del pelo', 'Pelirrojo'], ['Nariz y boca', 'Barba y bigote', 'Barba'], ['Ojos', 'Gafas', 'Redondas']]) await trait(...choice)
+  await page.waitForSelector('.figura[data-lista="ovidio morena rizado pelirrojo barba redondas"]', { timeout: 30000 })
   await page.waitForFunction(() => (localStorage.getItem('zapiti.v1.portrait') ?? '').includes('redondas'), null, { timeout: 30000 })
   check(!(await overflow(page)), `${label}: los rasgos caben`); await shot(page, `perfil-${label}-rasgos`)
   await page.getByRole('button', { name: 'Cerrar' }).click()
   await page.goto(`${url}#/`); await page.reload(); await page.waitForSelector('.hero .me .portrait')
   check((await page.locator('.hero .me .portrait').getAttribute('src')).startsWith('data:') && !(await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /retrato-|jugador-/.test(r.name) && r.name.endsWith('.js')))), `${label}: Inicio lo enseña con su atuendo, sin cargar la escena`)
   await shot(page, `perfil-${label}-inicio-atuendo`)
+  // Un personaje creado desde cero, que no borra lo que se le cambió al vecino.
+  await page.goto(`${url}#/perfil`); await page.reload()
+  await page.getByRole('button', { name: 'Editar' }).click(); await shot(page, `perfil-${label}-crear`)
+  await page.getByRole('button', { name: 'Crear mi personaje' }).click()
+  await page.waitForSelector('.figura[data-lista^="propio "]', { timeout: 30000 })
+  for (const choice of [['Cara', 'Forma de la cara', 'Redonda'], ['Ojos', 'Cejas', 'Pobladas'], ['Ojos', 'Color de los ojos', 'Verdes'], ['Nariz y boca', 'Nariz', 'Aguileña'], ['Pelo', 'Peinado', 'Dos trenzas']]) { await trait(...choice); check(!(await overflow(page)), `${label}: «${choice[0]}» cabe`); await shot(page, `perfil-${label}-crear-${choice[2]}`) }
+  await page.waitForFunction(() => /redonda.*verde.*pobladas.*aguilena.*trenzas/.test(document.querySelector('.figura').dataset.lista), null, { timeout: 30000 })
+  // Mientras se cambia la cara va sin sombrero, pero el atuendo sigue puesto.
+  const mine = () => page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.profile')).looks)
+  const looks = await mine()
+  check(looks.propio.face === 'redonda' && looks.propio.hair === 'trenzas' && looks.ovidio.hair === 'rizado', `${label}: el personaje propio se guarda aparte del vecino`)
+  await page.getByRole('button', { name: 'Al azar' }).click(); await page.getByRole('button', { name: 'Al azar' }).click()
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  const same = (o) => JSON.stringify(Object.entries(o).sort())
+  check(same((await mine()).propio) === same(looks.propio), `${label}: deshacer devuelve la cara de antes de pedir otra al azar`)
+  await page.waitForFunction(() => (localStorage.getItem('zapiti.v1.portrait') ?? '').includes('aguilena'), null, { timeout: 30000 })
+  await page.getByRole('button', { name: 'Cerrar' }).click(); await page.reload(); await page.waitForSelector('.me-card .portrait[src^="data:"]')
+  await shot(page, `perfil-${label}-propio`)
   // Sin el modo de prueba, lo que no se ha ganado no se lleva puesto.
   await page.goto(`${url}#/logros/premios`); await settings({ testing: false }); await page.waitForSelector('.prizes')
   check((await page.locator('.prizes').first().locator('button').count()) === 1, `${label}: los atuendos sin ganar dicen cómo se consiguen`)

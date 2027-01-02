@@ -4,6 +4,12 @@ import type { Traits } from '../profile/traits'
 import { Jugador } from './jugador'
 import { materiales } from './materiales'
 
+/** Dónde se pone la cámara y a dónde mira. `medio`: de cintura para arriba, para que se vea la ropa. Los demás son para las muestras de los rasgos. */
+export const ENCUADRES = {
+  busto: { desde: [.5, .5, 13.4], mira: [0, -.28, 0] }, medio: { desde: [.5, .2, 15.6], mira: [0, -.72, 0] }, cabeza: { desde: [2.6, .6, 11.2], mira: [0, .0, 0] }, rostro: { desde: [0, .1, 8.4], mira: [0, -.10, .3] },
+  ojos: { desde: [.1, .25, 5.0], mira: [0, .16, .6] }, nariz: { desde: [3.6, -.1, 4.6], mira: [.02, -.22, .8] }, boca: { desde: [.15, -.55, 4.0], mira: [0, -.60, .8] },
+} as const satisfies Record<string, { desde: readonly [number, number, number]; mira: readonly [number, number, number] }>
+
 /** Luz, cámara y fondo transparente con los que se fotografía a los personajes. */
 export class Estudio {
   readonly lienzo: HTMLCanvasElement
@@ -12,14 +18,14 @@ export class Estudio {
   private r: T.WebGLRenderer
   private cam: T.PerspectiveCamera
   private mapa: T.WebGLRenderTarget
+  private mira = new T.Vector3()
 
-  /** `medio`: de cintura para arriba, para que se vea la ropa. */
-  constructor(ancho: number, alto: number, encuadre: 'busto' | 'medio' = 'busto', densidad = 2, lienzo = document.createElement('canvas')) {
+  constructor(ancho: number, alto: number, encuadre: keyof typeof ENCUADRES = 'busto', densidad = 2, lienzo = document.createElement('canvas')) {
     this.lienzo = lienzo
     const r = this.r = new T.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, preserveDrawingBuffer: true })
     r.setPixelRatio(densidad); r.setSize(ancho, alto, false); r.shadowMap.enabled = true; r.toneMapping = T.NoToneMapping; r.setClearColor(0, 0)
-    const cam = this.cam = new T.PerspectiveCamera(20, ancho / alto, .5, 60)
-    if (encuadre === 'busto') { cam.position.set(.5, .5, 13.4); cam.lookAt(0, -.28, 0) } else { cam.position.set(.5, .2, 15.6); cam.lookAt(0, -.72, 0) }
+    this.cam = new T.PerspectiveCamera(20, ancho / alto, .5, 60)
+    this.encuadra(encuadre)
     const env = new T.Scene(), pm = new T.PMREMGenerator(r), luz = new T.Mesh(new T.BoxGeometry(5, .1, 4), new T.MeshBasicMaterial({ color: new T.Color('#fff1d8').multiplyScalar(7) }))
     env.background = new T.Color('#8a7a68'); luz.position.set(-3, 8, 3); env.add(luz); this.mapa = pm.fromScene(env, .04); pm.dispose()
     const k = new T.DirectionalLight('#ffecd0', 2); k.position.set(-5, 6, 8); k.castShadow = true; k.shadow.bias = -.0008; k.shadow.normalBias = .035
@@ -28,6 +34,11 @@ export class Estudio {
 
   /** El sistema puede quitarle la tarjeta gráfica mientras espera, por ejemplo al cambiar de app. */
   get perdido() { return this.r.getContext().isContextLost() }
+  /** Lleva la cámara a otro encuadre. `k`: qué parte del camino, para acercarse poco a poco. */
+  encuadra(encuadre: keyof typeof ENCUADRES, k = 1) {
+    const { desde, mira } = ENCUADRES[encuadre], v = new T.Vector3()
+    this.cam.position.lerp(v.fromArray(desde), k); this.cam.lookAt(this.mira.lerp(v.fromArray(mira), k))
+  }
   dibuja() { this.r.render(this.escena, this.cam) }
   foto(ancho: number, alto: number): string {
     this.dibuja()

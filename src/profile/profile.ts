@@ -7,12 +7,16 @@ import type { Traits } from './traits'
 /** Un logro que se puede enmarcar: una jugada o algo hecho fuera de la mesa. */
 export type FrameId = FeatId | MilestoneId
 
+/** Quién puede representar al jugador: un vecino o el personaje que se crea él, que no se sienta a la mesa ni es de ninguna familia. */
+export type AvatarId = CharacterId | 'propio'
+export interface Avatar { readonly id: AvatarId; readonly name: string }
+
 /** Lo que el jugador elige enseñar. Lo demás del perfil se calcula de lo guardado, así que una cuenta podrá subirlo tal cual. */
 export interface Profile {
   /** Personaje que le representa; `null`: sin elegir. */
-  avatar: CharacterId | null
+  avatar: AvatarId | null
   /** Lo que se le ha cambiado a cada personaje. */
-  looks: Partial<Record<CharacterId, Traits>>
+  looks: Partial<Record<AvatarId, Traits>>
   /** Logros enmarcados, en orden. */
   framed: readonly FrameId[]
 }

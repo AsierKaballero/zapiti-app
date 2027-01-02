@@ -7,7 +7,8 @@ const OUT = 'src/ui/retratos'
 // `npm run retratos -- atuendos` rehace las muestras de los atuendos en un maniquí.
 const ATUENDOS = process.argv[2] === 'atuendos' ? readdirSync('src/escena/modelos').flatMap((f) => f.match(/^atuendo-(\w+)\.bin$/)?.[1] ?? []) : []
 // Sin nombres, todos; `npm run retratos -- ines` rehace solo los que se digan.
-const IDS = ATUENDOS.length ? [] : process.argv.length > 2 ? process.argv.slice(2) : readdirSync('src/escena/modelos').flatMap((f) => f.match(/^jugador-(\w+)\.bin$/)?.[1] ?? [])
+const RASGOS = process.argv[2] === 'rasgos'
+const IDS = ATUENDOS.length || RASGOS ? [] : process.argv.length > 2 ? process.argv.slice(2) : readdirSync('src/escena/modelos').flatMap((f) => f.match(/^jugador-(\w+)\.bin$/)?.[1] ?? []).filter((id) => id !== 'propio')
 const GESTOS = [null, 'cejas', 'guino', 'lengua', 'beso', 'pulgar', 'indice', 'menique', 'ojos']
 mkdirSync(OUT, { recursive: true })
 const server = await createServer({ server: { port: 4310 }, logLevel: 'error' })
@@ -17,6 +18,15 @@ const page = await browser.newPage()
 page.on('pageerror', (e) => console.error(e.message))
 await page.goto('http://localhost:4310/scripts/retratos.html')
 await page.waitForFunction(() => 'retrato' in window, null, { timeout: 60000 })
+// `npm run retratos -- rasgos` rehace la tira de muestras de cada rasgo y la foto del personaje propio sin tocar.
+if (RASGOS) {
+  mkdirSync('src/ui/rasgos', { recursive: true })
+  const guarda = (file, url) => writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'))
+  const tiras = await page.evaluate(() => window.tiras())
+  for (const [kind, { url }] of Object.entries(tiras)) guarda(`src/ui/rasgos/${kind}.webp`, url)
+  writeFileSync('src/ui/rasgos/tiras.json', `{\n${Object.entries(tiras).map(([kind, { ids }]) => `  ${JSON.stringify(kind)}: ${JSON.stringify(ids)}`).join(',\n')}\n}\n`)
+  guarda(`${OUT}/propio-neutro.webp`, await page.evaluate(() => window.retrato('propio', null, null, window.rasgos.START)))
+}
 for (const id of IDS) for (const g of GESTOS) {
   const url = await page.evaluate(([a, b]) => window.retrato(a, b), [id, g])
   writeFileSync(`${OUT}/${id}-${g ?? 'neutro'}.webp`, Buffer.from(url.split(',')[1], 'base64'))

@@ -33,6 +33,18 @@ async function play(done) {
 await page.goto(url)
 await put('settings', { name: 'Pilar', pace: 0.3, table3d: false })
 
+// Un personaje creado desde cero, donde se pueda.
+await open('perfil')
+await page.getByRole('button', { name: 'Elige tu personaje' }).click({ timeout: 2000 }).catch(() => {})
+const create = page.getByRole('button', { name: 'Crear mi personaje' })
+if (await create.isVisible()) {
+  await create.click()
+  await page.getByRole('group', { name: 'Forma de la cara' }).getByRole('button', { name: 'Redonda' }).click()
+  await page.getByRole('tab', { name: 'Pelo' }).click()
+  await page.getByRole('group', { name: 'Peinado' }).getByRole('button', { name: 'Dos trenzas' }).click()
+  await page.waitForFunction(() => localStorage.getItem('zapiti.v1.portrait')?.includes('trenzas'), null, { timeout: 30000 })
+}
+
 // Una lección entera.
 await open('aprender')
 await page.goto(url + (await page.locator('.lessons a').first().getAttribute('href')))

@@ -16,7 +16,7 @@ import type { Reason } from '../../history/moment'
 import type { GuideHandId, LineId } from '../../guide/hands'
 import type { ChallengeKind } from '../../challenge/daily'
 import type { DayStatus } from '../../challenge/progress'
-import type { TraitId, TraitKind } from '../../profile/traits'
+import type { TraitId, TraitKind, TraitTab } from '../../profile/traits'
 import type { LeagueId } from '../../ranking/leagues'
 import type { FormatId, GestureId, Rank, SenaId, Suit } from '../../engine'
 import type { ExpressionId, ExpressionKind, Speech } from '../../table'
@@ -166,13 +166,27 @@ export const es = {
     jalama: { name: 'Jálama', about: 'Una de las cumbres más altas de la sierra: Xálima en A Fala.' },
   } as Record<LeagueId, { name: string; about: string }>,
   traits: {
-    title: 'Aspecto', tabs: { clothes: 'Ropa', features: 'Rasgos' }, own: (name: string) => `Como ${name}`,
-    kinds: { skin: 'Piel', hair: 'Peinado', color: 'Color del pelo', beard: 'Barba y bigote', glasses: 'Gafas' } as Record<TraitKind, string>,
+    title: 'Aspecto', tabs: { clothes: 'Ropa', face: 'Cara', eyes: 'Ojos', mouth: 'Nariz y boca', hair: 'Pelo' } as Record<TraitTab | 'clothes', string>, own: (name: string) => `Como ${name}`,
+    mine: 'Mi personaje', create: 'Crear mi personaje', createHint: 'Desde cero y a tu gusto: cara, ojos, nariz, boca, pelo y ropa.', neighbours: 'O elige a un vecino', random: 'Al azar', undo: 'Deshacer',
+    kinds: { skin: 'Piel', build: 'Complexión', face: 'Forma de la cara', ears: 'Orejas', marks: 'Pecas y marcas', eyes: 'Forma de los ojos', iris: 'Color de los ojos', lashes: 'Pestañas', brows: 'Cejas', nose: 'Nariz', mouth: 'Boca', lips: 'Color de los labios', hair: 'Peinado', fringe: 'Flequillo', color: 'Color del pelo', streaks: 'Mechas', beard: 'Barba y bigote', glasses: 'Gafas' } as Record<TraitKind, string>,
     names: {
-      skin: { porcelana: 'Porcelana', clara: 'Clara', dorada: 'Dorada', tostada: 'Tostada', morena: 'Morena', oscura: 'Oscura' } as Record<TraitId<'skin'>, string>,
-      hair: { corto: 'Corto', flequillo: 'Con flequillo', punta: 'De punta', rizado: 'Rizado', melena: 'Melena', ondas: 'Ondas', recto: 'Recto', largo: 'Muy largo', trenza: 'Trenza', coleta: 'Coleta', mono: 'Moño', calvo: 'Calvo' } as Record<TraitId<'hair'>, string>,
-      color: { negro: 'Negro', castano: 'Castaño', miel: 'Miel', rubio: 'Rubio', pelirrojo: 'Pelirrojo', gris: 'Gris', blanco: 'Blanco' } as Record<TraitId<'color'>, string>,
-      beard: { ninguna: 'Sin barba', bigote: 'Bigote', fino: 'Bigote fino', barba: 'Barba', larga: 'Barba larga' } as Record<TraitId<'beard'>, string>,
+      skin: { porcelana: 'Porcelana', rosada: 'Rosada', clara: 'Clara', dorada: 'Dorada', tostada: 'Tostada', morena: 'Morena', oscura: 'Oscura', ebano: 'Ébano' } as Record<TraitId<'skin'>, string>,
+      build: { delgada: 'Delgada', media: 'Media', corpulenta: 'Corpulenta' } as Record<TraitId<'build'>, string>,
+      face: { ovalada: 'Ovalada', redonda: 'Redonda', cuadrada: 'Cuadrada', alargada: 'Alargada', corazon: 'Corazón', diamante: 'Diamante' } as Record<TraitId<'face'>, string>,
+      ears: { normales: 'Normales', pequenas: 'Pequeñas', grandes: 'Grandes', despegadas: 'Despegadas' } as Record<TraitId<'ears'>, string>,
+      marks: { ninguna: 'Ninguna', pecas: 'Pecas', lunar: 'Lunar', coloretes: 'Coloretes', 'pecas-y-coloretes': 'Pecas y coloretes' } as Record<TraitId<'marks'>, string>,
+      eyes: { redondos: 'Redondos', grandes: 'Grandes', pequenos: 'Pequeños', almendrados: 'Almendrados', rasgados: 'Rasgados', caidos: 'Caídos', entornados: 'Entornados' } as Record<TraitId<'eyes'>, string>,
+      iris: { marron: 'Marrones', avellana: 'Avellana', miel: 'Color miel', verde: 'Verdes', azul: 'Azules', gris: 'Grises', negro: 'Negros' } as Record<TraitId<'iris'>, string>,
+      lashes: { cortas: 'Cortas', medias: 'Medias', largas: 'Largas' } as Record<TraitId<'lashes'>, string>,
+      brows: { rectas: 'Rectas', arqueadas: 'Arqueadas', finas: 'Finas', pobladas: 'Pobladas', 'en-angulo': 'En ángulo', caidas: 'Caídas', juntas: 'Juntas' } as Record<TraitId<'brows'>, string>,
+      nose: { recta: 'Recta', pequena: 'Pequeña', respingona: 'Respingona', aguilena: 'Aguileña', ancha: 'Ancha', chata: 'Chata', larga: 'Larga' } as Record<TraitId<'nose'>, string>,
+      mouth: { normal: 'Normal', fina: 'Fina', carnosa: 'Carnosa', ancha: 'Ancha', pequena: 'Pequeña', risuena: 'Risueña', seria: 'Seria' } as Record<TraitId<'mouth'>, string>,
+      lips: { rosa: 'Rosa', coral: 'Coral', rojo: 'Rojo', granate: 'Granate', ciruela: 'Ciruela' } as Record<TraitId<'lips'>, string>,
+      hair: { corto: 'Corto', degradado: 'Degradado', 'de-lado': 'De lado', tupe: 'Tupé', punta: 'De punta', flequillo: 'Con flequillo', duende: 'Desfilado', rizado: 'Rizado', afro: 'Afro', rastas: 'Rastas', recto: 'Recto', melena: 'Melena', ondas: 'Ondas', capas: 'A capas', 'rizos-largos': 'Rizos largos', largo: 'Muy largo', 'media-coleta': 'Medio recogido', coleta: 'Coleta', trenza: 'Trenza', trenzas: 'Dos trenzas', corona: 'Trenza en corona', mono: 'Moño', recogido: 'Moño bajo', calvo: 'Calvo' } as Record<TraitId<'hair'>, string>,
+      fringe: { ninguno: 'Sin flequillo', recto: 'Flequillo recto', ladeado: 'Ladeado', cortina: 'Abierto', rizado: 'Flequillo rizado' } as Record<TraitId<'fringe'>, string>,
+      color: { negro: 'Negro', castano: 'Castaño', caoba: 'Caoba', miel: 'Miel', rubio: 'Rubio', pelirrojo: 'Pelirrojo', gris: 'Gris', blanco: 'Blanco' } as Record<TraitId<'color'>, string>,
+      streaks: { ninguna: 'Sin mechas', canas: 'Canas', rubias: 'Rubias', cobrizas: 'Cobrizas', puntas: 'Puntas claras' } as Record<TraitId<'streaks'>, string>,
+      beard: { ninguna: 'Sin barba', bigote: 'Bigote', fino: 'Bigote fino', perilla: 'Perilla', candado: 'Candado', corta: 'Barba corta', barba: 'Barba', larga: 'Barba larga' } as Record<TraitId<'beard'>, string>,
       glasses: { ninguna: 'Sin gafas', redondas: 'Redondas', rojas: 'Rojas', finas: 'Finas' } as Record<TraitId<'glasses'>, string>,
     },
   },

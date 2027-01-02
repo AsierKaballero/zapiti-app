@@ -466,8 +466,8 @@ export const valverdeiru: PartialMessages = {
     'ayuntamiento-navidad': 'Ayuntamentu en navidai',
   },
   traits: {
-    title: 'Aspectu', tabs: { clothes: 'Roipa' }, own: (name) => `Comu ${name}`,
-    kinds: { skin: 'Piel', hair: 'Pelu', color: 'Colol du pelu', beard: 'Barba i bigoti' },
+    title: 'Aspectu', tabs: { clothes: 'Roipa', face: 'Cara', eyes: 'Ollus', hair: 'Pelu' }, own: (name) => `Comu ${name}`,
+    kinds: { skin: 'Piel', face: 'Cara', eyes: 'Ollus', brows: 'Cejas', hair: 'Pelu', color: 'Colol du pelu', beard: 'Barba i bigoti' },
     names: {
       skin: { clara: 'Clara' },
       hair: { corto: 'Cortu', flequillo: 'Con flequillu', rizado: 'Rizau', melena: 'Melena', largo: 'Mui largu', trenza: 'Trenza', mono: 'Moñu', calvo: 'Calvu' },

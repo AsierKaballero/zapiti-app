@@ -1,3 +1,4 @@
+import { paso } from './cara'
 import { mueve, type Modelo, type Pieza } from './malla'
 import CUERPOS from './modelos/cuerpos.json'
 
@@ -15,7 +16,8 @@ export const cuerpoDe = (id: string): Cuerpo => (CUERPOS as Record<string, Cuerp
 
 /** Centro del cráneo y del cuello del maniquí. */
 const CRANEO = .18, FONDO = -.03
-const paso = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k) }
+/** Ensancha la ropa de los hombros a la cadera. El cuello mide casi lo mismo en todos: no se toca. */
+export const ensancha = (hombros: number) => (v: [number, number, number]) => { v[0] *= 1 + (hombros - 1) * Math.max(paso(.40, .95, Math.abs(v[0])), paso(-2.0, -2.5, v[1])) }
 
 function tinta(p: Pieza, color: string): Pieza {
   const c = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)), C = p.C.slice(), base = [C[0], C[1], C[2]]
@@ -34,7 +36,7 @@ export function viste<M extends { tocado: 'straw' | 'scarf' | null }>(quien: Mod
   for (const [nombre, p] of Object.entries(quien.piezas)) {
     if (nombre.startsWith('cloth')) continue
     if (nombre.startsWith('hat')) { if (pecas && nombre === ultimo) piezas.hatPecas = p; continue }
-    if (nombre === 'hair') piezas.hair = mueve(p, (v) => {
+    if (nombre === 'hair' || nombre === 'fringe') piezas[nombre] = mueve(p, (v) => {
       const y = (v[1] - CRANEO) / cy + CRANEO, cabe = paso(ala - .16, ala + .04, y)
       if (!cabe) return
       const x = v[0] / cx, z = (v[2] - FONDO) / cz, r = Math.hypot(x, z), tope = radio * Math.sqrt(Math.max(.05, 1 - (Math.max(0, y - ala) / (alto * 1.15 - ala + .35)) ** 2)), k = r > tope ? 1 + (tope / r - 1) * cabe : 1
@@ -45,7 +47,6 @@ export function viste<M extends { tocado: 'straw' | 'scarf' | null }>(quien: Mod
   }
   for (const [nombre, p] of Object.entries(atuendo.piezas)) piezas[nombre] = mueve(p, nombre.startsWith('hat')
     ? (v) => { v[0] *= cx; v[1] = (v[1] - CRANEO) * cy + CRANEO; v[2] = (v[2] - FONDO) * cz + FONDO }
-    // El cuello mide casi lo mismo en todos: solo se ensancha de ahí hacia los hombros.
-    : (v) => { v[0] *= 1 + (hombros - 1) * Math.max(paso(.40, .95, Math.abs(v[0])), paso(-2.0, -2.5, v[1])) })
+    : ensancha(hombros))
   return { meta: { ...quien.meta, tocado: paja ? 'straw' : null }, piezas }
 }
