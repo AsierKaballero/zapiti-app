@@ -2,10 +2,10 @@
 import { Estudio, retrata } from '/src/escena/retrato.ts'
 import { Jugador } from '/src/escena/jugador.ts'
 import { optionsOf, randomTraits, START, SWATCHES, TRAITS } from '/src/profile/traits.ts'
-window.retrato = (id, gesto, atuendo, rasgos) => retrata(id, atuendo ?? null, gesto, rasgos ?? null)
+window.retrato = (id, gesto, atuendo, rasgos) => retrata(id, atuendo ? { outfit: atuendo } : {}, gesto, rasgos ?? null)
 /** El atuendo en un maniquí de madera: un cuerpo sin cara ni pelo. */
 window.maniqui = async (atuendo) => {
-  const e = new Estudio(320, 352, 'medio'), j = await Jugador.crea('ovidio', e.mats, { atuendo })
+  const e = new Estudio(320, 352, 'medio'), j = await Jugador.crea('ovidio', e.mats, { ropa: { outfit: atuendo } })
   e.escena.add(j.root); j.maniqui(e.mats); e.escena.traverse((m) => { m.receiveShadow &&= m.material !== e.mats.skin })
   const url = e.foto(320, 352); e.cierra(); return url
 }
@@ -14,6 +14,17 @@ const estudios = {}
 window.muestra = async (rasgos, encuadre, ancho = 160, alto = 160, id = 'propio') => {
   const e = estudios[encuadre] ??= new Estudio(ancho, alto, encuadre), j = await Jugador.crea(id, e.mats, { rasgos: id === 'propio' ? { ...START, ...rasgos } : rasgos })
   e.escena.add(j.root); j.sinPiernas(); j.gaze = { x: .03, y: .02 }; j.posa(); const url = e.foto(ancho, alto); e.escena.remove(j.root); j.suelta(); return url
+}
+/** Una prenda en el maniquí, con una camisa blanca debajo para que se vea solo ella. */
+const PLANO = { hat: 'gorro', jewel: 'cuello', trousers: 'piernas' }
+window.prenda = async (slot, id) => {
+  const plano = PLANO[slot] ?? 'torso', e = estudios[`p${plano}`] ??= new Estudio(240, 264, plano), j = await Jugador.crea('ovidio', e.mats, { ropa: { shirt: 'blanca', [slot]: id }, entero: slot === 'trousers' })
+  j.maniqui(e.mats); if (slot === 'trousers') j.conPiernas(); if (slot !== 'hat') j.root.traverse((o) => { if (/^hat\d/.test(o.name)) o.visible = false }); e.escena.add(j.root); const url = e.foto(240, 264); e.escena.remove(j.root); j.suelta(); return url
+}
+/** Cualquiera, con la ropa que sea. */
+window.figura = async (id, ropa, encuadre = 'medio', ancho = 320, alto = 352, rasgos = null) => {
+  const e = estudios[`f${encuadre}`] ??= new Estudio(ancho, alto, encuadre), entero = encuadre === 'entero', j = await Jugador.crea(id, e.mats, { ropa, rasgos: id === 'propio' ? { ...START, ...rasgos } : rasgos, entero })
+  e.escena.add(j.root); j.dePie(); j.gaze = { x: .03, y: .02 }; j.posa(); const url = e.foto(ancho, alto); e.escena.remove(j.root); j.suelta(); return url
 }
 window.rasgos = { TRAITS, optionsOf, SWATCHES, START, randomTraits }
 /** Cómo se enseña cada rasgo: encuadre y con qué peinado, para que no tape lo que se elige. */

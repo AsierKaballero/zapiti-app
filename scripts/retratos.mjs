@@ -6,9 +6,12 @@ import { launch } from './browser.mjs'
 const OUT = 'src/ui/retratos'
 // `npm run retratos -- atuendos` rehace las muestras de los atuendos en un maniquí; con nombres detrás, solo esas.
 const ATUENDOS = process.argv[2] === 'atuendos' ? readdirSync('src/escena/modelos').flatMap((f) => f.match(/^atuendo-(\w+)\.bin$/)?.[1] ?? []).filter((id) => process.argv.length < 4 || process.argv.includes(id, 3)) : []
+// `npm run retratos -- prendas` rehace las de las prendas sueltas; con nombres detrás, como `hat-boina`, solo esas. Los sombreros de los atuendos salen de sus modelos.
+const CON_SOMBRERO = ['vareador', 'fiesta', 'vendimia', 'pastor', 'agricultor', 'panadero', 'alcalde', 'ganster', 'aceite', 'jamon']
+const PRENDAS = process.argv[2] === 'prendas' ? [...readdirSync('src/escena/modelos').flatMap((f) => f.match(/^prenda-(\w+-\w+)\.bin$/)?.[1] ?? []).filter((id) => !/^trousers-lis/.test(id)), ...CON_SOMBRERO.map((id) => `hat-${id}`)].filter((id) => process.argv.length < 4 || process.argv.includes(id, 3)) : []
 // Sin nombres, todos; `npm run retratos -- ines` rehace solo los que se digan.
 const RASGOS = process.argv[2] === 'rasgos'
-const IDS = ATUENDOS.length || RASGOS ? [] : process.argv.length > 2 ? process.argv.slice(2) : readdirSync('src/escena/modelos').flatMap((f) => f.match(/^jugador-(\w+)\.bin$/)?.[1] ?? []).filter((id) => id !== 'propio')
+const IDS = ATUENDOS.length || PRENDAS.length || RASGOS ? [] : process.argv.length > 2 ? process.argv.slice(2) : readdirSync('src/escena/modelos').flatMap((f) => f.match(/^jugador-(\w+)\.bin$/)?.[1] ?? []).filter((id) => id !== 'propio')
 const GESTOS = [null, 'cejas', 'guino', 'lengua', 'beso', 'pulgar', 'indice', 'menique', 'ojos']
 mkdirSync(OUT, { recursive: true })
 const server = await createServer({ server: { port: 4310 }, logLevel: 'error' })
@@ -32,5 +35,6 @@ for (const id of IDS) for (const g of GESTOS) {
   writeFileSync(`${OUT}/${id}-${g ?? 'neutro'}.webp`, Buffer.from(url.split(',')[1], 'base64'))
 }
 for (const id of ATUENDOS) { mkdirSync('src/ui/atuendos', { recursive: true }); writeFileSync(`src/ui/atuendos/${id}.webp`, Buffer.from((await page.evaluate((a) => window.maniqui(a), id)).split(',')[1], 'base64')) }
+for (const p of PRENDAS) { mkdirSync('src/ui/prendas', { recursive: true }); writeFileSync(`src/ui/prendas/${p}.webp`, Buffer.from((await page.evaluate((a) => window.prenda(...a), p.split('-'))).split(',')[1], 'base64')) }
 await browser.close()
 await server.close()

@@ -109,16 +109,17 @@ describe('cuando algo va mal', () => {
     const { storage } = memory({ daily: { ...DEFAULTS.daily, day: '2027-01-02', streak: 9, current: { state: {}, log: [] } } })
     expect(storage.get('daily')).toMatchObject({ streak: 9, day: '2027-01-02', current: null })
   })
-  it('sin sitio, la partida en curso se guarda a costa de la foto y del historial más antiguo', () => {
+  it('sin sitio, la partida en curso se guarda a costa de las fotos y del historial más antiguo', () => {
     const [game] = latest.games as ArchivedGame[], games = Array.from({ length: 8 }, (_, i) => ({ ...game, at: new Date(2027, 0, 9 - i).toISOString() }))
-    // La foto es pequeña: quitarla no basta y hay que recortar también el historial.
-    const data = { ...latest, games, portrait: { of: 'ovidio', src: 'data:,' } }, full = Object.values(data).reduce((n, v) => n + JSON.stringify(v).length, 0)
+    // Las fotos son pequeñas: quitarlas no basta y hay que recortar también el historial.
+    const data = { ...latest, games, portrait: { of: 'ovidio', src: 'data:,' }, figure: { of: 'ovidio', src: 'data:,' } }, full = Object.values(data).reduce((n, v) => n + JSON.stringify(v).length, 0)
     const { raw, storage } = memory(data, full)
     const current = storage.get('game')!, longer = { ...current, log: [...current.log!, ...game.hands, ...game.hands] }
     storage.set('game', longer)
     expect(JSON.parse(raw.get('game')!)).toEqual(JSON.parse(JSON.stringify(longer)))
     expect(JSON.parse(raw.get('games')!)).toEqual(games.slice(0, 4))
     expect(storage.get('games')).toEqual(games.slice(0, 4))
+    expect([raw.get('portrait'), raw.get('figure')]).toEqual(['null', 'null'])
     for (const key of ['ranking', 'feats', 'profile', 'daily'] as const) expect(JSON.parse(raw.get(key)!)).toEqual(data[key as keyof typeof data])
   })
   it('lo que guarda otra pestaña no se pisa', () => {

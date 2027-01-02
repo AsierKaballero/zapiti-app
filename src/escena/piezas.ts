@@ -2,12 +2,15 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { findGood, goodIdOf, type Good } from '../content/market'
 import { prizeOf, type Back, type Chinos, type Emblem, type Felt, type Frame, type Slot } from '../content/prizes'
+import type { Outfit } from '../content/wardrobe'
 import { chinoUrl } from '../ui/labrado/chinos'
 import { emblemaUrl } from '../ui/labrado/emblemas'
 import { marcoUrl } from '../ui/labrado/marcos'
 import { reversoUrl } from '../ui/labrado/reversos'
 import { tapeteUrl } from '../ui/labrado/tapetes'
 import { Jugador } from './jugador'
+import { sombreroDe } from './atuendo'
+import { cargaModelo, conColor } from './malla'
 import { outline, softRamp, type Materiales } from './materiales'
 
 /** Un artículo en 3D, mirando hacia delante. `alto` y `ancho`: lo que ocupa a tamaño natural, para encuadrarlo en la mano. */
@@ -51,8 +54,24 @@ async function disco(url: (lado?: number) => string, canto: string): Promise<Pie
   return { obj: g, alto: 1, ancho: 1, afina }
 }
 
+/** Una prenda sola, centrada y de tamaño uno por su lado mayor. Los pendientes se juntan, que en la cabeza van muy separados. */
+async function prenda(nombre: string, empiezan: RegExp, mats: Materiales): Promise<Pieza> {
+  const m = await cargaModelo<{ paja?: number }>(nombre), g = new T.Group(), todas = Object.keys(m.piezas).filter((n) => empiezan.test(n)), solas = todas.every((n) => n.startsWith('joya'))
+  for (const n of todas) {
+    const geo = enDecimales(conColor(m, n)), p = geo.attributes.position
+    if (n.startsWith('joya')) for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) - Math.sign(p.getX(i)) * (solas ? .62 : .35))
+    const o = new T.Mesh(geo, n === 'hat0' && m.meta.paja ? mats.straw : mats.cloth); o.add(new T.Mesh(geo, mats.inkThin)); g.add(o)
+  }
+  const caja = new T.Box3().setFromObject(g), c = caja.getCenter(new T.Vector3()), l = caja.getSize(new T.Vector3()), k = 1 / Math.max(l.x, l.y)
+  g.position.copy(c).multiplyScalar(-k); g.scale.setScalar(k); const fuera = new T.Group(); fuera.add(g); return { obj: funde(fuera), alto: l.y * k, ancho: l.x * k }
+}
+/** Lo del torso, con sus mangas, como colgado. */
+async function colgada(ropa: Outfit, mats: Materiales): Promise<Pieza> { const j = await Jugador.crea('ovidio', mats, { ropa }); j.percha(mats); return { obj: funde(j.root), alto: 3, ancho: 3 } }
+
 const HACE: Partial<Record<Slot, (id: string, mats: Materiales) => Promise<Pieza>>> = {
-  async outfit(id, mats) { const j = await Jugador.crea('ovidio', mats, { atuendo: id }); j.maniqui(mats); return { obj: funde(j.root), alto: 5, ancho: 3.4 } },
+  async outfit(id, mats) { const j = await Jugador.crea('ovidio', mats, { ropa: { outfit: id } }); j.maniqui(mats); return { obj: funde(j.root), alto: 5, ancho: 3.4 } },
+  hat: (id, mats) => prenda(sombreroDe(id), /^hat/, mats), shirt: (id, mats) => colgada({ shirt: id }, mats), jacket: (id, mats) => colgada({ shirt: 'blanca', jacket: id }, mats),
+  trousers: (id, mats) => prenda(`prenda-trousers-${id}`, /^legs/, mats), accessory: (id, mats) => prenda(`prenda-accessory-${id}`, /^accessory/, mats), jewel: (id, mats) => prenda(`prenda-jewel-${id}`, /^(jewel|joya)/, mats),
   emblem: (id) => { const e = prizeOf('emblem', id as never) as Emblem; return disco((lado) => emblemaUrl(e, lado), e.rim) },
   chinos: (id) => { const c = prizeOf('chinos', id as never) as Chinos; return disco((lado) => chinoUrl(c, lado), c.edge) },
   async frame(id) {

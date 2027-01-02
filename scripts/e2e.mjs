@@ -27,7 +27,7 @@ async function open(viewport, name, locale = 'es-ES', { flat = true, offline = f
   return page
 }
 const shot = (page, name) => page.screenshot({ path: `${SHOTS}/${name}.png` })
-const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('button, a, .felt')].some((e) => { const r = e.getBoundingClientRect(); return !e.closest('.rv-hands, .families, .strip') && r.width > 0 && (r.right > innerWidth + 1 || r.left < -1) }))
+const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('button, a, .felt')].some((e) => { const r = e.getBoundingClientRect(); return !e.closest('.rv-hands, .families, .strip, .kinds') && r.width > 0 && (r.right > innerWidth + 1 || r.left < -1) }))
 /** Espera a que salga algo que llega con un cambio de ruta. */
 const appears = (locator) => locator.waitFor({ timeout: 5000 }).then(() => true, () => false)
 
@@ -856,15 +856,15 @@ async function market(label, viewport) {
   await page.waitForSelector('.stalls')
   check((await funds()) === 60 && !(await page.locator('.pay-notice p').count()), `${label}: y no se cobran dos veces`)
   await page.click('a[href="#/mercado/ropa"]')
-  await page.locator('.goods button', { hasText: 'Herrero' }).click()
+  await page.locator('.goods button', { hasText: 'Chaleco de gala' }).click()
   check((await page.textContent('.sheet .price')).includes('Oro') && !(await page.getByRole('button', { name: 'Comprar' }).count()), `${label}: lo de otra liga se enseña, pero no se vende`)
   await page.getByRole('button', { name: 'Ahorrar para esto' }).click()
   check(!(await overflow(page)), `${label}: el artículo de cerca no desborda`)
   await shot(page, `mercado-${label}-ahorrar`)
   await page.goto(`${url}#/mercado`)
-  check(await appears(page.locator('.wish', { hasText: 'Herrero' })), `${label}: la plaza recuerda para qué ahorras`)
+  check(await appears(page.locator('.wish', { hasText: 'Chaleco de gala' })), `${label}: la plaza recuerda para qué ahorras`)
   await page.goto(`${url}#/mercado/forja`)
-  await page.locator('.goods button', { hasText: 'Jara' }).click()
+  await page.locator('.goods button', { hasText: /^Jara/ }).click()
   await page.locator('dialog .strip').getByRole('button', { name: 'Trucha' }).click()
   await shot(page, `mercado-${label}-tira`)
   check(await appears(page.locator('dialog h2', { hasText: 'Trucha' })) && !(await overflow(page)), `${label}: sin cerrar se pasa a otro artículo del puesto`)
@@ -881,6 +881,11 @@ async function market(label, viewport) {
   await page.goto(`${url}#/perfil`)
   check(await appears(page.locator('.emblem').first()), `${label}: el emblema se ve en el perfil`)
   await shot(page, `mercado-${label}-perfil`)
+  // Quien compró un atuendo entero cuando se vendían lo conserva, y sus prendas ya son suyas.
+  await put('purse', { ...(await saved('purse')), bought: { 'outfit/herrero': 450 } }); await put('settings', { ...(await saved('settings')), outfit: 'herrero' }); await put('profile', { avatar: 'ovidio', framed: [], looks: {} }); await page.reload()
+  check(await appears(page.locator('.clothes', { hasText: 'Herrero' })), `${label}: un atuendo comprado antes sigue puesto`)
+  await page.goto(`${url}#/mercado/sombreros`)
+  check((await page.locator('.goods button.have').allTextContents()).join().includes('Gorra de fragua'), `${label}: y sus prendas ya son suyas`)
   await page.context().close()
 }
 
@@ -891,7 +896,7 @@ async function stroll(label, viewport) {
   page.setDefaultTimeout(30000)
   await page.click('a[href="#/mercado"]')
   await page.waitForSelector('.plaza.lista', { timeout: 60000 })
-  check((await page.locator('.sign').count()) === 4 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: la plaza se abre con sus cuatro puestos`)
+  check((await page.locator('.sign').count()) === 6 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: la plaza se abre con sus seis puestos`)
   await shot(page, `paseo-${label}-plaza`)
   const start = await paseo((p) => p.s)
   const slide = async (from, to) => { await page.mouse.move(width * from, height * .6); await page.mouse.down(); await page.mouse.move(width * to, height * .6, { steps: 4 }); await page.mouse.up() }
@@ -899,13 +904,13 @@ async function stroll(label, viewport) {
   check((await paseo((p) => p.s)) > start + .3 && await at('#/mercado'), `${label}: deslizando se anda por la plaza`)
   await slide(.2, .8); await slide(.2, .8); await page.waitForTimeout(3000)
   // Se toca el toldo, no el rótulo.
-  const sign = await page.getByRole('button', { name: 'Ropa de domingo' }).boundingBox()
+  const sign = await page.getByRole('button', { name: 'Sombreros y gorras' }).boundingBox()
   await page.mouse.click(Math.min(width - 10, Math.max(10, sign.x + sign.width / 2)), sign.y + sign.height + 12)
-  check(await at('#/mercado/ropa') && await appears(page.locator('.plaza-says span')), `${label}: al acercarse, el tendero saluda`)
-  await page.getByRole('button', { name: 'Puesto siguiente' }).click()
+  check(await at('#/mercado/sombreros') && await appears(page.locator('.plaza-says span')), `${label}: al acercarse, el tendero saluda`)
+  await page.getByRole('button', { name: 'Puesto siguiente' }).click(); await at('#/mercado/ropa'); await page.getByRole('button', { name: 'Puesto siguiente' }).click()
   check(await at('#/mercado/forja'), `${label}: se pasa de un puesto al de al lado`)
   await page.waitForTimeout(4000)
-  check((await page.locator('.ticket:not(.fuera)').count()) === 10 && await page.evaluate(() => [...document.querySelectorAll('.ticket > span')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight })), `${label}: todo lo del puesto se ve, con su precio`)
+  check((await page.locator('.ticket:not(.fuera)').count()) === 15 && await page.evaluate(() => [...document.querySelectorAll('.ticket > span')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight })), `${label}: todo lo del puesto se ve, con su precio`)
   await shot(page, `paseo-${label}-puesto`)
   // Se toca el artículo, no un botón: lo que recibe el dedo es su etiqueta, pegada a él.
   await page.getByRole('button', { name: /^Trucha/ }).click()
@@ -928,6 +933,11 @@ async function stroll(label, viewport) {
   await page.getByRole('button', { name: 'Ponérmelo' }).click()
   check(await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.settings')).emblem === 'trucha'), `${label}: se compra y se pone sin salir de la plaza`)
   await shot(page, `paseo-${label}-en-la-mano`)
+  // Una prenda se prueba con lo demás y de cuerpo entero.
+  await page.goBack(); await at('#/mercado/forja'); await page.goto(`${url}#/mercado/percha/trousers-refajo`)
+  const tried = await page.waitForFunction(() => window.zapitiPaseo?.mano?.id === 'trousers/refajo' && window.zapitiPaseo.mano.k === 1, null, { timeout: 30000 }).then(() => true, () => false)
+  check(tried, `${label}: una prenda se prueba puesta`); await page.waitForTimeout(600); await shot(page, `paseo-${label}-prenda`)
+  await page.goBack(); await at('#/mercado/forja'); await page.getByRole('button', { name: /^Trucha/ }).click(); await at('#/mercado/forja/emblem-trucha')
   await page.goBack(); const stall = await at('#/mercado/forja')
   await page.goBack(); const square = await at('#/mercado')
   check(stall && square, `${label}: atrás deja el artículo y luego se aparta del puesto`)
@@ -1025,9 +1035,16 @@ async function profile(label, viewport) {
   await page.goto(`${url}#/perfil`); await settings({ table3d: true, testing: true })
   await page.getByRole('button', { name: 'Aspecto' }).click(); await page.waitForSelector('.figura[data-lista="ovidio"]', { timeout: 30000 })
   const plain = await page.locator('.me-card > .frame .portrait').getAttribute('src')
-  await page.locator('dialog .prizes button', { hasText: 'Pastor' }).click(); await page.waitForSelector('.figura[data-lista="ovidio pastor"]', { timeout: 30000 })
+  await page.locator('dialog .prizes button', { hasText: 'Pastor' }).click(); await page.waitForSelector('.figura[data-lista="ovidio outfit-pastor"]', { timeout: 30000 })
   await page.waitForFunction((src) => document.querySelector('.me-card > .frame .portrait').getAttribute('src') !== src, plain, { timeout: 30000 })
-  check((await page.locator('dialog .prizes li').count()) === 15, `${label}: el vestuario enseña los atuendos y su ropa`)
+  check((await page.locator('dialog .prizes li').count()) === 11, `${label}: el vestuario enseña los atuendos y su ropa`)
+  // Una prenda suelta se suma a lo que lleva, y se ve de cuerpo entero.
+  const kind = (name) => page.locator('dialog .kinds').getByRole('button', { name }).click()
+  await kind('Sombreros'); await page.locator('dialog .prizes button', { hasText: 'Chistera' }).click(); await page.waitForSelector('.figura[data-lista="ovidio outfit-pastor hat-alcalde"]', { timeout: 30000 })
+  check((await page.locator('dialog .prizes li').count()) === 19, `${label}: los sombreros de los atuendos también van sueltos`); await shot(page, `perfil-${label}-sombreros`)
+  await page.waitForSelector('.whole[src^="data:"]', { state: 'attached', timeout: 30000 })
+  check((await page.textContent('.clothes')).includes('Chistera') && (await page.textContent('.clothes')).includes('Pastor'), `${label}: el perfil dice lo que llevas puesto`)
+  await kind('Atuendos'); await page.locator('dialog .prizes button', { hasText: 'Pastor' }).click(); await page.waitForSelector('.figura[data-lista="ovidio outfit-pastor"]', { timeout: 30000 })
   check(!(await overflow(page)), `${label}: el vestuario cabe`); await shot(page, `perfil-${label}-vestuario`)
   // Sus rasgos: se ven encima del atuendo y se recuerdan.
   const trait = async (tab, group, name) => { await page.getByRole('tab', { name: tab }).click(); await page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click() }

@@ -13,9 +13,9 @@ import { plaza } from './plaza'
  * La plaza un domingo de mercado. Se pasea por ella (`paseo.ts`) y también se fotografía para la lista (`npm run mercado`).
  * En cada puesto atiende su vecino y está el género que vende de verdad: un artículo nuevo sale solo, y luego se rehacen las fotos.
  */
-const TOLDOS: Record<StallId, [string, string]> = { ropa: ['#c43a30', '#fbf3df'], forja: ['#3f6f9a', '#f4ecd8'], marcos: ['#4f8a5a', '#fbf3df'], mesa: ['#d99a2c', '#fbf3df'] }
+const TOLDOS: Record<StallId, [string, string]> = { sombreros: ['#7a9a3e', '#fbf3df'], percha: ['#8a4a7a', '#fbf3df'], ropa: ['#c43a30', '#fbf3df'], forja: ['#3f6f9a', '#f4ecd8'], marcos: ['#4f8a5a', '#fbf3df'], mesa: ['#d99a2c', '#fbf3df'] }
 /** Dónde está cada puesto: x, z y giro. La cámara de su foto se pone enfrente. */
-export const SITIOS: Record<StallId, readonly [number, number, number]> = { ropa: [-8.6, -9.4, .42], forja: [-3.0, -10.8, .12], marcos: [3.0, -10.8, -.12], mesa: [8.6, -9.4, -.42] }
+export const SITIOS: Record<StallId, readonly [number, number, number]> = { sombreros: [-13.4, -6.4, .80], percha: [13.4, -6.4, -.80], ropa: [-8.6, -9.4, .42], forja: [-3.0, -10.8, .12], marcos: [3.0, -10.8, -.12], mesa: [8.6, -9.4, -.42] }
 const ALTO = 1.75, W = 4.6
 
 /** El tenderete: mostrador con faldón, postes y toldo de rayas con festón. */
@@ -35,20 +35,26 @@ type Puesto = ReturnType<typeof tenderete>
 type Hueco = [[number, number, number], [number, number, number], number]
 /** El sitio de cada artículo, por su orden en `STALLS`. Con uno nuevo hay que darle el suyo. */
 const HUECOS: Record<StallId, (i: number, n: number) => Hueco> = {
-  ropa: (i) => { const x = [-1.82, 1.82, -1.02, 1.02][i % 4], delante = i < 2; return [[x, ALTO + (delante ? 1.34 : 1.62), delante ? .02 : -.62], [0, -x * .16, 0], .40] },
-  // Una fila en el mostrador y otra prendida del faldón.
-  forja: (i) => { const x = (i % 5 - 2) * .84; return i < 5 ? [[x, ALTO + .46, .36], [-.5, 0, 0], .66] : [[x, ALTO - .52, .80], [-.06, 0, 0], .66] },
+  // Cinco delante y dos a cada lado de quien atiende.
+  sombreros: (i) => (i < 5 ? [[(i - 2) * .86, ALTO + .34, .38], [.16, 0, 0], .82] : [[[-1.86, -1.04, 1.04, 1.86][i - 5], ALTO + 1.42, -.1], [.12, 0, 0], .80]),
+  // Las camisas, prendidas del faldón; las chaquetas, encima.
+  ropa: (i) => { const x = (i % 6 - 2.5) * .76; return i < 6 ? [[x, ALTO - .26, .92], [0, 0, 0], .235] : [[x, ALTO + 1.0, .30], [-.10, 0, 0], .245] },
+  // En escalera: las joyas arriba y dos filas de emblemas.
+  forja: (i) => (i < 5 ? [[(i - 2) * .84, ALTO + 1.17, .02], [-.2, 0, 0], .60] : [[((i - 5) % 5 - 2) * .84, i < 10 ? ALTO + .40 : ALTO - .52, i < 10 ? .44 : .80], [i < 10 ? -.5 : -.06, 0, 0], .60]),
+  percha: (i) => (i < 5 ? [[(i - 2) * .86, ALTO - .80, .92], [0, 0, 0], 1.42] : [[(i - 7.5) * .73, ALTO + .47, .40], [-.5, 0, 0], .62]),
   marcos: (i) => { const lado = i < 2 ? -1 : 1, q = i % 2; return [[lado * (1.62 - q * .18), ALTO + (q ? .66 : 1.92), q ? .42 : -.12], [q ? -.16 : 0, -lado * .10, 0], 1] },
   mesa: (i) => ([[[-1.55, ALTO + 1.50, -.25], [0, .12, 0], 1], [[1.55, ALTO + 1.50, -.25], [0, -.12, 0], 1], [[-.60, ALTO + .46, .42], [-.35, 0, 0], .50], [[.60, ALTO + .46, .42], [-.35, 0, 0], .50], [[-1.62, ALTO + .36, .50], [-.3, .2, 0], .52], [[1.62, ALTO + .36, .50], [-.3, -.2, 0], .52]] as Hueco[])[i % 6],
 }
 /** Lo que adorna el puesto y no se vende. */
 const ADORNO: Record<StallId, (p: Puesto, t: Taller) => void> = {
   ropa({ pon }, t) {
-    const telas = ['#c8432f', '#5f86a6', '#e0a93a', '#f3ead4', '#4f7a52', '#7a2340']
-    for (const [x, z, n] of [[-.62, .34, 3], [.02, .40, 2], [.66, .34, 4]] as const) for (let i = 0; i < n; i++) pon(new T.BoxGeometry(.56, .10, .44), t.mat(telas[(i * 2 + n) % 6], 'cloth'), x, ALTO + .13 + i * .108, z).rotation.y = (i % 2 - .5) * .12
+    // Las barras de las que cuelga la ropa.
+    const palo = t.mat('#8a5a34', 'wood'); for (const [y, z] of [[ALTO + 1.12, .26], [ALTO - .12, .88]] as const) pon(new T.CylinderGeometry(.035, .035, 4.5, 8).rotateZ(Math.PI / 2), palo, 0, y, z)
   },
+  sombreros({ pon }, t) { const palo = t.mat('#8a5a34', 'wood'); for (const x of [-1.86, -1.04, 1.04, 1.86]) pon(new T.CylinderGeometry(.05, .07, 1.3, 8), palo, x, ALTO + .68, -.14) },
+  percha({ pon }, t) { pon(new T.BoxGeometry(4.4, .06, .92).rotateX(1.07), t.mat('#3f4f63', 'cloth'), 0, ALTO + .44, .22); pon(new T.CylinderGeometry(.035, .035, 4.5, 8).rotateZ(Math.PI / 2), t.mat('#8a5a34', 'wood'), 0, ALTO - .08, .88) },
   forja({ pon }, t) {
-    const pano = t.mat('#5b2430', 'cloth'); pon(new T.BoxGeometry(4.3, .06, .86).rotateX(1.07), pano, 0, ALTO + .42, .30); pon(new T.BoxGeometry(4.3, .86, .05), pano, 0, ALTO - .52, .74)
+    const pano = t.mat('#5b2430', 'cloth'); pon(new T.BoxGeometry(4.3, .06, .86).rotateX(1.07), pano, 0, ALTO + .42, .30); pon(new T.BoxGeometry(4.3, .72, .08).rotateX(-.2), pano, 0, ALTO + 1.14, -.10); pon(new T.BoxGeometry(4.3, .86, .05), pano, 0, ALTO - .52, .74)
     // Herraduras y cencerros colgados del toldo.
     const hierro = t.mat('#5d666e'), cobre = t.mat('#b9763c')
     for (const [i, x] of [-1.7, -1.15, 1.15, 1.7].entries()) { pon(new T.CylinderGeometry(.012, .012, .5, 4), hierro, x, 4.25, .5); if (i % 2) pon(new T.TorusGeometry(.20, .055, 8, 18, 4.4).rotateZ(-.63), hierro, x, 3.82, .5); else pon(t.lathe([[.01, .30], [.10, .28], [.15, .10], [.22, -.16], [.18, -.16], [.01, .2]], 14), cobre, x, 3.80, .5) }
@@ -78,7 +84,6 @@ export async function mercado(mats: Materiales, { fiesta = false, tarde = false 
     puestos[id] = { g: p.g, tendero: j, piezas: new Map(goods.map((g, i) => [goodIdOf(g), piezas[i]])) }
   }))
   // Más puestos alrededor: fruta, quesos, miel y aceitunas.
-  a.puesto(-13.2, -6.2, 1.1, ['#7a9a3e', '#fbf3df'], ['#c8332b', '#e9a23a', '#8fae55']); a.puesto(13.2, -6.2, -1.1, ['#8a4a7a', '#fbf3df'], ['#e9d9b8', '#d9a437', '#5f6b2f'])
   a.puesto(-.1, -14.6, 0, ['#c43a30', '#fbf3df'], ['#e6a93a', '#c8332b', '#6c2f78']); a.puesto(7.4, -14.4, -.2, ['#3f7a6a', '#fbf3df'], ['#f0c04a', '#d9a055', '#8fae55'])
   a.cestos([[-6.7, -6.9, .9], [-4.9, -8.9, .8], [7.0, -7.0, .9], [11.5, -7.9, .9], [-11.4, -7.6, .9]], ['#c8332b', '#e9a23a', '#8fae55', '#6c2f78']); a.cajas([[-1.1, F, -8.7], [-1.0, F + .55, -8.75]]); a.sacos([[4.9, F, -9.0], [-11.6, F, -8.6]])
   a.banderines([[-15, 3.9, -11], [-5, 4.6, -13], [5, 4.6, -13], [15, 3.9, -11]], .6, 16)
@@ -90,8 +95,8 @@ export async function mercado(mats: Materiales, { fiesta = false, tarde = false 
   ]
   // Quienes pasean se paran delante de los puestos y siguen.
   const mira = 3.14, pasean: typeof gente = [
-    ['gorra', { a: '#4a6a8a', b: '#5b4632', en: [-12, -6.1], paso: .95, lleva: ['cesta'], plan: [{ ir: [-5.9, -6.2] }, { espera: 4, mira, gesto: 'charla' }, { ir: [.1, -6.5] }, { espera: 5, mira }, { ir: [11.5, -6.0] }, { espera: 3, mira: -2.4, gesto: 'charla' }, { ir: [-12, -5.6] }, { espera: 2 }] }],
-    ['rizos', { a: '#c23f3a', b: '#3f5f6b', en: [11.5, -5.2], paso: .85, lleva: ['cesta'], plan: [{ ir: [5.9, -6.1] }, { espera: 5, mira }, { ir: [-11.5, -5.0] }, { espera: 4, mira: 2.4, gesto: 'charla' }, { ir: [11.5, -5.2] }, { espera: 3, gesto: 'charla' }] }],
+    ['gorra', { a: '#4a6a8a', b: '#5b4632', en: [-9.2, -4.9], paso: .95, lleva: ['cesta'], plan: [{ ir: [-5.9, -6.2] }, { espera: 4, mira, gesto: 'charla' }, { ir: [.1, -6.5] }, { espera: 5, mira }, { ir: [9.4, -5.0] }, { espera: 3, mira: 2.4, gesto: 'charla' }, { ir: [-9.2, -4.9] }, { espera: 2 }] }],
+    ['rizos', { a: '#c23f3a', b: '#3f5f6b', en: [8.4, -4.4], paso: .85, lleva: ['cesta'], plan: [{ ir: [5.9, -6.1] }, { espera: 5, mira }, { ir: [-9.6, -4.2] }, { espera: 4, mira: -2.4, gesto: 'charla' }, { ir: [8.4, -4.4] }, { espera: 3, gesto: 'charla' }] }],
     ['quinto', { a: '#e9b13a', b: '#3f7a8a', chico: true, en: [3, -5.6], paso: 1.6, plan: [{ ir: [-9.5, -5.8] }, { espera: 1.5, gesto: 'baila' }, { ir: [-3, -4.9] }, { espera: 2.5, gesto: 'saluda', mira: 0 }, { ir: [10, -5.4] }, { espera: 2, gesto: 'baila' }] }],
   ]
   const fila: typeof gente = fiesta ? [

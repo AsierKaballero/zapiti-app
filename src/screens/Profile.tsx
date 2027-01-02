@@ -6,7 +6,8 @@ import { href } from '../app/router'
 import { hasMet } from '../clans/clans'
 import { CHARACTERS } from '../content/characters'
 import { isUnlocked } from '../content/neighbours'
-import { earned, idsOf, SLOTS, worn, type PrizeIds, type Slot } from '../content/prizes'
+import { earned, shown, SLOTS, worn, type PrizeIds, type Slot } from '../content/prizes'
+import { GARMENTS } from '../content/wardrobe'
 import { useI18n } from '../i18n/useI18n'
 import { frameable, framedIn, FRAMES, isFeat, putInFrame, type Avatar, type FrameId } from '../profile/profile'
 import { playedIn, winRate } from '../ranking/ranking'
@@ -17,7 +18,7 @@ import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
 import { Icon, Page, Sheet } from '../ui/bits'
 import { MyEmblem } from '../ui/Emblem'
 import { useMyFrame } from '../ui/Framed'
-import { MyPortrait } from '../ui/MyPortrait'
+import { MyFigure, MyPortrait } from '../ui/MyPortrait'
 import { Retrato } from '../ui/Retrato'
 import { Marks } from './Achievements'
 import { Look } from './Look'
@@ -130,9 +131,10 @@ const SHOWN = ['felt', 'back', 'chinos'] as const satisfies readonly Slot[]
 
 function Wearing() {
   const { t } = useI18n()
-  const [settings] = useStored('settings'), progress = useUnlocked()
+  const [settings] = useStored('settings'), progress = useUnlocked(), me = useAvatar()
+  const clothes = (['outfit', ...GARMENTS] as const).flatMap((slot) => { const id = worn(slot, settings[slot], progress); return id && id !== 'propio' ? [<li key={slot}><small>{t.prizes.slots[slot]}</small><strong>{nameOf(t, slot, id)}</strong></li>] : [] })
   const sample = <S extends Slot>(slot: S) => { const id = worn(slot, settings[slot], progress) as PrizeIds[S]; return <li key={slot}>{SAMPLE[slot](id)}<span><small>{t.prizes.slots[slot]}</small><strong>{nameOf(t, slot, id)}</strong></span></li> }
-  return <section><h2>{t.profile.wearing}</h2><ul className="wearing">{SHOWN.map((slot) => sample(slot))}</ul><a className="btn" href={href('logros', 'premios')}>{t.profile.changePrizes}</a><a className="btn" href={href('mercado')}><Icon name="cesta" />{t.market.go}</a></section>
+  return <section><h2>{t.profile.wearing}</h2>{me && <div className="clothes"><MyFigure who={me} label={t.profile.whole} /><ul>{clothes.length ? clothes : <li><strong>{t.prizes.names.outfit.propio}</strong></li>}</ul></div>}<ul className="wearing">{SHOWN.map((slot) => sample(slot))}</ul><a className="btn" href={href('logros', 'premios')}>{t.profile.changePrizes}</a><a className="btn" href={href('mercado')}><Icon name="cesta" />{t.market.go}</a></section>
 }
 
 /** Cuánto se lleva de cada cosa, siempre con lo conseguido de verdad. */
@@ -144,7 +146,7 @@ function Collection() {
     ['logros', 'estrella', t.logros.title, logros.won, logros.total],
     ['familias', 'olivo', t.clans.title, CHARACTERS.filter((c) => hasMet(dossier, c.id)).length, CHARACTERS.length],
     ['alacena', 'alacena', t.souvenirs.title, CHARACTERS.filter((c) => knows(dossier, c.id, 'victoria')).length, CHARACTERS.length],
-    ['logros/premios', 'chincheta', t.prizes.title, SLOTS.reduce((n, s) => n + earned(s, progress).length, 0), SLOTS.reduce((n, s) => n + idsOf(s).length, 0)],
+    ['logros/premios', 'chincheta', t.prizes.title, SLOTS.reduce((n, s) => n + earned(s, progress).length, 0), SLOTS.reduce((n, s) => n + shown(s, progress).length, 0)],
   ] as const
   return <section><h2>{t.profile.collection}</h2><ul className="owned">{rows.map(([path, icon, name, have, all]) => <li key={path}><a href={href(path)}><Icon name={icon} /><strong>{name}</strong><span>{t.logros.of(have, all)}</span><Icon name="adelante" /></a></li>)}</ul></section>
 }

@@ -1,12 +1,13 @@
 import * as T from 'three'
 import type { GestureId } from '../engine'
+import type { Outfit } from '../content/wardrobe'
 import type { Traits } from '../profile/traits'
 import { Jugador } from './jugador'
 import { materiales } from './materiales'
 
-/** Dónde se pone la cámara y a dónde mira. `medio`: de cintura para arriba, para que se vea la ropa. Los demás son para las muestras de los rasgos. */
+/** Dónde se pone la cámara y a dónde mira. `medio`: de cintura para arriba, para que se vea la ropa. Los demás son para las muestras de los rasgos y de las prendas. */
 export const ENCUADRES = {
-  busto: { desde: [.5, .5, 13.4], mira: [0, -.28, 0] }, medio: { desde: [.5, .2, 15.6], mira: [0, -.72, 0] }, cabeza: { desde: [2.6, .6, 11.2], mira: [0, .0, 0] }, rostro: { desde: [0, .1, 8.4], mira: [0, -.10, .3] },
+  busto: { desde: [.5, .5, 13.4], mira: [0, -.28, 0] }, medio: { desde: [.5, .2, 15.6], mira: [0, -.72, 0] }, gorro: { desde: [.5, .9, 10.6], mira: [0, .38, 0] }, cuello: { desde: [.5, -.8, 8.8], mira: [0, -1.12, 0] }, torso: { desde: [.5, -1.6, 10.8], mira: [0, -2.15, 0] }, piernas: { desde: [1.4, -4.2, 19], mira: [0, -5.35, 0] }, entero: { desde: [1.6, -1.4, 27], mira: [0, -2.72, 0] }, cabeza: { desde: [2.6, .6, 11.2], mira: [0, .0, 0] }, rostro: { desde: [0, .1, 8.4], mira: [0, -.10, .3] },
   ojos: { desde: [.1, .25, 5.0], mira: [0, .16, .6] }, nariz: { desde: [3.6, -.1, 4.6], mira: [.02, -.22, .8] }, boca: { desde: [.15, -.55, 4.0], mira: [0, -.60, .8] },
 } as const satisfies Record<string, { desde: readonly [number, number, number]; mira: readonly [number, number, number] }>
 
@@ -56,14 +57,14 @@ const ESPERA = 15_000
 let puesto: Estudio | null = null, recoge: ReturnType<typeof setTimeout> | undefined, fotos = 0
 function desmonta() { puesto?.cierra(); puesto = null }
 
-/** Foto de un personaje, con el mismo encuadre que las de `src/ui/retratos`. */
-export async function retrata(id: string, atuendo: string | null = null, gesto: GestureId | null = null, rasgos: Traits | null = null): Promise<string> {
+/** Foto de un personaje. `busto`, el encuadre de las de `src/ui/retratos`; `entero`, de pies a cabeza. */
+export async function retrata(id: string, ropa: Outfit = {}, gesto: GestureId | null = null, rasgos: Traits | null = null, encuadre: 'busto' | 'entero' = 'busto'): Promise<string> {
   clearTimeout(recoge); fotos++
   try {
     if (fotos === 1 && puesto?.perdido) desmonta()
-    const e = puesto ??= new Estudio(320, 352), j = await Jugador.crea(id, e.mats, { atuendo, rasgos })
+    const e = puesto ??= new Estudio(320, 352), j = await Jugador.crea(id, e.mats, { ropa, rasgos, entero: encuadre === 'entero' })
     // Desde aquí no se espera a nada: dos fotos a la vez no se mezclan.
-    e.escena.add(j.root)
+    e.escena.add(j.root); e.encuadra(encuadre)
     try { j.gaze = { x: .03, y: .02 }; j.gesto(gesto); j.posa(); return e.foto(320, 352) } finally { e.escena.remove(j.root); j.suelta() }
   } catch (error) {
     if (fotos === 1) desmonta()

@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { launch } from './browser.mjs'
 
-const OUT = 'src/ui/mercado', IDS = process.argv.length > 2 ? process.argv.slice(2) : ['plaza', 'ropa', 'forja', 'marcos', 'mesa']
+const OUT = 'src/ui/mercado', IDS = process.argv.length > 2 ? process.argv.slice(2) : ['plaza', 'sombreros', 'ropa', 'forja', 'marcos', 'mesa', 'percha']
 mkdirSync(OUT, { recursive: true })
 const server = await createServer({ server: { port: 4314 }, logLevel: 'error' })
 await server.listen()

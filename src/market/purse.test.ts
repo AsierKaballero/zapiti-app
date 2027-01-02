@@ -6,7 +6,7 @@ import { withEverything } from '../achievements/everything'
 import { NO_DAILY, type DailyState } from '../challenge/progress'
 import { LESSONS } from '../content/lessons'
 import { findGood, GOOD_IDS, STALL_IDS, STALLS, goodIdOf } from '../content/market'
-import { idsOf, isMet, prizeOf, SLOTS, worn } from '../content/prizes'
+import { type Goal, idsOf, isMet, prizeOf, SLOTS, worn } from '../content/prizes'
 import { LOCALES } from '../i18n'
 import { TIERS } from '../ranking/leagues'
 import { awardPoints, INITIAL_RANKING, recordMatch, type RankingState } from '../ranking/ranking'
@@ -75,22 +75,28 @@ describe('comprar', () => {
   })
   it('no fía ni adelanta lo de otra liga', () => {
     expect(buy(NO_PURSE, 'emblem/olivo', { best: 'bronce' })).toBe(NO_PURSE)
-    expect(buy(rich, 'outfit/herrero', { best: 'plata' })).toBe(rich)
-    expect(balance(buy(rich, 'outfit/herrero', { best: 'oro' }))).toBe(550)
+    expect(buy(rich, 'hat/fragua', { best: 'plata' })).toBe(rich)
+    expect(balance(buy(rich, 'hat/fragua', { best: 'oro' }))).toBe(940)
     expect(buy(rich, 'felt/granate', { best: 'jalama' })).toBe(rich)
+  })
+  it('quien compró un atuendo entero tiene sus prendas, no las paga otra vez ni pierde lo que gastó', () => {
+    const p: Purse = { ...rich, bought: { 'outfit/herrero': 450 } }
+    expect(buy(p, 'hat/fragua', { best: 'jalama' })).toBe(p)
+    expect(balance(p)).toBe(550)
+    expect(Object.keys(buy(p, 'hat/boina', { best: 'bronce' }).bought)).toEqual(['outfit/herrero', 'hat/boina'])
   })
   it('subir un precio después no cambia el saldo de quien ya compró', () => expect(balance({ ...rich, bought: { 'emblem/olivo': 10 } })).toBe(990))
   it('las compras de prueba no gastan las de verdad ni valen fuera de la prueba', () => {
-    const p = buy(rich, 'outfit/colmenero', { best: 'jalama', testing: true })
-    expect([balance(p), balance(p, true)]).toEqual([1000, 1000 + TEST_FUNDS - 450])
-    const goal = prizeOf('outfit', 'colmenero').goal
+    const p = buy(rich, 'hat/velo', { best: 'jalama', testing: true })
+    expect([balance(p), balance(p, true)]).toEqual([1000, 1000 + TEST_FUNDS - 90])
+    const goal = prizeOf('hat', 'velo').goal
     expect([isMet(goal, { ...none, purse: p }), isMet(goal, withEverything({ ...none, purse: p }))]).toEqual([false, true])
   })
 })
 
 describe('el género', () => {
   it('cada artículo es un premio que solo se consigue comprándolo, y al revés', () => {
-    const sold = SLOTS.flatMap((slot) => idsOf(slot).flatMap((id) => { const { goal } = prizeOf(slot, id); return goal?.kind === 'sale' ? [[`${slot}/${id}`, goal.id]] : [] }))
+    const sold = SLOTS.flatMap((slot) => idsOf(slot).flatMap((id) => { const { goal, retired } = prizeOf(slot, id) as { goal?: Goal; retired?: true }; return goal?.kind === 'sale' && !retired ? [[`${slot}/${id}`, goal.id]] : [] }))
     for (const [id, goal] of sold) expect(goal).toBe(id)
     expect(sold.map(([id]) => id).sort()).toEqual([...GOOD_IDS].sort())
     expect(STALL_IDS.flatMap((s) => STALLS[s].goods.map(goodIdOf))).toHaveLength(GOOD_IDS.length)

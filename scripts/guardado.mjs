@@ -113,9 +113,13 @@ if (await page.$('.stalls')) {
   await put('ranking', { ...(await read('ranking')), best: 'bronce-1' })
   await page.reload()
   await open('mercado/forja')
-  await page.locator('.goods button', { hasText: 'Trucha' }).click()
+  await page.locator('.goods button', { hasText: 'Trucha' }).first().click()
   await page.getByRole('button', { name: 'Comprar' }).click()
   await page.getByRole('button', { name: 'Ponérmelo' }).click()
+  // Y una prenda suelta, donde las haya.
+  await open('mercado/sombreros')
+  const beret = page.locator('.goods button', { hasText: 'Boina' })
+  if (await beret.isVisible()) { await beret.click(); await page.getByRole('button', { name: 'Comprar' }).click(); await page.getByRole('button', { name: 'Ponérmelo' }).click() }
   await page.goto(`${url}#/reglas`)
 }
 

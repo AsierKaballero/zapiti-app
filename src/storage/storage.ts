@@ -46,6 +46,13 @@ export interface Settings {
   /** Premios que se llevan puestos. */
   /** Atuendo del personaje del perfil. */
   outfit: PrizeIds['outfit']
+  /** Prendas sueltas. Mandan sobre las del atuendo; `null`: la del atuendo o la suya. */
+  hat: PrizeIds['hat'] | null
+  shirt: PrizeIds['shirt'] | null
+  jacket: PrizeIds['jacket'] | null
+  trousers: PrizeIds['trousers'] | null
+  accessory: PrizeIds['accessory'] | null
+  jewel: PrizeIds['jewel'] | null
   felt: PrizeIds['felt']
   deck: PrizeIds['deck']
   back: PrizeIds['back']
@@ -107,12 +114,14 @@ export interface Schema {
   profile: Profile
   /** Última foto del personaje con su atuendo. `of` dice de quién y con qué: si no coincide, se hace otra. */
   portrait: { of: string; src: string } | null
+  /** Lo mismo, de cuerpo entero, para el perfil. */
+  figure: { of: string; src: string } | null
   match: Match | null
   history: Match[]
 }
 
 export const DEFAULTS: Schema = {
-  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, outfit: 'propio', felt: 'verde', deck: 'comun', back: 'rombos', chinos: 'laton', title: null, emblem: null, frame: 'madera', celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, wish: null, marketList: false, testing: true },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, outfit: 'propio', hat: null, shirt: null, jacket: null, trousers: null, accessory: null, jewel: null, felt: 'verde', deck: 'comun', back: 'rombos', chinos: 'laton', title: null, emblem: null, frame: 'madera', celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, wish: null, marketList: false, testing: true },
   ranking: INITIAL_RANKING,
   lessons: [],
   quiz: [],
@@ -131,6 +140,7 @@ export const DEFAULTS: Schema = {
   purse: NO_PURSE,
   profile: NO_PROFILE,
   portrait: null,
+  figure: null,
   match: null,
   history: [],
 }
@@ -168,8 +178,8 @@ export class Storage {
 
   set<K extends keyof Schema>(key: K, value: Schema[K]): void {
     this.cache[key] = value
-    // La foto del personaje se puede volver a hacer: no quita sitio a lo demás.
-    while (this.backend.write(key, JSON.stringify(this.cache[key])) === false && key !== 'portrait' && this.makeRoom());
+    // Las fotos del personaje se pueden volver a hacer: no quitan sitio a lo demás.
+    while (this.backend.write(key, JSON.stringify(this.cache[key])) === false && key !== 'portrait' && key !== 'figure' && this.makeRoom());
     this.listeners.forEach((l) => l())
   }
 
@@ -185,13 +195,13 @@ export class Storage {
     return () => this.listeners.delete(listener)
   }
 
-  /** Deja sitio a la partida en curso y a los premios a costa de la foto y de las partidas más antiguas del historial. */
+  /** Deja sitio a la partida en curso y a los premios a costa de las fotos y de las partidas más antiguas del historial. */
   private makeRoom(): boolean {
     const games = this.get('games')
-    if (this.get('portrait')) this.cache.portrait = null
+    if (this.get('portrait') || this.get('figure')) this.cache.portrait = this.cache.figure = null
     else if (games.length > 1) this.cache.games = games.slice(0, Math.ceil(games.length / 2))
     else return false
-    this.backend.write('portrait', JSON.stringify(this.cache.portrait))
+    for (const photo of ['portrait', 'figure'] as const) this.backend.write(photo, JSON.stringify(this.get(photo)))
     this.backend.write('games', JSON.stringify(this.cache.games))
     return true
   }

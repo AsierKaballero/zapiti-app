@@ -94,21 +94,21 @@ export class Vecino {
 
   /** Se para, mira hacia un punto y saluda durante unos segundos. */
   saluda(x: number, z: number, segundos = 2.6) { this.saludo = { queda: segundos, x, z } }
-  /** Quien pasa por delante de lo que se mira aprieta el paso. */
-  private get prisa() { const e = this.evita; return e && Math.abs(this.obj.position.x - e.x) <= e.r ? 1.8 : 1 }
+  /** Quien pasea y está delante de lo que se mira sale por el lado más cercano, aprisa. Después sigue con lo suyo. */
+  private get salida(): readonly [number, number] | null { const e = this.evita, { x, z } = this.obj.position; return e && this.plan && Math.abs(x - e.x) <= e.r ? [e.x + (x < e.x ? -1 : 1) * (e.r + .3), z] : null }
   private estorba(x: number, nx: number) { const e = this.evita; return !!e && Math.abs(x - e.x) > e.r && Math.abs(nx - e.x) <= e.r }
   get toca() { return this.gesto === 'toca' }
   private siguiente() { const plan = this.plan!; this.i = (this.i + 1) % plan.length; const s = plan[this.i]; this.resta = s.espera ?? 0; if (s.salta) { this.obj.position.x = s.salta[0]; this.obj.position.z = s.salta[1]; this.siguiente() } }
   update(dt: number) {
     this.t += dt; this.fiesta = Math.max(0, this.fiesta - dt); this.saludo.queda = Math.max(0, this.saludo.queda - dt); const persona = !this.cuatro && this.tipo !== 'gato' && this.tipo !== 'ciguena', mira = persona && (this.atento || this.fiesta > 0)
-    const p = this.obj.position, s = this.plan?.[this.i]; let g = this.gesto, quiere = 0
+    const p = this.obj.position, salida = this.salida, s: Paso | undefined = salida ? { ir: [...salida] } : this.plan?.[this.i]; let g = this.gesto, quiere = 0
     const llamado = this.saludo.queda > 0
     if (llamado) { this.giro = Math.atan2(this.saludo.x - p.x, this.saludo.z - p.z); if (!g.startsWith('sentado')) g = this.cosa || g === 'toca' ? g : 'saluda' }
     else if (mira) { this.giro = Math.atan2(-p.x, 1 - p.z); if (!g.startsWith('sentado')) g = 'quieto' }
     else if (!this.plan) this.giro = this.frente
     if (mira || llamado) { /* se queda donde está */ }
-    else if (s?.ir) { const dx = s.ir[0] - p.x, dz = s.ir[1] - p.z, d = Math.hypot(dx, dz); if (d < .12) this.siguiente(); else if (this.estorba(p.x, p.x + dx / d * .4)) { this.giro = Math.atan2(dx, dz); g = 'charla' } else { quiere = this.paso * this.prisa; const a = Math.atan2(dx, dz); this.giro = a; const k = Math.min(1, d / (this.v * dt + 1e-6)); p.x += dx / d * this.v * dt * Math.min(1, k); p.z += dz / d * this.v * dt * Math.min(1, k) } }
-    else if (s) { g = s.gesto ?? 'quieto'; if (s.mira !== undefined) this.giro = s.mira; this.resta -= this.evita && Math.abs(p.x - this.evita.x) <= this.evita.r ? 99 : dt; if (this.resta < 0) this.siguiente() }
+    else if (s?.ir) { const dx = s.ir[0] - p.x, dz = s.ir[1] - p.z, d = Math.hypot(dx, dz); if (d < .12) this.siguiente(); else if (this.estorba(p.x, p.x + dx / d * .4)) { this.giro = Math.atan2(dx, dz); g = 'charla' } else { quiere = this.paso * (salida ? 3 : 1); const a = Math.atan2(dx, dz); this.giro = a; const k = Math.min(1, d / (this.v * dt + 1e-6)); p.x += dx / d * this.v * dt * Math.min(1, k); p.z += dz / d * this.v * dt * Math.min(1, k) } }
+    else if (s) { g = s.gesto ?? 'quieto'; if (s.mira !== undefined) this.giro = s.mira; this.resta -= dt; if (this.resta < 0) this.siguiente() }
     this.v = suave(this.v, quiere, 4, dt); const o = this.obj; let da = (this.giro - o.rotation.y) % 6.2832; if (da > Math.PI) da -= 6.2832; if (da < -Math.PI) da += 6.2832; o.rotation.y += da * (1 - Math.exp(-3.5 * dt))
     this.f += this.v * dt * (this.cuatro ? 3.4 : 1.75); const w = Math.min(1.25, this.v / this.paso), h = this.huesos, t = this.t, k = 1 - Math.exp(-7 * dt), a = Math.sin(this.f), pon = (i: number, x: number, y = 0, z = 0) => { const r = h[i].rotation; r.x += (x - r.x) * k; r.y += (y - r.y) * k; r.z += (z - r.z) * k }
     const sienta = g.startsWith('sentado')

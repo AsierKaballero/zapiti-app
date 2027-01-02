@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config'
 
 /** Lo que pesa de cada personaje, de sus atuendos y de sus peinados. No se descarga al instalar: se guarda al usarlo o cuando se acerca su liga (`src/app/cast.ts`). */
 const GESTURES = 'beso|cejas|guino|indice|lengua|menique|ojos|pulgar'
-const CAST = new RegExp(`/assets/((?:jugador|atuendo|pelo|flequillo|barba)-[^/]+\\.bin|[a-z]+-(${GESTURES})-[^/]+\\.webp)$`)
+const CAST = new RegExp(`/assets/((?:jugador|atuendo|prenda|pelo|flequillo|barba)-[^/]+\\.bin|[a-z]+-(${GESTURES})-[^/]+\\.webp)$`)
 
 // Rutas relativas: la misma compilación sirve para GitHub Pages, un dominio
 // propio o un contenedor nativo (Capacitor).
@@ -19,7 +19,7 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       // Al registrar a mano hay que pedir que la versión nueva entre sin esperar.
       workbox: {
-        importScripts: ['sw-al-dia.js'], globIgnores: ['sw-al-dia.js', 'assets/{jugador,atuendo,pelo,flequillo,barba}-*.bin', `assets/*-{${GESTURES.replaceAll('|', ',')}}-*.webp`], skipWaiting: true, clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,bin}'],
+        importScripts: ['sw-al-dia.js'], globIgnores: ['sw-al-dia.js', 'assets/{jugador,atuendo,prenda,pelo,flequillo,barba}-*.bin', `assets/*-{${GESTURES.replaceAll('|', ',')}}-*.webp`], skipWaiting: true, clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,bin}'],
         // Sus nombres llevan la huella del contenido: una vez guardados no cambian.
         runtimeCaching: [{ urlPattern: CAST, handler: 'CacheFirst', options: { cacheName: 'personajes', expiration: { maxEntries: 600, purgeOnQuotaError: true }, cacheableResponse: { statuses: [200] } } }],
       },

@@ -7,7 +7,7 @@ import type { Paseo, Tocado } from '../../escena/paseo'
 import { useI18n } from '../../i18n/useI18n'
 import { onSale, owns } from '../../market/purse'
 import { play, setSound, type SoundId } from '../../sound/sound'
-import { useAvatar, useOwn, useTraits } from '../../storage/useAvatar'
+import { useAvatar, useOutfit, useOwn, useTraits } from '../../storage/useAvatar'
 import { Icon } from '../../ui/bits'
 import { MyPortrait } from '../../ui/MyPortrait'
 import { Pirritas } from '../../ui/Pirritas'
@@ -31,13 +31,13 @@ const path = (stall: StallId | null, good: Good | null) => ['mercado', ...(stall
  */
 export function Live({ stall, good, onFail }: { stall: StallId | null; good: Good | null; onFail: () => void }) {
   const { t } = useI18n(), { mine, settings, setSettings, best, funds } = useShop()
-  const me = useAvatar(), own = useOwn(), who = me ?? own, traits = useTraits(who)
+  const me = useAvatar(), own = useOwn(), who = me ?? own, traits = useTraits(who), ropa = useOutfit()
   const root = useRef<HTMLDivElement>(null), plaza = useRef<Paseo | null>(null), turn = useRef(0), deep = useRef(0)
   const [ready, setReady] = useState(false), [says, setSays] = useState<{ at: string; text: string; n: number } | null>(null)
   /** Lo último que ha dicho el tendero de lo que se tiene en la mano: va en el panel, para no taparlo. */
   const [spoken, setSpoken] = useState({ of: '', text: '' })
   const level = good ? 2 : stall ? 1 : 0
-  const visitor = useMemo(() => ({ id: who.id, rasgos: traits, retrato: () => root.current?.querySelector<HTMLImageElement>('.my-face img')?.src ?? '' }), [who.id, traits])
+  const visitor = useMemo(() => ({ id: who.id, ropa, rasgos: traits, retrato: () => root.current?.querySelector<HTMLImageElement>('.my-face img')?.src ?? '' }), [who.id, ropa, traits])
 
   const say = useCallback((at: string, text: string) => setSays({ at, text, n: ++turn.current }), [])
   /** Va turnando las frases, para no repetir la misma dos veces seguidas. */

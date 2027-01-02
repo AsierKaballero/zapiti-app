@@ -712,7 +712,7 @@ export const manegu: PartialMessages = {
     wear: 'Gañau. Toca pa levalu',
     titleHint: (n) => (n ? 'Se ve debaixu do tei nomi na clasificación. Toca otra ve pa quitalu.' : 'Se verá debaixu do tei nomi na clasificación.'),
     hints: {
-      outfit: 'A leva o tei personaji. Unhas se gañan con logrus i otras en o mercau.',
+      outfit: 'A leva o tei personaji. Se gaña con logrus.',
       deck: 'A da Serra cambia solu as cartas que te deran as familias.',
       celebration: 'Se ve na mesha en 3D cuandu a vosa parella gaña algu grandi.',
       phrase: 'O didis cuandu a vosa parella gaña algu grandi. As da Fala son palabras que apuntastis en o cuadernu.',

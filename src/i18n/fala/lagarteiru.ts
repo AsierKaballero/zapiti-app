@@ -711,7 +711,7 @@ export const lagarteiru: PartialMessages = {
     wear: 'Gañau. Toca pa levalu',
     titleHint: (n) => (n ? 'Se ve debaixu du tei nomi na clasificación. Toca otra ve pa quitalu.' : 'Se verá debaixu du tei nomi na clasificación.'),
     hints: {
-      outfit: 'A leva u tei personaji. Unhas se gañan cun logrus i otras in u mercau.',
+      outfit: 'A leva u tei personaji. Se gaña cun logrus.',
       deck: 'A da Serra cambia solu as cartas que te deran as familias.',
       celebration: 'Se ve na mesha in 3D cuandu a vosa parella gaña algu grandi.',
       phrase: 'U didis cuandu a vosa parella gaña algu grandi. As da Fala son palabras que apuntastis in u cuadernu.',

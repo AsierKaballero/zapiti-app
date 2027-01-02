@@ -11,12 +11,14 @@ import { recordGame } from '../achievements/dossier'
 import { LESSONS } from './lessons'
 import { WORD_IDS } from './words'
 import { earned, idsOf, newPrizes, prizeOf, SLOTS, worn } from './prizes'
+import { GARMENTS, putOn } from './wardrobe'
+import { shown } from './prizes'
 import { NO_PURSE } from '../market/purse'
 
 const none: Progress = { feats: {}, lessons: [], quiz: [], deeds: NO_DEEDS, daily: NO_DAILY, dossier: {}, tour: {}, words: [], purse: NO_PURSE }
 
 it('se empieza con lo sencillo puesto y sin título', () => {
-  expect(SLOTS.map((slot) => earned(slot, none))).toEqual([['propio'], ['verde'], ['comun'], ['rombos'], ['laton'], ['aplauso'], ['nuestra'], [], [], ['madera']])
+  expect(SLOTS.map((slot) => earned(slot, none))).toEqual([['propio'], [], [], [], [], [], [], ['verde'], ['comun'], ['rombos'], ['laton'], ['aplauso'], ['nuestra'], [], [], ['madera']])
   expect(worn('title', 'farol', none)).toBeNull()
 })
 
@@ -56,6 +58,32 @@ it('cada atuendo tiene su malla y su muestra, y se gana con un logro o se compra
     expect(existsSync(`src/escena/modelos/atuendo-${id}.bin`) && existsSync(`src/ui/atuendos/${id}.webp`), id).toBe(true)
     expect(['feat', 'milestone', 'sale'], id).toContain(prizeOf('outfit', id).goal?.kind)
   }
+})
+
+it('cada prenda suelta tiene su malla y su muestra', () => {
+  for (const slot of GARMENTS) for (const id of idsOf(slot)) {
+    const { goal } = prizeOf(slot, id) as { goal?: { kind: string } }
+    expect(existsSync(`src/escena/modelos/${goal?.kind === 'outfit' ? 'atuendo' : `prenda-${slot}`}-${id}.bin`) && existsSync(`src/ui/prendas/${slot}-${id}.webp`), `${slot} ${id}`).toBe(true)
+  }
+})
+
+it('el sombrero de un atuendo ganado se puede llevar suelto, y se avisa solo del atuendo', () => {
+  const after = { ...none, feats: { farol: 15 } }
+  expect([worn('hat', 'ganster', none), worn('hat', 'ganster', after)]).toEqual([null, 'ganster'])
+  expect(newPrizes(none, after).filter((w) => w.slot === 'hat')).toEqual([])
+})
+
+it('un atuendo que ya no se vende solo lo ve quien lo compró, que lo conserva con sus prendas', () => {
+  const buyer = { ...none, purse: { ...NO_PURSE, bought: { 'outfit/herrero': 450 } } }
+  expect([shown('outfit', none).includes('herrero'), shown('outfit', buyer).includes('herrero')]).toEqual([false, true])
+  expect([worn('outfit', 'herrero', buyer), worn('hat', 'fragua', buyer), worn('jacket', 'mandil', buyer), worn('hat', 'velo', buyer)]).toEqual(['herrero', 'fragua', 'mandil', null])
+})
+
+it('una prenda se suma a lo puesto y un atuendo entero quita las sueltas', () => {
+  const some = putOn(putOn(DEFAULTS.settings, 'hat', 'boina'), 'shirt', 'rayas')
+  expect(some).toMatchObject({ outfit: 'propio', hat: 'boina', shirt: 'rayas' })
+  expect(putOn(some, 'outfit', 'pastor')).toMatchObject({ outfit: 'pastor', hat: null, shirt: null })
+  expect(putOn(some, 'felt', 'azul')).toMatchObject({ hat: 'boina', felt: 'azul' })
 })
 
 it('los sellos dan celebraciones y las palabras, frases', () => {

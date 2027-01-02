@@ -5,6 +5,7 @@ import { giftsOf, type ClanId, type GiftId } from '../clans/clans'
 import type { Progress } from '../achievements/progress'
 import { owns } from '../market/purse'
 import type { GoodId } from './market'
+import type { GarmentSlot } from './wardrobe'
 import { isDone } from '../tour/tour'
 
 /** Lo que hay que hacer para ganar un premio. Lo ganado no se pierde. */
@@ -23,11 +24,17 @@ export type Goal =
   | { kind: 'cards' }
   /** Comprado en el mercado. Precio y puesto, en `market.ts`. */
   | { kind: 'sale'; id: GoodId }
-/** Sin `goal`, está disponible desde el principio. */
-interface Prize { goal?: Goal }
+  /** Viene con un atuendo ganado: su sombrero también se puede llevar suelto. */
+  | { kind: 'outfit'; id: AwardedOutfit }
+/** Los atuendos que dan los logros y que llevan sombrero. */
+type AwardedOutfit = 'vareador' | 'fiesta' | 'vendimia' | 'pastor' | 'agricultor' | 'panadero' | 'alcalde' | 'ganster' | 'aceite' | 'jamon'
+/** Sin `goal`, está disponible desde el principio. `retired`: ya no se consigue; solo lo ve quien lo tenga. */
+interface Prize { goal?: Goal; retired?: true }
 
 const feat = (id: FeatId, level: number): Goal => ({ kind: 'feat', feat: id, level })
 const sale = (id: GoodId): Goal => ({ kind: 'sale', id })
+/** Premios que se compran todos en el mercado. */
+const sold = <const T extends string>(slot: GarmentSlot, ids: readonly T[]) => Object.fromEntries(ids.map((id) => [id, { goal: sale(`${slot}/${id}`) }])) as unknown as Record<T, { goal: Goal }>
 
 /**
  * Atuendos del personaje del perfil: cada uno es una malla que le vale a cualquier cuerpo (`escena/atuendo.ts`). `propio` es su ropa de siempre.
@@ -45,11 +52,24 @@ const OUTFITS = {
   ganster: { goal: feat('farol', 3) },
   aceite: { goal: feat('mano-cara', 3) },
   jamon: { goal: feat('ahorrisi', 3) },
-  domingo: { goal: sale('outfit/domingo') },
-  tamborilero: { goal: sale('outfit/tamborilero') },
-  herrero: { goal: sale('outfit/herrero') },
-  colmenero: { goal: sale('outfit/colmenero') },
+  // Se vendieron enteros antes de que hubiera prendas sueltas. Quien los compró los conserva, con sus prendas (`INCLUDED`, en `market.ts`).
+  domingo: { goal: sale('outfit/domingo'), retired: true },
+  tamborilero: { goal: sale('outfit/tamborilero'), retired: true },
+  herrero: { goal: sale('outfit/herrero'), retired: true },
+  colmenero: { goal: sale('outfit/colmenero'), retired: true },
 } satisfies Record<string, Prize>
+
+/**
+ * Prendas sueltas, que se combinan entre sí y con los atuendos. Se cosen en `scripts/modelos/prendas.py`.
+ * Los sombreros de los atuendos que dan los logros llevan el nombre de su atuendo y se ganan con él.
+ */
+const withOutfit = <const T extends AwardedOutfit>(ids: readonly T[]) => Object.fromEntries(ids.map((id) => [id, { goal: { kind: 'outfit', id } }])) as unknown as Record<T, { goal: Goal }>
+const HATS = { ...sold('hat', ['boina', 'visera', 'canotier', 'margaritas', 'lana', 'clavel', 'pamela', 'fragua', 'velo']), ...withOutfit(['vareador', 'fiesta', 'vendimia', 'pastor', 'agricultor', 'panadero', 'alcalde', 'ganster', 'aceite', 'jamon']) }
+const SHIRTS = sold('shirt', ['blanca', 'cuadros', 'rayas', 'lunares', 'vaquera', 'jersey'])
+const JACKETS = sold('jacket', ['pana', 'rebeca', 'mandil', 'domingo', 'plata', 'manton'])
+const TROUSERS = sold('trousers', ['vaquero', 'vestir', 'refajo', 'bombacho', 'volantes'])
+const ACCESSORIES = sold('accessory', ['panuelo', 'pajarita', 'corbata', 'bufanda', 'zurron', 'tamboril'])
+const JEWELS = sold('jewel', ['aros', 'coral', 'broche', 'bellota', 'filigrana'])
 
 /** Dibujo en relieve de cada tapete. Se labran en `ui/labrado/tapetes.ts`. */
 export type FeltArt = 'pano' | 'encaje' | 'regatos' | 'panal' | 'pizarra' | 'olivar' | 'noche' | 'cuero' | 'botica' | 'manton' | 'camino' | 'toldo' | 'mimbre'
@@ -152,15 +172,15 @@ const PHRASES = {
 /** El título que va bajo tu nombre lo da el último nivel de cada logro con niveles. Se llama como él. */
 const TITLES = Object.fromEntries(FEAT_IDS.filter((id) => featOf(id).levels.length > 1).map((id) => [id, { goal: feat(id, featOf(id).levels.length) }])) as Partial<Record<FeatId, { goal: Goal }>>
 
-export interface PrizeIds { outfit: keyof typeof OUTFITS; felt: keyof typeof FELTS; deck: keyof typeof DECKS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; celebration: keyof typeof CELEBRATIONS; phrase: keyof typeof PHRASES; title: FeatId; emblem: keyof typeof EMBLEMS; frame: keyof typeof FRAMES }
+export interface PrizeIds { outfit: keyof typeof OUTFITS; hat: keyof typeof HATS; shirt: keyof typeof SHIRTS; jacket: keyof typeof JACKETS; trousers: keyof typeof TROUSERS; accessory: keyof typeof ACCESSORIES; jewel: keyof typeof JEWELS; felt: keyof typeof FELTS; deck: keyof typeof DECKS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; celebration: keyof typeof CELEBRATIONS; phrase: keyof typeof PHRASES; title: FeatId; emblem: keyof typeof EMBLEMS; frame: keyof typeof FRAMES }
 export type Slot = keyof PrizeIds
-interface Looks { outfit: Prize; felt: Felt; deck: Prize; back: Back; chinos: Chinos; celebration: Prize; phrase: Prize; title: Prize; emblem: Emblem; frame: Frame }
+interface Looks { outfit: Prize; hat: Prize; shirt: Prize; jacket: Prize; trousers: Prize; accessory: Prize; jewel: Prize; felt: Felt; deck: Prize; back: Back; chinos: Chinos; celebration: Prize; phrase: Prize; title: Prize; emblem: Emblem; frame: Frame }
 
 /**
  * Todos los premios, por el sitio donde se llevan puestos. Se guardan por su nombre: se pueden añadir, no renombrar.
  * La pantalla de premios, los ajustes y los avisos salen de aquí.
  */
-export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { outfit: OUTFITS, felt: FELTS, deck: DECKS, back: BACKS, chinos: CHINOS, celebration: CELEBRATIONS, phrase: PHRASES, title: TITLES, emblem: EMBLEMS, frame: FRAMES }
+export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { outfit: OUTFITS, hat: HATS, shirt: SHIRTS, jacket: JACKETS, trousers: TROUSERS, accessory: ACCESSORIES, jewel: JEWELS, felt: FELTS, deck: DECKS, back: BACKS, chinos: CHINOS, celebration: CELEBRATIONS, phrase: PHRASES, title: TITLES, emblem: EMBLEMS, frame: FRAMES }
 export const SLOTS = Object.keys(PRIZES) as Slot[]
 export const idsOf = <S extends Slot>(slot: S): PrizeIds[S][] => Object.keys(PRIZES[slot]) as PrizeIds[S][]
 export const prizeOf = <S extends Slot>(slot: S, id: PrizeIds[S]): Looks[S] => PRIZES[slot][id]!
@@ -178,22 +198,25 @@ export function isMet(goal: Goal | undefined, { daily, feats, ...rest }: Progres
     case 'gift': return giftsOf(rest.dossier).some((g) => g.id === goal.id)
     case 'cards': return giftsOf(rest.dossier).some((g) => g.cards)
     case 'sale': return owns(rest.purse, goal.id)
+    case 'outfit': return isMet(prizeOf('outfit', goal.id).goal, { daily, feats, ...rest })
   }
 }
 
 export const earned = <S extends Slot>(slot: S, p: Progress): PrizeIds[S][] => idsOf(slot).filter((id) => isMet(prizeOf(slot, id).goal, p))
+/** Los que se enseñan: todos menos los que ya no se consiguen y no se tienen. */
+export const shown = <S extends Slot>(slot: S, p: Progress): PrizeIds[S][] => idsOf(slot).filter((id) => { const { goal, retired } = prizeOf(slot, id); return !retired || isMet(goal, p) })
 /** El elegido, si existe y se ha ganado; si no, el primero de los que no hay que ganar. */
 export const worn = <S extends Slot>(slot: S, chosen: string | null, p: Progress): PrizeIds[S] | null =>
   earned(slot, p).find((id) => id === chosen) ?? idsOf(slot).find((id) => !prizeOf(slot, id).goal) ?? null
-/** El título y el emblema se pueden quitar; lo demás siempre lleva algo puesto. */
+/** El título, el emblema y las prendas sueltas se pueden quitar; lo demás siempre lleva algo puesto. */
 export const canTakeOff = (slot: Slot): boolean => idsOf(slot).every((id) => prizeOf(slot, id).goal)
 /** Aspecto del tapete, el reverso o los chinos que se llevan puestos. */
 export const lookOf = <S extends 'felt' | 'back' | 'chinos'>(slot: S, chosen: string, p: Progress): Looks[S] => prizeOf(slot, worn(slot, chosen, p)!)
 
 export interface Won { slot: Slot; id: PrizeIds[Slot] }
-/** Los premios ganados entre dos momentos. De los regalos ya avisa la familia que los da, y lo comprado se acaba de elegir. */
+/** Los premios ganados entre dos momentos. De los regalos ya avisa la familia que los da, lo comprado se acaba de elegir y el sombrero de un atuendo viene con él. */
 export const newPrizes = (before: Progress, after: Progress): Won[] =>
-  SLOTS.flatMap((slot) => { const old = earned(slot, before); return earned(slot, after).filter((id) => !old.includes(id) && !['gift', 'cards', 'sale'].includes(prizeOf(slot, id).goal?.kind ?? '')).map((id) => ({ slot, id })) })
+  SLOTS.flatMap((slot) => { const old = earned(slot, before); return earned(slot, after).filter((id) => !old.includes(id) && !['gift', 'cards', 'sale', 'outfit'].includes(prizeOf(slot, id).goal?.kind ?? '')).map((id) => ({ slot, id })) })
 /** El próximo tapete que da la racha de retos, si queda alguno. */
 export function nextStreakFelt(p: Progress): { id: PrizeIds['felt']; need: number } | null {
   for (const id of idsOf('felt')) { const { goal } = prizeOf('felt', id); if (goal?.kind === 'streak' && !isMet(goal, p)) return { id, need: goal.need } }

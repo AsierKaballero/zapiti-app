@@ -54,6 +54,13 @@ export function geometria(m: Modelo<unknown>, nombre: string): { g: T.BufferGeom
   return { g, color: C, n }
 }
 
+/** Una pieza con su color y su sombra propia como atributos, que es como la quieren los materiales de la ropa. */
+export function conColor(m: Modelo<unknown>, nombre: string): T.BufferGeometry {
+  const { g, color, n } = geometria(m, nombre), col = new Float32Array(n * 3), ao = new Float32Array(n), k = new T.Color()
+  for (let i = 0; i < n; i++) { k.setRGB(color[i * 4] / 255, color[i * 4 + 1] / 255, color[i * 4 + 2] / 255, T.SRGBColorSpace); col.set([k.r, k.g, k.b], i * 3); ao[i] = color[i * 4 + 3] / 255 }
+  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('ao', new T.BufferAttribute(ao, 1)); g.computeBoundingSphere(); return g
+}
+
 /** Una varias piezas del mismo material para dibujarlas de una vez. */
 export function junta(gs: T.BufferGeometry[]): T.BufferGeometry {
   const total = gs.reduce((s, g) => s + g.attributes.position.count, 0)

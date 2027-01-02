@@ -1,10 +1,11 @@
 import * as T from 'three'
 import type { TellId } from '../content/styles'
 import type { GestureId } from '../engine'
-import { cuerpoDe, viste, type MetaAtuendo } from './atuendo'
+import { outfitKey, type Outfit } from '../content/wardrobe'
+import { viste } from './atuendo'
 import { Brazo, type Agarre, type Postura, type Trio } from './brazo'
 import type { Traits } from '../profile/traits'
-import { cargaModelo, geometria, junta } from './malla'
+import { cargaModelo, conColor, junta } from './malla'
 import { softRamp, textura, type Materiales } from './materiales'
 import { complexion, PELO, retoca, type Mirada } from './rasgos'
 import { MOVIMIENTO, type Movimiento, type Reaccion } from './reacciones'
@@ -98,6 +99,8 @@ export class Jugador {
   private reposo = false
   /** De pie, con las manos vacías: los brazos cuelgan salvo cuando hace algo. */
   private suelto = false
+  /** Tiene piernas de pie. */
+  private entero = false
   private inclina = 0
   /** A la colmenera siempre la ronda una abeja. */
   private abeja?: T.Group
@@ -121,22 +124,19 @@ export class Jugador {
   private mueve: Movimiento | null = null
   private queda = 0
 
-  /** `atuendo`: lo que se pone encima de su cuerpo; sin él, su propia ropa. `rasgos`: lo que se le cambia a la persona. */
-  static async crea(id: string, mats: Materiales, { url, atuendo = null, rasgos = null }: { url?: string; atuendo?: string | null; rasgos?: Traits | null } = {}) {
-    const [suyo, ropa] = await Promise.all([cargaModelo<Meta>(`jugador-${id}`, url), atuendo ? cargaModelo<MetaAtuendo>(`atuendo-${atuendo}`) : null])
+  /** `ropa`: lo que se pone; lo que no diga, es lo suyo. `rasgos`: lo que se le cambia a la persona. `entero`: con las piernas de pie, para verlo de cuerpo entero. */
+  static async crea(id: string, mats: Materiales, { url, ropa = {}, rasgos = null, entero = false }: { url?: string; ropa?: Outfit; rasgos?: Traits | null; entero?: boolean } = {}) {
+    const suyo = await cargaModelo<Meta>(`jugador-${id}`, url)
     const cuerpo = rasgos ? await retoca(id, suyo, rasgos) : suyo
-    const vestido = ropa ? viste(cuerpo, ropa, cuerpoDe(id)) : cuerpo
-    return new Jugador(id, rasgos ? complexion(id, vestido, rasgos) : vestido, mats)
+    const vestido = entero || outfitKey(ropa) ? await viste(id, cuerpo, ropa, entero) : cuerpo, j = new Jugador(id, rasgos ? complexion(id, vestido, rasgos) : vestido, mats)
+    j.entero = entero; if (entero) j.suelto = true; return j
   }
 
   private constructor(id: string, modelo: Awaited<ReturnType<typeof cargaModelo<Meta>>>, mats: Materiales) {
     this.id = id
-    const { meta } = modelo, [ex, ey, ez, er] = meta.eye, NECK = CUELLO, k = new T.Color()
+    const { meta } = modelo, [ex, ey, ez, er] = meta.eye, NECK = CUELLO
     const pieza = (nombre: string) => {
-      const { g, color, n } = geometria(modelo, nombre), col = new Float32Array(n * 3), ao = new Float32Array(n)
-      for (let i = 0; i < n; i++) { k.setRGB(color[i * 4] / 255, color[i * 4 + 1] / 255, color[i * 4 + 2] / 255, T.SRGBColorSpace); col.set([k.r, k.g, k.b], i * 3); ao[i] = color[i * 4 + 3] / 255 }
-      g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('ao', new T.BufferAttribute(ao, 1)); g.computeBoundingSphere()
-      return { g, n }
+      const g = conColor(modelo, nombre); return { g, n: g.attributes.position.count }
     }
     this.head.position.set(0, NECK, -.1); this.busto.position.y = CADERA; const torso = new T.Group(); torso.position.y = -CADERA; torso.add(this.body, this.head); this.busto.add(torso); this.root.add(this.busto); this.face.position.set(0, -NECK, .1); this.head.add(this.face)
     const nombres = Object.keys(modelo.piezas), ropa = nombres.filter((n) => n.startsWith('cloth')).map((n) => pieza(n).g)
@@ -163,7 +163,7 @@ export class Jugador {
       } else {
         const ceja = nombre.startsWith('brow'), plana = ceja || nombre === 'glasses' || nombre === 'marcas'
         const mesh = monta(g, nombre === 'glasses' ? mats.mouth : HAIR.includes(nombre) ? mats.hair : nombre === 'skin' || nombre === 'marcas' ? mats.skin : nombre === 'hat0' ? mats[meta.tocado ?? 'cloth'] : mats.cloth, menor, !plana)
-        if (ceja) this.brows.push(mesh)
+        mesh.name = nombre; if (ceja) this.brows.push(mesh)
         this.face.add(mesh)
       }
     }
@@ -191,9 +191,10 @@ export class Jugador {
   /** Deja la postura ya hecha, para una foto. */
   posa() { this.reposo = true; this.t = 0; this.blink = 99; for (let i = 0; i < 90; i++) { this.sac = { x: 0, y: 0, n: 9 }; this.update(.04) } }
   /** Está de pie, sin cartas: atiende un puesto o se prueba ropa. */
-  dePie() { this.sinPiernas(); this.suelto = true }
+  dePie() { if (!this.entero) this.sinPiernas(); this.suelto = true }
   /** Las piernas van sentadas: en un plano corto, las rodillas asoman por abajo. */
   sinPiernas() { this.piernas.visible = false }
+  conPiernas() { this.piernas.visible = true }
   /** Lo deja en un maniquí de madera, sin cara ni pelo, para enseñar la ropa. */
   maniqui(mats: Materiales) {
     const madera = [.62, .40, .22] as const
@@ -206,6 +207,8 @@ export class Jugador {
     })
     for (const o of this.eyes) ((o.low as T.Mesh).material as T.MeshToonMaterial).color.setRGB(...madera)
   }
+  /** Deja solo la ropa del torso, como si colgara de una percha. */
+  percha(mats: Materiales) { this.sinPiernas(); this.posa(); this.head.visible = false; this.root.traverse((o) => { if ((o as T.Mesh).material === mats.skin) o.visible = false }) }
   /** Vuelve a parpadear después de posar. */
   parpadea() { this.blink = 1.5 }
   /** Libera la memoria de la gráfica. Los materiales son de quien lo creó, menos los de los ojos. */

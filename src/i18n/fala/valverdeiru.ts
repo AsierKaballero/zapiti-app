@@ -712,7 +712,7 @@ export const valverdeiru: PartialMessages = {
     wear: 'Gañau. Toca pa levalu',
     titleHint: (n) => (n ? 'Se ve debaju du tei nomi na clasificación. Toca otra ve pa quitalu.' : 'Se verá debaju du tei nomi na clasificación.'),
     hints: {
-      outfit: 'A leva u tei personaji. Unhas se gañan con logrus i otras en u mercau.',
+      outfit: 'A leva u tei personaji. Se gaña con logrus.',
       deck: 'A da Serra cambia solu as cartas que te deran as familias.',
       celebration: 'Se ve na mesa en 3D cuandu a vosa parella gaña algu grandi.',
       phrase: 'U dicis cuandu a vosa parella gaña algu grandi. As da Fala son palabras que apuntastis en u cuadernu.',

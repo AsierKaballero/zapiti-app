@@ -2,7 +2,7 @@ import { FEAT_IDS, featOf, levelOf, type FeatId } from '../achievements/feats'
 import { isReached, type MilestoneId } from '../achievements/milestones'
 import type { Progress } from '../achievements/progress'
 import { isDone, sum } from '../challenge/progress'
-import { findGood, type Good, type GoodId } from '../content/market'
+import { comesWith, findGood, type Good, type GoodId } from '../content/market'
 import { hasReached, TIERS, tierOf, type LeagueId } from '../ranking/leagues'
 import type { RankingState } from '../ranking/ranking'
 
@@ -71,7 +71,7 @@ export function balance(p: Purse, testing = false): number {
   const real = earnedIn(p) - total(p.bought)
   return testing ? real + TEST_FUNDS - p.trial.reduce((n, id) => n + (findGood(id)?.good.price ?? 0), 0) : real
 }
-export const owns = (p: Purse, id: string): boolean => Object.hasOwn(p.bought, id)
+export const owns = (p: Purse, id: string): boolean => comesWith(p.bought, id)
 /** Las compras de prueba, como si fueran de verdad. Es lo que ve el modo de prueba; no se guarda. */
 export const withTrial = (p: Purse): Purse => ({ ...p, bought: { ...Object.fromEntries(p.trial.map((id) => [id, 0])), ...p.bought } })
 

@@ -4,6 +4,7 @@ import { href } from '../../app/router'
 import { isTesting } from '../../app/testing'
 import { findGood, goodIdOf, type Good, type GoodId } from '../../content/market'
 import { canTakeOff, worn, type Slot } from '../../content/prizes'
+import { putOn } from '../../content/wardrobe'
 import { tierName } from '../../i18n'
 import { useI18n } from '../../i18n/useI18n'
 import { balance, buy, earnedIn, featPay, milestonePay, onSale, owns, PAID_MILESTONES, PAY, TEST_FUNDS, tierPay, withTrial } from '../../market/purse'
@@ -36,8 +37,8 @@ export function Deal({ good, onBuy }: { good: Good; onBuy?: () => void }) {
       {motif && <p className="lead">{motif}</p>}
       {have ? <>
         {fresh && <p className="bought" role="status">{t.market.bought}</p>}
-        {on ? <p className="wearing-it"><Icon name="hecho" />{t.prizes.wearing}{canTakeOff(slot) && <button className="btn small" onClick={() => setSettings({ ...settings, [slot]: null })}>{t.market.takeOff}</button>}</p>
-          : <button className="btn primary" onClick={() => setSettings({ ...settings, [slot]: good.id })}>{t.market.wear}</button>}
+        {on ? <p className="wearing-it"><Icon name="hecho" />{t.prizes.wearing}{canTakeOff(slot) && <button className="btn small" onClick={() => setSettings(putOn(settings, slot, null))}>{t.market.takeOff}</button>}</p>
+          : <button className="btn primary" onClick={() => setSettings(putOn(settings, slot, good.id))}>{t.market.wear}</button>}
         <small>{t.market.seen[slot as keyof typeof t.market.seen]}</small>
       </> : <>
         <p className="price"><Pirritas n={price} /><small>{!sale ? t.market.opensAt(t.leagues[good.league!].name) : short > 0 ? t.market.missing(short) : t.market.left(funds - price)}</small></p>

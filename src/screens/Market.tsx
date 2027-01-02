@@ -1,11 +1,13 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { href } from '../app/router'
 import { characterOf } from '../content/characters'
 import { findGood, goodIdOf, STALL_IDS, STALLS, type Good, type StallId } from '../content/market'
 import { worn, type PrizeIds, type Slot } from '../content/prizes'
+import { isGarment } from '../content/wardrobe'
+import { FRAMING } from './Look'
 import { useI18n } from '../i18n/useI18n'
 import { onSale, owns, TEST_FUNDS } from '../market/purse'
-import { useAvatar, useOwn, useTraits } from '../storage/useAvatar'
+import { useAvatar, useOutfit, useOwn, useTraits } from '../storage/useAvatar'
 import { useStored } from '../storage/useStored'
 import { useUnlocked } from '../storage/useUnlocked'
 import { Icon, Page, Sheet } from '../ui/bits'
@@ -79,9 +81,9 @@ function GoodSheet({ stall, good, onPick, onClose }: { stall: StallId; good: Goo
 
 /** Cómo te quedaría, antes de comprarlo. */
 function TryOn({ good }: { good: Good }) {
-  const { t } = useI18n(), [{ table3d, name }] = useStored('settings'), me = useAvatar(), own = useOwn(), who = me ?? own, traits = useTraits(who), [flat, setFlat] = useState(!table3d)
-  const { slot, id } = good
-  if (slot === 'outfit' && !flat) return <><Suspense fallback={<div className="figura flat">{sample(good)}</div>}><Figura id={who.id} atuendo={id} rasgos={traits} encuadre="medio" label={t.profile.figure(who.name)} onFail={() => setFlat(true)} /></Suspense><small>{t.profile.turn}</small></>
+  const { t } = useI18n(), [{ table3d, name }] = useStored('settings'), me = useAvatar(), own = useOwn(), who = me ?? own, traits = useTraits(who), on = useOutfit(), [flat, setFlat] = useState(!table3d)
+  const { slot, id } = good, dressed = useMemo(() => (slot === 'outfit' ? { outfit: id } : { ...on, [slot]: id }), [on, slot, id])
+  if ((slot === 'outfit' || isGarment(slot)) && !flat) return <><Suspense fallback={<div className="figura flat">{sample(good)}</div>}><Figura id={who.id} ropa={dressed} rasgos={traits} encuadre={FRAMING[slot]} label={t.profile.figure(who.name)} onFail={() => setFlat(true)} /></Suspense><small>{t.profile.turn}</small></>
   if (slot === 'frame') return <div className="wall-try"><FramedMe frame={id as PrizeIds['frame']} width={26} /></div>
   if (slot === 'emblem') return <><EmblemArt id={id as PrizeIds['emblem']} /><p className="name-try"><span className="face"><MyPortrait who={who} /></span><strong>{name || t.common.you}</strong><EmblemArt id={id as PrizeIds['emblem']} /></p></>
   return <div className={`close-up of-${slot}`}>{sample(good)}</div>

@@ -5,10 +5,12 @@ import { nextStop } from '../tour/tour'
 import { CLANS, membersOf } from '../clans/clans'
 import type { AvatarId } from '../profile/profile'
 import type { Traits } from '../profile/traits'
+import { GARMENTS, type Outfit } from '../content/wardrobe'
 import { storage } from '../storage/storage'
 
-/** Atuendos del personaje del perfil. Se descargan al ponérselos. */
-const OUTFITS = import.meta.glob<string>('../escena/modelos/atuendo-*.bin', { query: '?url', import: 'default', eager: true })
+/** Atuendos y prendas del personaje del perfil. Se descargan al ponérselos. */
+const CLOTHES = import.meta.glob<string>(['../escena/modelos/atuendo-*.bin', '../escena/modelos/prenda-*.bin'], { query: '?url', import: 'default', eager: true })
+const wholeOf = (id: string) => CLOTHES[`../escena/modelos/atuendo-${id}.bin`]
 const FILES = { ...import.meta.glob<string>('../escena/modelos/jugador-*.bin', { query: '?url', import: 'default', eager: true }), ...import.meta.glob<string>('../ui/retratos/*.webp', { query: '?url', import: 'default', eager: true }) }
 
 /** Con quién se puede jugar ahora o al subir una liga. */
@@ -19,9 +21,9 @@ export function nearby(best: LeagueId): CharacterId[] {
 /** Modelo y retratos de un personaje. */
 export const filesOf = (id: CharacterId): string[] => Object.entries(FILES).flatMap(([path, url]) => (path.endsWith(`/jugador-${id}.bin`) || path.includes(`/${id}-`) ? [url] : []))
 
-/** Distingue a un personaje con su atuendo y sus rasgos. Cambia también si se rehacen sus modelos, porque sus ficheros llevan la huella del contenido. */
-export const lookKey = (id: AvatarId, outfit: string | null, traits: Traits | null): string =>
-  [FILES[`../escena/modelos/jugador-${id}.bin`], outfit && OUTFITS[`../escena/modelos/atuendo-${outfit}.bin`], traits && JSON.stringify(traits)].filter(Boolean).join(' ')
+/** Distingue a un personaje con su ropa y sus rasgos. Cambia también si se rehacen sus modelos, porque sus ficheros llevan la huella del contenido. */
+export const lookKey = (id: AvatarId, o: Outfit, traits: Traits | null): string =>
+  [FILES[`../escena/modelos/jugador-${id}.bin`], o.outfit && wholeOf(o.outfit), ...GARMENTS.map((s) => o[s] && `${s}:${CLOTHES[`../escena/modelos/prenda-${s}-${o[s]}.bin`] ?? wholeOf(o[s])}`), traits && JSON.stringify(traits)].filter(Boolean).join(' ')
 
 /**
  * Guarda para jugar sin conexión a los personajes que están cerca, por la liga o por la gira, en vez de

@@ -14,8 +14,8 @@ window.fotos = async (ids, ancho, alto, calidad) => {
   const sombra = new T.Mesh(new T.PlaneGeometry(40, 30), new T.ShadowMaterial({ color: 0x2a120a, opacity: .3 })); sombra.rotation.x = -Math.PI / 2; sombra.position.set(0, F + .03, -6); sombra.receiveShadow = true; s.add(sombra)
   const o = {}
   for (const id of ids) {
-    const plaza = id === 'plaza', [x, z, ry] = plaza ? [0, -10.5, 0] : SITIOS[id], cam = new T.PerspectiveCamera(plaza ? 33 : 25, ancho / alto, .5, 90), d = plaza ? 19.5 : 12.6
-    cam.position.set(x + Math.sin(ry) * d, F + (plaza ? 4.4 : 3.9), z + Math.cos(ry) * d); cam.lookAt(x, F + (plaza ? 3.3 : 3.05), z)
+    const plaza = id === 'plaza', [x, z, ry] = plaza ? [0, -10.5, 0] : SITIOS[id], cam = new T.PerspectiveCamera(plaza ? 33 : 25, ancho / alto, .5, 90), d = plaza ? 21 : 13.6
+    cam.position.set(x + Math.sin(ry) * d, F + (plaza ? 4.4 : 3.9), z + Math.cos(ry) * d); cam.lookAt(x, F + (plaza ? 3.3 : 2.75), z)
     Object.assign(key.shadow.camera, plaza ? { left: -14, right: 14, top: 10, bottom: -10 } : { left: -4, right: 4, top: 5, bottom: -5 }); key.shadow.camera.updateProjectionMatrix(); key.target.position.set(x, F + 2, z); key.position.set(x + L.pos[0], F + 2 + L.pos[1], z + L.pos[2] + 2)
     r.render(s, cam); const c = document.createElement('canvas'); c.width = ancho; c.height = alto; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(r.domElement, 0, 0, ancho, alto); o[id] = c.toDataURL('image/webp', calidad)
   }

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { findGood, STALL_IDS, type GoodId, type StallId } from '../content/market'
-import type { PrizeIds } from '../content/prizes'
+import { isGarment, type Outfit } from '../content/wardrobe'
 import type { Traits } from '../profile/traits'
 import { pirritaUrl } from '../ui/labrado/chinos'
 import { Jugador } from './jugador'
@@ -12,11 +12,11 @@ import { F, lienzo } from './taller'
 import { cargaVecinos, type Tipo } from './vecino'
 
 /** Quien pasea: su personaje y su retrato, para probarse la ropa y los marcos. */
-export interface Paseante { id: string; rasgos: Traits | null; retrato: () => string }
+export interface Paseante { id: string; /** Lo que lleva puesto. */ ropa: Outfit; rasgos: Traits | null; retrato: () => string }
 /** Lo que se toca con el dedo en la plaza. */
 export type Tocado = { puesto: StallId } | { vecino: number; tipo: Tipo }
 /** Lo que se tiene en la mano: la pieza y el camino entre el mostrador y los ojos. */
-interface Cogida { id: GoodId; pieza: Pieza; casa: T.Object3D | null; k: number; vuelve: boolean; suelta: () => void }
+interface Cogida { id: GoodId; pieza: Pieza; casa: T.Object3D | null; /** Solo la ropa puesta. */ talle?: Talle; k: number; vuelve: boolean; suelta: () => void }
 
 const suave = (k: number) => k * k * (3 - 2 * k)
 const acerca = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
@@ -31,8 +31,10 @@ async function foto(src: string): Promise<T.Texture> {
 }
 /** El paseo va de medio puesto antes del primero a medio después del último. */
 const ORILLA = .45
-/** Al probarse ropa se ve de la cintura al sombrero: esas son su mitad y su altura. */
-const TALLE = { centro: -.72, alto: 5.0, ancho: 3.6 }
+/** Lo que se ve al probarse ropa: la mitad y la altura del trozo de cuerpo que importa. */
+interface Talle { centro: number; alto: number; ancho: number }
+const MEDIO: Talle = { centro: -.72, alto: 5.0, ancho: 3.6 }, BUSTO: Talle = { centro: -.10, alto: 4.0, ancho: 3.3 }, ENTERO: Talle = { centro: -2.65, alto: 9.6, ancho: 4 }
+const TALLES: Partial<Record<string, Talle>> = { hat: BUSTO, jewel: BUSTO, trousers: ENTERO }
 
 /**
  * La plaza del mercado, para pasear por ella. La cámara va por la calle de los puestos: `s` es por dónde se va, de puesto en puesto, y
@@ -45,7 +47,8 @@ export class Paseo {
   private plaza!: Mercado
   private mats = materiales()
   private key = new T.DirectionalLight()
-  private quien!: Paseante
+  /** Cambia cuando se pone o se quita algo: lo siguiente se prueba con ello. */
+  quien!: Paseante
   private s = .5
   private va = 0
   private cerca = 0
@@ -103,7 +106,7 @@ export class Paseo {
     this.scene.add(new T.HemisphereLight(L.cielo, L.suelo, L.h * 2.15), rim, key, key.target, suelo); this.renderer.setClearColor(L.fondo)
     plaza.group.updateMatrixWorld(true)
     for (const id of STALL_IDS) { const g = plaza.puestos[id].g, c = this.cajas[id] = new T.Box3(new T.Vector3(-2.4, 0, -1.3), new T.Vector3(2.4, 5.4, 1.5)); c.applyMatrix4(g.matrixWorld) }
-    this.escucha(); this.mide(); if (this.puesto) { this.s = STALL_IDS.indexOf(this.puesto); this.cerca = 1 }
+    this.escucha(); this.mide(); this.despeja(); if (this.puesto) { this.s = STALL_IDS.indexOf(this.puesto); this.cerca = 1 }
     plaza.update(.05); this.camara(0); await this.renderer.compileAsync(this.scene, this.camera)
   }
 
@@ -113,7 +116,11 @@ export class Paseo {
     this.puesto = id; this.va = 0
     if (id && this.plaza) { const j = this.plaza.puestos[id].tendero; j.reacciona('saludo', 2); j.habla(1.6) }
     if (!this.plaza) return
-    const [x, , ry] = id ? SITIOS[id] : [0, 0, 0]
+    this.despeja()
+  }
+  /** Quien pasea deja libre la vista del puesto en el que se está. */
+  private despeja() {
+    const id = this.puesto, [x, , ry] = id ? SITIOS[id] : [0, 0, 0]
     for (const v of this.plaza.gente) v.evita = id ? { x: x + Math.sin(ry) * 4, r: 3.1 } : null
   }
   /** El tendero del puesto en el que se está reacciona. */
@@ -125,14 +132,14 @@ export class Paseo {
   async coge(id: GoodId | null) {
     if (this.pedida === id) return
     this.pedida = id
-    const sitio = findGood(id), ropa = sitio?.good.slot === 'outfit'
+    const sitio = findGood(id), ropa = !!sitio && (sitio.good.slot === 'outfit' || isGarment(sitio.good.slot))
     this.ligera = !!this.mano && !!id
     // De una ropa a otra no se va del probador: se cambia cuando la nueva está lista.
     if (!ropa || this.mano?.casa) this.deja()
     if (!id || !sitio || !this.plaza) return
     this.giro = { x: 0, y: 0 }
     const { piezas } = this.plaza.puestos[sitio.stall]
-    if (ropa) return this.viste(id, sitio.good.id)
+    if (ropa) return this.viste(id, sitio.good.slot === 'outfit' ? { outfit: sitio.good.id } : { ...this.quien.ropa, [sitio.good.slot]: sitio.good.id }, TALLES[sitio.good.slot] ?? MEDIO)
     const antes = this.vuelven.findIndex((c) => c.id === id)
     if (antes >= 0) { const [c] = this.vuelven.splice(antes, 1); c.vuelve = false; this.mano = c; return }
     const pieza = piezas.get(id)!, obj = pieza.obj, padre = obj.parent!, casa = new T.Object3D()
@@ -141,13 +148,13 @@ export class Paseo {
     void pieza.afina?.()
     if (pieza.retrato) { const m = pieza.retrato.material, map = await foto(this.quien.retrato()).catch(() => null); if (map) { m.map = map; m.color.set('#ffffff'); m.needsUpdate = true } }
   }
-  /** Se prueba un atuendo el propio personaje. */
-  private async viste(id: GoodId, atuendo: PrizeIds['outfit'] | string) {
-    const j = await Jugador.crea(this.quien.id, this.mats, { atuendo, rasgos: this.quien.rasgos })
+  /** Se lo prueba el propio personaje, con lo demás que lleve. */
+  private async viste(id: GoodId, ropa: Outfit, talle: Talle) {
+    const j = await Jugador.crea(this.quien.id, this.mats, { ropa, rasgos: this.quien.rasgos, entero: talle === ENTERO })
     if (this.pedida !== id || !this.vivo) { j.suelta(); return }
     const antes = this.mano; antes?.suelta()
     j.posa(); j.parpadea(); j.dePie(); this.scene.add(j.root); this.probador = j
-    this.mano = { id, pieza: { obj: j.root, ...TALLE }, casa: null, k: antes ? 1 : 0, vuelve: false, suelta: () => { j.root.removeFromParent(); j.suelta(); if (this.probador === j) this.probador = null } }
+    this.mano = { id, pieza: { obj: j.root, alto: talle.alto, ancho: talle.ancho }, casa: null, talle, k: antes ? 1 : 0, vuelve: false, suelta: () => { j.root.removeFromParent(); j.suelta(); if (this.probador === j) this.probador = null } }
     j.reacciona('saludo', 1.4)
   }
   private probador: Jugador | null = null
@@ -217,8 +224,7 @@ export class Paseo {
     const mueve = (c: Cogida) => {
       c.k = Math.max(0, Math.min(1, this.quieto ? Number(!c.vuelve) : c.k + (c.vuelve ? -dt * 2.6 : dt * 2) * (this.ligera ? 1.7 : 1)))
       const k = suave(c.k), o = c.pieza.obj, ropa = !c.casa, talla = Math.min(H * libre * (ropa ? .94 : .70) / c.pieza.alto, W * .66 / c.pieza.ancho)
-      // Con ropa, la cintura queda tras el panel.
-      const pos = this.camera.localToWorld(new T.Vector3(0, ropa ? -TALLE.centro * talla : Math.sin(performance.now() * .0016) * .03, -MANO)), q = this.camera.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(this.giro.x, this.giro.y, 0, 'XYZ')))
+      const pos = this.camera.localToWorld(new T.Vector3(0, c.talle ? -c.talle.centro * talla : Math.sin(performance.now() * .0016) * .03, -MANO)), q = this.camera.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(this.giro.x, this.giro.y, 0, 'XYZ')))
       if (c.casa) { const a = new T.Vector3(), b = new T.Quaternion(), e = new T.Vector3(); c.casa.updateWorldMatrix(true, false); c.casa.matrixWorld.decompose(a, b, e); o.position.lerpVectors(a, pos, k); o.position.y += Math.sin(k * Math.PI) * .5; o.quaternion.slerpQuaternions(b, q, k); o.scale.setScalar(e.x + (talla - e.x) * k) }
       else { o.position.copy(pos); o.position.y -= (1 - k) * H * .9; o.quaternion.copy(q); o.scale.setScalar(talla) }
     }

@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { outfitKey, type Outfit } from '../content/wardrobe'
 import type { Traits } from '../profile/traits'
 import { Jugador } from './jugador'
 import { ENCUADRES, Estudio } from './retrato'
 
-/** El personaje en 3D y de cintura para arriba: respira, parpadea y se gira con el dedo. Se descarga aparte, como la mesa. */
-export default function Figura({ id, atuendo, rasgos, encuadre = 'medio', label, onFail }: { id: string; atuendo: string | null; rasgos: Traits | null; encuadre?: keyof typeof ENCUADRES; label: string; onFail: () => void }) {
+/** El personaje en 3D: respira, parpadea y se gira con el dedo. Se descarga aparte, como la mesa. */
+export default function Figura({ id, ropa, rasgos, encuadre = 'medio', label, onFail }: { id: string; ropa: Outfit; rasgos: Traits | null; encuadre?: keyof typeof ENCUADRES; label: string; onFail: () => void }) {
   const hueco = useRef<HTMLDivElement>(null), estudio = useRef<Estudio | null>(null), jugador = useRef<Jugador | null>(null), giro = useRef(0), falla = useRef(onFail), plano = useRef(encuadre)
   useEffect(() => { falla.current = onFail }, [onFail])
   useEffect(() => { plano.current = encuadre }, [encuadre])
@@ -31,15 +32,15 @@ export default function Figura({ id, atuendo, rasgos, encuadre = 'medio', label,
     const e = estudio.current
     if (!e) return
     let vivo = true
-    Jugador.crea(id, e.mats, { atuendo, rasgos }).then((j) => {
+    Jugador.crea(id, e.mats, { ropa, rasgos, entero: true }).then((j) => {
       if (!vivo || estudio.current !== e) return
       const viejo = jugador.current; if (viejo) { e.escena.remove(viejo.root); viejo.suelta() }
-      j.sinPiernas(); j.posa(); j.parpadea(); j.root.rotation.y = giro.current; e.escena.add(j.root); jugador.current = j
+      j.posa(); j.parpadea(); j.root.rotation.y = giro.current; e.escena.add(j.root); jugador.current = j
       if (viejo) j.reacciona('puno', .5)
-      hueco.current!.dataset.lista = `${[id, atuendo, ...Object.values(rasgos ?? {})].filter(Boolean).join(' ')}`
+      hueco.current!.dataset.lista = `${[id, outfitKey(ropa), ...Object.values(rasgos ?? {})].filter(Boolean).join(' ')}`
     }, () => { if (vivo) falla.current() })
     return () => { vivo = false }
-  }, [id, atuendo, rasgos])
+  }, [id, ropa, rasgos])
 
   const arrastra = (ev: React.PointerEvent) => { if (ev.buttons) giro.current = Math.max(-1.3, Math.min(1.3, giro.current + ev.movementX * .012)) }
   return <div className="figura" ref={hueco} role="img" aria-label={label} onPointerDown={(ev) => ev.currentTarget.setPointerCapture(ev.pointerId)} onPointerMove={arrastra} />

@@ -282,6 +282,8 @@ def cuerpos():
     for k,W in J.WHO.items():
         if W.get('lejos') or '-' in k or k=='maniqui': continue
         S=dict(J.BASE,**W.get('forma',{})); w=W['wide']; o[k]=dict(craneo=[round(float(x),3) for x in (S['skull'][0]*w/.87,S['skull'][1]/.99,S['skull'][2]/.88)],hombros=round(S['sh']*w/1.08,3))
+        o[k]['pierna']=J.PIERNA[k]
+        if W['fem']: o[k]['falda']=1
         if 'tocado' in W and W['tocado'].__qualname__.startswith('pecosa'): o[k]['pecas']=1
     r=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../src/escena/modelos/cuerpos.json')
     with open(r,'w') as f: f.write('{\n'+',\n'.join(f' "{k}": {json.dumps(v)}' for k,v in o.items())+'\n}\n')
