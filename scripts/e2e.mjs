@@ -810,6 +810,9 @@ async function achievements(label, viewport) {
   await page.context().close()
 }
 
+/** Margen para ganar la mano que falta: según las cartas se pierden varias antes, y de 48 finales uno tardó 81 s. */
+const LAST_HAND = 300000
+
 /** El final de una partida ganada con la app en A Fala: la frase elegida, el sello, la palabra y el premio. */
 async function victory() {
   const page = await open(sizes.movil, 'victoria')
@@ -824,7 +827,7 @@ async function victory() {
   // A un chino de ganar la chica.
   await page.evaluate(() => { const g = JSON.parse(localStorage.getItem('zapiti.v1.game')); g.state.scores = [29, 0]; localStorage.setItem('zapiti.v1.game', JSON.stringify(g)) })
   await page.reload()
-  for (const end = Date.now() + 90000; Date.now() < end && !(await page.locator('.news').count()); await page.waitForTimeout(120)) {
+  for (const end = Date.now() + LAST_HAND; Date.now() < end && !(await page.locator('.news').count()); await page.waitForTimeout(120)) {
     for (const q of ['.status-row .chip', '.controls button.act.gold', '.mine > .hand button:enabled']) await page.locator(q).first().click({ timeout: 200 }).catch(() => {})
   }
   const news = await page.textContent('.news').catch(() => '')
@@ -845,7 +848,7 @@ async function tour(label, viewport) {
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('zapiti.v1.game') ?? 'null')?.log?.length)
     const g = await saved('game')
     await put('game', { ...g, log: [], state: { ...g.state, ...change } }); await page.reload()
-    for (const end = Date.now() + 60000; Date.now() < end && !(await page.locator('.news').count()); await page.waitForTimeout(80)) {
+    for (const end = Date.now() + LAST_HAND; Date.now() < end && !(await page.locator('.news').count()); await page.waitForTimeout(80)) {
       for (const q of ['.status-row .chip', '.controls button.act.gold', '.mine > .hand button:enabled']) await page.locator(q).first().click({ timeout: 150 }).catch(() => {})
     }
   }
