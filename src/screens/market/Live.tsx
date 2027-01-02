@@ -14,6 +14,7 @@ import { Pirritas } from '../../ui/Pirritas'
 import { nameOf } from '../Prizes'
 import { Photo } from './photos'
 import { Deal, PurseButton, useShop } from './shop'
+import { besideGood, Strip } from './Strip'
 
 const PlazaViva = lazy(() => import('../../escena/PlazaViva'))
 type Kind = Parameters<Paseo['alCharlar']>[1]
@@ -55,6 +56,8 @@ export function Live({ stall, good, onFail }: { stall: StallId | null; good: Goo
     const have = owns(mine, goodIdOf(g)), later = !have && !onSale(g, best), short = !have && !later && g.price > funds
     plaza.current?.tendero(later || short ? 'hombros' : 'ofrece'); setSpoken({ of: goodIdOf(g), text: next(later ? t.market.live.later : short ? t.market.live.short : t.market.live.pick) })
   }
+  /** Pasa a lo de al lado sin dejarlo antes en el mostrador. */
+  const step = (d: 1 | -1) => { if (stall && good) pick(besideGood(stall, good, d)) }
   const sold = () => { if (!good) return; play('chinos', 1); setTimeout(() => play('aplauso', .35), 500); void plaza.current?.paga(good.price); setSpoken({ of: goodIdOf(good), text: next(t.market.live.sold) }) }
   const chat = (i: number, kind: Kind, touched = false) => {
     const music = plaza.current?.musico(i), { live } = t.market
@@ -70,14 +73,15 @@ export function Live({ stall, good, onFail }: { stall: StallId | null; good: Goo
   const onKey = (e: React.KeyboardEvent) => {
     if ((e.target as Element).closest('dialog')) return
     if (e.key === 'Escape' && level) up()
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d || good) return
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return
+    if (good) { step(d); return }
     const to = beside(d); if (!stall) plaza.current?.anda(d); else if (to) swap(...path(to, null))
   }
 
   const title = good ? nameOf(t, good.slot, good.id as PrizeIds[Slot]) : stall ? t.market.stalls[stall].name : t.market.title
   return (
     <div ref={root} className={`plaza ${ready ? 'lista' : ''} ${good ? 'en-mano' : ''}`} onKeyDown={onKey}>
-      <Suspense><PlazaViva who={visitor} stall={stall} good={good} onPlaza={(p) => { plaza.current = p }} onTouch={touch} onChat={chat} onReady={() => setReady(true)} onFail={onFail} /></Suspense>
+      <Suspense><PlazaViva who={visitor} stall={stall} good={good} onPlaza={(p) => { plaza.current = p }} onTouch={touch} onChat={chat} onPass={step} onReady={() => setReady(true)} onFail={onFail} /></Suspense>
       <div className="plaza-poster" aria-hidden={ready}><Photo of={stall ?? 'plaza'} />{!ready && <p role="status">{t.market.live.loading}</p>}</div>
       <span className="my-face" hidden><MyPortrait who={who} /></span>
       <header data-arriba>
@@ -95,7 +99,10 @@ export function Live({ stall, good, onFail }: { stall: StallId | null; good: Goo
         {says && !good && <p key={says.n} className="bubble plaza-says" data-ancla={says.at} role="status"><span>{says.text}</span></p>}
       </>}
       <footer data-abajo>
-        {good ? <div className="deal" key={goodIdOf(good)}><small>{t.market.live.turn}</small>{spoken.of === goodIdOf(good) && <p className="spoken" role="status"><strong>{characterOf(STALLS[stall!].keeper).name}</strong> {spoken.text}</p>}<Deal good={good} onBuy={sold} /></div>
+        {good ? <div className="deal">
+          <div className="pass"><button className="round" onClick={() => step(-1)} aria-label={t.market.live.before}><Icon name="atras" /></button><small>{t.market.live.turn}</small><button className="round" onClick={() => step(1)} aria-label={t.market.live.after}><Icon name="adelante" /></button></div>
+          {spoken.of === goodIdOf(good) && <p className="spoken" role="status"><strong>{characterOf(STALLS[stall!].keeper).name}</strong> {spoken.text}</p>}<Deal key={goodIdOf(good)} good={good} onBuy={sold} /><Strip stall={stall!} good={good} onPick={(g) => { if (g !== good) pick(g) }} />
+        </div>
           : stall ? <div className="stall-bar">{([-1, 1] as const).map((d) => { const to = beside(d); return <button key={d} className="round" disabled={!to} onClick={() => to && swap(...path(to, null))} aria-label={d < 0 ? t.market.live.previous : t.market.live.next}><Icon name={d < 0 ? 'atras' : 'adelante'} /></button> })}<p><strong>{characterOf(STALLS[stall].keeper).name}</strong><small>{t.market.live.touch}</small></p></div>
           : <p className="plaza-hint">{t.market.live.hint}</p>}
       </footer>

@@ -22,6 +22,8 @@ const suave = (k: number) => k * k * (3 - 2 * k)
 const acerca = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
 /** A qué distancia de los ojos se sostiene lo que se coge. */
 const MANO = 5
+/** Un arrastre más corto y más rápido que esto pasa al artículo de al lado en vez de girar el que se tiene. Milisegundos y píxeles. */
+const GESTO = { dura: 300, mide: 45 }
 /** El retrato del jugador sobre el fondo crema de los marcos. */
 async function foto(src: string): Promise<T.Texture> {
   const { image } = await estampa(src) as T.Texture<HTMLImageElement>
@@ -57,7 +59,7 @@ export class Paseo {
   private giro = { x: 0, y: 0 }
   private velo: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial>
   private monedas: { malla: T.InstancedMesh; t: number; de: T.Vector3; a: T.Vector3 } | null = null
-  private lucha: { x: number; y: number; t: number; movido: boolean; id: number } | null = null
+  private lucha: { x: number; y: number; t: number; movido: boolean; id: number; de: readonly [x: number, y: number, t: number] } | null = null
   private cajas = {} as Record<StallId, T.Box3>
   private tam = { w: 1, h: 1 }
   private dpr = 2
@@ -74,6 +76,8 @@ export class Paseo {
   alTocar: (que: Tocado) => void = () => {}
   /** Un vecino que se ve se anima a decir algo. */
   alCharlar: (vecino: number, tipo: Tipo) => void = () => {}
+  /** Con algo en la mano, un gesto rápido hacia un lado pide lo siguiente o lo anterior. */
+  alPasar: (lado: 1 | -1) => void = () => {}
   /** Para comprobar el rendimiento. */
   stats = { calls: 0, triangles: 0, ms: 0 }
 
@@ -92,7 +96,7 @@ export class Paseo {
     if (!this.vivo) return
     this.scene.add(plaza.group)
     const env = new T.Scene(), pm = new T.PMREMGenerator(this.renderer), luz = new T.Mesh(new T.BoxGeometry(5, .1, 4), new T.MeshBasicMaterial({ color: new T.Color('#fff1d8').multiplyScalar(7) }))
-    env.background = new T.Color('#8a7a68'); luz.position.set(-3, 8, 3); env.add(luz); this.scene.environment = pm.fromScene(env, .04).texture; this.scene.environmentIntensity = L.env; pm.dispose(); this.scene.fog = new T.Fog(L.niebla, 30, 74)
+    env.background = new T.Color('#8a7a68'); luz.position.set(-3, 8, 3); env.add(luz); this.scene.environment = pm.fromScene(env, .04).texture; this.scene.environmentIntensity = L.env; pm.dispose(); this.scene.fog = new T.Fog(L.niebla, 38, 84)
     const key = this.key, rim = new T.DirectionalLight(L.contra, .3); rim.position.set(2, 6, -8); key.color.set(L.sol); key.intensity = L.k * .74; key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.bias = -.0008; key.shadow.normalBias = .035
     Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 })
     const suelo = new T.Mesh(new T.PlaneGeometry(44, 30), new T.ShadowMaterial({ color: 0x2a120a, opacity: .3 })); suelo.rotation.x = -Math.PI / 2; suelo.position.set(0, F + .03, -6); suelo.receiveShadow = true
@@ -115,15 +119,20 @@ export class Paseo {
   /** El tendero del puesto en el que se está reacciona. */
   tendero(que: Reaccion, habla = 1.2) { const j = this.puesto && this.plaza?.puestos[this.puesto].tendero; if (j) { j.reacciona(que); j.habla(habla); if (que !== 'hombros') j.asiente() } }
 
+  /** Deja en su sitio lo que se tenga en la mano. */
+  private deja() { if (this.mano) { this.mano.vuelve = true; this.vuelven.push(this.mano); this.mano = null } }
   /** Coge un artículo del mostrador para verlo de cerca; con `null`, lo deja en su sitio. */
   async coge(id: GoodId | null) {
     if (this.pedida === id) return
     this.pedida = id
-    if (this.mano) { this.mano.vuelve = true; this.vuelven.push(this.mano); this.mano = null }
-    const sitio = findGood(id); if (!id || !sitio || !this.plaza) return
+    const sitio = findGood(id), ropa = sitio?.good.slot === 'outfit'
+    this.ligera = !!this.mano && !!id
+    // De una ropa a otra no se va del probador: se cambia cuando la nueva está lista.
+    if (!ropa || this.mano?.casa) this.deja()
+    if (!id || !sitio || !this.plaza) return
     this.giro = { x: 0, y: 0 }
-    const { piezas } = this.plaza.puestos[sitio.stall], { slot } = sitio.good
-    if (slot === 'outfit') return this.viste(id, sitio.good.id)
+    const { piezas } = this.plaza.puestos[sitio.stall]
+    if (ropa) return this.viste(id, sitio.good.id)
     const antes = this.vuelven.findIndex((c) => c.id === id)
     if (antes >= 0) { const [c] = this.vuelven.splice(antes, 1); c.vuelve = false; this.mano = c; return }
     const pieza = piezas.get(id)!, obj = pieza.obj, padre = obj.parent!, casa = new T.Object3D()
@@ -136,11 +145,14 @@ export class Paseo {
   private async viste(id: GoodId, atuendo: PrizeIds['outfit'] | string) {
     const j = await Jugador.crea(this.quien.id, this.mats, { atuendo, rasgos: this.quien.rasgos })
     if (this.pedida !== id || !this.vivo) { j.suelta(); return }
+    const antes = this.mano; antes?.suelta()
     j.posa(); j.parpadea(); j.dePie(); this.scene.add(j.root); this.probador = j
-    this.mano = { id, pieza: { obj: j.root, ...TALLE }, casa: null, k: 0, vuelve: false, suelta: () => { j.root.removeFromParent(); j.suelta(); if (this.probador === j) this.probador = null } }
+    this.mano = { id, pieza: { obj: j.root, ...TALLE }, casa: null, k: antes ? 1 : 0, vuelve: false, suelta: () => { j.root.removeFromParent(); j.suelta(); if (this.probador === j) this.probador = null } }
     j.reacciona('saludo', 1.4)
   }
   private probador: Jugador | null = null
+  /** Se pasa de un artículo a otro: las manos van más deprisa. */
+  private ligera = false
 
   /** Paga: las pirritas vuelan al mostrador y la gente lo celebra. */
   async paga(cuantas: number) {
@@ -173,10 +185,10 @@ export class Paseo {
     if (this.puesto) this.s = k ? STALL_IDS.indexOf(this.puesto) : acerca(this.s, STALL_IDS.indexOf(this.puesto), 4, dt)
     this.cerca = k ? Number(!!this.puesto) : acerca(this.cerca, this.puesto ? 1 : 0, 3.2, dt)
     const u = suave(Math.min(1, this.cerca)), [x, z, ry] = this.calle(this.s), libre = Math.max(.4, (h - arriba - abajo) / h)
-    // Retrocede lo justo para que quepa el puesto a lo ancho y a lo alto en lo que queda libre.
-    const lejos = Math.min(19, Math.max(13.5, 3.7 / (tan * a))), junto = Math.max(2.55 / (tan * a), 2.5 / (tan * libre)) + .6, d = lejos + (junto - lejos) * u
+    // De lejos se ven un puesto entero y parte de los de al lado. De cerca, retrocede lo justo para que quepa a lo ancho y a lo alto en lo que queda libre.
+    const lejos = Math.min(29, Math.max(18, 5.9 / (tan * a))), junto = Math.max(2.55 / (tan * a), 2.5 / (tan * libre)) + .6, d = lejos + (junto - lejos) * u
     const bote = this.quieto ? 0 : Math.sin(this.paso * 5) * .045 * Math.min(1, Math.abs(this.va) * 2)
-    cam.position.set(x + Math.sin(ry) * d, F + 4.5 - .7 * u + bote, z + Math.cos(ry) * d); cam.lookAt(x - this.va * .5, F + 2.9 + .05 * u, z)
+    cam.position.set(x + Math.sin(ry) * d, F + 5.3 - 1.5 * u + bote, z + Math.cos(ry) * d); cam.lookAt(x - this.va * .5, F + 2.9 + .05 * u, z)
     // Lo que se mira queda en el centro de lo que no tapan los paneles.
     const quiere = (abajo - arriba) / 2; this.sube = k ? quiere : acerca(this.sube, quiere, 7, dt); this.lado = k ? derecha / 2 : acerca(this.lado, derecha / 2, 7, dt); cam.setViewOffset(w, h, this.lado, this.sube, w, h); cam.updateMatrixWorld()
     const L = this.plaza.luz; this.key.target.position.set(x, F + 2, z + 1.5); this.key.position.set(x + L.pos[0], F + 2 + L.pos[1], z + 3.5 + L.pos[2])
@@ -203,7 +215,7 @@ export class Paseo {
     const { h, w } = this.tam, { arriba, abajo } = this.tapado(), H = 2 * MANO * Math.tan(this.camera.fov * Math.PI / 360), libre = Math.max(.25, (h - arriba - abajo) / h), W = H * w / h
     const velo = this.velo.material; velo.opacity = acerca(velo.opacity, this.mano ? .46 : 0, 6, dt); this.velo.visible = velo.opacity > .01
     const mueve = (c: Cogida) => {
-      c.k = Math.max(0, Math.min(1, this.quieto ? Number(!c.vuelve) : c.k + (c.vuelve ? -dt * 2.6 : dt * 2)))
+      c.k = Math.max(0, Math.min(1, this.quieto ? Number(!c.vuelve) : c.k + (c.vuelve ? -dt * 2.6 : dt * 2) * (this.ligera ? 1.7 : 1)))
       const k = suave(c.k), o = c.pieza.obj, ropa = !c.casa, talla = Math.min(H * libre * (ropa ? .94 : .70) / c.pieza.alto, W * .66 / c.pieza.ancho)
       // Con ropa, la cintura queda tras el panel.
       const pos = this.camera.localToWorld(new T.Vector3(0, ropa ? -TALLE.centro * talla : Math.sin(performance.now() * .0016) * .03, -MANO)), q = this.camera.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(this.giro.x, this.giro.y, 0, 'XYZ')))
@@ -249,15 +261,15 @@ export class Paseo {
 
   private escucha() {
     const c = this.canvas, al = <K extends keyof HTMLElementEventMap>(t: K, f: (e: HTMLElementEventMap[K]) => void) => { c.addEventListener(t, f); this.quita.push(() => c.removeEventListener(t, f)) }
-    al('pointerdown', (e) => { if (this.lucha) return; c.setPointerCapture(e.pointerId); this.lucha = { x: e.clientX, y: e.clientY, t: performance.now(), movido: false, id: e.pointerId }; if (!this.puesto) this.va *= .3 })
+    al('pointerdown', (e) => { if (this.lucha) return; c.setPointerCapture(e.pointerId); this.lucha = { x: e.clientX, y: e.clientY, t: performance.now(), movido: false, id: e.pointerId, de: [e.clientX, e.clientY, e.timeStamp] }; if (!this.puesto) this.va *= .3 })
     al('pointermove', (e) => {
       const l = this.lucha; if (!l || l.id !== e.pointerId) return
       const dx = e.clientX - l.x, dy = e.clientY - l.y; if (!l.movido && Math.hypot(dx, dy) < 9) return
       const ahora = performance.now(), dt = Math.max(8, ahora - l.t) / 1000; l.movido = true; l.x = e.clientX; l.y = e.clientY; l.t = ahora
       if (this.mano) { this.giro.y += dx * .011; this.giro.x = this.probador ? 0 : Math.max(-.7, Math.min(.7, this.giro.x + dy * .007)) }
-      else if (!this.puesto) { const ds = -dx / Math.max(190, this.tam.w * .5); this.s += ds; this.va = Math.max(-2.6, Math.min(2.6, this.va * .6 + ds / dt * .4)) }
+      else if (!this.puesto) { const ds = -dx / Math.max(150, this.tam.w * .42); this.s += ds; this.va = Math.max(-2.6, Math.min(2.6, this.va * .6 + ds / dt * .4)) }
     })
-    const fin = (e: PointerEvent) => { const l = this.lucha; if (!l || l.id !== e.pointerId) return; this.lucha = null; if (!l.movido && e.type === 'pointerup') { const r = c.getBoundingClientRect(); this.toca(e.clientX - r.left, e.clientY - r.top) } }
+    const fin = (e: PointerEvent) => { const l = this.lucha; if (!l || l.id !== e.pointerId) return; this.lucha = null; const dx = e.clientX - l.de[0]; if (this.mano && l.movido && e.type === 'pointerup' && e.timeStamp - l.de[2] < GESTO.dura && Math.abs(dx) > GESTO.mide && Math.abs(dx) > Math.abs(e.clientY - l.de[1]) * 1.5) { this.alPasar(dx < 0 ? 1 : -1); return } if (!l.movido && e.type === 'pointerup') { const r = c.getBoundingClientRect(); this.toca(e.clientX - r.left, e.clientY - r.top) } }
     al('pointerup', fin); al('pointercancel', fin)
     const ro = new ResizeObserver(() => this.mide()); ro.observe(this.root); this.quita.push(() => ro.disconnect())
   }

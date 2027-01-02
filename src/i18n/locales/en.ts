@@ -635,7 +635,7 @@ export const en: Messages = {
     upTo: (a, b) => `${a} to ${b}`, manyReasons: (n) => `For ${n} things you had already achieved`,
     /** Paseando por la plaza. Lo que dicen el tendero (`pick`, `short`, `later`, `sold`) y la gente se va turnando. */
     live: {
-      walk: 'Stroll around the square', list: 'View as a list', loading: 'Setting up the stalls…', hint: 'Swipe to stroll. Tap a stall, or anyone you want to greet.', touch: 'Tap anything to see it up close', turn: 'Drag to turn it', leave: 'Put it back', previous: 'Previous stall', next: 'Next stall',
+      walk: 'Stroll around the square', list: 'View as a list', loading: 'Setting up the stalls…', hint: 'Swipe to stroll. Tap a stall, or anyone you want to greet.', touch: 'Tap anything to see it up close', turn: 'Drag to turn, flick to see the next', before: 'Previous item', after: 'Next item', leave: 'Put it back', previous: 'Previous stall', next: 'Next stall',
       pick: ['You have a good eye!', 'Go on, pick it up.', 'I sell a lot of those.', 'Have a good look at both sides.'], short: ['I’ll keep it for you.', 'A couple of challenges and it’s yours.'], later: ['That one isn’t in for you yet.', 'Move up a league and I’ll bring it out.'], sold: ['Enjoy it!', 'It’s a deal!', 'It suits you perfectly!'],
       folk: ['Good morning!', 'Have you tried the cheese?', 'There’s a game at the bar tonight.', 'The square smells wonderful today!', 'I only came to look…', 'I know a 4 of clubs when I see one.', 'We should play some Zápiti!', 'I’ll take some olives and go.'], kids: ['Will you buy me a sweet?', 'Tag, you’re it!'], cat: 'Meow!', music: 'Come on, dance!',
     },

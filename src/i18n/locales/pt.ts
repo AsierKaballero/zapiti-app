@@ -633,7 +633,7 @@ export const pt: Messages = {
     upTo: (a, b) => `De ${a} a ${b}`, manyReasons: (n) => `Por ${n} coisas que já tinhas conseguido`,
     /** Paseando por la plaza. Lo que dicen el tendero (`pick`, `short`, `later`, `sold`) y la gente se va turnando. */
     live: {
-      walk: 'Passear pela praça', list: 'Ver em lista', loading: 'A montar as bancas…', hint: 'Desliza para passear. Toca numa banca ou em quem queiras cumprimentar.', touch: 'Toca no que quiseres ver de perto', turn: 'Arrasta para rodar', leave: 'Deixar na banca', previous: 'Banca anterior', next: 'Banca seguinte',
+      walk: 'Passear pela praça', list: 'Ver em lista', loading: 'A montar as bancas…', hint: 'Desliza para passear. Toca numa banca ou em quem queiras cumprimentar.', touch: 'Toca no que quiseres ver de perto', turn: 'Arrasta para rodar, desliza rápido para passar', before: 'Artigo anterior', after: 'Artigo seguinte', leave: 'Deixar na banca', previous: 'Banca anterior', next: 'Banca seguinte',
       pick: ['Tens bom olho!', 'Pega, pega sem medo.', 'Disso vendo muito.', 'Vê bem dos dois lados.'], short: ['Guardo-to até juntares.', 'Mais uns desafios e é teu.'], later: ['Esse ainda não chegou para ti.', 'Sobe de liga e eu trago-o.'], sold: ['Bom proveito!', 'Negócio fechado!', 'Fica-te mesmo bem!'],
       folk: ['Muito bom dia!', 'Já provaste o queijo?', 'Logo há jogo no bar.', 'Que bem cheira hoje a praça!', 'Eu só vinha ver…', 'O 4 de paus conheço-o eu.', 'Temos de jogar um zápiti!', 'Levo azeitonas e vou andando.'], kids: ['Compras-me um doce?', 'Estás tu!'], cat: 'Miau!', music: 'Vá, toca a dançar!',
     },

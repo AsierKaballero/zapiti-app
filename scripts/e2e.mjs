@@ -27,7 +27,7 @@ async function open(viewport, name, locale = 'es-ES', { flat = true, offline = f
   return page
 }
 const shot = (page, name) => page.screenshot({ path: `${SHOTS}/${name}.png` })
-const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('button, a, .felt')].some((e) => { const r = e.getBoundingClientRect(); return !e.closest('.rv-hands, .families') && r.width > 0 && (r.right > innerWidth + 1 || r.left < -1) }))
+const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('button, a, .felt')].some((e) => { const r = e.getBoundingClientRect(); return !e.closest('.rv-hands, .families, .strip') && r.width > 0 && (r.right > innerWidth + 1 || r.left < -1) }))
 /** Espera a que salga algo que llega con un cambio de ruta. */
 const appears = (locator) => locator.waitFor({ timeout: 5000 }).then(() => true, () => false)
 
@@ -864,7 +864,10 @@ async function market(label, viewport) {
   await page.goto(`${url}#/mercado`)
   check(await appears(page.locator('.wish', { hasText: 'Herrero' })), `${label}: la plaza recuerda para qué ahorras`)
   await page.goto(`${url}#/mercado/forja`)
-  await page.locator('.goods button', { hasText: 'Trucha' }).click()
+  await page.locator('.goods button', { hasText: 'Jara' }).click()
+  await page.locator('dialog .strip').getByRole('button', { name: 'Trucha' }).click()
+  await shot(page, `mercado-${label}-tira`)
+  check(await appears(page.locator('dialog h2', { hasText: 'Trucha' })) && !(await overflow(page)), `${label}: sin cerrar se pasa a otro artículo del puesto`)
   await page.getByRole('button', { name: 'Comprar' }).click()
   await page.getByRole('button', { name: 'Ponérmelo' }).click()
   check((await saved('settings')).emblem === 'trucha' && Object.keys((await saved('purse')).bought).join() === 'emblem/trucha', `${label}: con lo de dos divisiones se compra un emblema y se pone`)
@@ -911,6 +914,16 @@ async function stroll(label, viewport) {
   const before = await paseo((p) => p.giro.y)
   await page.mouse.move(width * .3, height * .35); await page.mouse.down(); await page.mouse.move(width * .45, height * .35, { steps: 3 }); await page.mouse.up()
   check((await paseo((p) => p.giro.y)) !== before, `${label}: lo que se tiene en la mano se gira`)
+  // De un artículo a otro sin volver al mostrador. El gesto lleva su hora puesta: aquí los cuadros van despacio y, si no, no sería rápido.
+  await page.getByRole('button', { name: 'Artículo siguiente' }).click(); const after = await at('#/mercado/forja/emblem-abeja')
+  await page.keyboard.press('ArrowLeft'); const back = await at('#/mercado/forja/emblem-trucha')
+  check(after && back, `${label}: con las flechas se pasa al de al lado`)
+  const cdp = await page.context().newCDPSession(page), now = Date.now() / 1000, finger = (type, x, ms) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: width * x, y: height * .35 }], timestamp: now + ms / 1000 })
+  await Promise.all([finger('touchStart', .4, 0), finger('touchMove', .3, 40), finger('touchMove', .15, 80), finger('touchEnd', 0, 100)])
+  check(await at('#/mercado/forja/emblem-abeja'), `${label}: y con un gesto rápido del dedo`)
+  await page.locator('.strip').getByRole('button', { name: 'Estrella' }).click()
+  check(await at('#/mercado/forja/emblem-estrella') && await page.evaluate(() => { const ul = document.querySelector('.strip'); return ul.scrollWidth > ul.clientWidth }), `${label}: y con la tira de productos`)
+  await page.locator('.strip').getByRole('button', { name: 'Trucha' }).click(); await at('#/mercado/forja/emblem-trucha')
   await page.getByRole('button', { name: 'Comprar' }).click()
   await page.getByRole('button', { name: 'Ponérmelo' }).click()
   check(await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.settings')).emblem === 'trucha'), `${label}: se compra y se pone sin salir de la plaza`)

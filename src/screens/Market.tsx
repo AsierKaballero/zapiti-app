@@ -16,6 +16,7 @@ import { Pirritas } from '../ui/Pirritas'
 import { Live } from './market/Live'
 import { isSunday, Photo } from './market/photos'
 import { Deal, PurseButton, useShop, wishHref } from './market/shop'
+import { Strip } from './market/Strip'
 import { nameOf, SAMPLE } from './Prizes'
 
 const Figura = lazy(() => import('../escena/Figura'))
@@ -65,15 +66,15 @@ function StallScreen({ id, first }: { id: StallId; first?: Good }) {
           </button></li>
         )
       })}</ul></section>)}
-      {good && <GoodSheet key={goodIdOf(good)} good={good} onClose={() => setGood(null)} />}
+      {good && <GoodSheet stall={id} good={good} onPick={setGood} onClose={() => setGood(null)} />}
     </Page>
   )
 }
 
-/** Un artículo de cerca: probárselo y el trato. */
-function GoodSheet({ good, onClose }: { good: Good; onClose: () => void }) {
+/** Un artículo de cerca: probárselo, el trato y los demás del puesto. */
+function GoodSheet({ stall, good, onPick, onClose }: { stall: StallId; good: Good; onPick: (g: Good) => void; onClose: () => void }) {
   const { t } = useI18n()
-  return <Sheet title={nameOf(t, good.slot, good.id as PrizeIds[Slot])} onClose={onClose}><div className="try"><TryOn good={good} /></div><Deal good={good} /></Sheet>
+  return <Sheet title={nameOf(t, good.slot, good.id as PrizeIds[Slot])} onClose={onClose}><div className="try"><TryOn good={good} /></div><Deal key={goodIdOf(good)} good={good} /><Strip stall={stall} good={good} onPick={onPick} /></Sheet>
 }
 
 /** Cómo te quedaría, antes de comprarlo. */

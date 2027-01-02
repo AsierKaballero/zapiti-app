@@ -634,7 +634,7 @@ export const fr: Messages = {
     upTo: (a, b) => `De ${a} à ${b}`, manyReasons: (n) => `Pour ${n} choses que tu avais déjà réussies`,
     /** Paseando por la plaza. Lo que dicen el tendero (`pick`, `short`, `later`, `sold`) y la gente se va turnando. */
     live: {
-      walk: 'Se promener sur la place', list: 'Voir en liste', loading: 'On monte les étals…', hint: 'Glisse pour te promener. Touche un étal ou quelqu’un à saluer.', touch: 'Touche ce que tu veux voir de près', turn: 'Fais glisser pour tourner', leave: 'Le reposer', previous: 'Étal précédent', next: 'Étal suivant',
+      walk: 'Se promener sur la place', list: 'Voir en liste', loading: 'On monte les étals…', hint: 'Glisse pour te promener. Touche un étal ou quelqu’un à saluer.', touch: 'Touche ce que tu veux voir de près', turn: 'Glisse pour tourner, d’un coup sec pour passer', before: 'Article précédent', after: 'Article suivant', leave: 'Le reposer', previous: 'Étal précédent', next: 'Étal suivant',
       pick: ['Tu as l’œil !', 'Prends-le, n’aie pas peur.', 'J’en vends beaucoup.', 'Regarde-le bien des deux côtés.'], short: ['Je te le garde.', 'Encore quelques défis et il est à toi.'], later: ['Celui-là n’est pas encore arrivé pour toi.', 'Monte de ligue et je te le sors.'], sold: ['Profites-en bien !', 'Marché conclu !', 'Ça te va à merveille !'],
       folk: ['Bien le bonjour !', 'Tu as goûté le fromage ?', 'Ce soir, partie au bar.', 'Que ça sent bon aujourd’hui !', 'Je venais juste regarder…', 'Le 4 de bâton, je le connais.', 'Il faut qu’on joue au Zápiti !', 'Je prends des olives et j’y vais.'], kids: ['Tu m’achètes un bonbon ?', 'C’est toi le chat !'], cat: 'Miaou !', music: 'Allez, on danse !',
     },
