@@ -111,7 +111,7 @@ export function Marks() {
 function File({ who }: { who: CharacterSpec }) {
   const { t, list } = useI18n()
   const { dossier } = useUnlocked(), league = useOpenLeague()
-  if (!isUnlocked(who.id, league)) {
+  if (!isUnlocked(who.id, league, dossier)) {
     return <div className="file locked"><Retrato who={who} label="" /><span><strong>{who.name}</strong><small>{t.logros.locked(t.leagues[JOINS[who.id]].name)}</small></span></div>
   }
   const known = factsOf(dossier, who.id)

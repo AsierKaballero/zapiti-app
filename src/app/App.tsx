@@ -15,6 +15,7 @@ import { Reference } from '../screens/Reference'
 import { Review } from '../screens/Review'
 import { Scorebook, SharedMatch } from '../screens/Scorebook'
 import { SettingsScreen } from '../screens/Settings'
+import { Tour } from '../screens/Tour'
 import { Table } from '../screens/Table'
 import { storage } from '../storage/storage'
 import { Icon, type IconName } from '../ui/bits'
@@ -60,6 +61,7 @@ function screen(path: string, param: string, extra: string) {
     case 'alacena': return <Cupboard />
     case 'familias': return <Families clan={param} person={extra} />
     case 'invitar': return <Home invited={param} />
+    case 'gira': return <Tour village={param} />
     case 'perfil': return <ProfileScreen />
     case 'ranking': return <Ranking />
     case 'anotador': return <Scorebook />

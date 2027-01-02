@@ -1,5 +1,7 @@
 import type { Felt, FeltArt } from '../../content/prizes'
 import { abanico, abeja, bellota, cantueso, circulo, clavel, encina, estrella, flor, hoja, marco, molino, mortero, olivo, romero, trucha } from './motivos'
+import { VILLAGES } from '../../content/villages'
+import { ROUTE } from '../../tour/tour'
 import { direccion, labrado, type Labor, type Labrador } from './relieve'
 
 /** Unidades del ancho de un tapete. El canto lleva cenefa; el centro va más suave, que ahí caen las cartas. */
@@ -116,6 +118,22 @@ const DIBUJOS = {
     })
     esquinas(l, 168, () => { l.en(0, 0, Math.PI, 1, () => { for (const s of [-1, 0, 1]) { l.en(0, 20, s * 1.35, 1, () => hoja(l, v, 82, 22)) } for (const s of [-1, 1]) l.en(s * 42, 6, s * .8, .72, () => clavel(l, rosa, crema, v)); clavel(l, rojo, rosa, v) }) }, 1.02)
     centro(l, 1, () => { const s = (x: Labor): Labor => ({ ...x, alto: x.alto * .55, tinte: .5 }); for (let i = 0; i < 8; i++) l.en(0, 0, i * .7854, 1, () => { l.en(0, -56, 0, 1, () => hoja(l, s(v), 74, 20)); l.en(0, -118, 0, 1, () => flor(l, s(i % 2 ? rosa : azul), s(oro), { r: 21 })) }); flor(l, s(rojo), s(oro), { petalos: 8, r: 60 }) })
+  },
+  /** El camino de la gira: la sierra arriba y los diez pueblos, cada uno en su sitio, unidos por la vereda. */
+  camino(l: Labrador) {
+    const o: Labor = { alto: .6, color: '#f0dcae', tinte: .8 }, suave: Labor = { ...o, alto: .45, tinte: .5 }, rojo: Labor = { alto: .9, color: '#c8503a', tinte: .9 }
+    l.labra({ ...o, linea: 4 }, marco(l, 24, 64)); l.labra({ ...suave, linea: 3 }, marco(l, 104, 34))
+    l.recorre(64, 56, 58, (i) => (i % 2 ? l.labra(o, circulo(5)) : estrella(l, o, 17)))
+    const at = ROUTE.map((id) => VILLAGES[id].at), [w, e] = [Math.min(...at.map((p) => p[0])), Math.max(...at.map((p) => p[0]))], [s, n] = [Math.min(...at.map((p) => p[1])), Math.max(...at.map((p) => p[1]))]
+    const spots = at.map(([lon, lat]) => [((lon - w) / (e - w) - .5) * 400, (.5 - (lat - s) / (n - s)) * 430 + 50] as const)
+    const hoja1: Labor = { alto: .6, color: '#a9c08a', tinte: .8 }, aceituna: Labor = { alto: .9, color: '#2b2433', tinte: .9 }, tallo: Labor = { alto: .5, color: '#d9c79a', tinte: .7 }
+    esquinas(l, 168, () => l.en(0, 0, Math.PI, .9, () => olivo(l, hoja1, aceituna, tallo)))
+    const sierra = (y: number, alto: number, tinte: number, picos: readonly number[]) => l.labra({ alto: .4, color: '#9fc3bd', tinte }, (c) => { c.moveTo(-235, y); picos.forEach((h, k) => c.lineTo(-235 + ((k + .5) * 470) / picos.length, y - h * alto)); c.lineTo(235, y); c.closePath() })
+    centro(l, 1, () => {
+      sierra(-215, 110, .22, [.4, .2, .75, .45, 1, .5, .7, .25, .45]); sierra(-195, 80, .42, [.2, .6, .3, .9, .35, .55, .3, .8, .2])
+      spots.slice(1).forEach(([x, y], i) => { const [a, b] = spots[i], largo = Math.hypot(x - a, y - b), pasos = Math.max(1, Math.round(largo / 15)); for (let k = 1; k < pasos; k++) l.labra(suave, circulo(4, a + ((x - a) * k) / pasos, b + ((y - b) * k) / pasos)) })
+      for (const [x, y] of spots) { l.labra({ alto: -.5, linea: 3 }, circulo(19, x, y)); l.labra(o, circulo(14, x, y)); l.labra(rojo, circulo(9, x, y)) }
+    })
   },
 } satisfies Record<FeltArt, (l: Labrador) => void>
 

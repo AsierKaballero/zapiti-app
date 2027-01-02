@@ -291,4 +291,16 @@ describe('expresiones', () => {
     t.send({ type: 'express', id: 'pitarra' })
     expect(t.getSnapshot().treats.map((x) => x.to)).toEqual([2, 1])
   })
+
+  it('un bot saluda al empezar la partida, solo entonces y sin cambiar nada', () => {
+    const greeting = { seat: 1, id: 'dicho-olivar' } as const
+    const said = (t: LocalTable) => { let n = false; run(t, 2500, () => { n ||= t.getSnapshot().bubbles.some((b) => 'express' in b && b.express === greeting.id && b.seat === 1) }); return n }
+    const t = new LocalTable({ skills: sameSkill('maestro'), seed: 4, greeting }), plain = table(4)
+    expect(said(t)).toBe(true)
+    run(plain, 2500)
+    expect(t.save()).toEqual(plain.save())
+    run(t, 6000)
+    expect(t.log()[0].events.length).toBeGreaterThan(0)
+    expect(said(new LocalTable({ skills: sameSkill('maestro'), seed: 4, greeting, resume: t.save(), log: t.log() }))).toBe(false)
+  })
 })

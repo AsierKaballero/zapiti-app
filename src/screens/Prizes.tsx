@@ -19,6 +19,7 @@ export function goalText(t: Messages, goal: Goal): string {
     case 'feat': return t.prizes.goals.feat(t.logros.feats[goal.feat].name, goal.level)
     case 'milestone': return t.prizes.goals.milestone(t.logros.milestones[goal.id].name)
     case 'gift': return t.prizes.goals.gift(t.clans.names[CLANS.find((c) => c.gifts.some((g) => g.id === goal.id))!.id].name)
+    case 'village': return t.prizes.goals.village(t.clans.names[goal.id].place)
     case 'cards': return t.prizes.goals.cards
     default: return t.prizes.goals[goal.kind](goal.need)
   }

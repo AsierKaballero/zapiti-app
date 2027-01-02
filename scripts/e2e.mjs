@@ -53,7 +53,7 @@ async function lessons() {
 async function pages() {
   for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }]]) {
     const page = await open(viewport, label)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'guiada', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'guiada', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena', 'gira']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${label}: /${path} no desborda`)
@@ -67,7 +67,7 @@ async function pages() {
 
 /** Los textos cambian de largo con el idioma: ninguna pantalla puede desbordar. */
 /** Las pantallas que se recorren en cada idioma. */
-const PAGES = ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'guiada', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena']
+const PAGES = ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'guiada', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena', 'gira']
 async function languages() {
   for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
     const page = await open({ width: 320, height: 640 }, id, tag)
@@ -801,6 +801,57 @@ async function victory() {
   await page.context().close()
 }
 
+/** La gira: qué está abierto, quién se sienta, lo que se gana y cómo se acaba. */
+async function tour(label, viewport) {
+  const page = await open(viewport, `gira ${label}`)
+  const put = (key, value) => page.evaluate(([k, v]) => localStorage.setItem(`zapiti.v1.${k}`, JSON.stringify(v)), [key, value])
+  const saved = (key) => page.evaluate((k) => JSON.parse(localStorage.getItem(`zapiti.v1.${k}`) ?? 'null'), key)
+  /** Deja la partida a punto de ganarse y la acaba. */
+  const finish = async (change) => {
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('zapiti.v1.game') ?? 'null')?.log?.length)
+    const g = await saved('game')
+    await put('game', { ...g, log: [], state: { ...g.state, ...change } }); await page.reload()
+    for (const end = Date.now() + 60000; Date.now() < end && !(await page.locator('.news').count()); await page.waitForTimeout(80)) {
+      for (const q of ['.status-row .chip', '.controls button.act.gold', '.mine > .hand button:enabled']) await page.locator(q).first().click({ timeout: 150 }).catch(() => {})
+    }
+  }
+  await put('settings', { pace: 0.5, table3d: false, testing: false })
+  await page.reload()
+  await page.click('a[href="#/gira"]')
+  await page.waitForSelector('.stop')
+  check((await page.textContent('.stop h2')) === 'Robledillo de Gata' && (await page.locator('.tables button').count()) === 1, `${label}: la gira empieza en Robledillo y los mayores esperan`)
+  check(!(await overflow(page)), `${label}: la gira no desborda`)
+  await shot(page, `gira-${label}`)
+  await page.locator('.stops a', { hasText: 'Hoyos' }).click()
+  check(await appears(page.locator('.stop .shut')) && !(await page.locator('.tables').count()), `${label}: un pueblo lejano dice cuál hay que completar antes`)
+  await page.goto(`${url}#/gira`)
+  await page.locator('.tables button').first().click()
+  check(await appears(page.locator('.bubble', { hasText: 'Despacio, que así muele el molino' })), `${label}: te reciben con el dicho del pueblo`)
+  check((await page.textContent('.brief')).includes('Robledillo de Gata'), `${label}: la mesa dice en qué parada estás`)
+  await shot(page, `gira-${label}-mesa`)
+  const { cast } = await saved('game')
+  check([cast[0], cast[2]].every((id) => ['amparo', 'julian', 'ines', 'tome'].includes(id)), `${label}: los rivales son de la familia del pueblo`)
+  await finish({ handNumber: 4, scores: [26, 0] })
+  check(((await page.textContent('.news').catch(() => '')) ?? '').includes('te esperan los mayores') && !(await overflow(page)), `${label}: al ganar se abre la mesa de los mayores`)
+  check(Object.keys(await saved('dossier')).sort().join() === [cast[0], cast[2]].sort().join(), `${label}: quien aún no ha llegado a tu liga también entra en tus fichas`)
+  await page.click('.controls a.gold')
+  await page.waitForSelector('.tables')
+  check((await page.locator('.tables button').count()) === 2, `${label}: y se vuelve a la gira`)
+  // La última mesa del último pueblo, lejos de la liga del jugador.
+  await put('tour', Object.fromEntries(['olivar', 'botica', 'fragua', 'camposanto', 'huerta', 'queseria', 'corral', 'dehesa', 'monte', 'colmenar'].map((id, i) => [id, i < 9 ? 2 : 1])))
+  await page.reload()
+  await page.waitForSelector('.stop')
+  check((await page.textContent('.stop h2')) === 'Valverde del Fresno', `${label}: se abre por el pueblo que toca`)
+  await page.locator('.tables button.primary').click()
+  await finish({ scores: [29, 0] })
+  const news = await page.textContent('.news').catch(() => '')
+  check(news.includes('Has recorrido los diez pueblos') && news.includes('A millol mel é a nosa') && news.includes('Camino'), `${label}: al acabar la gira llegan el dicho y el tapete`)
+  check(!(await overflow(page)), `${label}: el final de la gira no desborda`)
+  await shot(page, `gira-${label}-final`)
+  check(!(await saved('places'))?.['campanario-sanjuan'], `${label}: ganar en la gira no abre antes de tiempo un escenario`)
+  await page.context().close()
+}
+
 /** Señas mantenidas, cartas arrastradas y respuesta del compañero. */
 /** El perfil cuenta lo jugado, también un abandono recién hecho, y recuerda lo que se elige enseñar. */
 async function profile(label, viewport) {
@@ -966,6 +1017,7 @@ const suites = {
   'logros-movil': () => achievements('movil', sizes.movil), 'logros-pequeno': () => achievements('pequeno', sizes.pequeno),
   'perfil-movil': () => profile('movil', sizes.movil), 'perfil-pequeno': () => profile('pequeno', sizes.pequeno),
   'expresiones-movil': () => expressions('movil', sizes.movil), 'expresiones-pequeno': () => expressions('pequeno', sizes.pequeno),
+  'gira-movil': () => tour('movil', sizes.movil), 'gira-pequeno': () => tour('pequeno', sizes.pequeno),
   prueba: testing, gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'guiada-movil': () => guided('movil', sizes.movil), 'guiada-pequeno': () => guided('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),

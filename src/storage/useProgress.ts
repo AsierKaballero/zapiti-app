@@ -4,6 +4,6 @@ import { useStored } from './useStored'
 
 /** Avance del jugador, al día. */
 export function useProgress(): Progress {
-  const [feats] = useStored('feats'), [lessons] = useStored('lessons'), [quiz] = useStored('quiz'), [deeds] = useStored('deeds'), [daily] = useStored('daily'), [dossier] = useStored('dossier'), [words] = useStored('words')
-  return useMemo(() => ({ feats, lessons, quiz, deeds, daily, dossier, words }), [feats, lessons, quiz, deeds, daily, dossier, words])
+  const [feats] = useStored('feats'), [lessons] = useStored('lessons'), [quiz] = useStored('quiz'), [deeds] = useStored('deeds'), [daily] = useStored('daily'), [dossier] = useStored('dossier'), [words] = useStored('words'), [tour] = useStored('tour')
+  return useMemo(() => ({ feats, lessons, quiz, deeds, daily, dossier, words, tour }), [feats, lessons, quiz, deeds, daily, dossier, words, tour])
 }

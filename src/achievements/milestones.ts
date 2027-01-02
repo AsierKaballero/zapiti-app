@@ -3,6 +3,7 @@ import { stampsOf } from '../content/villages'
 import { CLANS } from '../clans/clans'
 import { WORD_IDS } from '../content/words'
 import { tally, type Match } from '../scorebook/scorebook'
+import { doneStops, ROUTE } from '../tour/tour'
 import type { Progress } from './progress'
 
 /** Lo hecho fuera de la mesa. Se cuenta aparte del registro de partidas, que se puede borrar. */
@@ -29,6 +30,7 @@ export const MILESTONES = {
   compartir: { need: 1, have: (p) => p.deeds.shared },
   maestro: { need: 1, have: (p) => p.deeds.taught },
   sellos: { need: CLANS.length, have: (p) => stampsOf(p.dossier).length },
+  gira: { need: ROUTE.length, have: (p) => doneStops(p.tour).length },
   palabras: { need: WORD_IDS.length, have: (p) => p.words.length },
 } satisfies Record<string, Milestone>
 export type MilestoneId = keyof typeof MILESTONES

@@ -718,6 +718,16 @@ export const valverdeiru: PartialMessages = {
       title: { 'mano-cara': 'Mano de oiru', 'sena-a-salvo': 'Seña secreta', 'lugar-bar': 'U rei da plaza', 'lugar-olivar': 'U amu du olival', 'lugar-ayuntamiento': 'U alcaldi du Zápiti' },
     },
   },
+  tour: {
+    title: 'Pueblus da serra',
+    progress: (n, total) => `${n} de ${total} pueblus`,
+    route: 'O camiñu',
+    play: 'Xugal',
+    again: 'Xugal otra ve',
+    won: 'Gañá',
+    brief: (place, table) => `${place}. ${table}.`,
+    tables: { familia: 'A mesa da familia' },
+  },
   notebook: {
     title: 'Cuadernu da Serra',
     league: (name) => `Liga ${name}`,

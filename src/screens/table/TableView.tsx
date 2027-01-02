@@ -56,6 +56,8 @@ interface Props {
   controls?: readonly ControlId[]
   /** Falso si lo que pasa no debe apuntarse en las fichas de los personajes. */
   counts?: boolean
+  /** Se apunta lo averiguado de cualquiera, aunque no haya llegado a tu liga: así es en la gira. */
+  anyone?: boolean
   /** Se ha pedido un consejo. */
   onAdvice?: () => void
   /** Qué se enseña al acabar una mano. */
@@ -66,7 +68,7 @@ interface Props {
  * La mesa tal como se ve y se toca. No sabe si es una partida o un reto: quien la usa
  * guarda el avance y decide qué viene después de cada mano.
  */
-export function TableView({ table, skills, cast, place, note, brief, controls, counts = true, onAdvice, end }: Props) {
+export function TableView({ table, skills, cast, place, note, brief, controls, counts = true, anyone, onAdvice, end }: Props) {
   const [settings] = useStored('settings')
   const progress = useUnlocked()
   const { t } = useI18n()
@@ -124,7 +126,7 @@ export function TableView({ table, skills, cast, place, note, brief, controls, c
     setTray(null)
     setPractice({ story: from, table: new LocalTable({ skills, styles: stylesOf(cast), seed: view.handNumber + at + Math.floor(performance.now()), pace: settings.pace, resume: from.steps[at].before, log: [{ ...from.log, events: from.log.events.slice(0, at - 1) }] }) })
   }
-  const { dossier, news } = useDossier(snap, story, cast, counts && !practice)
+  const { dossier, news } = useDossier(snap, story, cast, counts && !practice, anyone)
   const lines = <StoryLines story={story} cast={cast} news={practice ? [] : news} />
   const ids = useMemo(() => cast.map((c) => ({ id: c.id, tell: styleOf(c).tell, humor: styleOf(c).family })), [cast])
 

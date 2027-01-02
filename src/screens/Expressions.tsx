@@ -5,6 +5,7 @@ import { EXPRESSION_IDS, EXPRESSIONS, isTreat, type ExpressionId } from '../tabl
 import { Icon } from '../ui/bits'
 import { TreatArt } from '../ui/TreatArt'
 import { goalText } from './Prizes'
+import { expressionMeaning, expressionName } from './table/voice'
 
 const ICONS = { frase: 'voz', gesto: 'mano', convite: 'alacena' } as const
 const Sample = ({ id }: { id: ExpressionId }) => isTreat(id) ? <TreatArt item={id} /> : <Icon name={ICONS[EXPRESSIONS[id].kind]} />
@@ -17,7 +18,7 @@ export function Expressions() {
     <section>
       <h2>{t.expressions.title}</h2>
       <p>{t.expressions.hint}</p>
-      <ul className="prizes">{EXPRESSION_IDS.map((id) => { const won = canUse(id, progress); return <li key={id}><div className={won ? 'won' : ''}><Sample id={id} /><span><strong>{t.expressions.names[id]}</strong><small>{won ? t.expressions.ready : goalText(t, EXPRESSION_GOALS[id]!)}</small></span>{won && <Icon name="hecho" />}</div></li> })}</ul>
+      <ul className="prizes">{EXPRESSION_IDS.map((id) => { const won = canUse(id, progress); return <li key={id}><div className={won ? 'won' : ''}><Sample id={id} /><span><strong>{expressionName(t, id)}</strong>{expressionMeaning(t, id) && <small>{expressionMeaning(t, id)}</small>}<small>{won ? t.expressions.ready : goalText(t, EXPRESSION_GOALS[id]!)}</small></span>{won && <Icon name="hecho" />}</div></li> })}</ul>
     </section>
   )
 }
@@ -25,5 +26,5 @@ export function Expressions() {
 /** Aviso de las ganadas al acabar. */
 export function NewExpressions({ ids }: { ids: readonly ExpressionId[] }) {
   const { t } = useI18n()
-  return <>{ids.map((id) => <p key={id} className="moment"><strong>{t.expressions.earned(t.expressions.names[id])}</strong></p>)}</>
+  return <>{ids.map((id) => <p key={id} className="moment"><strong>{t.expressions.earned(expressionName(t, id))}</strong></p>)}</>
 }

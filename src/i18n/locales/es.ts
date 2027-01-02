@@ -3,6 +3,7 @@ import type { MilestoneId } from '../../achievements/milestones'
 import type { FeatGroup, FeatId } from '../../achievements/feats'
 import type { SkillId } from '../../ai'
 import type { CharacterId } from '../../content/characters'
+import type { TableId } from '../../tour/tour'
 import type { ClanId, GiftId, Kin, Milestone } from '../../clans/clans'
 import type { PlaceId, Variant } from '../../content/places'
 import type { LegendId } from '../../content/notebook'
@@ -86,6 +87,7 @@ export const es = {
     offer: (item: string, name: string) => `${item} para ${name}`, offerYou: (item: string) => `${item} para ti`, earned: (name: string) => `Nuevo en la mesa: ${name}`,
     names: {
       gracias: '¡Gracias!', animo: '¡Vamos allá!', buena: '¡Qué jugada!', suerte: '¡Vaya suerte!', calma: 'Sin prisa', veremos: 'Ya veremos', madre: '¡Madre mía!',
+      'dicho-olivar': 'Despacio, que así muele el molino', 'dicho-botica': 'Desde la torre se ve venir', 'dicho-fragua': 'Esto arde como el Capazo', 'dicho-camposanto': 'Este castillo no se rinde', 'dicho-huerta': '¡A por ellos, media naranja!', 'dicho-queseria': 'Esto va como el aceite', 'dicho-corral': 'Tengo más salidas que la Casa Grande', 'dicho-dehesa': 'Con buen vino, buena suerte', 'dicho-monte': 'Castañas asadas y buena lumbre', 'dicho-colmenar': 'La mejor miel es la nuestra',
       saludo: 'Saludo', aplauso: 'Aplauso', risa: 'Risa', hombros: 'Encogerse de hombros', mesa: 'Golpe en la mesa',
       aceitunas: 'Aceitunas', pitarra: 'Vino de pitarra', queso: 'Queso', castanas: 'Castañas asadas', perrunillas: 'Perrunillas', cafe: 'Café',
     } as Record<ExpressionId, string>,
@@ -404,6 +406,7 @@ export const es = {
       torneo: { name: 'De torneo', how: 'Apunta tres partidas del mismo torneo.' },
       compartir: { name: 'Que se sepa', how: 'Comparte una partida del anotador.' },
       maestro: { name: 'Quien enseña', how: 'Apunta una partida con alguien que esté aprendiendo.' },
+      gira: { name: 'De punta a punta', how: 'Completa los diez pueblos de la gira.' },
       sellos: { name: 'Las diez del mapa', how: 'Consigue el sello de los diez pueblos.' },
       palabras: { name: 'Falal A Fala', how: 'Apunta en el cuaderno todas las palabras de A Fala.' },
     } as Record<MilestoneId, { name: string; how: string }>,
@@ -577,6 +580,24 @@ export const es = {
       amparo: { name: 'Alcuza', note: 'Con ella se rellenan todas las vinagreras de la casa.' }, julian: { name: 'Rama de olivo', note: 'Cayó sin que la tocara la vara.' }, ines: { name: 'Vaso de cata', note: 'Es azul para que el color del aceite no engañe.' }, tome: { name: 'Llave del tractor', note: 'La de repuesto. La otra no la suelta.' },
     } as Record<CharacterId, { name: string; note: string }>,
   },
+  tour: {
+    title: 'Gira por los pueblos', finished: 'Has recorrido los diez pueblos. Vuelve cuando quieras.', map: 'Mapa de la gira, de Robledillo de Gata a Valverde del Fresno', route: 'El camino', sameRules: 'En todos los pueblos se juega con las mismas reglas. Cambian los rivales, su nivel y sus dichos.', won: 'Ganada', play: 'Jugar', again: 'Repetir', busy: 'Tienes una partida a medias. Acábala o déjala antes de empezar otra.', goHome: 'Ir a Inicio', toLearn: 'Completa el pueblo y aprende su dicho', learnt: 'Ya puedes decirlo en la mesa', onward: 'Seguir la gira',
+    next: (place: string) => `Próxima parada: ${place}`, progress: (n: number, total: number) => `${n} de ${total} pueblos`, stop: (n: number, total: number) => `Parada ${n} de ${total}`, twoOf: (clan: string) => `Dos de ${clan.toLowerCase()}`, lockedStop: (place: string) => `Se abre al completar ${place}.`, brief: (place: string, table: string) => `${place}. ${table}.`, lost: (place: string) => `En ${place} te esperan para la revancha.`, half: (place: string) => `Mesa ganada en ${place}. Ahora te esperan los mayores.`, doneStop: (place: string, next: string) => `¡${place}, completado! Próxima parada: ${next}.`,
+    tables: { familia: 'La mesa de la familia', mayores: 'La mesa de los mayores' } as Record<TableId, string>,
+    /** Lo que te dice al llegar quien manda en la familia. */
+    welcomes: {
+      olivar: 'Pasad, que la lumbre está puesta. Por aquí empieza todo el mundo.',
+      botica: 'Remedio para perder no tengo. Para lo demás, pregunta.',
+      fragua: 'En mi mesa se habla alto. Es por el yunque.',
+      camposanto: 'Subir hasta aquí cuesta. Bajar ganando, más.',
+      huerta: 'Siéntate donde te vea bien. Yo lo veo todo.',
+      queseria: 'Ya sabía que venías. Yo me entero de todo antes.',
+      corral: 'Vigila tus chinos, que las gallinas andan sueltas.',
+      dehesa: 'Mi primer cerdo lo gané de farol. A ver qué traes tú.',
+      monte: 'Arrímate, que hay castañas. Las cartas, de una en una.',
+      colmenar: 'Última parada. Y esta vez, que alguien mire mis señas.',
+    } as Record<ClanId, string>,
+  },
   notebook: {
     title: 'Cuaderno de la Sierra',
     league: (name: string) => `Liga ${name}`, locked: (name: string) => `Se abre al llegar a la liga ${name}.`, source: (name: string) => `Fuente: ${name}`, opened: (title: string) => `Página nueva en tu cuaderno: ${title}`,
@@ -628,18 +649,18 @@ export const es = {
     title: 'Premios', wearing: 'Puesto', wear: 'Ganado. Toca para ponerlo', titleHint: (n: number): string => (n ? 'Sale bajo tu nombre en el Ranking. Tócalo otra vez para quitarlo.' : 'Saldrá bajo tu nombre en el Ranking.'),
     hints: { outfit: 'El atuendo lo lleva tu personaje del perfil. Cada uno se gana con un logro.', deck: 'La de la Sierra cambia solo las cartas que te han dado las familias.', celebration: 'Se ve en la mesa en 3D cuando vuestra pareja gana algo grande.', phrase: 'Lo dices cuando vuestra pareja gana algo grande. Las de A Fala son palabras que has apuntado en el cuaderno.' },
     slots: { outfit: 'Atuendos', felt: 'Tapetes', deck: 'Baraja', back: 'Reversos de la baraja', chinos: 'Chinos', celebration: 'Celebraciones', phrase: 'Lo que dices al ganar', title: 'Títulos' }, earned: { outfit: (name: string) => `¡Atuendo nuevo! ${name}`, deck: (name: string) => `¡Premio! ${name}`, felt: (name: string) => `¡Premio! Tapete «${name}»`, back: (name: string) => `¡Premio! Reverso «${name}»`, chinos: (name: string) => `¡Premio! Chinos: ${name.toLowerCase()}`, celebration: (name: string) => `¡Premio! Celebración: ${name.toLowerCase()}`, phrase: (name: string) => `¡Premio! Frase: ${name}`, title: (name: string) => `¡Título! ${name}` },
-    goals: { cards: 'Una carta de la baraja antigua. Las regalan las familias', streak: (n: number) => `${n} días seguidos de reto`, perfect: (n: number) => (n === 1 ? 'Un día de reto con todas las estrellas' : `${n} días de reto con todas las estrellas`), total: (n: number) => `${n} estrellas en total`, feat: (name: string, level: number) => `${name}, nivel ${'I'.repeat(level)}`, milestone: (name: string) => name, stamps: (n: number) => `${n} sellos del mapa`, words: (n: number) => `${n} palabras de A Fala`, gift: (clan: string) => `Regalo: ${clan}` },
+    goals: { village: (place: string) => `Gira: completa ${place}`, cards: 'Una carta de la baraja antigua. Las regalan las familias', streak: (n: number) => `${n} días seguidos de reto`, perfect: (n: number) => (n === 1 ? 'Un día de reto con todas las estrellas' : `${n} días de reto con todas las estrellas`), total: (n: number) => `${n} estrellas en total`, feat: (name: string, level: number) => `${name}, nivel ${'I'.repeat(level)}`, milestone: (name: string) => name, stamps: (n: number) => `${n} sellos del mapa`, words: (n: number) => `${n} palabras de A Fala`, gift: (clan: string) => `Regalo: ${clan}` },
     /** Lo que lleva dibujado cada uno. */
     motifs: {
       outfit: { propio: 'Lo que ha llevado toda la vida', vareador: 'Camisa teja, chaleco y gorra con una ramita de olivo', fiesta: 'Chaleco bordado, faja roja y cintas en el sombrero', vendimia: 'Mandil de vino, pañuelo y sombrero con uvas', pastor: 'Zamarra de borrego, zurrón y una pluma', agricultor: 'Camisa de cuadros, peto y espigas en el sombrero', panadero: 'Mandil azul, gorro de obrador y una barra recién hecha', alcalde: 'Banda, medalla y chistera', ganster: 'Traje oscuro, clavel y corbata roja', aceite: 'Traje de lino y un alfiler con una gota de aceite', jamon: 'Cuello de pelo, reloj de bellota y bombín' } as Record<PrizeIds['outfit'], string>,
-      felt: { verde: 'Paño con cenefa de espigas', granate: 'Encaje de bolillos, como el de Acebo', azul: 'El agua de los regatos, con truchas', miel: 'Panal con abejas', pizarra: 'Muro de lajas y rueda de molino', olivar: 'Ramas de olivo con aceitunas', noche: 'La sierra y la luna, bordadas en plata', manton: 'Flores bordadas, como en los mantones de San Martín de Trevejo', cuero: 'Encina y bellotas repujadas', botica: 'Jara, romero y cantueso' } as Record<PrizeIds['felt'], string>,
+      felt: { camino: 'La vereda de la gira, con sus diez pueblos', verde: 'Paño con cenefa de espigas', granate: 'Encaje de bolillos, como el de Acebo', azul: 'El agua de los regatos, con truchas', miel: 'Panal con abejas', pizarra: 'Muro de lajas y rueda de molino', olivar: 'Ramas de olivo con aceitunas', noche: 'La sierra y la luna, bordadas en plata', manton: 'Flores bordadas, como en los mantones de San Martín de Trevejo', cuero: 'Encina y bellotas repujadas', botica: 'Jara, romero y cantueso' } as Record<PrizeIds['felt'], string>,
       deck: { comun: 'Trajes de siempre y marco sencillo', sierra: 'Trajes de la Sierra y cenefas bordadas' } as Record<PrizeIds['deck'], string>,
       back: { rombos: 'Celosía y racimos de uva', olivo: 'Ramas de olivo', bellota: 'Encina y bellotas', luna: 'Luna y estrellas', lumbre: 'Llamas del hogar', encaje: 'Encaje de bolillos', jara: 'Flores de jara y abejas' } as Record<PrizeIds['back'], string>,
       chinos: { laton: 'Racimo de uva', plata: 'Rama de olivo', barro: 'Hojas de encina', castana: 'Castaña con sus hojas', canto: 'Trucha', hierro: 'Herradura' } as Record<PrizeIds['chinos'], string>,
     },
     names: {
       outfit: { propio: 'Su ropa', vareador: 'Vareador', fiesta: 'Día de fiesta', vendimia: 'Vendimia', pastor: 'Pastor', agricultor: 'Agricultor', panadero: 'Panadero', alcalde: 'Alcaldía', ganster: 'Gánster', aceite: 'Magnate del aceite', jamon: 'Magnate del jamón' } as Record<PrizeIds['outfit'], string>,
-      felt: { verde: 'Verde', granate: 'Granate', azul: 'Azul', miel: 'Miel', pizarra: 'Pizarra', olivar: 'Olivar', noche: 'Noche', cuero: 'Cuero repujado', botica: 'Verde botica', manton: 'Mantón' } as Record<PrizeIds['felt'], string>,
+      felt: { camino: 'Camino', verde: 'Verde', granate: 'Granate', azul: 'Azul', miel: 'Miel', pizarra: 'Pizarra', olivar: 'Olivar', noche: 'Noche', cuero: 'Cuero repujado', botica: 'Verde botica', manton: 'Mantón' } as Record<PrizeIds['felt'], string>,
       deck: { comun: 'Baraja normal', sierra: 'Baraja de la Sierra' } as Record<PrizeIds['deck'], string>,
       back: { rombos: 'Rombos', olivo: 'Olivo', bellota: 'Bellota', luna: 'Luna', lumbre: 'Lumbre', encaje: 'Encaje', jara: 'Jara' } as Record<PrizeIds['back'], string>,
       chinos: { laton: 'Latón', plata: 'Plata', barro: 'Barro', castana: 'Castaña', canto: 'Canto de río', hierro: 'Hierro forjado' } as Record<PrizeIds['chinos'], string>,

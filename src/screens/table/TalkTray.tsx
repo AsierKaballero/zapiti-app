@@ -6,7 +6,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { useUnlocked } from '../../storage/useUnlocked'
 import { isTreat, type ExpressionKind, type TableClient, type TableSnapshot } from '../../table'
 import { TreatArt } from '../../ui/TreatArt'
-import { tellOf } from './voice'
+import { expressionMeaning, expressionName, tellOf } from './voice'
 
 const PHRASES: readonly Phrase[] = ['ven-a-mi', 'voy-a-ti', 'mata']
 const TABS: readonly ('mate' | ExpressionKind)[] = ['mate', 'frase', 'gesto', 'convite']
@@ -46,7 +46,7 @@ function Express({ kind, snap, table, partner, names, onDone }: Props & { kind: 
   return (
     <>
       <p>{to === null ? t.expressions.toAll : t.expressions.to(to)}</p>
-      {usable(kind, progress).map((id) => <button key={id} disabled={!snap.canExpress} onClick={() => { table.send({ type: 'express', id }); onDone() }}>{isTreat(id) && <TreatArt item={id} />}<strong>{t.expressions.names[id]}</strong></button>)}
+      {usable(kind, progress).map((id) => <button key={id} disabled={!snap.canExpress} onClick={() => { table.send({ type: 'express', id }); onDone() }}>{isTreat(id) && <TreatArt item={id} />}<strong>{expressionName(t, id)}</strong>{expressionMeaning(t, id) && <small>{expressionMeaning(t, id)}</small>}</button>)}
     </>
   )
 }

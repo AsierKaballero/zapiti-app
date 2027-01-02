@@ -11,16 +11,16 @@ import type { Story } from './useStory'
 
 /**
  * Apunta en la ficha de cada personaje los gestos que le ves y las frases que se le escapan, una vez por mano, y cuenta lo
- * averiguado desde que empezó. Con `on` en falso, como al repetir una jugada, no apunta nada.
+ * averiguado desde que empezó. Con `anyone`, también la de quien aún no ha llegado a tu liga. Con `on` en falso, como al repetir una jugada, no apunta nada.
  */
-export function useDossier({ view, watched, bubbles }: TableSnapshot, story: Story | null, cast: readonly CharacterSpec[], on: boolean) {
+export function useDossier({ view, watched, bubbles }: TableSnapshot, story: Story | null, cast: readonly CharacterSpec[], on: boolean, anyone = false) {
   const [dossier] = useStored('dossier')
   const [start, setStart] = useState({ hand: view.handNumber, dossier })
   if (on && start.hand !== view.handNumber) setStart({ hand: view.handNumber, dossier })
   const noted = useRef(new Set<string>())
   const note = (seat: number, how: 'tells' | 'said' = 'tells') => {
     const { id } = cast[seat - 1], key = `${view.handNumber}|${seat}|${how}`, { rating, best } = storage.get('ranking')
-    if (!on || noted.current.has(key) || !isUnlocked(id, tierOf({ rating, tier: best }).league)) return
+    if (!on || noted.current.has(key) || !(anyone || isUnlocked(id, tierOf({ rating, tier: best }).league, storage.get('dossier')))) return
     noted.current.add(key)
     storage.set('dossier', recordTell(storage.get('dossier'), id, how))
   }

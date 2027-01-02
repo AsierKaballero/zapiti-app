@@ -1,8 +1,9 @@
 import { FEAT_IDS, featOf, levelOf, type FeatId } from '../achievements/feats'
 import { isReached, type MilestoneId } from '../achievements/milestones'
 import { stampsOf } from './villages'
-import { giftsOf, type GiftId } from '../clans/clans'
+import { giftsOf, type ClanId, type GiftId } from '../clans/clans'
 import type { Progress } from '../achievements/progress'
+import { isDone } from '../tour/tour'
 
 /** Lo que hay que hacer para ganar un premio. Lo ganado no se pierde. */
 export type Goal =
@@ -12,6 +13,8 @@ export type Goal =
   | { kind: 'milestone'; id: MilestoneId }
   /** Sellos de pueblos o palabras de A Fala en el cuaderno. */
   | { kind: 'stamps' | 'words'; need: number }
+  /** Un pueblo de la gira completado. */
+  | { kind: 'village'; id: ClanId }
   /** Regalo de una familia. */
   | { kind: 'gift'; id: GiftId }
   /** Alguna carta de la baraja de la Sierra, que reparten las familias. */
@@ -40,7 +43,7 @@ const OUTFITS = {
 } satisfies Record<string, Prize>
 
 /** Dibujo en relieve de cada tapete. Se labran en `ui/labrado/tapetes.ts`. */
-export type FeltArt = 'pano' | 'encaje' | 'regatos' | 'panal' | 'pizarra' | 'olivar' | 'noche' | 'cuero' | 'botica' | 'manton'
+export type FeltArt = 'pano' | 'encaje' | 'regatos' | 'panal' | 'pizarra' | 'olivar' | 'noche' | 'cuero' | 'botica' | 'manton' | 'camino'
 export interface Felt extends Prize { color: string; dark: string; art: FeltArt }
 const FELTS = {
   verde: { color: '#37805a', dark: '#214a38', art: 'pano' },
@@ -51,6 +54,7 @@ const FELTS = {
   olivar: { color: '#6b7a3c', dark: '#3b4520', art: 'olivar', goal: feat('buena-retirada', 2) },
   noche: { color: '#3a3f66', dark: '#1e2140', art: 'noche', goal: feat('cazasenas', 2) },
   manton: { color: '#2b2530', dark: '#17131b', art: 'manton', goal: { kind: 'milestone', id: 'sobresaliente' } },
+  camino: { color: '#3f6f74', dark: '#213f43', art: 'camino', goal: { kind: 'milestone', id: 'gira' } },
   cuero: { color: '#8f5632', dark: '#4f2c18', art: 'cuero', goal: { kind: 'gift', id: 'tapete-de-cuero' } },
   botica: { color: '#3d8f78', dark: '#1f5044', art: 'botica', goal: { kind: 'gift', id: 'tapete-de-botica' } },
 } satisfies Record<string, Felt>
@@ -128,6 +132,7 @@ export function isMet(goal: Goal | undefined, { daily, feats, ...rest }: Progres
     case 'milestone': return isReached(goal.id, { daily, feats, ...rest })
     case 'stamps': return stampsOf(rest.dossier).length >= goal.need
     case 'words': return rest.words.length >= goal.need
+    case 'village': return isDone(rest.tour, goal.id)
     case 'gift': return giftsOf(rest.dossier).some((g) => g.id === goal.id)
     case 'cards': return giftsOf(rest.dossier).some((g) => g.cards)
   }

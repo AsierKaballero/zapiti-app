@@ -42,7 +42,7 @@ function Me() {
   const { t } = useI18n()
   const [settings, set] = useStored('settings'), [profile, setProfile] = useStored('profile')
   const [editing, setEditing] = useState(false), [dressing, setDressing] = useState(false)
-  const me = useAvatar(), league = useOpenLeague(), title = worn('title', settings.title, useUnlocked())
+  const me = useAvatar(), league = useOpenLeague(), open = useUnlocked(), title = worn('title', settings.title, open)
   return (
     <section className="me-card">
       <button className="frame" onClick={() => setEditing(true)} aria-label={t.profile.edit}>{me ? <MyPortrait who={me} /> : <Icon name="perfil" />}</button>
@@ -57,7 +57,7 @@ function Me() {
           <div className="form"><label>{t.settings.name}<input value={settings.name} maxLength={16} placeholder={t.common.you} onChange={(e) => set({ ...settings, name: e.target.value })} onBlur={() => set({ ...settings, name: settings.name.trim() })} /></label></div>
           <h3 className="tight">{t.profile.character}</h3>
           <p className="note">{t.profile.characterHint}</p>
-          <ul className="faces">{CHARACTERS.filter((c) => isUnlocked(c.id, league)).map((c) => (
+          <ul className="faces">{CHARACTERS.filter((c) => isUnlocked(c.id, league, open.dossier)).map((c) => (
             <li key={c.id}><button aria-pressed={c.id === me?.id} onClick={() => setProfile({ ...profile, avatar: c.id })}><Retrato who={c} label="" /><strong>{c.name}</strong></button></li>
           ))}</ul>
         </Sheet>

@@ -1,6 +1,6 @@
 import type { CharacterId } from '../../content/characters'
 import type { PrizeIds } from '../../content/prizes'
-import { BOASTS, SAYINGS, type Saying } from '../../content/sayings'
+import { BOASTS, LOCAL_SAYINGS, SAYINGS, type Saying } from '../../content/sayings'
 import { LOCALES, type Messages } from '../../i18n'
 import type { SeenSena } from '../../ai'
 import type { Seat } from '../../engine'
@@ -22,8 +22,13 @@ export const sayingOf = (t: Messages, who: CharacterId): string => {
 /** Lo que dices tú al ganar: una frase del idioma de la app o una de A Fala, que no se traduce. */
 export const boastOf = (t: Messages, id: PrizeIds['phrase']): string => (BOASTS as Partial<Record<PrizeIds['phrase'], Saying>>)[id]?.text ?? t.prizes.names.phrase[id]
 
+/** Cómo se llama una expresión y cómo suena: un dicho en A Fala no se traduce. */
+export const expressionName = (t: Messages, id: ExpressionId): string => LOCAL_SAYINGS[id]?.text ?? t.expressions.names[id]
+/** Lo que quiere decir un dicho en A Fala. */
+export const expressionMeaning = (t: Messages, id: ExpressionId): string | null => (LOCAL_SAYINGS[id] ? t.expressions.names[id] : null)
+
 /** Lo que se expresa: la frase, el nombre del gesto o a quién se convida. */
 export const expressionOf = (t: Messages, { express, to }: { express: ExpressionId; to: Seat | null }, names: readonly string[]): string => {
-  const name = t.expressions.names[express]
+  const name = expressionName(t, express)
   return !isTreat(express) || to === null ? name : to === 0 ? t.expressions.offerYou(name) : t.expressions.offer(name, names[to])
 }
