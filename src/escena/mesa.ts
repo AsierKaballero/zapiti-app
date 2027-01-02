@@ -110,6 +110,8 @@ export class Mesa {
   private ultima: Rival = 2
   private dpr = 2
   private aspecto = 1
+  /** En horizontal la mesa llega al borde de abajo: al mirar a alguien hay que alejarse para que se vean las cartas echadas. */
+  private alBorde = false
   private raf = 0
   private pausa = false
   private quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -315,10 +317,10 @@ export class Mesa {
     if (!w || !h || !felt) return
     const a = this.root.getBoundingClientRect(), f = felt.getBoundingClientRect()
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.dpr)); this.renderer.setSize(w, h, false)
-    // El lienzo ocupa toda la pantalla, pero la mesa se centra en el hueco que dejan el marcador y tu mano.
-    const libre = Math.max(120, f.height), centro = f.top - a.top + f.height / 2
+    // El lienzo ocupa toda la pantalla, pero la mesa se centra en el hueco que dejan el marcador y tu mano (abajo o, en horizontal, a la derecha).
+    const libre = Math.max(120, f.height), centro = f.top - a.top + f.height / 2, medio = f.left - a.left + f.width / 2
     this.camera.aspect = w / h; this.camera.fov = (2 * Math.atan((Math.tan(Math.PI / 12) * h) / libre) * 180) / Math.PI
-    this.camera.setViewOffset(w, h, 0, h / 2 - centro, w, h); this.aspecto = w / libre; this.encuadra()
+    this.camera.setViewOffset(w, h, w / 2 - medio, h / 2 - centro, w, h); this.aspecto = f.width / libre; this.alBorde = a.bottom - f.bottom < 60; this.encuadra()
   }
   /** La cámara retrocede lo justo para que quepan los tres. */
   private encuadra() {
@@ -337,8 +339,8 @@ export class Mesa {
   private actualiza(dt: number) {
     const { mira, miraA } = this.estado, ahora = performance.now(); let P = this.casa.p, L = this.casa.t
     if (mira) {
-      const s = SITIO[mira as Rival], d = Math.max(8.6, 2.15 / (Math.tan(Math.PI / 12) * this.aspecto)) * s.s / .85, h = new T.Vector3(s.x, (ALTO - .62) * s.s, s.z)
-      P = h.clone().add(new T.Vector3(Math.sin(s.giro * .55) * d, d * .16, Math.cos(s.giro * .55) * d)); L = h.clone().add(new T.Vector3(0, -.45, 0))
+      const s = SITIO[mira as Rival], d = Math.max(this.alBorde ? 10.2 : 8.6, 2.15 / (Math.tan(Math.PI / 12) * this.aspecto)) * s.s / .85, h = new T.Vector3(s.x, (ALTO - .62) * s.s, s.z)
+      P = h.clone().add(new T.Vector3(Math.sin(s.giro * .55) * d, d * .16, Math.cos(s.giro * .55) * d)); L = h.clone().add(new T.Vector3(0, this.alBorde ? -.75 : -.45, 0))
     }
     const k = this.quieto ? 1 : 1 - Math.exp(-5.5 * dt); this.pose.p.lerp(P, k); this.pose.t.lerp(L, k); this.camera.position.copy(this.pose.p); if (this.temblor) this.camera.position.y += Math.sin(this.temblor * 14) * this.temblor * .022; this.camera.lookAt(this.pose.t); this.camera.updateMatrixWorld()
     for (const s of RIVALES) {
@@ -365,6 +367,7 @@ export class Mesa {
     const base = this.root.getBoundingClientRect(), vistas = new Set<CardId>(), z = 6, p = new T.Vector3()
     const botones = [...this.root.querySelectorAll<HTMLElement>('[data-card]')].map((el) => ({ id: el.dataset.card as CardId, toca: !(el as HTMLButtonElement).disabled, r: el.getBoundingClientRect() }))
     const punto = (x: number, y: number) => { p.set(((x - base.left) / base.width) * 2 - 1, 1 - ((y - base.top) / base.height) * 2, .5).applyMatrix4(this.camera.projectionMatrixInverse); return p.multiplyScalar(-z / p.z) }
+    const mano = this.root.querySelector('.mine > .hand')?.getBoundingClientRect(), eje = mano ? mano.left + mano.width / 2 : base.left + base.width / 2
     for (const { id, toca, r } of botones) {
       vistas.add(id)
       if (!this.mano.has(id)) {
@@ -375,7 +378,7 @@ export class Mesa {
       const a = punto(r.left, r.top).x, b = punto(r.right, r.top).x, m = punto((r.left + r.right) / 2, (r.top + r.bottom) / 2)
       c.getObjectByName('marco')!.visible = toca
       // Algo echadas hacia atrás y abiertas en abanico: así se les ve el canto y la luz les corre por la cara.
-      const lado = (r.left + r.right) / 2 - base.left - base.width / 2, vaiven = this.quieto ? 0 : Math.sin(ahora / 1400 + r.left)
+      const lado = (r.left + r.right) / 2 - eje, vaiven = this.quieto ? 0 : Math.sin(ahora / 1400 + r.left)
       c.position.set(m.x, m.y + (b - a) * .05, -z); c.rotation.set(-.2 + vaiven * .02, -lado / base.width * .75 + vaiven * .03, vaiven * .006); c.scale.setScalar((b - a) * .92)
     }
     for (const [id, c] of this.mano) if (!vistas.has(id) && !this.jugadas.has(id) && !this.estado.ronda.some((x) => x.card === id)) { c?.removeFromParent(); this.mano.delete(id) }
@@ -383,11 +386,12 @@ export class Mesa {
 
   /** Nombres, bocadillos y botones siguen a cada cabeza. */
   private rotula() {
-    const felt = this.root.querySelector('.felt'); if (!felt) return
+    const felt = this.root.querySelector<HTMLElement>('.felt'); if (!felt) return
     const b = this.root.getBoundingClientRect(), f = felt.getBoundingClientRect(), v = new T.Vector3()
     const px = (x: number, y: number, z: number) => { v.set(x, y, z).project(this.camera); return [((v.x + 1) / 2) * b.width + b.left - f.left, ((1 - v.y) / 2) * b.height + b.top - f.top] }
     // Primero se mide todo y luego se escribe, para no recalcular la página varias veces.
     const asientos = [...felt.querySelectorAll<HTMLElement>('[data-seat]')].map((el) => ({ el, ancho: Math.max(0, ...[...el.querySelectorAll<HTMLElement>('.name, .caption')].map((n) => n.offsetWidth)) }))
+    felt.style.setProperty('--ancho', `${f.width}px`)
     for (const { el, ancho } of asientos) {
       const s = SITIO[Number(el.dataset.seat) as Rival], y = ALTO * s.s, [x, cy] = px(s.x, y, s.z), [, top] = px(s.x, y + 1.35 * s.s, s.z), r = Math.abs(cy - top) * 1.02
       const fuera = x < -8 || x > f.width + 8 || cy > f.height + 30 || cy < -20

@@ -25,6 +25,7 @@
 .rv-verdict { background: #fff; color: var(--tinta); border-radius: 12px; padding: 8px 13px; font-size: .95rem; line-height: 1.35; border-left: 6px solid var(--bien); } .rv-verdict.mejorable, .rv-verdict.farol { border-color: var(--oro); } .rv-verdict.error { border-color: var(--pimenton); } .rv-verdict.forzada { border-color: var(--pizarra); }
 .rv-pick { display: flex; justify-content: center; gap: 10px; } .rv-pick button { padding: 0; width: clamp(48px, 9dvh, 72px); border-radius: 8px; box-shadow: 0 0 0 3px var(--oro); } .rv-pick .wrong { box-shadow: 0 0 0 3px var(--pimenton); opacity: .55; }
 .rv-reveal { min-height: 44px; text-decoration: underline; font-weight: 600; color: #f1e4d3; }
+.rv-foot .act { flex: 1; min-height: 46px; } .rv-foot .act.square { flex: 0 0 46px; }
 .rv-foot { display: flex; gap: 8px; padding: 4px 12px calc(12px + env(safe-area-inset-bottom)); }
 
 @media (max-height: 700px) {
@@ -33,3 +34,9 @@
   .rv-seat.abajo { bottom: 4px; } .rv-seat.arriba { top: 3px; } .rv-seat.arriba .rv-cards { left: calc(50% + 24px); top: -1px; } .rv-open { top: 4px; }
 }
 @media (max-width: 359px) { .rv-foot .act { font-size: .9rem; padding: 6px 4px; } }
+
+/* Móvil en horizontal: el tapete a la izquierda y lo que se lee y se toca a la derecha. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .review { min-height: 0; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(250px, 46vw); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); } .review > * { max-width: none; grid-column: 2; }
+  .review .rv-felt { grid-area: 1 / 1 / 5 / 2; justify-self: stretch; width: auto; max-width: none; margin: 8px 0 8px 8px; } .rv-panel { min-height: 0; overflow-y: auto; align-content: safe center; }
+}
