@@ -12,7 +12,7 @@ import { LESSONS } from './lessons'
 import { WORD_IDS } from './words'
 import { earned, idsOf, newPrizes, prizeOf, SLOTS, worn } from './prizes'
 
-const none: Progress = { feats: {}, lessons: [], quiz: [], deeds: NO_DEEDS, daily: NO_DAILY, dossier: {}, words: [] }
+const none: Progress = { feats: {}, lessons: [], quiz: [], deeds: NO_DEEDS, daily: NO_DAILY, dossier: {}, tour: {}, words: [] }
 
 it('se empieza con lo sencillo puesto y sin título', () => {
   expect(SLOTS.map((slot) => earned(slot, none))).toEqual([['propio'], ['verde'], ['comun'], ['rombos'], ['laton'], ['aplauso'], ['nuestra'], []])

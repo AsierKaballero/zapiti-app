@@ -5,7 +5,7 @@ import type { Progress } from '../achievements/progress'
 import { EXPRESSION_IDS, EXPRESSIONS, type ExpressionKind } from '../table'
 import { newExpressions, usable } from './expressions'
 
-const none: Progress = { feats: {}, lessons: [], quiz: [], words: [], deeds: { scored: 0, tournament: 0, shared: 0, taught: 0 }, daily: NO_DAILY, dossier: {} }
+const none: Progress = { feats: {}, lessons: [], quiz: [], words: [], deeds: { scored: 0, tournament: 0, shared: 0, taught: 0 }, daily: NO_DAILY, dossier: {}, tour: {} }
 const KINDS: readonly ExpressionKind[] = ['frase', 'gesto', 'convite']
 
 it('de cada tipo hay alguna para empezar, y con todo ganado están todas', () => {

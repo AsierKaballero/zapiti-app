@@ -1,3 +1,4 @@
+import { knows, type DossierState } from '../achievements/dossier'
 import { shuffle, type Random } from '../engine'
 import { hasReached, type LeagueId } from '../ranking/leagues'
 import { CHARACTERS, type CharacterId } from './characters'
@@ -26,8 +27,11 @@ export const RIVALS: Record<LeagueId, readonly CharacterId[]> = {
   jalama: ['meliton', 'eusebio', 'basilisa', 'lorenzo', 'bruno', 'ramona', 'silvestre', 'vera', 'martin', 'engracia', 'librado', 'severo', 'telmo', 'agueda'],
 }
 
-/** Si ya se ha llegado a la liga en la que aparece. `best` es la más alta alcanzada: lo desbloqueado no se pierde al bajar. */
-export const isUnlocked = (id: CharacterId, best: LeagueId): boolean => hasReached(JOINS[id], best)
+/**
+ * Si ya se ha llegado a la liga en la que aparece o, según `dossier`, se ha jugado en su contra antes, como en la gira.
+ * `best` es la más alta alcanzada: lo desbloqueado no se pierde al bajar.
+ */
+export const isUnlocked = (id: CharacterId, best: LeagueId, dossier: DossierState = {}): boolean => hasReached(JOINS[id], best) || knows(dossier, id, 'estilo')
 export const joinedIn = (league: LeagueId): CharacterId[] => CHARACTERS.flatMap(({ id }) => (JOINS[id] === league ? [id] : []))
 /** Quiénes se desbloquean al pasar de una liga a otra más alta. */
 export const newcomers = (from: LeagueId, to: LeagueId): CharacterId[] => CHARACTERS.flatMap(({ id }) => (isUnlocked(id, to) && !isUnlocked(id, from) ? [id] : []))
@@ -37,8 +41,8 @@ export const newcomers = (from: LeagueId, to: LeagueId): CharacterId[] => CHARAC
  * sin liga, cualquiera de los desbloqueados. El compañero es el elegido (`partner`) o cualquier conocido. A la derecha se sienta
  * el invitado (`guest`) o, si no lo hay, alguien a quien aún no te hayas enfrentado mientras quede.
  */
-export function seatCast(league: LeagueId | null, best: LeagueId, random: Random, { guest, partner, isNew = () => false }: { guest?: CharacterId; partner?: CharacterId; isNew?: (id: CharacterId) => boolean } = {}): [CharacterId, CharacterId, CharacterId] {
-  const known = CHARACTERS.flatMap(({ id }) => (isUnlocked(id, best) ? [id] : []))
+export function seatCast(league: LeagueId | null, best: LeagueId, random: Random, { guest, partner, dossier, isNew = () => false }: { guest?: CharacterId; partner?: CharacterId; dossier?: DossierState; isNew?: (id: CharacterId) => boolean } = {}): [CharacterId, CharacterId, CharacterId] {
+  const known = CHARACTERS.flatMap(({ id }) => (isUnlocked(id, best, dossier) ? [id] : []))
   // Quien viene invitado como rival no puede ser también la pareja.
   const mate = partner && partner !== guest && known.includes(partner) ? partner : undefined
   const pool = shuffle(league ? RIVALS[league] : known, random).filter((id) => id !== mate)

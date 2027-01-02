@@ -1,6 +1,8 @@
 import { CHARACTERS, type CharacterId } from '../content/characters'
 import { isUnlocked } from '../content/neighbours'
 import { LEAGUES, tierOf, type LeagueId } from '../ranking/leagues'
+import { nextStop } from '../tour/tour'
+import { CLANS, membersOf } from '../clans/clans'
 import type { Traits } from '../profile/traits'
 import { storage } from '../storage/storage'
 
@@ -21,7 +23,7 @@ export const lookKey = (id: CharacterId, outfit: string | null, traits: Traits |
   [FILES[`../escena/modelos/jugador-${id}.bin`], outfit && OUTFITS[`../escena/modelos/atuendo-${outfit}.bin`], traits && JSON.stringify(traits)].filter(Boolean).join(' ')
 
 /**
- * Guarda para jugar sin conexión a los personajes que están cerca, en vez de
+ * Guarda para jugar sin conexión a los personajes que están cerca, por la liga o por la gira, en vez de
  * instalarlos todos: así la app no pesa más por cada familia nueva. Basta con
  * pedir sus ficheros, porque el service worker se queda con ellos (`vite.config.ts`).
  */
@@ -29,7 +31,8 @@ export async function keepCast(): Promise<void> {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } }
   if (connection?.saveData) return
   const { rating, best } = storage.get('ranking')
-  for (const url of nearby(tierOf({ rating, tier: best }).league).flatMap(filesOf)) {
+  const stop = nextStop(storage.get('tour')), hosts = CLANS.filter((c) => c.id === stop).flatMap(membersOf)
+  for (const url of [...new Set([...nearby(tierOf({ rating, tier: best }).league), ...hosts])].flatMap(filesOf)) {
     if (!navigator.onLine) return
     if (await caches.match(url)) continue
     try { await (await fetch(url, { priority: 'low' })).arrayBuffer() } catch { return } // Sin conexión: se sigue la próxima vez.

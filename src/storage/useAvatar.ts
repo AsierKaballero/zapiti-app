@@ -8,8 +8,8 @@ import { useOpenLeague, useUnlocked } from './useUnlocked'
 
 /** El personaje que representa al jugador, si lo ha elegido y lo tiene abierto. */
 export function useAvatar(): CharacterSpec | undefined {
-  const [{ avatar }] = useStored('profile'), league = useOpenLeague()
-  return CHARACTERS.find((c) => c.id === avatar && isUnlocked(c.id, league))
+  const [{ avatar }] = useStored('profile'), league = useOpenLeague(), { dossier } = useUnlocked()
+  return CHARACTERS.find((c) => c.id === avatar && isUnlocked(c.id, league, dossier))
 }
 /** El atuendo que lleva puesto, o `null` si va con su ropa. */
 export function useOutfit(): Exclude<PrizeIds['outfit'], 'propio'> | null {

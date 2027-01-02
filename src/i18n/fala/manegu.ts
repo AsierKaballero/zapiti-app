@@ -718,6 +718,16 @@ export const manegu: PartialMessages = {
       title: { 'mano-cara': 'Mano de oiru', 'sena-a-salvo': 'Seña secreta', 'lugar-bar': 'O rei da plaza', 'lugar-olivar': 'O amu do olival', 'lugar-ayuntamiento': 'O alcaldi do Dápiti' },
     },
   },
+  tour: {
+    title: 'Pueblus da serra',
+    progress: (n, total) => `${n} de ${total} pueblus`,
+    route: 'O camiñu',
+    play: 'Xhugal',
+    again: 'Xhugal otra ve',
+    won: 'Gañá',
+    brief: (place, table) => `${place}. ${table}.`,
+    tables: { familia: 'A mesha da familia' },
+  },
   notebook: {
     title: 'Cuadernu da Serra',
     league: (name) => `Liga ${name}`,

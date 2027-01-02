@@ -17,6 +17,7 @@ import { LOCALE_IDS } from '../i18n'
 import { optionsOf, TRAIT_KINDS } from '../profile/traits'
 import { TIERS } from '../ranking/leagues'
 import { LocalTable } from '../table'
+import { TABLES } from '../tour/tour'
 import PUBLISHED from './publicado.json'
 import { DEFAULTS, RESCUE, Storage, type Schema } from './storage'
 
@@ -78,6 +79,7 @@ describe('nombres que se guardan', () => {
   const now: Record<keyof typeof PUBLISHED, readonly string[]> = {
     personajes: CHARACTERS.map((c) => c.id), niveles: Object.keys(SKILLS), senas: SENAS.map((s) => s.id), cantos: Object.keys(CANTOS), idiomas: LOCALE_IDS, lecciones: LESSONS.map((l) => l.id),
     escalones: TIERS.map((t) => t.id), escenarios: VARIANTS, logros: FEAT_IDS, hitos: MILESTONE_IDS, palabras: WORD_IDS, premios: SLOTS.flatMap((s) => idsOf(s).map((id) => `${s}/${id}`)),
+    familias: CLANS.map((c) => c.id), 'mesas-de-la-gira': TABLES,
     regalos: CLANS.flatMap((c) => c.gifts.map((g) => g.id)), rasgos: TRAIT_KINDS.flatMap((k) => optionsOf(k).map((id) => `${k}/${id}`)),
   }
   it.each(Object.keys(PUBLISHED) as (keyof typeof PUBLISHED)[])('%s: lo publicado sigue existiendo y lo nuevo está apuntado', (kind) => {

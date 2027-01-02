@@ -74,10 +74,15 @@ if (await page.$('a[href="#/reto/mesa"]')) {
   await play(async () => { const d = await read('daily'); return d?.current?.state.hand.rounds.length > 1 || d?.stars.length > 0 })
 }
 
-// Otra partida, a medias en la segunda mano.
+// Otra partida, a medias en la segunda mano: de la gira, donde la haya.
 await open('')
-await page.getByRole('button', { name: 'Rápida' }).click({ timeout: 500 }).catch(() => {})
-await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+if (await page.$('a[href="#/gira"]')) {
+  await open('gira')
+  await page.locator('.tables button').first().click()
+} else {
+  await page.getByRole('button', { name: 'Rápida' }).click({ timeout: 500 }).catch(() => {})
+  await page.getByRole('button', { name: 'Sentarse a la mesa' }).click()
+}
 await play(async () => { const s = (await read('game'))?.state; return s?.handNumber >= 2 && s.phase === 'jugar' && s.hand.cards[0].length === 2 })
 await page.goto(`${url}#/reglas`)
 
