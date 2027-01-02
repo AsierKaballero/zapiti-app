@@ -21,6 +21,9 @@ import { storage } from '../storage/storage'
 import { Icon, type IconName } from '../ui/bits'
 import { href, useRoute } from './router'
 import { Achievements } from '../screens/Achievements'
+import { openCashier } from '../market/cashier'
+import { Market } from '../screens/Market'
+import { PayNotice } from '../screens/PayNotice'
 
 const NAV: readonly { path: string; label: 'play' | 'learn' | 'ranking' | 'scorebook' | 'rules'; icon: IconName }[] = [
   { path: '', label: 'play', icon: 'cartas' },
@@ -30,12 +33,15 @@ const NAV: readonly { path: string; label: 'play' | 'learn' | 'ranking' | 'score
   { path: 'reglas', label: 'rules', icon: 'reglas' },
 ]
 
-export function App() {
+export const App = () => <><Screen /><PayNotice /></>
+
+function Screen() {
   const [path = '', param = '', extra = ''] = useRoute()
   const { t, tag } = useI18n()
   useEffect(() => { document.documentElement.lang = tag }, [tag])
   useEffect(() => { window.scrollTo(0, 0) }, [path, param])
   useEffect(() => { void catchUp(storage) }, [])
+  useEffect(() => openCashier(storage), [])
   // La mesa y las lecciones ocupan toda la pantalla.
   if (path === 'mesa') return <Table />
   if (path === 'reto' && param === 'mesa') return <DailyTable />
@@ -62,6 +68,7 @@ function screen(path: string, param: string, extra: string) {
     case 'familias': return <Families clan={param} person={extra} />
     case 'invitar': return <Home invited={param} />
     case 'gira': return <Tour village={param} />
+    case 'mercado': return <Market stall={param} good={extra} />
     case 'perfil': return <ProfileScreen />
     case 'ranking': return <Ranking />
     case 'anotador': return <Scorebook />

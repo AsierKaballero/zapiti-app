@@ -5,7 +5,7 @@ import { F, type Copia, type Taller } from '../taller'
 const FACHADAS: [number, number, number, string][] = [[-14.2, 5.6, 6.9, '#f3e6cc'], [-8.9, 4.8, 5.6, '#ead2a6'], [-3.9, 5.0, 6.8, '#f7edd8'], [1.2, 5.0, 5.7, '#e6c79c'], [6.4, 5.2, 7.0, '#f5e8cf'], [12.9, 7.6, 5.8, '#eed7b0']]
 
 /** La plaza, al aire libre: casas con balcones, el bar abierto y la torre detrás. */
-function plaza(t: Taller, a: ReturnType<typeof adornos>, luces: boolean) {
+export function plaza(t: Taller, a: ReturnType<typeof adornos>, luces: boolean) {
   const { cielo, plano, mat, put, ambiente, N, many } = t
   cielo('#86c8ea', '#fff0c8', (x) => {
     x.fillStyle = '#d9c39c'; x.strokeStyle = '#5a3a22'; x.lineWidth = 4; x.fillRect(1180, 90, 96, 330); x.strokeRect(1180, 90, 96, 330); x.fillStyle = '#b8623a'; x.beginPath(); x.moveTo(1168, 92); x.lineTo(1228, 30); x.lineTo(1288, 92); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#6b5a48'; x.beginPath(); x.arc(1228, 150, 22, Math.PI, 0); x.lineTo(1250, 190); x.lineTo(1206, 190); x.fill()

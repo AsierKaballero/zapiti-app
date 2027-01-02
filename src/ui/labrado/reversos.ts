@@ -1,5 +1,5 @@
 import type { Back, BackArt } from '../../content/prizes'
-import { abanico, abeja, bellota, circulo, encina, estrella, flor, hoja, marco, olivo, racimo } from './motivos'
+import { abanico, abeja, bellota, circulo, clavel, encina, estrella, flor, hoja, marco, olivo, racimo, trucha } from './motivos'
 import { direccion, labrado, type Labor, type Labrador } from './relieve'
 
 /** Un reverso mide 500 × 770 unidades: orla, fondo repetido y un medallón que se ve igual del derecho y del revés. */
@@ -66,6 +66,20 @@ const DIBUJOS = {
     fondo(l, 64, (i) => { for (const s of [-1, 1]) l.en(0, 0, s * 1.9 + i, 1, () => hoja(l, v, 31, 9)); l.en(0, 0, i, 1, () => flor(l, petalo, oro, { r: 20, mancha: '#8a2a40' })) })
     l.recorre(62, 16, 29, (i) => l.en(-11, 0, 1.57 + (i % 2 ? .4 : -.4), 1, () => hoja(l, v, 27, 8)))
     orla(l, t); medallon(l, t, '#1f3a30', () => { l.en(0, -98, .25, .85, () => abeja(l, { alto: .9, color: '#f3c14a' }, { alto: .9, color: '#3a2413' }, { alto: .5, color: '#fff6dc', tinte: .85 })); for (const s of [-1, 1]) l.en(s * 40, -38, s, 1, () => flor(l, petalo, oro, { r: 27, mancha: '#8a2a40' })) })
+  },
+  /** Claveles de balcón. */
+  claveles(l, t) {
+    const rojo: Labor = { alto: .85, color: '#d23a35' }, rosa: Labor = { alto: .7, color: '#f19a90' }, v: Labor = { alto: .6, color: '#7fa65f' }
+    fondo(l, 66, (i) => l.en(0, 2, i % 2 ? .35 : -.35, .46, () => clavel(l, i % 3 ? rojo : rosa, i % 3 ? rosa : rojo, v)))
+    l.recorre(62, 16, 30, (i) => (i % 2 ? flor(l, { ...rosa, tinte: .9 }, t, { r: 11 }) : l.en(-11, 0, 1.57, 1, () => hoja(l, v, 24, 8))))
+    orla(l, t); medallon(l, t, '#173227', () => { for (const s of [-1, 1]) l.en(0, -14, s * .8, 1, () => hoja(l, v, 82, 20)); l.en(0, -76, 0, 1.15, () => clavel(l, rojo, rosa, v)) })
+  },
+  /** Truchas en el agua de los regatos. */
+  trucha(l, t) {
+    const pez: Labor = { alto: .8, color: '#dfe9e4' }, aleta: Labor = { alto: .6, color: '#a9c6cc' }, mota: Labor = { alto: .5, color: '#a04a35' }, agua: Labor = { alto: .45, color: '#a9d2e6', tinte: .6 }
+    fondo(l, 62, (i) => (i % 2 ? l.en(0, 0, i % 4 === 1 ? -.3 : 2.84, .46, () => trucha(l, pez, aleta, mota)) : l.labra({ ...agua, linea: 3.4 }, (c) => { for (const y of [-7, 3]) { c.moveTo(-20, y); c.quadraticCurveTo(-10, y - 9, 0, y); c.quadraticCurveTo(10, y + 9, 20, y) } })))
+    l.recorre(62, 16, 30, (_, p) => l.labra({ ...t, linea: 3.6 }, (c) => { c.moveTo(-p / 2, 6); c.bezierCurveTo(-4, 6, -6, -12, 4, -12); c.bezierCurveTo(13, -12, 11, 0, 5, -2); c.moveTo(-p / 4, 6); c.lineTo(p / 2, 6) }))
+    orla(l, t); medallon(l, t, '#173f50', () => { l.en(4, -74, -.25, 1.05, () => trucha(l, pez, aleta, mota)); for (const [x, y] of [[62, -96], [70, -112], [-54, -112]]) l.labra({ ...agua, linea: 3 }, circulo(5, x, y)) })
   },
 } satisfies Record<BackArt, Dibujo>
 

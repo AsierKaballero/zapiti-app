@@ -1,14 +1,19 @@
+import { href } from '../app/router'
 import { CLANS } from '../clans/clans'
 import { BOASTS } from '../content/sayings'
-import { earned, idsOf, isMet, prizeOf, SLOTS, worn, type Back, type Chinos, type Felt, type Goal, type PrizeIds, type Slot, type Won } from '../content/prizes'
+import { canTakeOff, earned, idsOf, isMet, prizeOf, SLOTS, worn, type Back, type Chinos, type Felt, type Goal, type PrizeIds, type Slot, type Won } from '../content/prizes'
 import type { Messages } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
+import { findGood } from '../content/market'
 import { useStored } from '../storage/useStored'
 import { useUnlocked } from '../storage/useUnlocked'
 import { Chino } from '../ui/Coins'
 import { CardBack, PlayingCard } from '../ui/PlayingCard'
 import { tapeteUrl } from '../ui/labrado/tapetes'
 import { Icon } from '../ui/bits'
+import { EmblemArt } from '../ui/Emblem'
+import { FramedMe } from '../ui/Framed'
+import { Later } from '../ui/Later'
 import { OutfitSample } from '../ui/OutfitSample'
 import { Expressions } from './Expressions'
 import { boastOf } from './table/voice'
@@ -21,22 +26,25 @@ export function goalText(t: Messages, goal: Goal): string {
     case 'gift': return t.prizes.goals.gift(t.clans.names[CLANS.find((c) => c.gifts.some((g) => g.id === goal.id))!.id].name)
     case 'village': return t.prizes.goals.village(t.clans.names[goal.id].place)
     case 'cards': return t.prizes.goals.cards
+    case 'sale': return t.prizes.goals.sale(findGood(goal.id)!.good.price)
     default: return t.prizes.goals[goal.kind](goal.need)
   }
 }
 
 /** Los que se miran de cerca: la muestra va arriba y en grande. */
-const BIG: readonly Slot[] = ['outfit', 'felt', 'deck', 'back']
+const BIG: readonly Slot[] = ['outfit', 'felt', 'deck', 'back', 'frame']
 /** Cómo se ve cada premio. Uno de otro sitio pide aquí su muestra. */
 export const SAMPLE: { [S in Slot]: (id: PrizeIds[S]) => React.ReactNode } = {
   outfit: (id) => <OutfitSample id={id} />,
-  felt: (id) => <img className="felt-sample" src={tapeteUrl(prizeOf('felt', id) as Felt, 240, 400)} width="120" height="200" alt="" />,
+  felt: (id) => <Later name={`felt/${id}`} size={[104, 173]}>{() => <img className="felt-sample" src={tapeteUrl(prizeOf('felt', id) as Felt, 240, 400)} width="120" height="200" alt="" />}</Later>,
   deck: (id) => <div aria-hidden="true"><PlayingCard card="10-oros" serie={id} /></div>,
-  back: (id) => <CardBack back={prizeOf('back', id) as Back} />,
+  back: (id) => <Later name={`back/${id}`} size={[104, 160]}>{() => <CardBack back={prizeOf('back', id) as Back} />}</Later>,
   chinos: (id) => <svg viewBox="-12 -12 24 24" aria-hidden="true"><Chino look={prizeOf('chinos', id) as Chinos} /></svg>,
   celebration: () => <Icon name="racha" />,
   phrase: () => <Icon name="voz" />,
   title: () => <Icon name="estrella" />,
+  emblem: (id) => <Later name={`emblem/${id}`} size={[46, 46]}>{() => <EmblemArt id={id} />}</Later>,
+  frame: (id) => <Later name={`frame/${id}`} size={[112, 119]}>{() => <FramedMe frame={id} width={12} />}</Later>,
 }
 
 /** Todos los premios: los ganados se ponen con un toque y los demás dicen cómo se consiguen. */
@@ -66,8 +74,7 @@ export function Choices<S extends Slot>({ slot }: { slot: S }) {
     <ul className={`prizes ${BIG.includes(slot) ? 'big' : ''}`}>{idsOf(slot).map((id) => {
       const { goal } = prizeOf(slot, id), won = isMet(goal, progress), name = nameOf(t, slot, id), foreign = slot === 'phrase' && Object.hasOwn(BOASTS, id), motif = (t.prizes.motifs as Partial<Record<Slot, Record<string, string>>>)[slot]?.[id]
       const inside = <>{SAMPLE[slot](id)}<span><strong>{name}</strong>{motif && <small>{motif}</small>}{foreign && <small>{(t.prizes.names.phrase as Record<string, string>)[id]}</small>}<small>{id === on ? t.prizes.wearing : won ? t.prizes.wear : goalText(t, goal!)}</small></span>{id === on && <Icon name="hecho" />}</>
-      // Un título se puede quitar; lo demás siempre lleva algo puesto.
-      return <li key={id}>{won ? <button aria-pressed={id === on} onClick={() => set({ ...settings, [slot]: slot === 'title' && id === on ? null : id })}>{inside}</button> : <div>{inside}</div>}</li>
+      return <li key={id}>{won ? <button aria-pressed={id === on} onClick={() => set({ ...settings, [slot]: id === on && canTakeOff(slot) ? null : id })}>{inside}</button> : goal!.kind === 'sale' ? <a href={href('mercado', findGood(goal!.id)!.stall, goal!.id.replace('/', '-'))}>{inside}</a> : <div>{inside}</div>}</li>
     })}</ul>
   )
 }

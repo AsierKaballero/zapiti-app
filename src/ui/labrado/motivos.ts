@@ -130,3 +130,22 @@ export function castana(l: Labrador, piel: Labor, base: Labor) {
   l.labra(base, (c) => { c.moveTo(-38, 18); c.quadraticCurveTo(0, 4, 38, 18); c.quadraticCurveTo(28, 34, 0, 34); c.quadraticCurveTo(-28, 34, -38, 18) })
   for (const s of [-1, 0, 1]) l.labra({ alto: piel.alto * .5, linea: 2.6 }, (c) => { c.moveTo(s * 3, -32); c.quadraticCurveTo(s * 20, -16, s * 20, 4) })
 }
+/** La perrita de las pirritas: un podenco de perfil, con las orejas y el rabo en alto. */
+export function perrita(l: Labrador, pelo: Labor, raya: Labor) {
+  l.labra(pelo, (c) => {
+    c.moveTo(-54, -14); c.quadraticCurveTo(-46, -24, -34, -27); c.lineTo(-33, -50); c.quadraticCurveTo(-22, -44, -19, -30); c.quadraticCurveTo(-12, -14, 4, -12)
+    c.quadraticCurveTo(22, -12, 32, -10); c.quadraticCurveTo(44, -22, 38, -38); c.quadraticCurveTo(34, -46, 26, -40); c.quadraticCurveTo(36, -54, 47, -42); c.quadraticCurveTo(56, -24, 42, -4)
+    c.quadraticCurveTo(46, 10, 38, 18); c.quadraticCurveTo(44, 30, 42, 46); c.lineTo(31, 46); c.quadraticCurveTo(32, 30, 22, 18); c.quadraticCurveTo(6, 16, -8, 20); c.lineTo(-11, 46); c.lineTo(-22, 46); c.quadraticCurveTo(-21, 24, -26, 12)
+    c.quadraticCurveTo(-32, 2, -31, -6); c.quadraticCurveTo(-44, -2, -54, -8); c.closePath()
+  })
+  l.labra({ ...raya, linea: 3 }, (c) => { c.moveTo(20, 14); c.quadraticCurveTo(20, 2, 32, -2); c.moveTo(-10, 16); c.quadraticCurveTo(-14, 6, -12, -2) })
+  l.labra({ ...raya, linea: 5 }, (c) => { c.moveTo(-31, -7); c.quadraticCurveTo(-22, -12, -17, -24) }); l.labra(raya, circulo(2.8, -38, -18))
+}
+/** Cesta de asa con fruta. */
+export function cesta(l: Labrador, mimbre: Labor, frutas: readonly Labor[]) {
+  l.labra({ ...mimbre, linea: 7 }, (c) => c.arc(0, -6, 40, Math.PI, 0))
+  for (let i = 0; i < 9; i++) l.labra(frutas[i % frutas.length], circulo(11, (i < 5 ? i - 2 : i - 6.5) * 17, i < 5 ? -8 : -22))
+  l.labra(mimbre, (c) => { c.moveTo(-50, -4); c.lineTo(50, -4); c.quadraticCurveTo(44, 36, 32, 42); c.lineTo(-32, 42); c.quadraticCurveTo(-44, 36, -50, -4) })
+  for (const y of [8, 20, 32]) l.labra({ alto: mimbre.alto * .2, linea: 3 }, (c) => { c.moveTo(-46 + y * .3, y); c.lineTo(46 - y * .3, y) })
+  for (let i = -3; i < 4; i++) l.labra({ alto: mimbre.alto * .3, linea: 2.4 }, (c) => { c.moveTo(i * 13, -2); c.lineTo(i * 10, 40) })
+}

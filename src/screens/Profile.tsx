@@ -15,6 +15,8 @@ import { useProgress } from '../storage/useProgress'
 import { useStored } from '../storage/useStored'
 import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
 import { Icon, Page, Sheet } from '../ui/bits'
+import { MyEmblem } from '../ui/Emblem'
+import { useMyFrame } from '../ui/Framed'
 import { MyPortrait } from '../ui/MyPortrait'
 import { Retrato } from '../ui/Retrato'
 import { Marks } from './Achievements'
@@ -42,12 +44,12 @@ function Me() {
   const { t } = useI18n()
   const [settings, set] = useStored('settings'), [profile, setProfile] = useStored('profile')
   const [editing, setEditing] = useState(false), [dressing, setDressing] = useState(false)
-  const me = useAvatar(), own = useOwn(), league = useOpenLeague(), open = useUnlocked(), title = worn('title', settings.title, open)
+  const me = useAvatar(), own = useOwn(), league = useOpenLeague(), open = useUnlocked(), title = worn('title', settings.title, open), frame = useMyFrame()
   return (
     <section className="me-card">
-      <button className="frame" onClick={() => setEditing(true)} aria-label={t.profile.edit}>{me ? <MyPortrait who={me} /> : <Icon name="perfil" />}</button>
+      <button className="frame" style={frame} onClick={() => setEditing(true)} aria-label={t.profile.edit}>{me ? <MyPortrait who={me} /> : <Icon name="perfil" />}</button>
       <div>
-        <h2>{settings.name || t.common.you}</h2>
+        <h2>{settings.name || t.common.you} <MyEmblem /></h2>
         {title && <p>{t.prizes.names.title[title]}</p>}
         <div className="row"><button className="btn small" onClick={() => setEditing(true)}><Icon name="lapiz" />{me ? t.profile.editShort : t.profile.noCharacter}</button>{me && <button className="btn small" onClick={() => setDressing(true)}>{t.traits.title}</button>}</div>
       </div>
@@ -130,7 +132,7 @@ function Wearing() {
   const { t } = useI18n()
   const [settings] = useStored('settings'), progress = useUnlocked()
   const sample = <S extends Slot>(slot: S) => { const id = worn(slot, settings[slot], progress) as PrizeIds[S]; return <li key={slot}>{SAMPLE[slot](id)}<span><small>{t.prizes.slots[slot]}</small><strong>{nameOf(t, slot, id)}</strong></span></li> }
-  return <section><h2>{t.profile.wearing}</h2><ul className="wearing">{SHOWN.map((slot) => sample(slot))}</ul><a className="btn" href={href('logros', 'premios')}>{t.profile.changePrizes}</a></section>
+  return <section><h2>{t.profile.wearing}</h2><ul className="wearing">{SHOWN.map((slot) => sample(slot))}</ul><a className="btn" href={href('logros', 'premios')}>{t.profile.changePrizes}</a><a className="btn" href={href('mercado')}><Icon name="cesta" />{t.market.go}</a></section>
 }
 
 /** Cuánto se lleva de cada cosa, siempre con lo conseguido de verdad. */

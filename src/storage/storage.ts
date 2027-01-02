@@ -9,6 +9,7 @@ import { NO_DAILY, type DailyState } from '../challenge/progress'
 import type { CantosId } from '../content/cantos'
 import type { CharacterId } from '../content/characters'
 import { completeWins, type PlaceWins, type Variant } from '../content/places'
+import type { GoodId } from '../content/market'
 import type { PrizeIds } from '../content/prizes'
 import type { WordId } from '../content/words'
 import { DEFAULT_RULES, viewFor, type GameState } from '../engine'
@@ -17,6 +18,7 @@ import type { ArchivedGame } from '../history/archive'
 import type { HandLog } from '../history/log'
 import type { LocaleId } from '../i18n'
 import { completeRanking, INITIAL_RANKING, type RankingState } from '../ranking/ranking'
+import { NO_PURSE, type Purse } from '../market/purse'
 import { NO_PROFILE, type Profile } from '../profile/profile'
 import type { Match } from '../scorebook/scorebook'
 import type { TourState, TourTable } from '../tour/tour'
@@ -49,6 +51,9 @@ export interface Settings {
   back: PrizeIds['back']
   chinos: PrizeIds['chinos']
   title: PrizeIds['title'] | null
+  /** Emblema junto al nombre y marco del retrato, del mercado. */
+  emblem: PrizeIds['emblem'] | null
+  frame: PrizeIds['frame']
   celebration: PrizeIds['celebration']
   phrase: PrizeIds['phrase']
   /** Regalos de las familias que se han guardado para no verlos. */
@@ -57,6 +62,8 @@ export interface Settings {
   partner: CharacterId | null
   /** Logro que se persigue: su avance se ve en Inicio. */
   pinned: FeatId | null
+  /** Artículo del mercado para el que se ahorra: lo que falta se ve en Inicio. */
+  wish: GoodId | null
   /** Modo de prueba. Se lee con `isTesting` (`src/app/testing.ts`), que lo apaga en la versión final. */
   testing: boolean
 }
@@ -92,6 +99,8 @@ export interface Schema {
   /** Lo hecho fuera de la mesa y las marcas personales. */
   deeds: Deeds
   records: Records
+  /** Pirritas cobradas y lo comprado en el mercado. */
+  purse: Purse
   /** Lo que el jugador elige enseñar en su perfil. */
   profile: Profile
   /** Última foto del personaje con su atuendo. `of` dice de quién y con qué: si no coincide, se hace otra. */
@@ -101,7 +110,7 @@ export interface Schema {
 }
 
 export const DEFAULTS: Schema = {
-  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, outfit: 'propio', felt: 'verde', deck: 'comun', back: 'rombos', chinos: 'laton', title: null, celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, testing: true },
+  settings: { language: null, name: '', pace: 1, senaLabels: 'aprendiz', tips: 'aprendiz', alVerStake: 2, allTied: 'mano', cantos: 'comun', table3d: true, sound: true, vibration: true, outfit: 'propio', felt: 'verde', deck: 'comun', back: 'rombos', chinos: 'laton', title: null, emblem: null, frame: 'madera', celebration: 'aplauso', phrase: 'nuestra', putAway: [], partner: null, pinned: null, wish: null, testing: true },
   ranking: INITIAL_RANKING,
   lessons: [],
   quiz: [],
@@ -117,6 +126,7 @@ export const DEFAULTS: Schema = {
   tour: {},
   deeds: NO_DEEDS,
   records: NO_RECORDS,
+  purse: NO_PURSE,
   profile: NO_PROFILE,
   portrait: null,
   match: null,

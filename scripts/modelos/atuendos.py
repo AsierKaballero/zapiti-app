@@ -180,6 +180,78 @@ def panadero_tocado(c):
         ci=smax(np.abs(np.hypot(q[:,0]/c.sx[0],(q[:,2]+.02)/c.sx[2])-1.03)-.055,np.abs(q[:,1]-.70)-.15,.04); return [(d,hexc('#fdfaf1'),3600),(ci,hexc('#e8dfca'),1500)]
     return f,((-1.5,.2,-1.5),(1.5,1.85,1.5))
 
+# ---- De domingo: traje azul claro, chaleco mostaza, pajarita, clavel y canotier
+def domingo_ropa(c):
+    A,S=hexc('#5f86a6'),hexc('#fbf7ec')
+    def f(P):
+        L=_traje(c,P,A,S,.80,.12,.28); ve=abierta(c,P,.08,.01,.30,.12); n=V(.62,-1.98,delante(c,.62,-1.98,.19)+.03); q=P-n; a=np.arctan2(q[:,1],q[:,0])
+        cl=np.linalg.norm(q/V(1,1,.8),axis=1)-.125-.022*np.sin(a*9+np.linalg.norm(q[:,:2],axis=1)*40); z=delante(c,0,-2.52,.10)+.02; ca=tube(c.M(P),[(.44,-2.44,z-.04),(.24,-2.58,z+.01),(0,-2.54,z+.02)],.022)
+        return [*L,(ve,hexc('#d9a437'),2200),(pajarita(c,P,-1.70,delante(c,0,-1.74,.09)+.10),hexc('#a8322c'),800),(cl,hexc('#d23a35'),800),(ho:=_hojas(P,(((.54,-2.14,n[2]-.01),.5),((.70,-2.14,n[2]-.02),-.5)),(.04,.10,.03)),hexc('#5f8f4a'),300),(ca,hexc('#f4cf5c'),500),botones(c,P,((0,-2.06),(0,-2.30),(0,-2.76)),'#f4cf5c',.09,.045)]
+    return f
+def domingo_tocado(c):
+    def f(P):
+        q=_eje(P,-.02,-.09); r=np.hypot(q[:,0]/c.w,q[:,2]); R=c.sx[2]+.09; al=smax(smax(np.abs(q[:,1]-.70)-.060,r-1.42,.04),R-.12-r,.03); co=smax(smax(r-R,np.abs(q[:,1]-.98)-.34,.07),-smax(r-R+.10,q[:,1]-1.22,.05),.03)
+        ci=smax(np.abs(r-R-.015)-.030,np.abs(q[:,1]-.92)-.13,.02); x=V(.98,.92,.34); la=smin(ell(rot(q,tuple(x),.5,2),tuple(x+V(.05,.13,0)),(.07,.17,.10)),ell(rot(q,tuple(x),-.5,2),tuple(x+V(.05,-.13,0)),(.07,.17,.10)),.03); s=1+.09*np.sin(r*56)*(r>1)+.07*np.sin(q[:,1]*58)*(r<=1)
+        return [(smin(al,co,.04),hexc('#ecd08a')[None]*np.clip(s,0,1.2)[:,None],4600),(smin(ci,la,.03),hexc('#a8322c'),1100)]
+    return f,((-1.7,.2,-1.7),(1.7,1.6,1.7))
+
+# ---- Tamborilero: chaleco azul con botones de plata, tamboril en bandolera, flauta y sombrero con un clavel
+def tamborilero_ropa(c):
+    N,Pl,W=hexc('#27466b'),hexc('#d3d8dc'),hexc('#fbf7ec')
+    def f(P):
+        Q=c.M(P); v=abierta(c,P,.11,.12,.34,.15,.84); ab=.12+(P[:,1]+2.95)*.34; ri=smax(np.abs(c.torso(P,.135))-.032,np.where(P[:,2]>0,np.abs(Q[:,0]-ab-.05)-.035,9),.02); ri=smax(ri,P[:,1]+1.62,.04)
+        x=V(-.46,-2.42,delante(c,-.46,-2.42,.16)+.15); u=rot(P,tuple(x),.18,2)-x; r=np.hypot(u[:,0],u[:,1]); ca=smax(r-.40,np.abs(u[:,2])-.17,.03); aro=np.minimum(*[smax(np.abs(r-.41)-.035,np.abs(u[:,2]-s*.15)-.045,.02) for s in (1,-1)]); pa=smax(r-.37,np.abs(u[:,2]-.175)-.02,.015)
+        zz=np.abs(((np.arctan2(u[:,1],u[:,0])*8/np.pi)%2)-1)*.24-.12; cu=smax(np.abs(r-.41)-.022,np.abs(u[:,2]-zz)-.022,.015)
+        a,b=V(.40,-2.78,delante(c,.40,-2.6,.16)+.05),V(.70,-1.96,delante(c,.64,-2.0,.16)+.06); fl=cap(P,tuple(a),tuple(b),.052,.040); t=(P-a)@((b-a)/np.linalg.norm(b-a)); ag=np.abs(t%.15-.075)<.022
+        bt=[(s*xx,y) for s in (1,-1) for xx,y in ((.50,-1.98),(.42,-2.22))]
+        return [(camisa(c,P),W,2800),(v,N,3000),(ri,Pl,1100),(banda(c,P,.19,1.,1.18,.060),hexc('#5b3a22'),900),(ca,hexc('#b4492f'),1300),(aro,hexc('#e0b04a'),1100),(pa,hexc('#f4e9cf'),500),(cu,hexc('#f4e9cf'),700),(fl,np.where(ag[:,None],hexc('#3a2416'),hexc('#a86a35')),800),(panuelo(c,P),hexc('#c8302c'),1700),botones(c,P,bt,'#d3d8dc',.12,.05)]
+    return f
+def tamborilero_tocado(c):
+    def f(P):
+        q=_eje(P,-.03,.08); d,ci=sombrero(c,q,1.46,.58,y=.68,curva=.15,boca=.08,hundido=.05); n=V(-.80,.96,.66); u=q-n; a=np.arctan2(u[:,1],u[:,0]); cl=np.linalg.norm(u/V(1,1,.8),axis=1)-.17-.028*np.sin(a*9+np.linalg.norm(u[:,:2],axis=1)*34)
+        return [(d,hexc('#2a2a33'),4000),(ci,hexc('#c8302c'),900),(cl,hexc('#f6efe6'),900),(_hojas(q,((tuple(n+V(-.18,.02,-.06)),1.1),(tuple(n+V(.12,-.14,-.02)),-.8)),(.06,.15,.04)),hexc('#5f8f4a'),400)]
+    return f,((-1.75,.1,-1.75),(1.75,1.65,1.75))
+
+# ---- Herrero: camisa gris, mandil de cuero con remaches, martillo en el bolsillo y gorra con gafas de fragua
+def herrero_ropa(c):
+    A,B=hexc('#66727d'),hexc('#7a4a2a')
+    def f(P):
+        pe,ti=peto(c,P,.70,-1.98); bo=smax(np.abs(c.torso(P,.165))-.035,np.maximum(np.abs(P[:,0])-.34,np.abs(P[:,1]+2.68)-.19),.04); bo=smax(bo,-P[:,2],.03); z=delante(c,.1,-2.4,.18)+.02
+        a,b=V(.04,-2.76,z-.04),V(.16,-2.16,z+.03); mg=cap(P,tuple(a),tuple(b),.042,.038); u=rot(P,tuple(b),-.2,2)-b; ma=np.maximum.reduce([np.abs(u[:,0])-.20,np.abs(u[:,1])-.085,np.abs(u[:,2])-.085])-.02
+        co=smax(np.abs(c.torso(P,.145))-.02,np.maximum(np.abs(P[:,0])-.60,np.abs(P[:,1]+2.12)-.012),.01); co=smax(co,-P[:,2],.02)
+        return [(camisa(c,P),A,2600),(pe,B,2200),(ti,B*.72,900),(bo,B*.80,800),(co,hexc('#e0b57a'),500),(mg,hexc('#b98a50'),400),(ma,hexc('#4b535a'),700),(panuelo(c,P),hexc('#b5432c'),1700),botones(c,P,((.54,-2.10),(-.54,-2.10),(.30,-2.53),(-.30,-2.53)),'#d9a94e',.19,.05)]
+    return f
+def herrero_tocado(c):
+    def f(P):
+        L,q=_gorra(c,P,hexc('#4d4a48')); gs,lu=[],[]
+        for s in (1,-1):
+            x=V(s*.30,.90,1.36); u=rot(q,tuple(x),-.45,0)-x; r=np.hypot(u[:,0],u[:,1]); gs.append(smax(smax(r-.245,np.abs(u[:,2])-.10,.03),-smax(r-.175,.03-u[:,2],.02),.02)); lu.append(smax(r-.18,np.abs(u[:,2]-.03)-.03,.02))
+        co=smax(np.abs(np.hypot(q[:,0]/(c.sx[0]+.10),(q[:,2]-.02)/(c.sx[2]+.13))-1)-.045,np.abs(q[:,1]-.86-.06*q[:,2])-.07,.03)
+        return [*L,(co,hexc('#7a4a2a'),900),(np.minimum(*gs),hexc('#c8923c'),1200),(np.minimum(*lu),hexc('#3d6f74'),500)]
+    return f,((-1.5,.2,-1.4),(1.5,1.5,1.75))
+
+# ---- Colmenero: guardapolvo claro, guantes al cinto, un panal y sombrero de paja con el velo recogido y abejas
+def _abeja(P,n,g=0.,k=1.):
+    u=(rot(P,n,g,2)-V(*n))/k; return ell(u,(0,0,0),(.085,.060,.058))*k,np.minimum(ell(u,(.02,.075,.01),(.042,.065,.018)),ell(u,(-.05,.070,.01),(.036,.055,.018)))*k,np.where((np.sin(u[:,0]*62+.6)>.1)[:,None],hexc('#33241a'),hexc('#f0b530'))
+def colmenero_ropa(c):
+    A,M=hexc('#f0e6cd'),hexc('#e0a22c')
+    def f(P):
+        cs=camisa(c,P,.09); ta=smax(np.abs(c.torso(P,.12))-.03,np.abs(P[:,0])-.13,.03); ta=smax(smax(ta,-P[:,2],.02),P[:,1]+1.70,.03); z=delante(c,.52,-2.30,.12)+.02
+        bo=smax(np.abs(c.torso(P,.13))-.032,np.maximum(np.abs(P[:,0]+.52)-.21,np.abs(P[:,1]+2.30)-.17),.04); bo=smax(bo,-P[:,2],.03)
+        hx=[(.52+x,-2.30+y) for x,y in ((0,0),(.145,0),(-.145,0),(.0725,.125),(-.0725,.125),(.0725,-.125),(-.0725,-.125))]; pn=np.minimum.reduce([smax(np.abs(np.hypot(P[:,0]-x,P[:,1]-y)-.060)-.016,np.abs(P[:,2]-z)-.04,.01) for x,y in hx]); mi=np.minimum.reduce([smax(np.hypot(P[:,0]-x,P[:,1]-y)-.055,np.abs(P[:,2]-z+.01)-.025,.01) for x,y in hx[::2]])
+        ci=smax(np.abs(c.torso(P,.15))-.045,np.abs(P[:,1]+2.84)-.075,.03); b,w,col=_abeja(P,(-.50,-1.92,delante(c,-.50,-1.92,.12)+.05),.4,1.1)
+        return [(cs,A,3200),(ta,A*.90,700),(bo,A*.86,700),(pn,M,1300),(mi,hexc('#f4c455'),400),(ci,hexc('#8a5a36'),900),(panuelo(c,P),hexc('#dca034'),1700),(b,col,500),(w,hexc('#fbf7ec'),250),botones(c,P,((0,-1.96),(0,-2.24),(0,-2.52)),'#8a5a36',.13,.045)]
+    return f
+def colmenero_tocado(c):
+    def f(P):
+        q=_eje(P,.03,-.05); r=np.hypot(q[:,0],q[:,2]); a=np.arctan2(q[:,0],q[:,2]); d,_=sombrero(c,q,1.72,.60,y=.68,curva=.05,boca=.14); s=1+.10*np.sin(r*58)*(r>1)+.08*np.sin(q[:,1]*60)*(r<=1)
+        ve=np.hypot(r-1.16,(q[:,1]-.84)*1.05)-.115-.022*np.sin(a*26+q[:,1]*12); nu=np.minimum(*[cap(q,(s_*.05,.84,1.28),(s_*.22,.62,1.50),.05,.085) for s_ in (1,-1)])
+        L=[(d,hexc('#e0ba66')[None]*np.clip(s,0,1.2)[:,None],4600),(smin(ve,nu,.05),hexc('#faf6ea'),3000)]
+        for n,g in (((.52,1.24,.66),.5),((-.66,1.12,.70),-.4)):
+            b,w,col=_abeja(q,n,g,1.5); L+=[(b,col,500),(w,hexc('#fbf7ec'),250)]
+        return L
+    return f,((-1.95,.2,-1.95),(1.95,1.65,1.95))
+
 ALA=(.66,.84,1.16)
 ATUENDOS={
  'vareador':dict(ropa=vareador_ropa,tocado=vareador_tocado,manga='#93402c',recoge=(.62,.84,1.02)),
@@ -191,6 +263,10 @@ ATUENDOS={
  'aceite':dict(ropa=aceite_ropa,tocado=aceite_tocado,manga='#eadfc4',recoge=(.66,.80,1.10)),
  'agricultor':dict(ropa=agricultor_ropa,tocado=agricultor_tocado,manga='#b4492f',recoge=(.66,.80,1.10),paja=1),
  'panadero':dict(ropa=panadero_ropa,tocado=panadero_tocado,manga='#fbf7ec',recoge=(.60,.84,1.10)),
+ 'domingo':dict(ropa=domingo_ropa,tocado=domingo_tocado,manga='#5f86a6',recoge=(.68,.82,1.18),paja=1),
+ 'tamborilero':dict(ropa=tamborilero_ropa,tocado=tamborilero_tocado,manga='#fbf7ec',recoge=(.66,.82,1.06)),
+ 'herrero':dict(ropa=herrero_ropa,tocado=herrero_tocado,manga='#66727d',recoge=(.62,.84,1.02)),
+ 'colmenero':dict(ropa=colmenero_ropa,tocado=colmenero_tocado,manga='#f0e6cd',recoge=(.66,.80,1.10),paja=1),
  'jamon':dict(ropa=jamon_ropa,tocado=jamon_tocado,manga='#6a2030',recoge=(.66,.82,1.16)),
 }
 def _calvo(c): return lambda P:(c.sc(P,-.25),np.repeat(c.hair[None],len(P),0))

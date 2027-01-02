@@ -23,7 +23,11 @@ import { LeagueBadge } from '../ui/LeagueBadge'
 import { PlayingCard } from '../ui/PlayingCard'
 import { MyPortrait } from '../ui/MyPortrait'
 import { Retrato } from '../ui/Retrato'
+import { findGood } from '../content/market'
+import { balance, owns, withTrial } from '../market/purse'
 import { isPursued, pinnedLine } from './pinned'
+import { wishHref } from './Market'
+import { nameOf } from './Prizes'
 import { DailyCard } from './DailyStreak'
 import { GuideInvite } from './Guide'
 import { MatePicker } from './MatePicker'
@@ -124,6 +128,7 @@ export function Home({ invited }: { invited?: string }) {
         )}
         {lessons.length === 0 && <a className="invite" href={href('aprender')}><Icon name="libro" /><span><strong>{t.home.never}</strong><small>{t.home.neverHint}</small></span></a>}
         <a className="invite" href={href('gira')}><Icon name="mapa" /><span><strong>{t.tour.title}</strong><small>{stop ? t.tour.next(t.clans.names[stop].place) : t.tour.finished}</small></span></a>
+        <MarketInvite />
         <a className="invite" href={href('logros')}><Icon name="estrella" /><span><strong>{t.logros.title}</strong><small>{pinned ? pinnedLine(t, pinned, feats[pinned]) : t.logros.hint}</small></span></a>
         {games.length > 0 && <a className="invite" href={href('historial')}><Icon name="historial" /><span><strong>{t.review.invite}</strong><small>{t.review.inviteHint}</small></span></a>}
         <a className="invite" href={href('anotador')}><Icon name="lapiz" /><span><strong>{t.home.realCards}</strong><small>{t.home.realCardsHint}</small></span></a>
@@ -131,4 +136,12 @@ export function Home({ invited }: { invited?: string }) {
       {leaving && <Sheet title={t.home.leaveTitle} onClose={() => setLeaving(false)}><p>{t.home.leaveBody}{ranking.streak > 1 && ` ${t.home.leaveStreak(ranking.streak)}`}</p><div className="stack"><button className="btn danger" onClick={leave}>{t.home.leave}</button><button className="btn" onClick={() => setLeaving(false)}>{t.home.stay}</button></div></Sheet>}
     </div>
   )
+}
+
+/** El mercado: cuántas pirritas hay o cuánto falta para lo que se quiere comprar. */
+function MarketInvite() {
+  const { t } = useI18n(), [purse] = useStored('purse'), [settings] = useStored('settings'), testing = isTesting(settings), funds = balance(purse, testing)
+  const wish = owns(testing ? withTrial(purse) : purse, settings.wish ?? '') ? undefined : findGood(settings.wish)?.good
+  const line = wish ? t.market.toward(nameOf(t, wish.slot, wish.id as Parameters<typeof nameOf>[2]), Math.max(0, wish.price - funds)) : t.market.invite(funds)
+  return <a className="invite" href={wish ? wishHref(settings.wish!) : href('mercado')}><Icon name="cesta" /><span><strong>{t.market.title}</strong><small>{line}</small></span></a>
 }

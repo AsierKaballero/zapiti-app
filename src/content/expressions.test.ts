@@ -4,8 +4,9 @@ import { NO_DAILY } from '../challenge/progress'
 import type { Progress } from '../achievements/progress'
 import { EXPRESSION_IDS, EXPRESSIONS, type ExpressionKind } from '../table'
 import { newExpressions, usable } from './expressions'
+import { NO_PURSE } from '../market/purse'
 
-const none: Progress = { feats: {}, lessons: [], quiz: [], words: [], deeds: { scored: 0, tournament: 0, shared: 0, taught: 0 }, daily: NO_DAILY, dossier: {}, tour: {} }
+const none: Progress = { feats: {}, lessons: [], quiz: [], words: [], deeds: { scored: 0, tournament: 0, shared: 0, taught: 0 }, daily: NO_DAILY, dossier: {}, tour: {}, purse: NO_PURSE }
 const KINDS: readonly ExpressionKind[] = ['frase', 'gesto', 'convite']
 
 it('de cada tipo hay alguna para empezar, y con todo ganado están todas', () => {

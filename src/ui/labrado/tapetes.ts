@@ -1,5 +1,5 @@
 import type { Felt, FeltArt } from '../../content/prizes'
-import { abanico, abeja, bellota, cantueso, circulo, clavel, encina, estrella, flor, hoja, marco, molino, mortero, olivo, romero, trucha } from './motivos'
+import { abanico, abeja, bellota, cantueso, cesta, circulo, clavel, encina, estrella, flor, hoja, marco, molino, mortero, olivo, romero, trucha } from './motivos'
 import { VILLAGES } from '../../content/villages'
 import { ROUTE } from '../../tour/tour'
 import { direccion, labrado, type Labor, type Labrador } from './relieve'
@@ -134,6 +134,24 @@ const DIBUJOS = {
       spots.slice(1).forEach(([x, y], i) => { const [a, b] = spots[i], largo = Math.hypot(x - a, y - b), pasos = Math.max(1, Math.round(largo / 15)); for (let k = 1; k < pasos; k++) l.labra(suave, circulo(4, a + ((x - a) * k) / pasos, b + ((y - b) * k) / pasos)) })
       for (const [x, y] of spots) { l.labra({ alto: -.5, linea: 3 }, circulo(19, x, y)); l.labra(o, circulo(14, x, y)); l.labra(rojo, circulo(9, x, y)) }
     })
+  },
+  /** El toldo de un puesto: rayas y festón alrededor, y una cesta de mercado en medio. */
+  toldo(l: Labrador) {
+    const crema: Labor = { alto: .55, color: '#f3e6c8', tinte: .92 }, raya: Labor = { alto: .55, color: '#1f5359', tinte: .9 }, fina: Labor = { alto: .4, color: '#f3e6c8', tinte: .45 }
+    l.recorre(0, 60, 44, (i, p) => { const q = p / 2 + .8; l.labra(i % 2 ? crema : raya, (c) => { c.moveTo(-q, 0); c.lineTo(q, 0); c.lineTo(q, 62); c.arc(0, 62, q, 0, Math.PI); c.closePath() }) })
+    esquinas(l, 34, () => { l.labra(crema, circulo(40)); l.labra(raya, circulo(28)); flor(l, { alto: .9, color: '#f3e6c8' }, { alto: 1, color: '#e0b04a' }, { r: 24 }) })
+    l.labra({ alto: .8, color: '#e0b04a', linea: 6 }, marco(l, 10, 56)); l.labra({ alto: -.45, linea: 4 }, marco(l, 104, 34))
+    centro(l, 1, () => {
+      for (let i = 0; i < 16; i++) l.en(0, 0, i * .3927, 1, () => l.en(0, 128, 0, 1, () => l.labra({ ...fina, linea: 4 }, (c) => c.arc(0, 0, 25, 0, Math.PI)))); l.labra({ ...fina, linea: 4 }, circulo(128))
+      l.en(0, 12, 0, 1.5, () => cesta(l, { alto: .6, color: '#d9b06c', tinte: .6 }, [{ alto: .8, color: '#c8432f', tinte: .6 }, { alto: .8, color: '#e6a93a', tinte: .6 }, { alto: .8, color: '#8fae55', tinte: .6 }]))
+    })
+  },
+  /** Mimbre trenzado, como el de las cestas que se llevan al mercado. */
+  mimbre(l: Labrador) {
+    const claro: Labor = { alto: .6, color: '#d8ad68', tinte: .75 }, oscuro: Labor = { alto: .45, color: '#9c6c34', tinte: .7 }, A = 50, B = 25
+    for (let y = -1; y * B < l.H + B; y++) for (let x = -1; x * A < l.W + A; x++) { const cx = (x + (y % 2 ? .5 : 0)) * A, cy = y * B, lejos = Math.max(Math.abs(cx - l.W / 2) / (l.W / 2), Math.abs(cy - l.H / 2) / (l.H / 2)), k = Math.min(1, Math.max(.28, (lejos - .5) * 3)); l.en(cx, cy, 0, 1, () => { for (const d of [-6, 6]) l.labra({ ...((x + y) % 3 ? claro : oscuro), alto: .6 * k, tinte: .7 * k, linea: 9 }, (c) => { c.moveTo(-A * .44, d); c.quadraticCurveTo(0, d - 5, A * .44, d) }); l.labra({ alto: -.3 * k, linea: 3 }, (c) => { c.moveTo(-A / 2, -B / 2); c.lineTo(-A / 2, B / 2) }) }) }
+    for (const m of [14, 30]) l.recorre(m, 62, 26, (_, p) => l.labra({ ...claro, alto: .9, tinte: .95, linea: 11 }, (c) => { c.moveTo(-p * .52, m === 14 ? 8 : -8); c.quadraticCurveTo(0, m === 14 ? 6 : -6, p * .52, m === 14 ? -6 : 6) }))
+    centro(l, 1, () => { l.labra({ alto: -.35, linea: 5 }, circulo(150)); for (let i = 0; i < 6; i++) l.en(0, 0, i * 1.0472, 1, () => l.en(-34, -120, 1.35, .62, () => olivo(l, { alto: .55, color: '#7f8f45', tinte: .55 }, { alto: .8, color: '#3a2a33', tinte: .6 }, { alto: .4, color: '#6a4a2c', tinte: .5 }))) })
   },
 } satisfies Record<FeltArt, (l: Labrador) => void>
 

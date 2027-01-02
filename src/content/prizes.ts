@@ -3,6 +3,8 @@ import { isReached, type MilestoneId } from '../achievements/milestones'
 import { stampsOf } from './villages'
 import { giftsOf, type ClanId, type GiftId } from '../clans/clans'
 import type { Progress } from '../achievements/progress'
+import { owns } from '../market/purse'
+import type { GoodId } from './market'
 import { isDone } from '../tour/tour'
 
 /** Lo que hay que hacer para ganar un premio. Lo ganado no se pierde. */
@@ -19,10 +21,13 @@ export type Goal =
   | { kind: 'gift'; id: GiftId }
   /** Alguna carta de la baraja de la Sierra, que reparten las familias. */
   | { kind: 'cards' }
+  /** Comprado en el mercado. Precio y puesto, en `market.ts`. */
+  | { kind: 'sale'; id: GoodId }
 /** Sin `goal`, está disponible desde el principio. */
 interface Prize { goal?: Goal }
 
 const feat = (id: FeatId, level: number): Goal => ({ kind: 'feat', feat: id, level })
+const sale = (id: GoodId): Goal => ({ kind: 'sale', id })
 
 /**
  * Atuendos del personaje del perfil: cada uno es una malla que le vale a cualquier cuerpo (`escena/atuendo.ts`). `propio` es su ropa de siempre.
@@ -40,10 +45,14 @@ const OUTFITS = {
   ganster: { goal: feat('farol', 3) },
   aceite: { goal: feat('mano-cara', 3) },
   jamon: { goal: feat('ahorrisi', 3) },
+  domingo: { goal: sale('outfit/domingo') },
+  tamborilero: { goal: sale('outfit/tamborilero') },
+  herrero: { goal: sale('outfit/herrero') },
+  colmenero: { goal: sale('outfit/colmenero') },
 } satisfies Record<string, Prize>
 
 /** Dibujo en relieve de cada tapete. Se labran en `ui/labrado/tapetes.ts`. */
-export type FeltArt = 'pano' | 'encaje' | 'regatos' | 'panal' | 'pizarra' | 'olivar' | 'noche' | 'cuero' | 'botica' | 'manton' | 'camino'
+export type FeltArt = 'pano' | 'encaje' | 'regatos' | 'panal' | 'pizarra' | 'olivar' | 'noche' | 'cuero' | 'botica' | 'manton' | 'camino' | 'toldo' | 'mimbre'
 export interface Felt extends Prize { color: string; dark: string; art: FeltArt }
 const FELTS = {
   verde: { color: '#37805a', dark: '#214a38', art: 'pano' },
@@ -57,10 +66,12 @@ const FELTS = {
   camino: { color: '#3f6f74', dark: '#213f43', art: 'camino', goal: { kind: 'milestone', id: 'gira' } },
   cuero: { color: '#8f5632', dark: '#4f2c18', art: 'cuero', goal: { kind: 'gift', id: 'tapete-de-cuero' } },
   botica: { color: '#3d8f78', dark: '#1f5044', art: 'botica', goal: { kind: 'gift', id: 'tapete-de-botica' } },
+  toldo: { color: '#2f7278', dark: '#174347', art: 'toldo', goal: sale('felt/toldo') },
+  mimbre: { color: '#b98a4c', dark: '#704a22', art: 'mimbre', goal: sale('felt/mimbre') },
 } satisfies Record<string, Felt>
 
 /** Estampado de cada reverso de la baraja, en `ui/labrado/reversos.ts`: color del fondo y de la línea. */
-export type BackArt = 'rombos' | 'olivo' | 'bellota' | 'luna' | 'lumbre' | 'encaje' | 'jara'
+export type BackArt = 'rombos' | 'olivo' | 'bellota' | 'luna' | 'lumbre' | 'encaje' | 'jara' | 'claveles' | 'trucha'
 export interface Back extends Prize { color: string; line: string; art: BackArt }
 const BACKS = {
   rombos: { color: '#a63325', line: '#f3d9a0', art: 'rombos' },
@@ -70,13 +81,15 @@ const BACKS = {
   lumbre: { color: '#3a2320', line: '#f4b25a', art: 'lumbre', goal: feat('remontada', 2) },
   encaje: { color: '#7c2a3c', line: '#f6e8d0', art: 'encaje', goal: { kind: 'stamps', need: 4 } },
   jara: { color: '#2f5748', line: '#eadfb8', art: 'jara', goal: { kind: 'words', need: 12 } },
+  claveles: { color: '#274b3c', line: '#f2dfb2', art: 'claveles', goal: sale('back/claveles') },
+  trucha: { color: '#2c6075', line: '#dcebe8', art: 'trucha', goal: sale('back/trucha') },
 } satisfies Record<string, Back>
 
 /** Baraja con la que se juega. La de la Sierra se gana carta a carta: las que falten salen de la corriente. */
 const DECKS = { comun: {}, sierra: { goal: { kind: 'cards' } } } satisfies Record<string, Prize>
 
 /** Chinos con los que se arraya el marcador: metal, filo y el relieve que llevan acuñado (`ui/labrado/chinos.ts`). */
-export type CoinArt = 'uva' | 'olivo' | 'encina' | 'castana' | 'trucha' | 'herradura'
+export type CoinArt = 'uva' | 'olivo' | 'encina' | 'castana' | 'trucha' | 'herradura' | 'molino' | 'abeja' | 'perrita'
 export interface Chinos extends Prize { color: string; edge: string; art: CoinArt }
 const CHINOS = {
   laton: { color: '#d9a21b', edge: '#7a5208', art: 'uva' },
@@ -85,7 +98,36 @@ const CHINOS = {
   castana: { color: '#8a4a29', edge: '#ecc79c', art: 'castana', goal: feat('con-lo-puesto', 2) },
   canto: { color: '#a3aea9', edge: '#3f4a47', art: 'trucha', goal: feat('ganar-al-ver', 1) },
   hierro: { color: '#5d666e', edge: '#1f2429', art: 'herradura', goal: { kind: 'gift', id: 'chinos-de-hierro' } },
+  granito: { color: '#b9b4ab', edge: '#54504a', art: 'molino', goal: sale('chinos/granito') },
+  cera: { color: '#e6b24a', edge: '#7c4f12', art: 'abeja', goal: sale('chinos/cera') },
 } satisfies Record<string, Chinos>
+
+/** Emblemas de metal esmaltado que van junto al nombre: esmalte del fondo y metal del borde. Se labran en `ui/labrado/emblemas.ts`. */
+export type EmblemArt = 'olivo' | 'bellota' | 'jara' | 'trucha' | 'abeja' | 'herradura' | 'uva' | 'molino' | 'perrita' | 'estrella'
+export interface Emblem extends Prize { color: string; rim: string; art: EmblemArt }
+const EMBLEMS = {
+  olivo: { color: '#dfe3bd', rim: '#8f9a3e', art: 'olivo', goal: sale('emblem/olivo') },
+  bellota: { color: '#5d7440', rim: '#c98a3c', art: 'bellota', goal: sale('emblem/bellota') },
+  jara: { color: '#7d8f52', rim: '#d8b24a', art: 'jara', goal: sale('emblem/jara') },
+  trucha: { color: '#2f7188', rim: '#b9c4c8', art: 'trucha', goal: sale('emblem/trucha') },
+  abeja: { color: '#fbe7ae', rim: '#d39a22', art: 'abeja', goal: sale('emblem/abeja') },
+  herradura: { color: '#a63a2c', rim: '#6f7880', art: 'herradura', goal: sale('emblem/herradura') },
+  uva: { color: '#eadfc2', rim: '#7a2f52', art: 'uva', goal: sale('emblem/uva') },
+  molino: { color: '#4a7a72', rim: '#b9b2a4', art: 'molino', goal: sale('emblem/molino') },
+  perrita: { color: '#7c2f2a', rim: '#d07a42', art: 'perrita', goal: sale('emblem/perrita') },
+  estrella: { color: '#232c55', rim: '#dfb13c', art: 'estrella', goal: sale('emblem/estrella') },
+} satisfies Record<string, Emblem>
+
+/** Marcos del retrato. El de madera lo pone la hoja de estilo; los demás se labran en `ui/labrado/marcos.ts`. */
+export type FrameArt = 'olivo' | 'encaje' | 'forja' | 'claveles'
+export interface Frame extends Prize { art?: FrameArt }
+const FRAMES = {
+  madera: {},
+  olivo: { art: 'olivo', goal: sale('frame/olivo') },
+  encaje: { art: 'encaje', goal: sale('frame/encaje') },
+  forja: { art: 'forja', goal: sale('frame/forja') },
+  claveles: { art: 'claveles', goal: sale('frame/claveles') },
+} satisfies Record<string, Frame>
 
 /** Lo que pasa en la mesa en 3D cuando ganáis algo grande. Se monta en `escena/celebraciones.ts`. */
 const CELEBRATIONS = {
@@ -110,15 +152,15 @@ const PHRASES = {
 /** El título que va bajo tu nombre lo da el último nivel de cada logro con niveles. Se llama como él. */
 const TITLES = Object.fromEntries(FEAT_IDS.filter((id) => featOf(id).levels.length > 1).map((id) => [id, { goal: feat(id, featOf(id).levels.length) }])) as Partial<Record<FeatId, { goal: Goal }>>
 
-export interface PrizeIds { outfit: keyof typeof OUTFITS; felt: keyof typeof FELTS; deck: keyof typeof DECKS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; celebration: keyof typeof CELEBRATIONS; phrase: keyof typeof PHRASES; title: FeatId }
+export interface PrizeIds { outfit: keyof typeof OUTFITS; felt: keyof typeof FELTS; deck: keyof typeof DECKS; back: keyof typeof BACKS; chinos: keyof typeof CHINOS; celebration: keyof typeof CELEBRATIONS; phrase: keyof typeof PHRASES; title: FeatId; emblem: keyof typeof EMBLEMS; frame: keyof typeof FRAMES }
 export type Slot = keyof PrizeIds
-interface Looks { outfit: Prize; felt: Felt; deck: Prize; back: Back; chinos: Chinos; celebration: Prize; phrase: Prize; title: Prize }
+interface Looks { outfit: Prize; felt: Felt; deck: Prize; back: Back; chinos: Chinos; celebration: Prize; phrase: Prize; title: Prize; emblem: Emblem; frame: Frame }
 
 /**
  * Todos los premios, por el sitio donde se llevan puestos. Se guardan por su nombre: se pueden añadir, no renombrar.
  * La pantalla de premios, los ajustes y los avisos salen de aquí.
  */
-export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { outfit: OUTFITS, felt: FELTS, deck: DECKS, back: BACKS, chinos: CHINOS, celebration: CELEBRATIONS, phrase: PHRASES, title: TITLES }
+export const PRIZES: { [S in Slot]: Readonly<Partial<Record<PrizeIds[S], Looks[S]>>> } = { outfit: OUTFITS, felt: FELTS, deck: DECKS, back: BACKS, chinos: CHINOS, celebration: CELEBRATIONS, phrase: PHRASES, title: TITLES, emblem: EMBLEMS, frame: FRAMES }
 export const SLOTS = Object.keys(PRIZES) as Slot[]
 export const idsOf = <S extends Slot>(slot: S): PrizeIds[S][] => Object.keys(PRIZES[slot]) as PrizeIds[S][]
 export const prizeOf = <S extends Slot>(slot: S, id: PrizeIds[S]): Looks[S] => PRIZES[slot][id]!
@@ -135,6 +177,7 @@ export function isMet(goal: Goal | undefined, { daily, feats, ...rest }: Progres
     case 'village': return isDone(rest.tour, goal.id)
     case 'gift': return giftsOf(rest.dossier).some((g) => g.id === goal.id)
     case 'cards': return giftsOf(rest.dossier).some((g) => g.cards)
+    case 'sale': return owns(rest.purse, goal.id)
   }
 }
 
@@ -142,13 +185,15 @@ export const earned = <S extends Slot>(slot: S, p: Progress): PrizeIds[S][] => i
 /** El elegido, si existe y se ha ganado; si no, el primero de los que no hay que ganar. */
 export const worn = <S extends Slot>(slot: S, chosen: string | null, p: Progress): PrizeIds[S] | null =>
   earned(slot, p).find((id) => id === chosen) ?? idsOf(slot).find((id) => !prizeOf(slot, id).goal) ?? null
+/** El título y el emblema se pueden quitar; lo demás siempre lleva algo puesto. */
+export const canTakeOff = (slot: Slot): boolean => idsOf(slot).every((id) => prizeOf(slot, id).goal)
 /** Aspecto del tapete, el reverso o los chinos que se llevan puestos. */
 export const lookOf = <S extends 'felt' | 'back' | 'chinos'>(slot: S, chosen: string, p: Progress): Looks[S] => prizeOf(slot, worn(slot, chosen, p)!)
 
 export interface Won { slot: Slot; id: PrizeIds[Slot] }
-/** Los premios ganados entre dos momentos. De los regalos ya avisa la familia que los da. */
+/** Los premios ganados entre dos momentos. De los regalos ya avisa la familia que los da, y lo comprado se acaba de elegir. */
 export const newPrizes = (before: Progress, after: Progress): Won[] =>
-  SLOTS.flatMap((slot) => { const old = earned(slot, before); return earned(slot, after).filter((id) => !old.includes(id) && !['gift', 'cards'].includes(prizeOf(slot, id).goal?.kind ?? '')).map((id) => ({ slot, id })) })
+  SLOTS.flatMap((slot) => { const old = earned(slot, before); return earned(slot, after).filter((id) => !old.includes(id) && !['gift', 'cards', 'sale'].includes(prizeOf(slot, id).goal?.kind ?? '')).map((id) => ({ slot, id })) })
 /** El próximo tapete que da la racha de retos, si queda alguno. */
 export function nextStreakFelt(p: Progress): { id: PrizeIds['felt']; need: number } | null {
   for (const id of idsOf('felt')) { const { goal } = prizeOf('felt', id); if (goal?.kind === 'streak' && !isMet(goal, p)) return { id, need: goal.need } }

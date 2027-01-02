@@ -4,8 +4,8 @@ import { createServer } from 'vite'
 import { launch } from './browser.mjs'
 
 const OUT = 'src/ui/retratos'
-// `npm run retratos -- atuendos` rehace las muestras de los atuendos en un maniquí.
-const ATUENDOS = process.argv[2] === 'atuendos' ? readdirSync('src/escena/modelos').flatMap((f) => f.match(/^atuendo-(\w+)\.bin$/)?.[1] ?? []) : []
+// `npm run retratos -- atuendos` rehace las muestras de los atuendos en un maniquí; con nombres detrás, solo esas.
+const ATUENDOS = process.argv[2] === 'atuendos' ? readdirSync('src/escena/modelos').flatMap((f) => f.match(/^atuendo-(\w+)\.bin$/)?.[1] ?? []).filter((id) => process.argv.length < 4 || process.argv.includes(id, 3)) : []
 // Sin nombres, todos; `npm run retratos -- ines` rehace solo los que se digan.
 const RASGOS = process.argv[2] === 'rasgos'
 const IDS = ATUENDOS.length || RASGOS ? [] : process.argv.length > 2 ? process.argv.slice(2) : readdirSync('src/escena/modelos').flatMap((f) => f.match(/^jugador-(\w+)\.bin$/)?.[1] ?? []).filter((id) => id !== 'propio')

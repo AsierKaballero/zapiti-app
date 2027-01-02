@@ -11,11 +11,12 @@ import { recordGame } from '../achievements/dossier'
 import { LESSONS } from './lessons'
 import { WORD_IDS } from './words'
 import { earned, idsOf, newPrizes, prizeOf, SLOTS, worn } from './prizes'
+import { NO_PURSE } from '../market/purse'
 
-const none: Progress = { feats: {}, lessons: [], quiz: [], deeds: NO_DEEDS, daily: NO_DAILY, dossier: {}, tour: {}, words: [] }
+const none: Progress = { feats: {}, lessons: [], quiz: [], deeds: NO_DEEDS, daily: NO_DAILY, dossier: {}, tour: {}, words: [], purse: NO_PURSE }
 
 it('se empieza con lo sencillo puesto y sin título', () => {
-  expect(SLOTS.map((slot) => earned(slot, none))).toEqual([['propio'], ['verde'], ['comun'], ['rombos'], ['laton'], ['aplauso'], ['nuestra'], []])
+  expect(SLOTS.map((slot) => earned(slot, none))).toEqual([['propio'], ['verde'], ['comun'], ['rombos'], ['laton'], ['aplauso'], ['nuestra'], [], [], ['madera']])
   expect(worn('title', 'farol', none)).toBeNull()
 })
 
@@ -50,10 +51,10 @@ it('todo premio y todo logro con niveles tiene su nombre en cada idioma', () => 
   expect(idsOf('title')).toEqual(FEAT_IDS.filter((id) => featOf(id).levels.length > 1))
 })
 
-it('cada atuendo tiene su malla y su muestra, y se gana con un logro', () => {
+it('cada atuendo tiene su malla y su muestra, y se gana con un logro o se compra', () => {
   for (const id of idsOf('outfit').slice(1)) {
     expect(existsSync(`src/escena/modelos/atuendo-${id}.bin`) && existsSync(`src/ui/atuendos/${id}.webp`), id).toBe(true)
-    expect(['feat', 'milestone'], id).toContain(prizeOf('outfit', id).goal?.kind)
+    expect(['feat', 'milestone', 'sale'], id).toContain(prizeOf('outfit', id).goal?.kind)
   }
 })
 

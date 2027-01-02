@@ -5,14 +5,8 @@ import { optionsOf, randomTraits, START, SWATCHES, TRAITS } from '/src/profile/t
 window.retrato = (id, gesto, atuendo, rasgos) => retrata(id, atuendo ?? null, gesto, rasgos ?? null)
 /** El atuendo en un maniquí de madera: un cuerpo sin cara ni pelo. */
 window.maniqui = async (atuendo) => {
-  const e = new Estudio(320, 352, 'medio'), j = await Jugador.crea('ovidio', e.mats, { atuendo }), madera = [.62, .40, .22]
-  e.escena.add(j.root); j.sinPiernas(); j.gesto('ojos'); j.posa()
-  for (const m of [...j.brows, ...Object.values(j.mouths), ...j.eyes.flatMap((o) => [o.spin, o.lid.children[1]])]) m.visible = false
-  j.eyes[0].low.material.color.setRGB(...madera); e.escena.traverse((m) => { m.receiveShadow &&= m.material !== e.mats.skin })
-  e.escena.traverse((m) => {
-    if (m.material === e.mats.hair) m.visible = false
-    if (m.material === e.mats.skin) { const c = m.geometry.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, ...madera); c.needsUpdate = true }
-  })
+  const e = new Estudio(320, 352, 'medio'), j = await Jugador.crea('ovidio', e.mats, { atuendo })
+  e.escena.add(j.root); j.maniqui(e.mats); e.escena.traverse((m) => { m.receiveShadow &&= m.material !== e.mats.skin })
   const url = e.foto(320, 352); e.cierra(); return url
 }
 /** La cara de partida con un solo rasgo cambiado, de cerca. */

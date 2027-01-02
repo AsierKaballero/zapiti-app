@@ -190,6 +190,18 @@ export class Jugador {
   posa() { this.reposo = true; this.t = 0; this.blink = 99; for (let i = 0; i < 90; i++) { this.sac = { x: 0, y: 0, n: 9 }; this.update(.04) } }
   /** Las piernas van sentadas: en un plano corto, las rodillas asoman por abajo. */
   sinPiernas() { this.piernas.visible = false }
+  /** Lo deja en un maniquí de madera, sin cara ni pelo, para enseñar la ropa. */
+  maniqui(mats: Materiales) {
+    const madera = [.62, .40, .22] as const
+    this.sinPiernas(); this.gesto('ojos'); this.posa()
+    for (const m of [...this.brows, ...Object.values(this.mouths), ...this.eyes.flatMap((o) => [o.spin, o.lid.children[1]])]) m.visible = false
+    this.root.traverse((o) => {
+      const m = o as T.Mesh
+      if (m.material === mats.hair) m.visible = false
+      if (m.material === mats.skin) { const c = m.geometry.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, ...madera); c.needsUpdate = true }
+    })
+    for (const o of this.eyes) ((o.low as T.Mesh).material as T.MeshToonMaterial).color.setRGB(...madera)
+  }
   /** Vuelve a parpadear después de posar. */
   parpadea() { this.blink = 1.5 }
   /** Libera la memoria de la gráfica. Los materiales son de quien lo creó, menos los de los ojos. */

@@ -16,6 +16,7 @@
     "baraja": "node scripts/baraja.mjs",
     "cuaderno": "node scripts/cuaderno.mjs",
     "escenarios": "node scripts/escenarios.mjs",
+    "mercado": "node scripts/mercado.mjs",
     "recuerdos": "node scripts/recuerdos.mjs",
     "frases-fala": "node scripts/frases-fala.mjs",
     "guardado": "node scripts/guardado.mjs"

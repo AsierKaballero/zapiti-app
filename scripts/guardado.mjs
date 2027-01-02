@@ -105,6 +105,20 @@ if (await page.$('a[href="#/gira"]')) {
 await play(async () => { const s = (await read('game'))?.state; return s?.handNumber >= 2 && s.phase === 'jugar' && s.hand.cards[0].length === 2 })
 await page.goto(`${url}#/reglas`)
 
+// Una compra en el mercado, donde lo haya: un emblema, puesto, con lo que pagan las dos primeras divisiones.
+await open('mercado')
+if (await page.$('.stalls')) {
+  const settings = await read('settings')
+  await put('settings', { ...settings, testing: false })
+  await put('ranking', { ...(await read('ranking')), best: 'bronce-1' })
+  await page.reload()
+  await open('mercado/forja')
+  await page.locator('.goods button', { hasText: 'Trucha' }).click()
+  await page.getByRole('button', { name: 'Comprar' }).click()
+  await page.getByRole('button', { name: 'Ponérmelo' }).click()
+  await page.goto(`${url}#/reglas`)
+}
+
 const saved = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('zapiti.v1.')).sort().map((k) => [k.slice('zapiti.v1.'.length), JSON.parse(localStorage.getItem(k))])))
 writeFileSync(file, `${JSON.stringify(saved)}\n`)
 console.log(file, Object.keys(saved).join(' '))

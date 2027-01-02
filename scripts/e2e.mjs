@@ -53,11 +53,11 @@ async function lessons() {
 async function pages() {
   for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }], ['horizontal', sizes.horizontal]]) {
     const page = await open(viewport, label)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'guiada', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena', 'gira']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'guiada', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena', 'gira', 'mercado', 'mercado/ropa', 'mercado/mesa']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${label}: /${path} no desborda`)
-      await shot(page, `${label}-${path || 'inicio'}`)
+      await shot(page, `${label}-${path.replace('/', '-') || 'inicio'}`)
     }
     await page.goto(`${url}#/reglas`)
     for (const t of ['Cartas', 'Señas', 'Arrayar']) { await page.getByRole('tab', { name: t }).click(); await shot(page, `${label}-reglas-${t}`) }
@@ -67,7 +67,7 @@ async function pages() {
 
 /** Los textos cambian de largo con el idioma: ninguna pantalla puede desbordar. */
 /** Las pantallas que se recorren en cada idioma. */
-const PAGES = ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'guiada', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena', 'gira']
+const PAGES = ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'guiada', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena', 'gira', 'mercado', 'mercado/ropa', 'mercado/mesa']
 async function languages() {
   for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
     const page = await open({ width: 320, height: 640 }, id, tag)
@@ -799,7 +799,7 @@ async function achievements(label, viewport) {
   const prize = (name) => page.locator('.prizes li', { has: page.locator('strong').getByText(name, { exact: true }) })
   check((await prize('Plata').locator('button').count()) === 0 && (await prize('Plata').textContent()).includes('Mano cara, nivel II'), `${label}: un premio sin ganar dice cómo se consigue`)
   for (const name of ['Noche', 'Bellota', 'Canto de río', 'Farolero mayor']) await prize(name).getByRole('button').click()
-  check((await page.locator('.prizes [aria-pressed=true]').count()) === 8, `${label}: se lleva uno de cada`)
+  check((await page.locator('.prizes [aria-pressed=true]').count()) === 9, `${label}: se lleva uno de cada`)
   check(!(await overflow(page)), `${label}: los premios no desbordan`)
   await shot(page, `logros-${label}-premios`)
   await page.goto(`${url}#/`)
@@ -835,6 +835,47 @@ async function victory() {
   check((await page.textContent('.bubble.own').catch(() => '')) === 'Hoixhi gañamus nos', 'victoria: dices la frase elegida')
   check(!(await overflow(page)), 'victoria: el final no desborda')
   await shot(page, 'victoria')
+  await page.context().close()
+}
+
+/** El mercado: cobrar sin buscarlo, ahorrar, comprar, ponérselo y verlo puesto. */
+async function market(label, viewport) {
+  const page = await open(viewport, `mercado ${label}`)
+  const put = (key, value) => page.evaluate(([k, v]) => localStorage.setItem(`zapiti.v1.${k}`, JSON.stringify(v)), [key, value])
+  const saved = (key) => page.evaluate((k) => JSON.parse(localStorage.getItem(`zapiti.v1.${k}`) ?? 'null'), key)
+  const funds = async () => Number((await page.getAttribute('.purse', 'aria-label')).replace(/\D/g, ''))
+  // Un jugador de antes de que hubiera mercado, ya en Bronce I: cobra lo suyo al abrir.
+  await put('ranking', { rating: 910, best: 'bronce-1', matches: [] })
+  await page.reload()
+  check(await appears(page.locator('.pay-notice', { hasText: '+60' })), `${label}: al abrir se cobran las ligas ya alcanzadas`)
+  await shot(page, `mercado-${label}-cobro`)
+  await page.reload()
+  await page.click('a[href="#/mercado"]')
+  await page.waitForSelector('.stalls')
+  check((await funds()) === 60 && !(await page.locator('.pay-notice p').count()), `${label}: y no se cobran dos veces`)
+  await page.click('a[href="#/mercado/ropa"]')
+  await page.locator('.goods button', { hasText: 'Herrero' }).click()
+  check((await page.textContent('.sheet .price')).includes('Oro') && !(await page.getByRole('button', { name: 'Comprar' }).count()), `${label}: lo de otra liga se enseña, pero no se vende`)
+  await page.getByRole('button', { name: 'Ahorrar para esto' }).click()
+  check(!(await overflow(page)), `${label}: el artículo de cerca no desborda`)
+  await shot(page, `mercado-${label}-ahorrar`)
+  await page.goto(`${url}#/mercado`)
+  check(await appears(page.locator('.wish', { hasText: 'Herrero' })), `${label}: la plaza recuerda para qué ahorras`)
+  await page.goto(`${url}#/mercado/forja`)
+  await page.locator('.goods button', { hasText: 'Trucha' }).click()
+  await page.getByRole('button', { name: 'Comprar' }).click()
+  await page.getByRole('button', { name: 'Ponérmelo' }).click()
+  check((await saved('settings')).emblem === 'trucha' && Object.keys((await saved('purse')).bought).join() === 'emblem/trucha', `${label}: con lo de dos divisiones se compra un emblema y se pone`)
+  await shot(page, `mercado-${label}-comprado`)
+  await page.goto(`${url}#/mercado`)
+  await page.waitForSelector('.stalls')
+  check((await funds()) === 0, `${label}: y se descuenta`)
+  await page.click('.purse')
+  check((await page.locator('.ways a').count()) === 5 && !(await overflow(page)), `${label}: la bolsa dice cómo ganar más`)
+  await shot(page, `mercado-${label}-bolsa`)
+  await page.goto(`${url}#/perfil`)
+  check(await appears(page.locator('.emblem').first()), `${label}: el emblema se ve en el perfil`)
+  await shot(page, `mercado-${label}-perfil`)
   await page.context().close()
 }
 
@@ -927,7 +968,7 @@ async function profile(label, viewport) {
   const plain = await page.locator('.me-card > .frame .portrait').getAttribute('src')
   await page.locator('dialog .prizes button', { hasText: 'Pastor' }).click(); await page.waitForSelector('.figura[data-lista="ovidio pastor"]', { timeout: 30000 })
   await page.waitForFunction((src) => document.querySelector('.me-card > .frame .portrait').getAttribute('src') !== src, plain, { timeout: 30000 })
-  check((await page.locator('dialog .prizes li').count()) === 11, `${label}: el vestuario enseña los atuendos y su ropa`)
+  check((await page.locator('dialog .prizes li').count()) === 15, `${label}: el vestuario enseña los atuendos y su ropa`)
   check(!(await overflow(page)), `${label}: el vestuario cabe`); await shot(page, `perfil-${label}-vestuario`)
   // Sus rasgos: se ven encima del atuendo y se recuerdan.
   const trait = async (tab, group, name) => { await page.getByRole('tab', { name: tab }).click(); await page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click() }
@@ -1073,6 +1114,7 @@ const suites = {
   'logros-movil': () => achievements('movil', sizes.movil), 'logros-pequeno': () => achievements('pequeno', sizes.pequeno),
   'perfil-movil': () => profile('movil', sizes.movil), 'perfil-pequeno': () => profile('pequeno', sizes.pequeno),
   'expresiones-movil': () => expressions('movil', sizes.movil), 'expresiones-pequeno': () => expressions('pequeno', sizes.pequeno),
+  'mercado-movil': () => market('movil', sizes.movil), 'mercado-pequeno': () => market('pequeno', sizes.pequeno),
   'gira-movil': () => tour('movil', sizes.movil), 'gira-pequeno': () => tour('pequeno', sizes.pequeno),
   guardado: oldSaves, prueba: testing, gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'guiada-movil': () => guided('movil', sizes.movil), 'guiada-pequeno': () => guided('pequeno', sizes.pequeno),

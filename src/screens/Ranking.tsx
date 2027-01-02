@@ -9,6 +9,7 @@ import { worn } from '../content/prizes'
 import { useStored } from '../storage/useStored'
 import { useUnlocked } from '../storage/useUnlocked'
 import { Icon, Page } from '../ui/bits'
+import { MyEmblem } from '../ui/Emblem'
 import { LeagueBadge } from '../ui/LeagueBadge'
 import { StreakPanel } from './DailyStreak'
 import { Standing } from './Standing'
@@ -54,7 +55,7 @@ export function Ranking() {
       <section>
         <h2>{t.ranking.ladder}</h2>
         <p>{t.ranking.place(place)}{above && `. ${t.ranking.toPass(above.rating - ranking.rating + 1, above.name)}`}</p>
-        <ol className="ladder">{rows.map((r, i) => <li key={r.name + i} className={r.you ? 'you' : ''}><span>{i + 1}</span><LeagueBadge tier={r.you ? tier : tierAt(r.rating)} /><strong>{r.name}{r.you && title && <small>{t.prizes.names.title[title]}</small>}</strong><b>{r.rating}</b></li>)}</ol>
+        <ol className="ladder">{rows.map((r, i) => <li key={r.name + i} className={r.you ? 'you' : ''}><span>{i + 1}</span><LeagueBadge tier={r.you ? tier : tierAt(r.rating)} /><strong>{r.name}{r.you && <> <MyEmblem /></>}{r.you && title && <small>{t.prizes.names.title[title]}</small>}</strong><b>{r.rating}</b></li>)}</ol>
         <p className="note">{t.ranking.note}</p>
       </section>
       {ranking.matches.length > 0 ? (

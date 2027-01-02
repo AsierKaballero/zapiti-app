@@ -5,7 +5,7 @@ type Varieties = 'L' | 'M' | 'V' | 'LM' | 'LV' | 'MV' | 'LMV'
  * - un número es la página del «Diccionariu de A Fala» (M. Valeš, CIDLeS, 2021) con su lema; las conjugaciones, pp. 290-327;
  * - `2022`, palabra que solo está en la segunda edición, la web de noviembre de 2022;
  * - `ortografía`, la «Ortografía de A Fala» (Asociación Cultural A Nosa Fala, 2017);
- * - `juego`, nombres propios y del Zápiti que se dejan como están.
+ * - `juego`, nombres propios y del Zápiti que se dejan como están, y «pirritas», la moneda del mercado.
  */
 type Source = number | '2022' | 'ortografía' | 'juego'
 
@@ -103,6 +103,7 @@ export const GLOSSARY: Record<string, readonly [lemma: string, varieties: Variet
   boas: ['bo', 'LMV', 67],
   boda: ['boda', 'LV', 68],
   boiga: ['boiga', 'M', 68],
+  bolsa: ['bolsa', 'LMV', '2022'],
   borral: ['borral', 'LMV', 69],
   bos: ['bo', 'LMV', 67],
   botón: ['botón', 'LMV', 69],
@@ -111,6 +112,8 @@ export const GLOSSARY: Record<string, readonly [lemma: string, varieties: Variet
   cabalu: ['cabalu', 'LMV', 71],
   cabalus: ['cabalu', 'LMV', 71],
   cabeza: ['cabeza', 'LMV', 71],
+  cera: ['cera', 'LMV', '2022'],
+  compral: ['compral', 'LMV', '2022'],
   cáceres: ['cáceres', 'LMV', 'juego'],
   café: ['café', 'LMV', 73],
   calau: ['calal', 'LMV', 73],
@@ -230,6 +233,8 @@ export const GLOSSARY: Record<string, readonly [lemma: string, varieties: Variet
   cuñocíu: ['cuñocel', 'V', 104],
   d: ['d', 'LMV', 'juego'],
   da: ['da', 'LMV', 'ortografía'],
+  domingu: ['domingu', 'V', '2022'],
+  dumingu: ['dumingu', 'LM', '2022'],
   dá: ['dal', 'LMV', 105],
   dal: ['dal', 'LMV', 105],
   dápiti: ['dápiti', 'M', 105],
@@ -304,6 +309,13 @@ export const GLOSSARY: Record<string, readonly [lemma: string, varieties: Variet
   dueñu: ['dueñu', 'LMV', 121],
   duración: ['duración', 'LMV', 121],
   dus: ['du', 'LV', 'ortografía'],
+  granitu: ['granitu', 'LMV', '2022'],
+  mercau: ['mercau', 'LMV', '2022'],
+  mimbri: ['mimbri', 'LMV', '2022'],
+  pirrita: ['pirritas', 'LMV', 'juego'],
+  pirritas: ['pirritas', 'LMV', 'juego'],
+  trucha: ['trucha', 'LV', '2022'],
+  truta: ['truta', 'M', '2022'],
   é: ['sel', 'LMV', 257],
   ei: ['ei', 'LMV', 122],
   ejercicius: ['ejerciciu', 'MV', 122],
