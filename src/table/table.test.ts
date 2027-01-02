@@ -144,6 +144,10 @@ describe('ritmo y conversación', () => {
     expect(rate(2500)).toBeGreaterThan(rate(300) + 0.2)
   })
 
+  it('el aviso se ve al soltar la seña, por mucho que la hayas mantenido', () => {
+    for (let seed = 0; seed < 30; seed++) expect(sign(seed, 3900).after.some((x) => x.senaReply && !x.mySena)).toBe(true)
+  })
+
   it('asiente si le miras y, si no, te lo dice', () => {
     const all = (look: 2 | null) => Array.from({ length: 30 }, (_, seed) => sign(seed, 3000, look).after).filter((a) => a.some((s) => s.senaReply === 'vista'))
     const looked = all(2), away = all(null)
