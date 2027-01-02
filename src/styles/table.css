@@ -141,3 +141,8 @@
 .table:not(.en3d) :is([data-express='aplauso'], [data-express='mesa']) .portrait { animation: rie .16s 8 alternate; }
 .table:not(.en3d) :is([data-express='saludo'], [data-express='gracias']) .portrait { animation: nod .55s 2; }
 .table:not(.en3d) [data-express='hombros'] .portrait { animation: encoge .5s 2 alternate ease-out; } @keyframes encoge { to { transform: translateY(5px) scaleX(1.05); } }
+/* Partida guiada: lo que dice el guía y el aro que señala lo que toca pulsar. */
+.coach { display: grid; gap: 1px; font-size: 1rem; line-height: 1.35; } .coach > strong { color: var(--oro); font-size: .84rem; } .coach p strong { color: #ffd479; }
+.brief:has(.coach) { background: #2a180ff2; padding: 8px 14px; }
+.cue { position: fixed; z-index: 20; border-radius: 16px; pointer-events: none; box-shadow: 0 0 0 3px var(--oro), 0 0 18px 4px #ffd47999; animation: cue 1s infinite alternate ease-in-out; } @keyframes cue { to { box-shadow: 0 0 0 5px var(--oro), 0 0 26px 9px #ffd479bb; } }
+.hand-end .lesson-line { grid-column: 1 / -1; font-size: 1rem; line-height: 1.4; color: #fff; }

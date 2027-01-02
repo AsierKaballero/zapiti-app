@@ -9,6 +9,7 @@
 | `src/table` | Mesa: turnos, tiempos, miradas, señas y voz | `engine`, `ai`, `history` |
 | `src/history` | Registro de cada mano, reconstrucción, valoración y archivo de partidas | `engine`, `ai` |
 | `src/challenge` | Reto diario: manos preparadas, solución y avance | `engine`, `ai`, `history` |
+| `src/guide` | Primera partida guiada: manos preparadas, qué decir en cada momento y avance | `engine`, `ai`, `history` |
 | `src/achievements` | Fichas de los rivales, logros, marcas y avance del jugador | `engine`, `history`, `scorebook`, `content`, tipos |
 | `src/sound` | Sonidos generados y vibración | nada |
 | `src/profile` | Lo que el jugador enseña en su perfil | `achievements`, tipos |
@@ -82,6 +83,8 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 **El ambiente solo reacciona a lo público.** `src/table/mood.ts` saca la tensión, la carta brillante y el final de la vista del jugador. La escena y el sonido leen de ahí, así que el entorno no puede revelar cartas.
 
 **El reto diario sale de la fecha.** `src/challenge/daily.ts` busca con una semilla del día tres manos con solución y `solver.ts` comprueba que se pueda acertar con lo que se ve. No hace falta servidor y sale igual en todos los móviles. Cambiar el motor o los bots puede cambiar el reto del día. Los premios (`src/content/prizes.ts`) se deducen del avance guardado. El día suma a la racha con al menos una mano conseguida, y repetirlas (`reto/repetir/N`) no guarda nada.
+
+**La primera partida guiada son datos.** `GUIDE` (`src/guide/hands.ts`) lleva siete manos preparadas, cada una con sus cartas, los botones que enseña la mesa (`controls`), lo que dice el guía según cómo va la mano (`coach`) y si se ha hecho lo que enseñaba (`learnt`). Se juega en la mesa de siempre: `Guide.tsx` le pasa esos botones y `Cue` rodea lo que toca pulsar buscándolo por `data-card`, `data-seat`, `data-control` y `data-sena`, así que mover los botones de sitio no la rompe. Una prueba recorre todas las jugadas posibles y comprueba que, haciendo caso, se gana siempre. No cuenta para el ranking ni para las fichas. Una mano nueva es una entrada en `GUIDE` y sus textos.
 
 **El momento clave es un resumen del registro.** `src/history/moment.ts` elige uno por mano y dice desde qué paso se puede repetir. La repetición es otra `LocalTable` y no puntúa.
 

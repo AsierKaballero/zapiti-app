@@ -11,6 +11,7 @@ import { completeWins, type PlaceWins, type Variant } from '../content/places'
 import type { PrizeIds } from '../content/prizes'
 import type { WordId } from '../content/words'
 import type { GameState } from '../engine'
+import { NO_GUIDE, type GuideState } from '../guide/hands'
 import type { ArchivedGame } from '../history/archive'
 import type { HandLog } from '../history/log'
 import type { LocaleId } from '../i18n'
@@ -71,6 +72,8 @@ export interface Schema {
   games: ArchivedGame[]
   /** Reto diario: avance, racha y mano a medias. */
   daily: DailyState
+  /** Primera partida guiada: por qué mano va y con cuántos chinos. */
+  guide: GuideState
   /** Lo averiguado de cada personaje y los logros por jugadas. */
   dossier: DossierState
   feats: FeatState
@@ -97,6 +100,7 @@ export const DEFAULTS: Schema = {
   game: null,
   games: [],
   daily: NO_DAILY,
+  guide: NO_GUIDE,
   dossier: {},
   feats: {},
   words: [],

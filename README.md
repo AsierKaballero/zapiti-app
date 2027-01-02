@@ -5,6 +5,7 @@ App web para aprender y jugar al **Zápiti**, el juego de cartas tradicional de 
 ## Qué incluye la prueba de concepto
 
 - **Aprender**: ocho lecciones interactivas con ejercicios que cambian cada vez.
+- **Primera partida guiada**: siete manos preparadas en la mesa de verdad. Cada una añade una sola cosa y señala qué tocar.
 - **Jugar**: partidas 2 contra 2 con bots de cuatro niveles (Aprendiz, Parroquiano, Maestro y Experto), a elegir para cada jugador de la mesa.
 - **53 personajes, cada uno con su manera de jugar**: prudentes, equilibrados, lanzados, faroleros y cazadores de señas, cada uno con un gesto y una frase que le delatan, algunas en A Fala. En las ligas bajas se les nota; en las altas, casi nunca. En Bronce te enfrentas a los más fáciles y los complicados van apareciendo al subir de liga.
 - **Señas con riesgo**: solo ves las de la persona a la que miras. Si cazas la de un rival, puedes contársela a tu compañero. La tuya dura lo que la mantienes: tu compañero tiene que verla, y te lo confirma, pero los rivales también pueden cazarla.

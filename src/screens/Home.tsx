@@ -8,11 +8,12 @@ import { castOf, CHARACTERS } from '../content/characters'
 import { isUnlocked, seatCast } from '../content/neighbours'
 import { placeFor, type Variant } from '../content/places'
 import { createGame, createRandom, FORMATS, randomSeed, type FormatId } from '../engine'
+import { isGuideDone } from '../guide/hands'
 import { archiveGame } from '../history/archive'
 import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
 import { skillsFor, tierOf } from '../ranking/leagues'
-import { matchWeight, recordMatch } from '../ranking/ranking'
+import { matchWeight, playedIn, recordMatch } from '../ranking/ranking'
 import { useAvatar } from '../storage/useAvatar'
 import { useStored } from '../storage/useStored'
 import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
@@ -23,6 +24,7 @@ import { MyPortrait } from '../ui/MyPortrait'
 import { Retrato } from '../ui/Retrato'
 import { isPursued, pinnedLine } from './pinned'
 import { DailyCard } from './DailyStreak'
+import { GuideInvite } from './Guide'
 import { PlacePicker } from './PlacePicker'
 
 const SEATS = [[1, 'partner'], [0, 'right'], [2, 'left']] as const
@@ -49,6 +51,7 @@ export function Home({ invited }: { invited?: string }) {
   const skills = chosen ?? skillsFor(tier)
   const [format, setFormat] = useState<FormatId>('chica')
   const [place, setPlace] = useState<Variant | null>(null)
+  const [guide] = useStored('guide')
   const [leaving, setLeaving] = useState(false)
 
   const start = () => {
@@ -81,6 +84,7 @@ export function Home({ invited }: { invited?: string }) {
       </header>
       <div className="page">
         <DailyCard />
+        {!game && !playedIn(ranking.totals) && !isGuideDone(guide) && <GuideInvite />}
         {game ? (
           <section className="panel resume">
             <div className="cast">{castOf(game).map((c) => <Retrato key={c.id} who={c} />)}</div>

@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/useI18n'
 import { Daily, DailyRepeat, DailyTable } from '../screens/Daily'
 import { Cupboard } from '../screens/Cupboard'
 import { Families } from '../screens/Families'
+import { Guide, GuideTable } from '../screens/Guide'
 import { History } from '../screens/History'
 import { Home } from '../screens/Home'
 import { Learn, LessonScreen } from '../screens/Learn'
@@ -38,6 +39,7 @@ export function App() {
   if (path === 'mesa') return <Table />
   if (path === 'reto' && param === 'mesa') return <DailyTable />
   if (path === 'reto' && param === 'repetir') return <DailyRepeat key={extra} index={Number(extra) - 1} />
+  if (path === 'guiada' && param === 'mano') return <GuideTable key={extra} only={extra ? Number(extra) - 1 : null} />
   if (path === 'leccion') return <LessonScreen key={param} id={param} />
   if (path === 'repaso') return <Review key={param} id={param} />
   return (
@@ -51,6 +53,7 @@ export function App() {
 function screen(path: string, param: string, extra: string) {
   switch (path) {
     case 'reto': return <Daily />
+    case 'guiada': return <Guide />
     case 'aprender': return <Learn />
     case 'logros': return <Achievements tab={param} />
     case 'cuaderno': return <Notebook tab={param} />

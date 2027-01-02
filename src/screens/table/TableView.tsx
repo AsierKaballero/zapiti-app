@@ -7,6 +7,7 @@ import type { CharacterSpec } from '../../content/characters'
 import type { Variant } from '../../content/places'
 import { lookOf, worn } from '../../content/prizes'
 import { styleOf } from '../../content/styles'
+import type { ControlId } from '../../guide/hands'
 import type { HandLog } from '../../history/log'
 import { cardWithArticle } from '../../i18n'
 import { useI18n } from '../../i18n/useI18n'
@@ -50,7 +51,11 @@ interface Props {
   /** Bajo lo que vale la mano: reparto, número de reto… */
   note?: string | null
   /** Aviso sobre las cartas mientras se juega. */
-  brief?: string | null
+  brief?: ReactNode
+  /** Botones que se enseñan. Sin decirlo, todos. */
+  controls?: readonly ControlId[]
+  /** Falso si lo que pasa no debe apuntarse en las fichas de los personajes. */
+  counts?: boolean
   /** Se ha pedido un consejo. */
   onAdvice?: () => void
   /** Qué se enseña al acabar una mano. */
@@ -61,7 +66,7 @@ interface Props {
  * La mesa tal como se ve y se toca. No sabe si es una partida o un reto: quien la usa
  * guarda el avance y decide qué viene después de cada mano.
  */
-export function TableView({ table, skills, cast, place, note, brief, onAdvice, end }: Props) {
+export function TableView({ table, skills, cast, place, note, brief, controls, counts = true, onAdvice, end }: Props) {
   const [settings] = useStored('settings')
   const progress = useUnlocked()
   const { t } = useI18n()
@@ -119,7 +124,7 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
     setTray(null)
     setPractice({ story: from, table: new LocalTable({ skills, styles: stylesOf(cast), seed: view.handNumber + at + Math.floor(performance.now()), pace: settings.pace, resume: from.steps[at].before, log: [{ ...from.log, events: from.log.events.slice(0, at - 1) }] }) })
   }
-  const { dossier, news } = useDossier(snap, story, cast, !practice)
+  const { dossier, news } = useDossier(snap, story, cast, counts && !practice)
   const lines = <StoryLines story={story} cast={cast} news={practice ? [] : news} />
   const ids = useMemo(() => cast.map((c) => ({ id: c.id, tell: styleOf(c).tell, humor: styleOf(c).family })), [cast])
 
@@ -146,9 +151,9 @@ export function TableView({ table, skills, cast, place, note, brief, onAdvice, e
 
       <section className="mine">
         {!over && practice && <p className="brief">{t.moment.practice}</p>}
-        {!over && !practice && brief && <p className="brief">{brief}</p>}
+        {!over && !practice && brief && <div className="brief">{brief}</div>}
         {!over && <div className="status-row"><Status snap={snap} names={names} bets={bets} />{snap.waiting && <button className="chip" onClick={() => active.send({ type: 'hurry' })}>{snap.waiting === 'senas' ? t.table.ready : t.table.speedUp}<Icon name="adelante" /></button>}</div>}
-        {!over ? <Controls snap={snap} bets={bets} table={active} tray={tray} setTray={setTray} partner={cast[1]} names={names} easy={skills[1] === 'aprendiz'} onTip={allowed(settings.tips, topRival(skills) === 'aprendiz') ? askTip : undefined} tip={tip?.at === moment ? tip.text : null} />
+        {!over ? <Controls snap={snap} bets={bets} table={active} tray={tray} setTray={setTray} partner={cast[1]} names={names} easy={skills[1] === 'aprendiz'} onTip={allowed(settings.tips, topRival(skills) === 'aprendiz') ? askTip : undefined} tip={tip?.at === moment ? tip.text : null} shows={(id) => !controls || controls.includes(id)} />
           : practice ? (
             <div className={`hand-end ${view.result!.winner === 0 ? 'us' : 'them'}`} role="status">
               <h2>{view.result!.winner === 0 ? t.table.pointsUs(view.result!.points) : view.result!.winner === 1 ? t.table.pointsThem(view.result!.points) : t.table.noHand}</h2>

@@ -6,14 +6,15 @@ import { BETS, isHonest, MAX_BET, SENAS, stakeAt, type SenaId } from '../../engi
 import { useI18n } from '../../i18n/useI18n'
 import type { TableClient, TableSnapshot } from '../../table'
 import { Icon } from '../../ui/bits'
+import type { ControlId } from '../../guide/hands'
 import { TalkTray } from './TalkTray'
 import { tellOf } from './voice'
 
 export type Tray = 'senas' | 'hablar' | null
 
-interface Props { snap: TableSnapshot; bets: readonly BetText[]; table: TableClient; tray: Tray; setTray: (t: Tray) => void; partner: CharacterSpec; names: readonly string[]; /** Con un compañero aprendiz basta un toque para hacer una seña. */ easy: boolean; onTip?: () => void; tip: string | null }
+interface Props { snap: TableSnapshot; bets: readonly BetText[]; table: TableClient; tray: Tray; setTray: (t: Tray) => void; partner: CharacterSpec; names: readonly string[]; /** Con un compañero aprendiz basta un toque para hacer una seña. */ easy: boolean; onTip?: () => void; tip: string | null; /** Qué botones se enseñan; los de contestar salen siempre. */ shows: (id: ControlId) => boolean }
 
-export function Controls({ snap, bets, table, tray, setTray, partner, names, easy, onTip, tip }: Props) {
+export function Controls({ snap, bets, table, tray, setTray, partner, names, easy, onTip, tip, shows }: Props) {
   const { t } = useI18n()
   const { view } = snap
   const { legal, pending } = view
@@ -30,24 +31,24 @@ export function Controls({ snap, bets, table, tray, setTray, partner, names, eas
       {tip && <p className="tip">{tip}</p>}
       {tray === 'senas' && <SenaTray table={table} mine={(s) => isHonest(s, view.cards)} easy={easy} onDone={() => setTray(null)} />}
       {tray === 'hablar' && <TalkTray snap={snap} table={table} partner={partner} names={names} onDone={() => setTray(null)} />}
-      {answering && latest && <div className="tells"><button className="chip" title={t.table.tellHint(partner.name)} onClick={() => tell(latest)}><Icon name="voz" />{tellOf(t, latest, names)}</button></div>}
-      <div className={`controls ${answering ? 'answering' : ''}`}>
+      {answering && latest && shows('hablar') && <div className="tells"><button className="chip" title={t.table.tellHint(partner.name)} onClick={() => tell(latest)}><Icon name="voz" />{tellOf(t, latest, names)}</button></div>}
+      {(answering || shows('apuesta') || shows('senas') || shows('hablar') || (onTip && shows('consejo'))) && <div className={`controls ${answering ? 'answering' : ''}`}>
         {answering && pending ? (
           <>
-            <button className="act gold" onClick={() => table.send({ type: 'answer', answer: 'quiero' })}>{t.table.quiero}<small>{t.table.atStake(BETS[pending.level])}</small></button>
+            <button data-control="quiero" className="act gold" onClick={() => table.send({ type: 'answer', answer: 'quiero' })}>{t.table.quiero}<small>{t.table.atStake(BETS[pending.level])}</small></button>
             <button className="act" onClick={() => table.send({ type: 'answer', answer: 'no-quiero' })}>{t.table.noQuiero}<small>{t.table.giveUp(stakeAt(view, pending.level - 1))}</small></button>
             {legal.raise && <button className="act red" onClick={() => table.send({ type: 'answer', answer: 'subir' })}>{bets[pending.level + 1].name}<small>{t.table.atStake(BETS[pending.level + 1])}</small></button>}
             <button className="act" onClick={() => table.send({ type: 'delegate' })}>{t.table.quieres}<small>{partner.name}</small></button>
           </>
         ) : (
           <>
-            <button className="act red" title={t.table.betHint(BETS[next], view.stake)} disabled={!legal.bet || !snap.canAct} onClick={() => table.send({ type: 'bet' })}>{bets[next].name}</button>
-            <button className="act" aria-expanded={tray === 'senas'} onClick={() => setTray(tray === 'senas' ? null : 'senas')}><Icon name="ojo" />{t.table.senaButton}</button>
-            <button className="act" aria-expanded={tray === 'hablar'} onClick={() => setTray(tray === 'hablar' ? null : 'hablar')}><Icon name="voz" />{t.table.talk}{snap.tellable.length > 0 && <span className="badge" role="img" aria-label={t.table.tellHint(partner.name)}>{snap.tellable.length}</span>}</button>
+            {shows('apuesta') && <button data-control="apuesta" className="act red" title={t.table.betHint(BETS[next], view.stake)} disabled={!legal.bet || !snap.canAct} onClick={() => table.send({ type: 'bet' })}>{bets[next].name}</button>}
+            {shows('senas') && <button data-control="senas" className="act" aria-expanded={tray === 'senas'} onClick={() => setTray(tray === 'senas' ? null : 'senas')}><Icon name="ojo" />{t.table.senaButton}</button>}
+            {shows('hablar') && <button className="act" aria-expanded={tray === 'hablar'} onClick={() => setTray(tray === 'hablar' ? null : 'hablar')}><Icon name="voz" />{t.table.talk}{snap.tellable.length > 0 && <span className="badge" role="img" aria-label={t.table.tellHint(partner.name)}>{snap.tellable.length}</span>}</button>}
           </>
         )}
-        {onTip && <button className="act square" aria-label={t.table.tip} disabled={!(answering || (legal.play && snap.canAct))} onClick={onTip}><Icon name="idea" /></button>}
-      </div>
+        {onTip && shows('consejo') && <button className="act square" aria-label={t.table.tip} disabled={!(answering || (legal.play && snap.canAct))} onClick={onTip}><Icon name="idea" /></button>}
+      </div>}
     </>
   )
 }
@@ -66,7 +67,7 @@ function SenaTray({ table, mine, easy, onDone }: { table: TableClient; mine: (s:
       <p>{easy ? t.table.tapHint : t.table.holdHint}</p>
       {SENAS.map((s) => (
         <button
-          key={s.id} className={mine(s.id) ? 'mine-too' : ''} onPointerDown={press(s.id)} onPointerUp={end} onPointerCancel={end}
+          key={s.id} data-sena={s.id} className={mine(s.id) ? 'mine-too' : ''} onPointerDown={press(s.id)} onPointerUp={end} onPointerCancel={end}
           onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); start(s.id) } }}
           onKeyUp={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); end() } }} onBlur={end}
         ><strong>{t.senas[s.id]}</strong><small>{t.gestures[s.gestureId]}</small></button>

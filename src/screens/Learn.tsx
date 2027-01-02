@@ -7,6 +7,7 @@ import type { Step } from '../learn/types'
 import { useStored } from '../storage/useStored'
 import { Icon, Page, Rich } from '../ui/bits'
 import { PlayingCard } from '../ui/PlayingCard'
+import { GuideInvite } from './Guide'
 import { VisualView } from '../ui/Visuals'
 
 export function Learn() {
@@ -26,6 +27,7 @@ export function Learn() {
           </li>
         ))}
       </ol>
+      <GuideInvite />
     </Page>
   )
 }

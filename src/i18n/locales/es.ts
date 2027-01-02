@@ -10,6 +10,7 @@ import type { PrizeIds } from '../../content/prizes'
 import type { WordId } from '../../content/words'
 import type { FamilyId, TellId } from '../../content/styles'
 import type { Reason } from '../../history/moment'
+import type { GuideHandId, LineId } from '../../guide/hands'
 import type { ChallengeKind } from '../../challenge/daily'
 import type { DayStatus } from '../../challenge/progress'
 import type { TraitId, TraitKind } from '../../profile/traits'
@@ -646,6 +647,48 @@ export const es = {
       phrase: { nuestra: '¡Esta es nuestra!', otra: '¿Echamos otra?', ronda: 'A esta ronda invito yo', manegu: 'Hoy ganamos nosotros', valverdeiru: 'La victoria es nuestra', lagarteiru: 'Siempre gana el mejor' } as Record<PrizeIds['phrase'], string>,
       title: { farol: 'Farolero mayor', ahorrisi: 'Rey del ahorrisi', 'mano-cara': 'Mano de oro', matamatas: 'Azote de las matas', 'con-lo-puesto': 'Maña sin cartas', remontada: 'Quien ríe al final', cazasenas: 'Ojo de lince', 'sena-a-salvo': 'Seña secreta', 'buena-retirada': 'Cabeza fría', 'partida-limpia': 'Pulso firme', 'lugar-bar': 'El rey de la plaza', 'lugar-olivar': 'El amo del olivar', 'lugar-boiga': 'El señor de la boiga', 'lugar-campo': 'El mayoral de la dehesa', 'lugar-campanario': 'El campanero mayor', 'lugar-ermita': 'El ermitaño del Zápiti', 'lugar-ayuntamiento': 'El alcalde del Zápiti' } as Partial<Record<PrizeIds['title'], string>>,
     },
+  },
+  /** Primera partida guiada. `mate` es el nombre de la compañera. */
+  guide: {
+    title: 'Primera partida guiada', invite: 'Siete manos en la mesa de verdad, una cosa nueva en cada una', lead: 'Siete manos ya repartidas, en la mesa de verdad. Cada una añade una sola cosa a lo que ya sabes y te va diciendo qué hacer.',
+    note: 'No cuenta para el ranking. Si una mano no sale, se repite.', start: 'Empezar', resume: (n: number) => `Seguir por la mano ${n}`, next: 'Mano siguiente', repeat: 'Repetir la mano', skip: 'Seguir adelante', finish: 'Terminar', back: 'Volver a la lista', handOf: (n: number, total: number) => `Mano ${n} de ${total}`,
+    done: '¡Ya has jugado al Zápiti!', doneBody: (us: number, them: number) => `Habéis quedado ${us} a ${them}. En una partida de verdad se reparte al azar y llega antes a 30 quien mejor se entiende con su pareja.`, more: 'Te queda por descubrir el botón Hablar, para dar consignas a tu pareja, y la bombilla, que aconseja en las mesas de aprendices.', play: 'Jugar una partida', again: 'Empezar otra vez',
+    hands: {
+      cartas: { name: 'Echar cartas', about: 'Quién gana la ronda y quién gana la mano', done: 'Dos rondas ganadas: la mano es vuestra y suma 1 chino.', missed: '' },
+      pareja: { name: 'Jugar para dos', about: 'Si tu pareja ya gana, guarda lo bueno', done: 'Tu pareja ya ganaba y tú guardaste lo bueno para después. Así se ganan las manos.', missed: 'Tu pareja ya ganaba la primera ronda: bastaba con la carta más floja.' },
+      empate: { name: 'El empate', about: 'La primera ronda desempata', done: 'La segunda quedó empatada, y con un empate gana quien se llevó la primera: vosotros.', missed: 'Con el 3 de oros empatabas la segunda. Con un empate gana quien se llevó la primera.' },
+      leer: { name: 'Leer una seña', about: 'Mirar a tu pareja antes de tirar', done: 'Con una mirada sabías qué llevaba tu pareja y que podías salir con poco.', missed: 'Has jugado sin saber qué llevaba tu pareja. Mírala antes de echar la primera carta.' },
+      sena: { name: 'Hacer tu seña', about: 'Contar lo que llevas sin decirlo', done: 'Tu pareja sabía con qué contaba. Ojo: si un rival te mira, también ve tu seña.', missed: 'Tu pareja no ha visto la seña del 4 de bastos. Solo la ve si te está mirando.' },
+      truco: { name: 'Cantar truco', about: 'Que la mano valga más', done: 'Si quieren el truco, la mano vale 3. Si no quieren, os lleváis 1 sin enseñar las cartas.', missed: 'Con las dos mejores cartas convenía cantar Truco: la mano podía valer 3.' },
+      querer: { name: 'Contestar al truco', about: 'Querer, no querer o subir', done: 'Con lo que os habéis visto, compensaba querer. Con malas cartas, no querer cuesta solo 1.', missed: 'No querer cuesta 1 en vez de 3, y es lo suyo con malas cartas. Con estas, compensaba querer.' },
+    } as Record<GuideHandId, { name: string; about: string; done: string; missed: string }>,
+    lines: {
+      sales: () => 'Sales tú. El **4 de bastos** gana a todas: tócalo o arrástralo a la mesa.',
+      echan: () => 'Ahora echa cada uno la suya. Gana la ronda la más alta.',
+      abres: () => 'Quien gana la ronda abre la siguiente. El **7 de oros** también es de las mejores.',
+      dos: () => 'Se lleva la mano la pareja que gana **dos rondas**.',
+      guarda: (mate: string) => `${mate} ya gana esta ronda con el 7 de copas. No gastes: echa el **4 de copas**, tu carta más floja.`,
+      'abre-ella': (mate: string) => `La ronda es de ${mate}, así que abre la siguiente.`,
+      remata: () => 'Ahora sí: saca el **7 de oros**, que lo tenías guardado.',
+      iguala: () => 'La primera ronda ya es vuestra. Iguala su tres con tu **3 de oros**: las iguales empatan.',
+      aguanta: () => 'Si nadie lo supera, la ronda queda empatada.',
+      tercera: () => 'Una ronda para cada pareja. La tercera decide: echa el **3 de oros**.',
+      mira: (mate: string) => `Toca a **${mate}** para mirarla. Solo ves las señas de quien miras.`,
+      atenta: (mate: string) => `No le quites ojo a ${mate}: te va a hacer una seña.`,
+      'lleva-el-cuatro': (mate: string) => `Cejas arriba: ${mate} lleva el **4 de bastos**. Sal con tu 4 de oros y guarda lo demás.`,
+      suya: (mate: string) => `Ahora le toca a ${mate}, que va detrás del rival.`,
+      'ahora-tu': () => 'Te toca. Ahora, tus cartas buenas.',
+      dile: (mate: string) => `Llevas el 4 de bastos y ${mate} no lo sabe. Mírala: así te devuelve la mirada.`,
+      'haz-sena': () => 'Pulsa **Seña** y haz la del 4 de bastos: levantar las cejas.',
+      'ya-lo-sabe': (mate: string) => `${mate} ya lo sabe. Sal con el **6 de espadas** y guarda el 4 para después.`,
+      'el-cuatro': () => 'Te toca. Ahora, el **4 de bastos**.',
+      canta: () => 'Llevas las dos mejores cartas. Canta **Truco** antes de tirar: la mano pasará de 1 a 3 chinos.',
+      deciden: () => 'Ahora deciden ellos: querer, no querer o subir.',
+      'a-por-ellas': () => '¡Quieren! La mano ya vale 3. Gana dos rondas con tus dos matas.',
+      'te-cantan': (mate: string) => `Te cantan truco y nadie tiene prisa. Antes de contestar, mira a **${mate}**.`,
+      quiere: (mate: string) => `${mate} lleva el 7 de copas y tú el 7 de oros. Di **Quiero**.`,
+      'por-tres': () => 'Se juega por 3 chinos. Tus cartas pueden con las suyas.',
+    } as Record<LineId, (mate: string) => string>,
   },
   daily: {
     title: 'Reto diario', done: (stars: number, total: number) => `Hoy: ${stars} de ${total} estrellas`, lead: 'Tres manos preparadas, las mismas para todo el mundo. Dos estrellas por conseguirlo y otra por no cometer fallos.',

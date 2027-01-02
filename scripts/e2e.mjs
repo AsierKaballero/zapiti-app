@@ -53,7 +53,7 @@ async function lessons() {
 async function pages() {
   for (const [label, viewport] of [['movil', { width: 390, height: 844 }], ['pequeno', { width: 320, height: 568 }], ['escritorio', { width: 1280, height: 800 }]]) {
     const page = await open(viewport, label)
-    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena']) {
+    for (const path of ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'historial', 'reto', 'guiada', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena']) {
       await page.goto(`${url}#/${path}`)
       await page.waitForTimeout(120)
       check(!(await overflow(page)), `${label}: /${path} no desborda`)
@@ -67,7 +67,7 @@ async function pages() {
 
 /** Los textos cambian de largo con el idioma: ninguna pantalla puede desbordar. */
 /** Las pantallas que se recorren en cada idioma. */
-const PAGES = ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena']
+const PAGES = ['', 'aprender', 'ranking', 'anotador', 'reglas', 'ajustes', 'reto', 'guiada', 'perfil', 'logros', 'cuaderno', 'familias', 'alacena']
 async function languages() {
   for (const [id, tag, play] of [['en', 'en-GB', 'Sit at the table'], ['pt', 'pt-PT', 'Sentar-se à mesa'], ['fr', 'fr-FR', 'S’asseoir à table']]) {
     const page = await open({ width: 320, height: 640 }, id, tag)
@@ -551,6 +551,50 @@ async function daily(label, viewport) {
 }
 
 /** Contar al compañero una seña cazada a un rival, desde Hablar y al contestar una apuesta. */
+/** Sigue al guía tocando solo lo que señala, como quien no ha jugado nunca. */
+async function guided(label, viewport) {
+  const page = await open(viewport, `guiada ${label}`)
+  await page.getByRole('link', { name: /Primera partida guiada/ }).click()
+  check(!(await overflow(page)), `${label}: la portada de la partida guiada no desborda`)
+  await page.getByRole('link', { name: 'Empezar' }).click()
+  const button = (name) => page.$(`.controls [data-control="${name}"]`)
+  for (let i = 1; i <= 7; i++) {
+    await page.waitForFunction((n) => document.querySelector('.deals')?.textContent === `Mano ${n} de 7` && document.querySelector('.coach'), i)
+    if (i === 1) check(!(await page.$('.controls')), `${label}: se empieza solo con las cartas`)
+    if (i === 5) check(!!(await button('senas')) && !(await button('apuesta')), `${label}: el botón de señas llega en la quinta mano`)
+    let wide = false
+    const end = Date.now() + 45000
+    while (!(await page.$('.hand-end')) && Date.now() < end) {
+      wide ||= await overflow(page)
+      const at = await page.evaluate(() => { const r = document.querySelector('.cue')?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null })
+      if (at) await page.mouse.click(...at)
+      await page.waitForTimeout(300)
+    }
+    wide ||= await overflow(page)
+    await shot(page, `guiada-${label}-${i}-fin`)
+    check(!wide, `${label}: la mano guiada ${i} cabe`)
+    check((await page.textContent('.hand-end .gold')).trim() === (i === 7 ? 'Terminar' : 'Mano siguiente'), `${label}: tocando lo que se señala sale la mano guiada ${i}`)
+    await page.locator('.hand-end .gold').click()
+  }
+  await page.waitForSelector('.result')
+  check(!(await overflow(page)) && (await page.$$('.trials .done')).length === 7, `${label}: la partida guiada se completa`)
+  const kept = () => page.evaluate(() => ['guide', 'ranking', 'dossier', 'games'].map((k) => localStorage.getItem(`zapiti.v1.${k}`)).join())
+  const before = await kept()
+  check(before.endsWith(',,,'), `${label}: la partida guiada no cuenta en el ranking, las fichas ni el historial`)
+  // Al repetir, no querer el truco gasta la mano: se ofrece repetirla y el avance no cambia.
+  await page.getByRole('link', { name: 'Repetir: Contestar al truco' }).click()
+  await page.getByRole('button', { name: /No quiero/ }).click()
+  await page.waitForSelector('.hand-end')
+  check((await page.textContent('.hand-end .gold')).includes('Repetir la mano'), `${label}: si no sale, se puede repetir`)
+  await page.getByRole('button', { name: 'Volver a la lista' }).click()
+  await page.waitForSelector('.trials')
+  check(await kept() === before, `${label}: repetir no cambia el avance`)
+  await page.goto(`${url}#/`)
+  await page.waitForSelector('.daily-card')
+  check(!(await page.$('.guide-card')), `${label}: al acabarla, Inicio deja de ofrecerla`)
+  await page.context().close()
+}
+
 async function telling(label, viewport) {
   const page = await open(viewport, `aviso ${label}`)
   await page.evaluate(() => localStorage.setItem('zapiti.v1.settings', JSON.stringify({ pace: 0.5, table3d: false })))
@@ -923,6 +967,7 @@ const suites = {
   'perfil-movil': () => profile('movil', sizes.movil), 'perfil-pequeno': () => profile('pequeno', sizes.pequeno),
   'expresiones-movil': () => expressions('movil', sizes.movil), 'expresiones-pequeno': () => expressions('pequeno', sizes.pequeno),
   prueba: testing, gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
+  'guiada-movil': () => guided('movil', sizes.movil), 'guiada-pequeno': () => guided('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }
 // `npm run e2e -- idiomas repaso` recorre solo las partes que empiezan así.
