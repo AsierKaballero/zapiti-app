@@ -2,6 +2,7 @@ import type { BetText } from '../../content/cantos'
 import type { CharacterSpec } from '../../content/characters'
 import { styleOf } from '../../content/styles'
 import { senaById, strength, type Seat } from '../../engine'
+import { cardWithArticle } from '../../i18n'
 import { useI18n } from '../../i18n/useI18n'
 import { EXPRESSIONS, type TableSnapshot } from '../../table'
 import { CardBack, PlayingCard } from '../../ui/PlayingCard'
@@ -47,11 +48,16 @@ export function SeatView({ seat, who, snap, names, bets, cry, labels, read, onLo
 
 export function Trick({ snap, names }: { snap: TableSnapshot; names: string[] }) {
   const { shownRound } = snap
+  const { t } = useI18n()
   const top = Math.max(0, ...shownRound.plays.map((p) => strength(p.card)))
+  const last = shownRound.plays.at(-1)
   return (
-    <div className="trick">
-      {shownRound.plays.map((p) => <div key={p.card} className={`played ${PLACES[p.seat]} ${strength(p.card) === top ? 'top' : ''}`} title={names[p.seat]}><PlayingCard card={p.card} /></div>)}
-    </div>
+    <>
+      <p className="solo-voz" role="status">{last && t.review.event.play(last.seat === 0 ? null : names[last.seat], cardWithArticle(t, last.card))}</p>
+      <div className="trick">
+        {shownRound.plays.map((p) => <div key={p.card} className={`played ${PLACES[p.seat]} ${strength(p.card) === top ? 'top' : ''}`} title={names[p.seat]}><PlayingCard card={p.card} /></div>)}
+      </div>
+    </>
   )
 }
 
