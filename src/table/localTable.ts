@@ -41,6 +41,8 @@ export interface LocalTableOptions {
   resume?: GameState
   /** Registro de la partida guardada. */
   log?: readonly HandLog[]
+  /** Lo que dice un bot al empezar la partida. */
+  greeting?: { seat: Seat; id: ExpressionId }
 }
 
 interface BotMind {
@@ -109,6 +111,8 @@ export class LocalTable implements TableClient {
     this.channel = new SenaChannel(4)
     this.minds = []
     this.startHand()
+    const { greeting } = options
+    if (greeting && this.state.handNumber === 1 && !this.hands.at(-1)?.events.length) this.soon(EXPRESS.treatAt[0], () => this.botExpress(greeting.seat, greeting.id, HUMAN))
     this.publish()
   }
 

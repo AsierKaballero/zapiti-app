@@ -96,7 +96,7 @@ function Tree({ clan, dossier }: { clan: Clan; dossier: DossierState }) {
         </svg>
         <ul>{spots.map((s) => {
           const who = characterOf(s.id)
-          return <li key={s.id} style={at(s.x, s.row)}><button className={hasMet(dossier, s.id) ? 'met' : 'unmet'} onClick={() => go(clan.id, s.id)}><span className="frame"><Retrato who={who} label="" /></span><Progress id={s.id} dossier={dossier} open={isUnlocked(s.id, league)} /><span className="plate"><strong>{who.name}</strong><small>{t.clans.kin[s.kin]}</small></span></button></li>
+          return <li key={s.id} style={at(s.x, s.row)}><button className={hasMet(dossier, s.id) ? 'met' : 'unmet'} onClick={() => go(clan.id, s.id)}><span className="frame"><Retrato who={who} label="" /></span><Progress id={s.id} dossier={dossier} open={isUnlocked(s.id, league, dossier)} /><span className="plate"><strong>{who.name}</strong><small>{t.clans.kin[s.kin]}</small></span></button></li>
         })}</ul>
         {couples.map(({ from, to, row }) => <i key={`${row} ${from}`} className="ring" style={at((from + to) / 2, row, 56)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 3 12 3 8.700 3 6 5 4 7.500 4 9.300 4 11 5 12 6.700 13 5 14.700 4 16.500 4 19 4 21 6 21 8.700c0 3.300-2 6.800-9 11.800z" /></svg></i>)}
       </div>
@@ -115,7 +115,7 @@ function Progress({ id, dossier, open }: { id: CharacterId; dossier: DossierStat
 /** La ficha de un pariente, que se abre según lo descubres. Desde ella se pasa a los demás. */
 function Relative({ clan, id, dossier }: { clan: Clan; id: CharacterId; dossier: DossierState }) {
   const { t } = useI18n()
-  const [game] = useStored('game'), open = isUnlocked(id, useOpenLeague())
+  const [game] = useStored('game'), open = isUnlocked(id, useOpenLeague(), dossier)
   const all = membersOf(clan), at = all.indexOf(id), step = (n: number) => { const next = all[at + n]; if (next) go(clan.id, next) }, swipe = useSwipe(step)
   const who = characterOf(id), met = hasMet(dossier, id), won = knows(dossier, id, 'victoria'), { name, note } = t.souvenirs.items[id]
   return (

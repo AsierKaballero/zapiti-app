@@ -17,6 +17,7 @@ import type { LocaleId } from '../i18n'
 import { completeRanking, INITIAL_RANKING, type RankingState } from '../ranking/ranking'
 import { NO_PROFILE, type Profile } from '../profile/profile'
 import type { Match } from '../scorebook/scorebook'
+import type { TourState, TourTable } from '../tour/tour'
 
 export interface Settings {
   /** `null`: el del dispositivo. */
@@ -66,7 +67,7 @@ export interface Schema {
   /** Lecciones acabadas sin fallar ninguna pregunta. */
   quiz: string[]
   /** Partida en curso. `helped`: se ha pedido algún consejo. Sin `cast`, quién se sienta lo dice la semilla; sin `place`, el escenario es el de la liga. */
-  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[]; place?: Variant; cast?: readonly CharacterId[]; helped?: boolean } | null
+  game: { skills: TableSkills; seed: number; state: GameState; log?: readonly HandLog[]; place?: Variant; cast?: readonly CharacterId[]; helped?: boolean; /** La mesa de la gira, si es de ella. */ tour?: TourTable } | null
   /** Partidas acabadas contra bots, para repasarlas. */
   games: ArchivedGame[]
   /** Reto diario: avance, racha y mano a medias. */
@@ -78,6 +79,8 @@ export interface Schema {
   words: WordId[]
   /** Partidas ganadas en cada variante de cada escenario. */
   places: PlaceWins
+  /** Mesas ganadas en cada pueblo de la gira. */
+  tour: TourState
   /** Lo hecho fuera de la mesa y las marcas personales. */
   deeds: Deeds
   records: Records
@@ -101,6 +104,7 @@ export const DEFAULTS: Schema = {
   feats: {},
   words: [],
   places: {},
+  tour: {},
   deeds: NO_DEEDS,
   records: NO_RECORDS,
   profile: NO_PROFILE,

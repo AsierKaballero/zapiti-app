@@ -16,6 +16,7 @@
 | `src/content` | Textos, lecciones y personajes, como datos | tipos |
 | `src/i18n` | Textos por idioma y elección del idioma | `content`, tipos |
 | `src/escena` | Mesa en 3D: personajes, cartas y escenarios (three.js, descarga aparte) | `engine`, `content`, `ui/naipes` |
+| `src/tour` | Gira por los pueblos: camino, mesas, quién se sienta y avance | `engine`, `clans`, `content`, tipos |
 | `src/storage` | Guardado local por apartados | tipos |
 | `src/ui`, `src/screens`, `src/app` | Interfaz React | todo lo anterior |
 
@@ -52,6 +53,8 @@ ESLint impide que el motor, los bots, la mesa y el historial importen interfaz o
 **Los personajes se descargan cuando están cerca.** La instalación no incluye sus modelos ni sus gestos: `src/app/cast.ts` guarda, con la app ya abierta, los de tu liga y los de la siguiente, y el resto se guarda al usarlo (`personajes` en `vite.config.ts`). Así, añadir familias no hace más pesada la primera descarga.
 
 **Los regalos que comparten sitio se turnan.** `RINCONES`, en `src/escena/regalos.ts`, dice cuáles van en el mismo rincón de la mesa; cada partida saca uno, para que la mesa no se llene al sumar familias.
+
+**La gira es una tabla.** `STOPS` (`src/tour/tour.ts`) lleva, por cada pueblo, el nivel de la mesa y dónde se juega; los vecinos salen de `CLANS` y el mapa, de `VILLAGES`. Cada pueblo tiene dos mesas: la de la familia, que es una rápida, y la de los mayores, una chica. Se guarda solo cuántas se han ganado (`tour`), y la partida recuerda de qué mesa es (`game.tour`). Cuenta para la liga como cualquier otra. Quien juega contra ti en la gira queda conocido aunque su liga no haya llegado (`isUnlocked` mira también la ficha), pero ganar en un escenario cerrado no lo abre. Las reglas son las mismas en todos los pueblos, porque no hay documentada ninguna diferencia. Al completar uno se aprende su dicho: una expresión `dicho-<familia>`, con la que también te reciben (`greeting`). Un pueblo nuevo pide su familia, su fila en `STOPS`, su dicho en `expressions.ts` y sus textos; las pruebas avisan si falta algo. Las temporadas, cuando haya online, pueden guardar un `TourState` por temporada.
 
 **Cada vecino deja un recuerdo en la alacena.** Se gana con la primera victoria, que ya está en `dossier`. La pieza se modela en `scripts/modelos/recuerdos.py` y se fotografía con `npm run recuerdos`; una prueba avisa si falta la de algún personaje.
 

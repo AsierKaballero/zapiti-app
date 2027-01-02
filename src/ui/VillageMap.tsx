@@ -24,16 +24,17 @@ export function Stamp({ id, name, won }: { id: ClanId; name: string; won: boolea
   )
 }
 
-/** La comarca, con el sello de cada pueblo en su sitio. */
-export function VillageMap({ won, nameOf, label }: { won: readonly ClanId[]; nameOf: (id: ClanId) => string; label: string }) {
+/** La comarca, con el sello de cada pueblo en su sitio. Con `route` se ve el camino que los une, andado hasta el último ganado, y `now` señala uno. */
+export function VillageMap({ won, nameOf, label, route = [], now }: { route?: readonly ClanId[]; now?: ClanId; won: readonly ClanId[]; nameOf: (id: ClanId) => string; label: string }) {
   return (
     <svg className="village-map" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={label}>
       <path className="far" d="M0 74L34 44 58 62 96 30 132 58 168 26 206 56 240 34 276 62 300 52 340 90Q160 80 0 96z" />
       <path className="ridge" d="M0 106L26 78 48 96 80 62 112 94 138 76 166 98 198 66 232 98 256 82 284 102Q150 112 0 120zM80 62l-5 14 8 8M198 66l-5 13 8 8M26 78l-3 10" />
+      {route.slice(1).map((id, i) => { const a = spot(route[i]), b = spot(id); return <path key={id} className={`road ${won.includes(route[i]) ? 'walked' : ''}`} d={`M${a.x} ${a.y}Q${(a.x + b.x) / 2 + (i % 2 ? 7 : -7)} ${(a.y + b.y) / 2 + (i % 2 ? -6 : 6)} ${b.x} ${b.y}`} /> })}
       {IDS.map((id) => {
         const { x, y } = spot(id), has = won.includes(id)
         return (
-          <g key={id} transform={`translate(${x} ${y})`} className={has ? 'won' : ''}>
+          <g key={id} transform={`translate(${x} ${y})`} className={[has && 'won', id === now && 'now'].filter(Boolean).join(' ')}>
             <circle r="15" />{has ? <g transform="scale(.9)"><Motif id={id} /></g> : <circle r="2.500" className="dot" />}
             <text y={VILLAGES[id].label === 'arriba' ? -20 : 28} textAnchor="middle">{nameOf(id).replace(/ (de|del|el) .+$/, '')}</text>
           </g>

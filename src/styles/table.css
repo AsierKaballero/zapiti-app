@@ -116,6 +116,7 @@
 .table:not(.en3d) .arriba .bubble { max-width: min(30vw, 190px); }
 /* En pantallas bajas, al acabar la mano la mesa se queda con el sitio de las cartas ya jugadas. */
 @media (max-height: 620px) { .table:not(.en3d) .mine:has(.hand-end) > .hand { display: none; } }
+.table:not(.en3d) .mine:has(.news) > .hand, .table:not(.en3d) .mine:has(.hand-end) > .hand:not(:has(button)) { display: none; }
 @media (max-width: 359px) { .controls.answering { flex-wrap: nowrap; gap: 4px; } .controls.answering .act { font-size: .84rem; padding-inline: 3px; min-width: 0; } }
 .table:not(.en3d) .felt:has(.arriba .bubble) .derecha .bubble { top: 74px; }
 .learnt { display: flex; align-items: flex-start; gap: 7px; color: var(--oro) !important; } .learnt .icon { width: 19px; height: 19px; margin-top: 1px; }

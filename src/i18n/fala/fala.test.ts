@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOASTS, SAYINGS } from '../../content/sayings'
+import { BOASTS, LOCAL_SAYINGS, SAYINGS } from '../../content/sayings'
 import { DECK } from '../../engine'
 import { cardWithArticle, LOCALES } from '..'
 import { es } from '../locales/es'
@@ -43,7 +43,7 @@ describe.each([['M', manegu, maneguContent], ['V', valverdeiru, valverdeiruConte
 })
 
 it('las frases de los personajes y las tuyas solo usan palabras documentadas en su habla', () => {
-  for (const { text, speech } of [...Object.values(SAYINGS), ...Object.values(BOASTS)]) {
+  for (const { text, speech } of [...Object.values(SAYINGS), ...Object.values(BOASTS), ...Object.values(LOCAL_SAYINGS)]) {
     expect(LOCALES[speech].tag).toBe('fax')
     const variety = { lagarteiru: 'L', manegu: 'M', valverdeiru: 'V' }[speech]
     expect(text.toLowerCase().match(/\p{L}+/gu)!.filter((w) => !GLOSSARY[w]?.[1].includes(variety)), text).toEqual([])

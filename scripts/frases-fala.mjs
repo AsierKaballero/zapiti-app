@@ -5,7 +5,7 @@ import { createServer } from 'vite'
 const HABLAS = ['manegu', 'valverdeiru', 'lagarteiru']
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
 const { LOCALES } = await server.ssrLoadModule('/src/i18n/index.ts')
-const { BOASTS, SAYINGS } = await server.ssrLoadModule('/src/content/sayings.ts')
+const { BOASTS, LOCAL_SAYINGS, SAYINGS } = await server.ssrLoadModule('/src/content/sayings.ts')
 
 /** Un texto con huecos se enseña con el nombre de cada hueco: «{n} puntos». */
 function read(f) {
@@ -27,7 +27,7 @@ for (const part of ['t', 'lessons', 'rules']) for (const path of leaves(LOCALES.
   // Lo que sale igual en las tres es lo que sigue en castellano, o un nombre.
   if (es && own.some((s) => s !== es)) rows.set(es, own)
 }
-for (const [who, { text: said, speech }] of [...Object.entries(SAYINGS), ...Object.entries(BOASTS)]) rows.set(`(${who}) ${said}`, HABLAS.map((id) => (id === speech ? said : '')))
+for (const [who, { text: said, speech }] of [...Object.entries(SAYINGS), ...Object.entries(BOASTS), ...Object.entries(LOCAL_SAYINGS)]) rows.set(`(${who}) ${said}`, HABLAS.map((id) => (id === speech ? said : '')))
 
 const cell = (s) => `"${String(s).replaceAll('"', '""')}"`
 const out = process.argv[2] ?? 'frases.csv'

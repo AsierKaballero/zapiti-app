@@ -23,7 +23,7 @@ export function Cupboard() {
           <li key={who.id} className={has ? 'won' : ''}>
             <span className="shelf"><img src={souvenirOf(who.id)} alt="" loading="lazy" /></span>
             {has ? <><strong>{name}</strong><small>{who.name}</small><p>{note}</p></>
-              : <small>{isUnlocked(who.id, league) ? t.souvenirs.locked(who.name) : t.logros.locked(t.leagues[JOINS[who.id]].name)}</small>}
+              : <small>{isUnlocked(who.id, league, dossier) ? t.souvenirs.locked(who.name) : t.logros.locked(t.leagues[JOINS[who.id]].name)}</small>}
           </li>
         )
       })}</ul>

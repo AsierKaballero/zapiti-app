@@ -1,3 +1,4 @@
+import type { ExpressionId } from '../table/expressions'
 import type { CharacterId } from './characters'
 
 /** Hablas de A Fala: son también claves de `LOCALES`. */
@@ -27,3 +28,10 @@ export const BOASTS = {
   valverdeiru: { text: 'A vitoria é nosa', speech: 'valverdeiru' },
   lagarteiru: { text: 'Sempris gaña u millol', speech: 'lagarteiru' },
 } as const satisfies Record<string, Saying>
+
+/** Dichos de los pueblos donde se habla A Fala. Lo que quieren decir está en `expressions.names` de cada idioma, como los de los demás. */
+export const LOCAL_SAYINGS: Partial<Record<ExpressionId, Saying>> = {
+  'dicho-dehesa': { text: 'Con bo viñu, boa sorti', speech: 'manegu' },
+  'dicho-monte': { text: 'Castañas asás i boa lumi', speech: 'lagarteiru' },
+  'dicho-colmenar': { text: 'A millol mel é a nosa', speech: 'valverdeiru' },
+}

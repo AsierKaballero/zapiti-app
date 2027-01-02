@@ -13,6 +13,7 @@ import { tierName } from '../i18n'
 import { useI18n } from '../i18n/useI18n'
 import { skillsFor, tierOf } from '../ranking/leagues'
 import { matchWeight, recordMatch } from '../ranking/ranking'
+import { nextStop } from '../tour/tour'
 import { useAvatar } from '../storage/useAvatar'
 import { useStored } from '../storage/useStored'
 import { useOpenLeague, useUnlocked } from '../storage/useUnlocked'
@@ -36,13 +37,14 @@ export function Home({ invited }: { invited?: string }) {
   const [settings, setSettings] = useStored('settings')
   const [lessons] = useStored('lessons')
   const [feats] = useStored('feats')
+  const [tour] = useStored('tour'), stop = nextStop(tour)
   const pinned = isPursued(settings.pinned, feats) ? settings.pinned : null
   const [chosen, setChosen] = useState<TableSkills | null>(null)
   const [dossier] = useStored('dossier'), open = useUnlocked(), openLeague = useOpenLeague()
   const [wins] = useStored('places')
   const tier = tierOf(ranking), best = tierOf({ rating: ranking.rating, tier: ranking.best }).league
-  const guest = CHARACTERS.find((c) => c.id === invited && isUnlocked(c.id, openLeague))
-  const mates = CHARACTERS.filter((c) => isComplete(open.dossier, c.id) && isUnlocked(c.id, openLeague) && c.id !== guest?.id)
+  const guest = CHARACTERS.find((c) => c.id === invited && isUnlocked(c.id, openLeague, open.dossier))
+  const mates = CHARACTERS.filter((c) => isComplete(open.dossier, c.id) && isUnlocked(c.id, openLeague, open.dossier) && c.id !== guest?.id)
   const me = useAvatar()
   const partner = mates.find((c) => c.id === settings.partner)
   /** Sin elegir nada, la mesa la pone la liga. */
@@ -55,7 +57,7 @@ export function Home({ invited }: { invited?: string }) {
     const seed = randomSeed()
     const rules = { ...FORMATS[format], alVerStake: settings.alVerStake, allTied: settings.allTied }
     // Con el nivel elegido a mano, los rivales salen de todos los que ya se han desbloqueado.
-    const cast = seatCast(chosen ? null : tier.league, openLeague, createRandom(seed), { guest: guest?.id, partner: partner?.id, isNew: (id) => !hasMet(dossier, id) })
+    const cast = seatCast(chosen ? null : tier.league, openLeague, createRandom(seed), { guest: guest?.id, partner: partner?.id, dossier: open.dossier, isNew: (id) => !hasMet(dossier, id) })
     setGame({ skills, seed, cast, state: createGame({ seed, rules }), ...(format === 'rapida' && place ? { place } : {}) })
     go('mesa')
   }
@@ -122,6 +124,7 @@ export function Home({ invited }: { invited?: string }) {
           </section>
         )}
         {lessons.length === 0 && <a className="invite" href={href('aprender')}><Icon name="libro" /><span><strong>{t.home.never}</strong><small>{t.home.neverHint}</small></span></a>}
+        <a className="invite" href={href('gira')}><Icon name="mapa" /><span><strong>{t.tour.title}</strong><small>{stop ? t.tour.next(t.clans.names[stop].place) : t.tour.finished}</small></span></a>
         <a className="invite" href={href('logros')}><Icon name="estrella" /><span><strong>{t.logros.title}</strong><small>{pinned ? pinnedLine(t, pinned, feats[pinned]) : t.logros.hint}</small></span></a>
         {games.length > 0 && <a className="invite" href={href('historial')}><Icon name="historial" /><span><strong>{t.review.invite}</strong><small>{t.review.inviteHint}</small></span></a>}
         <a className="invite" href={href('anotador')}><Icon name="lapiz" /><span><strong>{t.home.realCards}</strong><small>{t.home.realCardsHint}</small></span></a>
