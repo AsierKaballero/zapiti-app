@@ -1,5 +1,5 @@
 // Recorrido por la app compilada: `npm run build && npm run e2e`.
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { preview } from 'vite'
@@ -259,6 +259,31 @@ const FLAWED = {
     { scores: [0, 1], chicas: [0, 0], handNumber: 2, mano: 2, cards: [['7-oros', '3-espadas', '4-copas'], ['3-copas', '6-oros', '10-oros'], ['5-copas', '6-copas', '10-copas'], ['2-bastos', '6-bastos', '10-bastos']],
       events: [{ type: 'play', seat: 2, card: '10-copas' }, { type: 'play', seat: 3, card: '2-bastos' }, { type: 'play', seat: 0, card: '4-copas' }, { type: 'play', seat: 1, card: '6-oros' }] },
   ],
+}
+
+/** Lo guardado por cada versión publicada se abre y la partida a medias continúa. */
+async function oldSaves() {
+  const dir = 'src/storage/muestras'
+  for (const file of readdirSync(dir)) {
+    const data = JSON.parse(readFileSync(join(dir, file), 'utf8')), label = `guardado ${file.slice(0, -5)}`, { state } = data.game
+    const page = await open({ width: 390, height: 844 }, label)
+    await page.goto(`${url}#/reglas`)
+    await page.evaluate((d) => { for (const [k, v] of Object.entries(d)) localStorage.setItem(`zapiti.v1.${k}`, JSON.stringify(v)) }, data)
+    await page.reload()
+    for (const path of ['ranking', 'anotador', 'historial', 'logros', 'perfil', '']) { await page.goto(`${url}#/${path}`); await page.waitForTimeout(80) }
+    await page.click('.resume a.btn')
+    await page.waitForSelector('.mine > .hand button')
+    check((await page.$$('.mine > .hand button')).length === state.hand.cards[0].length && !/undefined|NaN/.test(await page.textContent('#root')), `${label}: la partida sigue con sus cartas`)
+    let moved = false
+    for (const end = Date.now() + 25000; !moved && Date.now() < end; await page.waitForTimeout(60)) {
+      for (const s of ['.hand-end button', '.controls button.act.gold', '.mine > .hand button:enabled']) { const b = await page.$(s); if (b) { await b.click({ timeout: 400 }).catch(() => {}); break } }
+      moved = await page.evaluate((before) => { const g = JSON.parse(localStorage.getItem('zapiti.v1.game')); return !g || g.state.handNumber > before }, state.handNumber)
+    }
+    check(moved, `${label}: se puede seguir jugando`)
+    const { matches } = await page.evaluate(() => JSON.parse(localStorage.getItem('zapiti.v1.ranking')))
+    check(data.ranking.matches.every((m) => matches.some((n) => n.at === m.at)), `${label}: el ranking conserva sus partidas`)
+    await page.context().close()
+  }
 }
 
 // Muchas manos: la tira tiene que desplazarse sin ensanchar la pantalla.
@@ -1021,7 +1046,7 @@ const suites = {
   'perfil-movil': () => profile('movil', sizes.movil), 'perfil-pequeno': () => profile('pequeno', sizes.pequeno),
   'expresiones-movil': () => expressions('movil', sizes.movil), 'expresiones-pequeno': () => expressions('pequeno', sizes.pequeno),
   'gira-movil': () => tour('movil', sizes.movil), 'gira-pequeno': () => tour('pequeno', sizes.pequeno),
-  prueba: testing, gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
+  guardado: oldSaves, prueba: testing, gestos: gestures, victoria: victory, 'reto-movil': () => daily('movil', sizes.movil), 'reto-pequeno': () => daily('pequeno', sizes.pequeno),
   'guiada-movil': () => guided('movil', sizes.movil), 'guiada-pequeno': () => guided('pequeno', sizes.pequeno),
   'rapida-movil': () => quick('movil', sizes.movil), 'rapida-pequeno': () => quick('pequeno', sizes.pequeno),
 }

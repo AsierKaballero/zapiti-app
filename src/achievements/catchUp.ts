@@ -22,6 +22,6 @@ export async function catchUp(storage: Storage, pause: () => Promise<unknown> = 
   }
   // Mientras tanto puede haber acabado otra partida: manda la cuenta más alta.
   const now = storage.get('feats'), marks = storage.get('records')
-  storage.set('feats', Object.fromEntries(FEAT_IDS.map((id) => [id, Math.max(now[id] ?? 0, found[id] ?? 0)])))
-  storage.set('records', { hand: Math.max(marks.hand, records.hand) })
+  storage.set('feats', { ...now, ...Object.fromEntries(FEAT_IDS.map((id) => [id, Math.max(now[id] ?? 0, found[id] ?? 0)])) })
+  storage.set('records', { ...marks, hand: Math.max(marks.hand, records.hand) })
 }

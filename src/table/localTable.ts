@@ -532,6 +532,8 @@ export class LocalTable implements TableClient {
 
   /** Avisa de si tu compañero captó tu seña: asiente si le miras y, si no, te lo dice. */
   private followSena(): void {
+    // Mientras mantienes la seña el aviso no se ve: su tiempo empieza a contar al soltarla.
+    if (this.senaReply && this.channel.own(HUMAN, this.clock)) this.senaReply.until = this.clock + TIMING.replyShown
     if (this.senaReply && this.clock >= this.senaReply.until) this.senaReply = null
     if (!this.signing || this.signing.seen || this.channel.own(HUMAN, this.clock)) return
     this.signing = null

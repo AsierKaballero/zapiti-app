@@ -48,7 +48,7 @@ export function recordMatch(state: RankingState, { skills, weight, ...m }: Pick<
   const tier = moveTier(tierOf(state), rating, MARGIN)
   const best = tierOf({ rating: state.rating, tier: state.best })
   const streak = m.won ? state.streak + 1 : 0
-  return { rating, streak, bestStreak: Math.max(state.bestStreak, streak), peak: Math.max(state.peak, rating), totals: count(state.totals, m), tier: tier.id, best: compareTiers(tier, best) > 0 ? tier.id : best.id, matches: [record, ...state.matches].slice(0, KEEP) }
+  return { ...state, rating, streak, bestStreak: Math.max(state.bestStreak, streak), peak: Math.max(state.peak, rating), totals: count(state.totals, m), tier: tier.id, best: compareTiers(tier, best) > 0 ? tier.id : best.id, matches: [record, ...state.matches].slice(0, KEEP) }
 }
 
 /** Puntos ganados fuera de las partidas, como en el reto diario. No cuentan como partida ni tocan la racha. */
